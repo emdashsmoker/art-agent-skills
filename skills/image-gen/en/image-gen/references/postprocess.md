@@ -67,20 +67,23 @@ PY scripts/face_fix.py in.png out_face.png --keep 212,40,286,130
 
 ### 4x result restoration
 
-The restoration tool redraws each detected face at a fixed size and pastes it back shrunk to the original size. When a face is small at the working size, the restored face is also shrunk small and then goes through final upscaling. Depending on the model, the restoration effect then does not survive or new defects such as blotches around the eyes appear. On the 4x result of final upscaling the same face is four times larger, so the restoration result is shrunk less. Some models get clearer facial features from working-size restoration. Therefore apply face restoration at the working size first. Try 4x result restoration only under the conditions below.
+The restoration tool redraws each detected face at a fixed size and pastes it back shrunk to the original size. When a face is small at the working size, the restored face is also shrunk small and then goes through final upscaling. Depending on the model, the restoration effect then does not survive or new defects such as blotches around the eyes appear. On the 4x result of final upscaling the same face is four times larger, so the restoration result is shrunk less. Some models get clearer facial features from working-size restoration. Therefore apply face restoration at the working size first. Run 4x result restoration under the conditions below.
 
 - Apply 4x result restoration only to requests where final upscaling was chosen.
-- The target is a face defect in an image that received working-size restoration. Defects found in the working-size check and in the post-upscaling recheck both count. This covers defects left after restoration, defects created by restoration, and defects of faces not detected at the working size.
+- With the precise and high-quality presets, once face restoration has run on the adopted image, also run 4x result restoration regardless of defects and compare it with working-size restoration (two-path comparison). These two presets generate at 384x512, so faces are drawn small at the working size. Which of the two paths gives the better result differs from image to image. With high quality, the results of the two paths differ especially widely.
+- With the other presets, try it only for a face defect in an image that received working-size restoration. Defects found in the working-size check and in the post-upscaling recheck both count. This covers defects left after restoration, defects created by restoration, and defects of faces not detected at the working size.
 - The same conditions apply to always-on restoration and to response stage 3. It redraws only the face of the existing image, so try it before regeneration and before region redrawing.
+- Run the post-upscaling recheck on the 4x result adopted in the comparison. Spares in candidate mode receive no defect repairs and no recheck, so finish them on the working-size restoration path only.
 
 1. Run finalize.py with `--x4-out` on the image before face restoration to produce an unrestored 4x result. Keep the trimming and region redrawing results as they are. If the working-size restoration result has no 4x result yet, produce one the same way.
 2. Run face restoration on the unrestored 4x result. Check for false face detections the same way. Coordinates are those of the 4x result.
-3. Enlarge the face regions of the unrestored 4x result, the 4x result of the working-size restoration, and the 4x result restoration with grid_measure.py and compare them. Adopt the result with the fewest defects under the visual check criteria. If the defects are equal, keep the working-size restoration path.
+3. Enlarge the face regions of the unrestored 4x result, the 4x result of the working-size restoration, and the 4x result restoration with grid_measure.py and compare them. Adopt the result with the fewest defects under the visual check criteria. With the other presets, if the defects are equal, keep the working-size restoration path. In the two-path comparison, if the defects are equal, adopt the result with sharper pupils and teeth.
 4. If 4x result restoration is adopted, run finalize.py with `--x4-in` to produce the target-size result. Final upscaling is not applied again, so the texture does not accumulate.
-5. If a defect remains in the adopted result, proceed to the next step of defect handling.
+5. If a defect remains in the adopted result, proceed to the next step of defect handling. The same applies when the post-upscaling recheck finds a face defect in this result.
 6. If the working-size image is changed after 4x result restoration is adopted, start again from step 1.
 
 ```
+PY scripts/finalize.py adopted_face.png final_face.png --size 768x1024 --x4-out adopted_face_x4.png   # working-size restoration path
 PY scripts/finalize.py adopted.png final.png --size 768x1024 --x4-out adopted_x4.png
 PY scripts/face_fix.py adopted_x4.png adopted_x4_face.png
 PY scripts/finalize.py adopted.png final.png --size 768x1024 --x4-in adopted_x4_face.png

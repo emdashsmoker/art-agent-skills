@@ -424,6 +424,7 @@ PY scripts/finalize.py ./outputs/banner_trim.png ./outputs/banner_final.png --si
 - If trimming changed the ratio, pass the `target=WxH` printed by edge_trim.py to `--size` unchanged. Passing the original target crops back to the original ratio and cuts off the parts you preserved.
 - `--x4-out` saves the 4x result before the downscale for the post-upscaling recheck. The recheck covers adopted images, so pass it for adopted images only.
 - `--x4-in` skips super-resolution and downscales the given 4x result to the target size. Use it only when face restoration was applied to the 4x result of the input image. It cannot be combined with `--x4-out`.
+- With the precise and high-quality presets, once face restoration has run on the adopted image, compare working-size restoration with 4x result restoration regardless of defects, as described in the 4x result restoration section of references/postprocess.md. Super-resolution then runs twice for each adopted image.
 - Right after the run and before delivery, inspect the 4x result as described in the post-upscaling recheck section of references/defects.md.
 
 ## Delivery

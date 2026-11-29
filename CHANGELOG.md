@@ -27,6 +27,13 @@ Changelog rules
 - (Push) Commit on top of the latest main and push directly to main.
 -->
 
+## 2026-11-29
+
+### image-gen
+- Added a post-upscaling recheck rule that treats an anomaly as one that existed before upscaling when it is unclear whether the same shape appears on the adopted image before upscaling (#53)
+
+* 보정 전 채택본에서 같은 형태가 보이는지 판정하기 어려운 이상을 보정 전부터 있던 이상으로 간주하는 화질 보정 후 재점검 기준 추가 (#53)
+
 ## 2026-11-21
 
 ### image-gen

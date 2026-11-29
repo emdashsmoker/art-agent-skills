@@ -95,7 +95,7 @@ The answers to the existing items apply in candidate mode as below.
 | Finger redrawing | Applied only to adopted candidates |
 
 - Defect repairs (trimming, face restoration on defects, region redrawing, finger redrawing, and the like) apply to adopted images only, regardless of the answers. Each repair needs its own judgment and user confirmation per candidate, so repairing spares too would multiply questions and time by the number of candidates.
-- Always-on face restoration runs once per candidate.
+- Always-on face restoration runs once per candidate. 4x result restoration in postprocess.md is an additional step for adopted images only.
 - If the user wants some spares, move each one's generated original to the output folder and run the same repairs and finishing as for adopted images. Final upscaling is applied only once, so start over from the generated original.
 
 ## Spare deletion

@@ -409,6 +409,7 @@ Final upscaling enlarges 4x with super-resolution and then scales down to the ta
 | flat | Flat vector backgrounds | Waxy skin, exaggerated nostril edges, and clumped hair on people |
 
 - Apply it once, to the adopted image, after all defect fixes and trimming. Applying it right after generation means enlarging again after a trim or running it twice, and the waxy look accumulates. Face restoration and region redrawing are tuned for the pre-upscaling size too. The exception is 4x result restoration in references/postprocess.md. Discarded attempts do not receive it, so the extra time covers one adopted image. If the post-upscaling recheck leads to a fix of the adopted image, run it once more with the fixed adopted image as the input.
+- With the precise and high-quality presets, compare working-size restoration and 4x result restoration at this step for an adopted image on which face restoration was run, as described in the 4x result restoration section of references/postprocess.md, and then finish it. The comparison runs final upscaling and face restoration once more each, which adds that much time.
 - In candidate mode, follow the spare candidate finishing value in force. With all candidates, each spare also receives it once, so the extra time increases with the number of candidates. Spares receive no defect repairs, so apply it in the output folder right after adoption.
 - Texture loss is inherent to the post-processing, so no prompt or seed can restore it.
 - Super-resolution does not repair facial features. Face defects go through defect handling.

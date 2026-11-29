@@ -31,8 +31,19 @@ Changelog rules
 
 ### image-gen
 - Added a post-upscaling recheck rule that treats an anomaly as one that existed before upscaling when it is unclear whether the same shape appears on the adopted image before upscaling (#53)
+- Changed 4x result restoration to run after the post-upscaling recheck on every adopted image that received working-size restoration, with or without a face defect, when final upscaling is chosen (#54)
+- Changed the 4x result restoration comparison to adopt the result with sharper pupils, lashes, and teeth when the compared results have equal defects (#54)
 
 * 보정 전 채택본에서 같은 형태가 보이는지 판정하기 어려운 이상을 보정 전부터 있던 이상으로 간주하는 화질 보정 후 재점검 기준 추가 (#53)
+* 화질 보정을 선택한 요청에서 작업 크기 복원을 적용한 모든 채택본에 얼굴 결함과 상관없이 진행하는 4배 결과물 복원 조건 변경 (#54)
+* 결함 수가 같을 때 눈동자, 속눈썹, 치아가 더 선명한 결과를 채택하는 4배 결과물 복원 비교 기준 변경 (#54)
+
+### image-gen-addon-codeformer
+- Added a rule that uses the same w on the working-size and 4x result restoration paths that image-gen compares (#54)
+- Added a w lowering order that finishes the comparison of both restoration paths at the current w first and reruns both paths at each lower w (#54)
+
+* image-gen이 비교하는 작업 크기 복원 경로와 4배 결과물 복원 경로에 같은 w를 사용하는 규칙 추가 (#54)
+* 현재 w의 두 복원 경로 비교 뒤 낮춘 w마다 두 경로를 다시 비교하는 w 하향 순서 추가 (#54)
 
 ## 2026-11-21
 

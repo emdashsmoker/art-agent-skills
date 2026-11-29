@@ -1,2 +1,2 @@
-e715a44db14a665471b80cfeb25a9abf856453bf5b3bb8fb90089c9dbcb84d9f  image-gen-addon-codeformer-en.skill
-d4736f2a7c9f83f1c1575d5e14096a34ce96d25a3fa09fd2b6c094a81446b1dd  image-gen-addon-codeformer-ko.skill
+f77808bab39b3bbabf2f16f4f827cc7aa23c574e251adb58a60518cd4288cdfd  image-gen-addon-codeformer-en.skill
+7a2de176ada9d9fee74833ad250c078d448d7b0f30b71f637c4a43ef6ec90ae4  image-gen-addon-codeformer-ko.skill

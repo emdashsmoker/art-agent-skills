@@ -27,6 +27,126 @@ Changelog rules
 - (Push) Commit on top of the latest main and push directly to main.
 -->
 
+## 2026-12-05
+
+### cel-glow-atelier
+- Added references/inspection.md, a common inspection reference with inspection items, zoomed inspection of defect-prone areas, revision steps, and delivery conditions (#56)
+- Changed the review step to read references/inspection.md first, zoom in on each defect-prone area, and deliver after the defects found are resolved (#56)
+- Removed the rule to offer alternatives after three revisions (#56)
+- Changed requests outside the supported lists to be drawn with newly made elements and reported at delivery (#56)
+
+* 검수 항목, 결함이 잦은 부위의 확대 검수, 수정 절차, 전달 조건을 담은 공통 검수 문서 references/inspection.md 추가 (#56)
+* references/inspection.md 선행 읽기, 결함이 잦은 부위별 확대 확인, 결함 해결 뒤 전달을 포함하는 검수 단계 변경 (#56)
+* 3회 수정 뒤 대안 제시 규칙 삭제 (#56)
+* 지원 목록 밖 요청을 새 요소 제작과 전달 시 보고로 처리하는 방식 변경 (#56)
+
+### clay-cel-canvas
+- Added references/inspection.md, a common inspection reference with inspection items, zoomed inspection of defect-prone areas, revision steps, and delivery conditions (#56)
+- Changed the review step to read references/inspection.md first, zoom in on each defect-prone area, and deliver after the defects found are resolved (#56)
+- Changed requests outside the supported lists to be drawn with newly made elements and reported at delivery (#56)
+
+* 검수 항목, 결함이 잦은 부위의 확대 검수, 수정 절차, 전달 조건을 담은 공통 검수 문서 references/inspection.md 추가 (#56)
+* references/inspection.md 선행 읽기, 결함이 잦은 부위별 확대 확인, 결함 해결 뒤 전달을 포함하는 검수 단계 변경 (#56)
+* 지원 목록 밖 요청을 새 요소 제작과 전달 시 보고로 처리하는 방식 변경 (#56)
+
+### dollhouse-maker
+- Added references/inspection.md, a common inspection reference with inspection items, zoomed inspection of defect-prone areas, revision steps, and delivery conditions (#56)
+- Changed the review step to read references/inspection.md first, zoom in on each defect-prone area, and deliver after the defects found are resolved (#56)
+- Changed requests outside the supported lists to be drawn with newly made elements and reported at delivery (#56)
+
+* 검수 항목, 결함이 잦은 부위의 확대 검수, 수정 절차, 전달 조건을 담은 공통 검수 문서 references/inspection.md 추가 (#56)
+* references/inspection.md 선행 읽기, 결함이 잦은 부위별 확대 확인, 결함 해결 뒤 전달을 포함하는 검수 단계 변경 (#56)
+* 지원 목록 밖 요청을 새 요소 제작과 전달 시 보고로 처리하는 방식 변경 (#56)
+
+### flat-painterly
+- Added references/inspection.md, a common inspection reference with inspection items, zoomed inspection of defect-prone areas, revision steps, and delivery conditions (#56)
+- Changed the review step to read references/inspection.md first, zoom in on each defect-prone area, and deliver after the defects found are resolved (#56)
+- Removed the limits of three fixes per round and three review rounds (#56)
+- Changed requests outside the supported lists to be drawn with newly made elements and reported at delivery (#56)
+
+* 검수 항목, 결함이 잦은 부위의 확대 검수, 수정 절차, 전달 조건을 담은 공통 검수 문서 references/inspection.md 추가 (#56)
+* references/inspection.md 선행 읽기, 결함이 잦은 부위별 확대 확인, 결함 해결 뒤 전달을 포함하는 검수 단계 변경 (#56)
+* 회차당 결함 3개와 검수 3회로 정한 수정 상한 삭제 (#56)
+* 지원 목록 밖 요청을 새 요소 제작과 전달 시 보고로 처리하는 방식 변경 (#56)
+
+### geometric-illustration
+- Added references/inspection.md, a common inspection reference with inspection items, zoomed inspection of defect-prone areas, revision steps, and delivery conditions (#56)
+- Changed the review step to read references/inspection.md first, zoom in on each defect-prone area, and deliver after the defects found are resolved (#56)
+- Changed requests outside the supported lists to be drawn with newly made elements and reported at delivery (#56)
+
+* 검수 항목, 결함이 잦은 부위의 확대 검수, 수정 절차, 전달 조건을 담은 공통 검수 문서 references/inspection.md 추가 (#56)
+* references/inspection.md 선행 읽기, 결함이 잦은 부위별 확대 확인, 결함 해결 뒤 전달을 포함하는 검수 단계 변경 (#56)
+* 지원 목록 밖 요청을 새 요소 제작과 전달 시 보고로 처리하는 방식 변경 (#56)
+
+### maquette-painter
+- Added references/inspection.md, a common inspection reference with inspection items, zoomed inspection of defect-prone areas, revision steps, and delivery conditions (#56)
+- Changed the review step to read references/inspection.md first, zoom in on each defect-prone area, and deliver after the defects found are resolved (#56)
+- Removed the rule to change the approach after two fixes and the three-round revision limit (#56)
+- Changed requests outside the supported lists to be drawn with newly made elements and reported at delivery (#56)
+
+* 검수 항목, 결함이 잦은 부위의 확대 검수, 수정 절차, 전달 조건을 담은 공통 검수 문서 references/inspection.md 추가 (#56)
+* references/inspection.md 선행 읽기, 결함이 잦은 부위별 확대 확인, 결함 해결 뒤 전달을 포함하는 검수 단계 변경 (#56)
+* 2회 수정 뒤 접근 변경 규칙과 3회 반복 한도 삭제 (#56)
+* 지원 목록 밖 요청을 새 요소 제작과 전달 시 보고로 처리하는 방식 변경 (#56)
+
+### paper-stage
+- Added references/inspection.md, a common inspection reference with inspection items, zoomed inspection of defect-prone areas, revision steps, and delivery conditions (#56)
+- Changed the review step to read references/inspection.md first, zoom in on each defect-prone area, and deliver after the defects found are resolved (#56)
+- Changed the condition for rebuilding a part from two failed fixes to value changes that do not reduce the defect (#56)
+- Changed requests outside the supported lists to be drawn with newly made elements and reported at delivery (#56)
+
+* 검수 항목, 결함이 잦은 부위의 확대 검수, 수정 절차, 전달 조건을 담은 공통 검수 문서 references/inspection.md 추가 (#56)
+* references/inspection.md 선행 읽기, 결함이 잦은 부위별 확대 확인, 결함 해결 뒤 전달을 포함하는 검수 단계 변경 (#56)
+* 조각 구성 방식의 전환 조건을 2회 수정에서 값 조정으로 줄지 않는 결함으로 변경 (#56)
+* 지원 목록 밖 요청을 새 요소 제작과 전달 시 보고로 처리하는 방식 변경 (#56)
+
+### pastel-picturebook
+- Added references/inspection.md, a common inspection reference with inspection items, zoomed inspection of defect-prone areas, revision steps, and delivery conditions (#56)
+- Changed the review step to read references/inspection.md first, zoom in on each defect-prone area, and deliver after the defects found are resolved (#56)
+- Changed requests outside the supported lists to be drawn with newly made elements and reported at delivery (#56)
+
+* 검수 항목, 결함이 잦은 부위의 확대 검수, 수정 절차, 전달 조건을 담은 공통 검수 문서 references/inspection.md 추가 (#56)
+* references/inspection.md 선행 읽기, 결함이 잦은 부위별 확대 확인, 결함 해결 뒤 전달을 포함하는 검수 단계 변경 (#56)
+* 지원 목록 밖 요청을 새 요소 제작과 전달 시 보고로 처리하는 방식 변경 (#56)
+
+### polygon-cel
+- Added references/inspection.md, a common inspection reference with inspection items, zoomed inspection of defect-prone areas, revision steps, and delivery conditions (#56)
+- Changed the review step to read references/inspection.md first, zoom in on each defect-prone area, and deliver after the defects found are resolved (#56)
+- Removed the recommendation to keep draft iterations to three or fewer (#56)
+- Changed requests the spec cannot express to be drawn by extending the engine and reported at delivery, without the prior confirmation question (#56)
+
+* 검수 항목, 결함이 잦은 부위의 확대 검수, 수정 절차, 전달 조건을 담은 공통 검수 문서 references/inspection.md 추가 (#56)
+* references/inspection.md 선행 읽기, 결함이 잦은 부위별 확대 확인, 결함 해결 뒤 전달을 포함하는 검수 단계 변경 (#56)
+* 초안 반복 3회 이내 권장 삭제 (#56)
+* 스펙으로 표현할 수 없는 요청을 사전 질의 없이 엔진 확장과 전달 시 보고로 처리하는 방식 변경 (#56)
+
+### soft-diorama
+- Added references/inspection.md, a common inspection reference with inspection items, zoomed inspection of defect-prone areas, revision steps, and delivery conditions (#56)
+- Changed the review step to read references/inspection.md first, zoom in on each defect-prone area, and deliver after the defects found are resolved (#56)
+- Changed requests outside the supported lists to be drawn with newly made elements and reported at delivery (#56)
+
+* 검수 항목, 결함이 잦은 부위의 확대 검수, 수정 절차, 전달 조건을 담은 공통 검수 문서 references/inspection.md 추가 (#56)
+* references/inspection.md 선행 읽기, 결함이 잦은 부위별 확대 확인, 결함 해결 뒤 전달을 포함하는 검수 단계 변경 (#56)
+* 지원 목록 밖 요청을 새 요소 제작과 전달 시 보고로 처리하는 방식 변경 (#56)
+
+### tableau-vivant
+- Added references/inspection.md, a common inspection reference with inspection items, zoomed inspection of defect-prone areas, revision steps, and delivery conditions (#56)
+- Changed the review step to read references/inspection.md first, zoom in on each defect-prone area, and deliver after the defects found are resolved (#56)
+- Changed requests outside the supported lists to be drawn with newly made elements and reported at delivery (#56)
+
+* 검수 항목, 결함이 잦은 부위의 확대 검수, 수정 절차, 전달 조건을 담은 공통 검수 문서 references/inspection.md 추가 (#56)
+* references/inspection.md 선행 읽기, 결함이 잦은 부위별 확대 확인, 결함 해결 뒤 전달을 포함하는 검수 단계 변경 (#56)
+* 지원 목록 밖 요청을 새 요소 제작과 전달 시 보고로 처리하는 방식 변경 (#56)
+
+### vinyl-cel
+- Added references/inspection.md, a common inspection reference with inspection items, zoomed inspection of defect-prone areas, revision steps, and delivery conditions (#56)
+- Changed the review step to read references/inspection.md first, zoom in on each defect-prone area, and deliver after the defects found are resolved (#56)
+- Changed requests outside the rigs and examples to be drawn with newly made elements and reported at delivery, without the prior question about extending (#56)
+
+* 검수 항목, 결함이 잦은 부위의 확대 검수, 수정 절차, 전달 조건을 담은 공통 검수 문서 references/inspection.md 추가 (#56)
+* references/inspection.md 선행 읽기, 결함이 잦은 부위별 확대 확인, 결함 해결 뒤 전달을 포함하는 검수 단계 변경 (#56)
+* 리그와 예제에 없는 요청을 사전 질의 없이 새 요소 제작과 전달 시 보고로 처리하는 방식 변경 (#56)
+
 ## 2026-11-29
 
 ### image-gen

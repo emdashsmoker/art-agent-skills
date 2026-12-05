@@ -175,6 +175,8 @@ Open the render and check each item.
 
 Crop and zoom into small areas. Defects in eyes and mouths do not show at full-picture scale.
 
+Apply the review, fixing and delivery guidance in `references/painting-notes.md` as well.
+
 ## Common defects
 
 | Symptom | Cause | Fix |
@@ -262,6 +264,7 @@ Read a document only when drawing its subject.
 | `references/city.md` | Perspective projection, buildings, windows, reflections on a wet road | When drawing streets and buildings |
 | `references/still-life.md` | Still-life arrangement, textures of vessels and fruit, cloth, modern objects drawn with camera projection | When drawing objects |
 | `references/styles.md` | Rules per style, making a new style, the mood layer | When choosing or changing a style or mood |
+| `references/painting-notes.md` | Extending requests outside the skill's range, shared review, fixing and delivery | When starting any work |
 
 The examples are finished scene scripts. Copying the closest one and editing it is faster than starting from an empty file.
 

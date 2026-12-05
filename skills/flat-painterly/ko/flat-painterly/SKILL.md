@@ -92,8 +92,9 @@ from codepaint.styles import anime, oil, watercolor, illustration
 ### 7단계 검수
 
 - 전체 이미지 1장과 초점부 확대 이미지 1장 이상을 직접 확인
-- `references/craft.md`의 검수 목록으로 결함을 찾고 영향이 큰 순서로 3개까지 고친 뒤 다시 렌더
-- 검수와 수정은 3회까지 반복하고 남은 약점은 사용자에게 그대로 보고
+- `references/craft.md`의 검수 목록과 `references/painting-notes.md`의 공통 검수 항목으로 결함을 찾고 영향이 큰 순서로 고친 뒤 다시 렌더
+- 결함이 모두 해결될 때까지 검수와 수정을 반복
+- 개선이 정체된 결함은 `references/painting-notes.md`의 수정 절에 따라 구도와 연출을 조정
 - 최종본은 `scale` 1.25 이상으로 렌더하고 장면 코드와 함께 전달
 
 ## 장면 코드 작성 규칙
@@ -169,6 +170,7 @@ python <skill>/scripts/inspect_image.py out/final.png --width 1600 --crop 800 15
 - `references/figure.md`: 인체 리그의 자세 지정, 검증된 자세 값, 몸의 표지 좌표, 하반신 표지, 손, 인체 습작, 3차원 리그와 각도별 머리, 얼굴과 머리 템플릿, 의상, 투샷과 무대
 - `references/subjects.md`: 풍경, 도시, 정물, 현대 사물의 작업법과 투시, 입체 도구
 - `references/mood-doomer.md`: 두머 분위기의 색, 빛, 소재, 구도, 화풍별 처방, 후보정 값. 화풍 문서와 함께 읽음
+- `references/painting-notes.md`: 범위 밖 요청의 확장, 공통 검수, 수정, 전달 기준. 작업을 시작할 때 읽음
 
 ## 한계
 

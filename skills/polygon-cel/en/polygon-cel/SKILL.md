@@ -107,7 +107,8 @@ python scripts/render.py spec.json -o draft.png --quality draft
 ```
 - Open the rendered image itself and go through the review checklist
 - Find the cause of a defect in the defect table of references/process.md, then fix the spec
-- Keep draft iterations to 3 or fewer
+- Repeat draft renders and review until every defect is solved
+- Apply the review, fixing and delivery guidance in references/painting-notes.md as well
 
 ### 4. Final render and delivery
 ```bash
@@ -119,7 +120,7 @@ python scripts/render.py spec.json -o final.png --quality final
 
 ### 5. Requests the spec cannot express
 - Extend the engine for new outfits, hairstyles, backgrounds, or styles with the recipes in references/extending.md
-- Before extending, tell the user the added scope and the expected limits, then confirm whether to proceed
+- Before extending, tell the user the added scope and the expected limits, then proceed
 
 ## Review checklist
 - Face: both eyes balanced in size and height, iris highlights on the side of the light source
@@ -305,4 +306,5 @@ python scripts/render.py spec.json -o final.png --quality final
 - references/spec.md: every spec field, allowed values, defaults, palette guidelines (read whenever writing a spec)
 - references/process.md: principles of each step, proportion canon, style algorithms, defect table, limits (read when reviewing and debugging)
 - references/extending.md: layer model, coordinate systems, stack order, extension recipes (read when modifying the engine)
+- references/painting-notes.md: extending requests outside the skill's range, shared review, fixing and delivery (read when starting any work)
 - assets/examples/*.json: 66 example specs by subject, framing, view, posture, style, gender, outfit, background, two-shot, group, and mood (the 9 starting with duo_ are two-shots, the 4 starting with group_ are groups, the 7 starting with doomer_ use the doomer mood)

@@ -79,6 +79,7 @@ python3 scripts/render.py my_spec.json out.png --stages stages.png
     + In an environment that cannot view images, ask the user to check the result
     + Find defects with the review checklist below, edit the spec and render again
     + Zoom in on the face and check it separately (eyes, jawline, hair edges)
+    + Apply the review, fixing and delivery guidance in `references/painting-notes.md` as well
 6. (Deliver) Deliver the final PNG, and the process sheet (`--stages`) on request
 
 ## Spec essentials
@@ -359,6 +360,7 @@ All keys and ranges are in `references/portrait-spec.md`. The most used keys are
 | File | When to read |
 |---|---|
 | `references/process.md` | When you need judgment criteria and fixing tips per process stage |
+| `references/painting-notes.md` | When starting any work (extending requests outside the skill's range, shared review, fixing and delivery) |
 | `references/portrait-spec.md` | When checking all spec keys, ranges, hair and face presets, skin tones, background kinds |
 | `references/figure-spec.md` | When setting full body, male body, poses, furniture, profile, back view, background people, two-shots, hand angles, full body outfits, framing |
 | `references/scenery.md` | When building city, landscape and interior scenes, doomer city operations, matching perspective of character and background |

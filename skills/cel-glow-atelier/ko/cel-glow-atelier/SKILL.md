@@ -77,6 +77,7 @@ python3 scripts/render.py my_spec.json out.png --stages stages.png
     + 이미지를 볼 수 없는 환경이면 사용자에게 결과 확인을 요청
     + 아래 검수 항목으로 결함을 찾고 spec을 수정하여 재렌더
     + 얼굴은 확대하여 별도 확인 (눈, 턱선, 머리카락 경계)
+    + 검수, 수정, 전달에는 `references/painting-notes.md`의 기준을 함께 적용
 6. (전달) 최종 PNG 전달, 요청 시 공정 시트(`--stages`)도 함께 전달
 
 ## spec 핵심
@@ -357,6 +358,7 @@ python3 scripts/render.py my_spec.json out.png --stages stages.png
 | 파일 | 읽는 시점 |
 |---|---|
 | `references/process.md` | 공정별 판단 기준과 수정 요령이 필요할 때 |
+| `references/painting-notes.md` | 작업을 시작할 때 (범위 밖 요청의 확장, 공통 검수, 수정, 전달 기준) |
 | `references/portrait-spec.md` | spec의 전체 키, 범위, 머리와 얼굴 프리셋, 피부톤, 배경 종류를 확인할 때 |
 | `references/figure-spec.md` | 전신, 남성 체형, 포즈, 가구, 옆모습, 뒷모습, 배경 인물, 투샷, 손 각도, 전신 의상, 구도 설정 시 |
 | `references/scenery.md` | 도시, 풍경, 실내 장면, 두머 도시 연산, 인물과 배경의 원근을 맞출 때 |

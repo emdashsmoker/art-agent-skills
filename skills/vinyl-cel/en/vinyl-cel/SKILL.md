@@ -64,6 +64,7 @@ A skill that draws people, landscapes, cities and still lifes with code alone. T
     + Takes 2-10 seconds; an `_overview.png` is written alongside, and a `_face.png` too when there is a face
 5. (Review) Open the review images and check them against `references/qa.md`
     + When a defect is found, fix the data or constants and repeat step 4 until no defect is left
+    + Apply the review, fixing and delivery guidance in `references/painting-notes.md` as well
 6. (Final) Render without `--preview` to get a PNG whose long side is 2133 pixels
     + Takes 5-50 seconds per style (city scenes take longest)
     + A 3D figure takes about 2 seconds per figure in preview and 5-15 seconds in the final render (longer on larger canvases), so a pose sheet of 19 figures takes 5-7 minutes per style in the final render
@@ -345,3 +346,4 @@ relief.render(painter)                                      # cel or soft shadin
 - `references/api.md`: coordinate systems, `Character` fields and functions by module
 - `references/styles.md`: recipes and tuning constants for each style
 - `references/qa.md`: review checklist and fixes by symptom
+- `references/painting-notes.md`: extending requests outside the skill's range, shared review, fixing and delivery (read when starting any work)

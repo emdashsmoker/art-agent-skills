@@ -125,4 +125,5 @@ A document mapping a human artist's process onto code work. It defines the outpu
 - Move values by 10-20% within the allowed range
 - For a quick check, shrink `canvas` to [800, 1000] and render (about 3 seconds)
 - To change only the hair shape, change `hair_seed`
-- A defect not solved after 3 revisions is likely a limit of the rig, so tell the user and offer alternatives
+- For a defect that value changes on the same key do not solve, try other keys (pose, placement and outfit keys)
+    + When other keys stop improving it, adjust the composition and staging as the Fixing section of `references/painting-notes.md` describes

@@ -81,6 +81,8 @@ Open the finished image and check the items below. If there is a defect, fix the
 
 For how to fix things, see the "Problems and fixes" table in `references/styles.md`
 
+Apply the review, fixing and delivery guidance in `references/painting-notes.md` as well
+
 ### 6. Delivery
 
 - Deliver the finished image together with the spec file and the design direction document
@@ -97,6 +99,7 @@ For how to fix things, see the "Problems and fixes" table in `references/styles.
 | `references/scenes.md` | When choosing backgrounds, props (from classical still life to computers and modern furniture), camera (including low angle, dutch tilt, over the shoulder) and lighting |
 | `references/styles.md` | When choosing or tuning a style, recreating art movements, the doomer family, fixing problems |
 | `references/extending.md` | When a form or style is not in the catalogue, checking limits |
+| `references/painting-notes.md` | When starting any work (extending requests outside the skill's range, shared review, fixing and delivery) |
 
 Print every option with `python scripts/catalog.py [figures|poses|hair|outfits|props|environments|light|styles|post|shapes]`
 

@@ -94,8 +94,9 @@ Each stage has one output and one pass condition. Do not move on until the pass 
 ### Stage 7 Review
 
 - Look at one full image and at least one enlarged crop of the focal area
-- Find defects with the review checklist in `references/craft.md`, fix up to three in order of impact and render again
-- Repeat review and fixes up to three times and report remaining weaknesses to the user as they are
+- Find defects with the review checklist in `references/craft.md` and the shared review checklist in `references/painting-notes.md`, fix them in order of impact and render again
+- Repeat review and fixes until every defect is solved
+- For a defect that stops improving, adjust the composition and staging as the Fixing section of `references/painting-notes.md` describes
 - Render the final at `scale` 1.25 or above and deliver it with the scene code
 
 ## Scene Code Rules
@@ -171,6 +172,7 @@ python <skill>/scripts/inspect_image.py out/final.png --width 1600 --crop 800 15
 - `references/figure.md`: rig poses, verified pose values, body marker coordinates, lower body markers, hands, figure studies, the 3D rig and heads by angle, face and hair templates, outfits, two-shots and the stage
 - `references/subjects.md`: methods for landscapes, cities, still lifes and modern objects, with the perspective and solid tools
 - `references/mood-doomer.md`: color, light, subjects, composition, recipes by style and post-processing values for the doomer mood. Read it together with the style reference
+- `references/painting-notes.md`: extending requests outside the skill's range, shared review, fixing and delivery. Read it when starting any work
 
 ## Limits
 

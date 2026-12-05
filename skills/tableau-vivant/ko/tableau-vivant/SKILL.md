@@ -79,6 +79,8 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 
 수정 방향은 `references/styles.md`의 "문제와 처방" 표 참조
 
+검수, 수정, 전달에는 `references/painting-notes.md`의 기준을 함께 적용
+
 ### 6. 전달
 
 - 완성 이미지, 사양 파일, 디자인 방향 문서를 함께 전달
@@ -95,6 +97,7 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 | `references/scenes.md` | 배경, 사물(고전 정물부터 컴퓨터와 현대 가구까지), 카메라(로우 앵글, 더치 틸트, 어깨 너머 포함), 조명을 정할 때 |
 | `references/styles.md` | 화풍을 고르거나 조정할 때, 미술사조 재현, 두머 계열, 문제 처방 |
 | `references/extending.md` | 카탈로그에 없는 형태나 화풍이 필요할 때, 한계 확인 |
+| `references/painting-notes.md` | 작업을 시작할 때 (범위 밖 요청의 확장, 공통 검수, 수정, 전달 기준) |
 
 전체 선택지는 `python scripts/catalog.py [figures|poses|hair|outfits|props|environments|light|styles|post|shapes]`로 출력
 

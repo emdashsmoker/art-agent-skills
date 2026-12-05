@@ -62,6 +62,7 @@ license: GPL-3.0-or-later, Copyright (C) 2026 Em Dash Smoker. Images rendered wi
     + 2-10초 소요, `_overview.png`가 함께 생성되고 얼굴이 있으면 `_face.png`도 생성
 5. (검수) 생성된 검수용 이미지를 직접 열어 `references/qa.md` 기준으로 점검
     + 결함 발견 시 데이터나 상수를 고친 뒤 4단계 반복, 결함이 없을 때까지 지속
+    + 검수, 수정, 전달에는 `references/painting-notes.md`의 기준을 함께 적용
 6. (최종) `--preview` 없이 렌더하여 긴 변 2133픽셀 PNG 산출
     + 화풍당 5-50초 소요(도시 장면이 가장 김)
     + 3D 인물은 1명당 미리보기 약 2초, 최종 5-15초(캔버스가 클수록 김)이므로 19명이 든 자세 시트는 최종 화풍당 5-7분
@@ -343,3 +344,4 @@ relief.render(painter)                                      # 화풍에 맞춰 �
 - `references/api.md`: 좌표계, `Character` 필드, 모듈별 함수
 - `references/styles.md`: 화풍별 레시피와 조정 상수
 - `references/qa.md`: 검수 항목과 증상별 처방
+- `references/painting-notes.md`: 작업을 시작할 때 읽는 범위 밖 요청의 확장, 공통 검수, 수정, 전달 기준

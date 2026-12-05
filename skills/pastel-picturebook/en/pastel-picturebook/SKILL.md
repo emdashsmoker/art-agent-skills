@@ -71,6 +71,12 @@ A skill that draws pictures with code alone, without neural networks. It provide
 - Check with `python -c "import numpy, cv2"` before starting. If missing, install following the user's environment rules
 - No other packages and no external API calls
 
+## Common drawing guide
+
+- Read `references/common-guide.md` before planning starts
+    + It covers building elements outside the bundled range, the definition of a defect, review criteria, zoomed review, revision practice and delivery conditions
+- Apply this skill's own review items and defect remedies on top of the common review criteria
+
 ## Procedure
 
 ### 1. Plan
@@ -203,6 +209,7 @@ python render.py --subject portrait --style anime --spec <spec>.json --out <outp
     + (Defects) broken lines, floating pieces, seam lines, unintended stains
 - When a defect shows, narrow down the stage that causes it with the `--stages` images, then change only the setting involved
     + Form problems in `1_sketch`, colour problems in `2_flat`, shading problems in `3_shaded`
+- Follow `references/common-guide.md` for the common review criteria, zoomed review and revision practice
 
 ### 5. Iterate and deliver
 

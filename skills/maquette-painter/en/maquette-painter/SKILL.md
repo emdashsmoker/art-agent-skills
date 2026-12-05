@@ -43,6 +43,12 @@ python scripts/check_env.py --full # test render of every style (about 1 minute)
 - The engine lives in `scripts/atelier/`; a scene script adds the `scripts` folder to `sys.path` and imports it
 - `assets/gallery.jpg` shows the expected quality (a collection of example renders)
 
+## Common drawing guide
+
+- Read `references/common-guide.md` before planning starts
+    + It covers building elements outside the bundled range, the definition of a defect, review criteria, zoomed review, revision practice and delivery conditions
+- Apply this skill's own review items and defect remedies on top of the common review criteria
+
 ## Workflow
 
 | Stage | What happens | Output |
@@ -181,7 +187,8 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 - Fix a defect at the stage where it arises
     + `python scene.py --buffers` shows base colour, form (normals), lighting, regions, line and depth separately, so the stage at fault can be found
 - Checklists and remedies for each defect are in `references/critique.md`
-- Review at least once before revising; if the same defect survives two fixes, change the approach (another pose, another crop, another style)
+- Review at least once before revising, and repeat until every defect is resolved
+- Follow `references/common-guide.md` for the common review criteria, zoomed review and revision practice (including method and composition changes)
 - Enlarge small parts such as faces and hands with `qa.zoom`
 
 ### 7 Deliver

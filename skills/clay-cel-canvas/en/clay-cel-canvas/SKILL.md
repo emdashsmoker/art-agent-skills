@@ -53,6 +53,12 @@ from atelier import Art, STYLES, spline, ellipse, symmetric, rotate, mix
     + Coordinates, widths and radii inside the block are all transformed together
     + The light direction is not transformed, so shadows stay correct when a sub-picture is flipped or rotated
 
+## Common drawing guide
+
+- Read `references/common-guide.md` before planning starts
+    + It covers building elements outside the bundled range, the definition of a defect, review criteria, zoomed review, revision practice and delivery conditions
+- Apply this skill's own review items and defect remedies on top of the common review criteria
+
 ## Workflow
 
 After each stage, render at 512 px and open the image yourself. If you see a defect, fix it before moving on.
@@ -174,6 +180,8 @@ Open the render and check each item.
 - Style: do lines, shadow edges and texture follow the chosen style's rules?
 
 Crop and zoom into small areas. Defects in eyes and mouths do not show at full-picture scale.
+
+Follow `references/common-guide.md` for the common review criteria, zoomed review and revision practice.
 
 ## Common defects
 

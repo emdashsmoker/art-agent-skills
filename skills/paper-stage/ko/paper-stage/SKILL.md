@@ -29,6 +29,12 @@ python -c "import numpy, PIL, scipy; print(PIL.__version__)"   # 실패 시 pip 
     + 작업 스크립트 첫머리에 `sys.path.insert(0, "<스킬 폴더>/scripts")` 삽입
 - 동작 확인은 `python scripts/examples/portrait.py --style anime --out test.png`
 
+## 공통 작화 지침
+
+- 기획 시작 전에 `references/common-guide.md`를 읽음
+    + 수록 범위 밖 요청의 작도, 결함의 정의, 검수 기준, 확대 검수, 수정 운영, 전달 조건을 수록
+- 이 스킬의 검수 항목과 결함 처방은 공통 검수 기준에 더해 적용
+
 ## 작업 절차
 
 각 단계의 산출물을 파일로 남긴다. 상세 기법은 `references/drawing-process.md` 참조.
@@ -88,6 +94,7 @@ python -c "import numpy, PIL, scipy; print(PIL.__version__)"   # 실패 시 pip 
 - 렌더링한 PNG를 직접 열어 확인 후 결함을 수정
     + 최소 2회 반복, 얼굴 등 핵심부는 확대 크롭으로 추가 확인
 - 점검 항목은 실루엣, 비례, 조각 겹침 순서, 빛 방향 일관성, 명도 3단 분리, 선 굵기 변화, 화면 가장자리 잘림
+- 공통 검수 기준, 확대 검수, 수정 운영은 `references/common-guide.md`를 따름
 - 이미지를 볼 수 없는 환경이면 그 사실을 사용자에게 알리고 `fx.stage_sheet` 결과를 함께 전달
 
 ## 빠른 시작

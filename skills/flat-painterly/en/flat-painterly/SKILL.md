@@ -41,6 +41,12 @@ from codepaint import geometry as g
 from codepaint.styles import anime, oil, watercolor, illustration
 ```
 
+## Common Drawing Guide
+
+- Read `references/common-guide.md` before planning starts
+    + It covers building elements outside the bundled range, the definition of a defect, review criteria, zoomed review, revision practice and delivery conditions
+- Apply this skill's own review items and defect remedies on top of the common review criteria
+
 ## Painting Workflow
 
 Each stage has one output and one pass condition. Do not move on until the pass condition is met.
@@ -94,8 +100,9 @@ Each stage has one output and one pass condition. Do not move on until the pass 
 ### Stage 7 Review
 
 - Look at one full image and at least one enlarged crop of the focal area
-- Find defects with the review checklist in `references/craft.md`, fix up to three in order of impact and render again
-- Repeat review and fixes up to three times and report remaining weaknesses to the user as they are
+- Find defects with the review checklist in `references/craft.md`, fix them in order of impact and render again
+- Repeat review and fixes until every defect is resolved
+- Follow `references/common-guide.md` for the common review criteria, zoomed review and revision practice
 - Render the final at `scale` 1.25 or above and deliver it with the scene code
 
 ## Scene Code Rules

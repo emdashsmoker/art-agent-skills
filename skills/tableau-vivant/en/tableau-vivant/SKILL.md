@@ -19,6 +19,12 @@ An engine that draws pictures with code, and the procedure for using it
     + Decide what to draw, with which composition, light and style, and record it as a spec (JSON)
     + Look at the rendered result yourself and fix it. A picture is rarely finished in one pass
 
+## Common drawing guide
+
+- Read `references/common-guide.md` before planning starts
+    + It covers building elements outside the bundled range, the definition of a defect, review criteria, zoomed review, revision practice and delivery conditions
+- Apply this skill's own review items and defect remedies on top of the common review criteria
+
 ## Procedure
 
 Each step's output is the next step's input. Skipping ahead makes rework expensive
@@ -80,6 +86,8 @@ Open the finished image and check the items below. If there is a defect, fix the
 - Is every condition the user gave (figure traits, colours, props) reflected?
 
 For how to fix things, see the "Problems and fixes" table in `references/styles.md`
+
+Follow `references/common-guide.md` for the common review criteria, zoomed review and revision practice
 
 ### 6. Delivery
 

@@ -93,6 +93,12 @@ python render.py --spec my.json --out out.png --stages stages/              # st
 - Render time (at 1024 x 1280): anime, illustration and watercolor 2-5 s, oil 6-15 s. Scenes and modern still lifes 3-8 s
 - One render peaks at about 0.4-0.9 GB of memory. When rendering several pictures in parallel, keep the number of concurrent runs at or below the available memory in GB
 
+## Common Drawing Guide
+
+- Read `references/common-guide.md` before planning starts
+    + It covers building elements outside the bundled range, the definition of a defect, review criteria, zoomed review, revision practice and delivery conditions
+- Apply this skill's own review items and defect remedies on top of the common review criteria
+
 ## Workflow
 
 ### Step 1 (Planning) Translate the request into a spec
@@ -146,6 +152,7 @@ python render.py --spec my.json --out out.png --stages stages/              # st
 - Check the full image and zoomed crops of the face, hands and feet separately. Line defects do not show in small thumbnails.
 - To look at hands and feet alone, `python scripts/check_proportions.py --hands hands.png` renders gestures and foot poses from several directions.
 - When a defect is found, start from the adjustment point in the table below.
+- Follow `references/common-guide.md` for the common review criteria, zoomed review and revision practice.
 
 | Symptom | Cause | Adjustment |
 |---|---|---|

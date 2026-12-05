@@ -69,6 +69,12 @@ license: GPL-3.0-or-later with an output exception. Terms in LICENSE and OUTPUT_
 - 착수 전 `python -c "import numpy, cv2"`로 확인, 없으면 사용자 환경 규칙에 따라 설치
 - 그 외 패키지와 외부 API 호출 없음
 
+## 공통 작화 지침
+
+- 기획 시작 전에 `references/common-guide.md`를 읽음
+    + 수록 범위 밖 요청의 작도, 결함의 정의, 검수 기준, 확대 검수, 수정 운영, 전달 조건을 수록
+- 이 스킬의 검수 항목과 결함 처방은 공통 검수 기준에 더해 적용
+
 ## 작업 절차
 
 ### 1. 기획
@@ -200,6 +206,7 @@ python render.py --subject portrait --style anime --spec <설정>.json --out <�
     + 결함: 끊긴 선, 뜬 조각, 이음매 줄, 의도하지 않은 얼룩
 - 결함이 보이면 원인 단계를 `--stages` 이미지로 좁힌 뒤 해당 설정값만 수정
     + 형태 문제는 `1_sketch`, 색 문제는 `2_flat`, 명암 문제는 `3_shaded`에서 확인
+- 공통 검수 기준, 확대 검수, 수정 운영은 `references/common-guide.md`를 따름
 
 ### 5. 수정 반복과 전달
 

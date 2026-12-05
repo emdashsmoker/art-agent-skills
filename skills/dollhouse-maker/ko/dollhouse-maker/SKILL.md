@@ -30,6 +30,12 @@ license: GPL-3.0-or-later with an additional permission for generated images (se
     + 몸통은 윤곽을 여유분만큼 키워 목선과 밑단 사이 띠로 자름
     + 소매와 바짓가랑이는 뼈를 따라 놓인 통으로 작도하여 모든 자세와 시점에 그대로 맞음
 
+## 공통 작화 지침
+
+- 기획 시작 전에 `references/common-guide.md`를 읽음
+    + 수록 범위 밖 요청의 작도, 결함의 정의, 검수 기준, 확대 검수, 수정 운영, 전달 조건을 수록
+- 이 스킬의 검수 항목과 결함 처방은 공통 검수 기준에 더해 적용
+
 ## 작업 절차
 
 각 단계의 산출물을 확인한 뒤 다음 단계로 진행한다. 한 번에 완성하려는 시도는 결함 위치를 찾기 어렵게 만든다.
@@ -184,6 +190,8 @@ save(finish(build_landscape(LandscapeSpec(seed=3)), "painterly"), "lake.png")
 - 인물의 손가락 5개, 발가락 5개, 눈 2개의 시선 방향이 일치하는가
 - 빛 방향이 모든 도형과 드리운 그림자에서 일치하는가
 - 화면 가장자리에서 잘린 도형이 어색하지 않은가
+
+공통 검수 기준, 확대 검수, 수정 운영은 `references/common-guide.md`를 따른다.
 
 ## 작도 범위
 

@@ -17,6 +17,12 @@ license: GPL-3.0-or-later with an output exception. Terms in LICENSE and THIRD_P
     + 무엇을 어떤 구도와 빛과 화풍으로 그릴지 결정하여 사양(JSON)으로 기록
     + 렌더 결과를 직접 보고 고침. 한 번에 완성되는 그림은 드묾
 
+## 공통 작화 지침
+
+- 기획 시작 전에 `references/common-guide.md`를 읽음
+    + 수록 범위 밖 요청의 작도, 결함의 정의, 검수 기준, 확대 검수, 수정 운영, 전달 조건을 수록
+- 이 스킬의 검수 항목과 결함 처방은 공통 검수 기준에 더해 적용
+
 ## 작업 절차
 
 각 단계의 산출물이 다음 단계의 입력. 순서를 건너뛰면 재작업 비용이 커짐
@@ -78,6 +84,8 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 - 사용자가 지정한 조건(인물 특징, 색, 소품)이 모두 반영되었는가
 
 수정 방향은 `references/styles.md`의 "문제와 처방" 표 참조
+
+공통 검수 기준, 확대 검수, 수정 운영은 `references/common-guide.md`를 따름
 
 ### 6. 전달
 

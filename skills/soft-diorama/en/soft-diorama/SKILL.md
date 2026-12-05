@@ -46,6 +46,12 @@ python <skill>/scripts/selftest.py                 # check for "all passed"
 - Install the dependencies and pass the selftest before anything else. If it fails, fix that cause first
 - Do not use diffusion models, image-generation APIs or downloaded external images
 
+## Common drawing guide
+
+- Read `references/common-guide.md` before planning starts
+    + It covers building elements outside the bundled range, the definition of a defect, review criteria, zoomed review, revision practice and delivery conditions
+- Apply this skill's own review items and defect remedies on top of the common review criteria
+
 ## Workflow
 
 Each step leaves an artifact that can be checked. A skipped step turns into a bigger fix later.
@@ -109,6 +115,8 @@ Checklist
 - Color: background and subject separate, nothing blown out to white or clumped into mud
 - Focus: important parts such as the face checked at zoom
 - Edges: nothing cut awkwardly at the canvas border
+
+Follow `references/common-guide.md` for the common review criteria, zoomed review and revision practice.
 
 ### 5. Iterate
 

@@ -41,6 +41,12 @@ python scripts/check_env.py --full # 전 화풍 시험 렌더 (약 1분), 엔진
 - 엔진 위치는 `scripts/atelier/`, 장면 스크립트에서 `sys.path`에 `scripts` 폴더를 추가하여 임포트
 - 결과물 수준은 `assets/gallery.jpg`에서 확인 가능 (예제 렌더 모음)
 
+## 공통 작화 지침
+
+- 기획 시작 전에 `references/common-guide.md`를 읽음
+    + 수록 범위 밖 요청의 작도, 결함의 정의, 검수 기준, 확대 검수, 수정 운영, 전달 조건을 수록
+- 이 스킬의 검수 항목과 결함 처방은 공통 검수 기준에 더해 적용
+
 ## 작업 흐름
 
 | 단계 | 하는 일 | 산출물 |
@@ -179,7 +185,8 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 - 결함은 발생 단계에서 수정
     + `python scene.py --buffers`가 밑색, 형태(normal), 조명, 영역, 선화, 깊이를 따로 보여 주므로 원인 단계를 특정 가능
 - 점검 항목과 결함별 처방은 `references/critique.md` 참조
-- 최소 1회 검수 후 수정, 같은 결함이 2회 수정에도 남으면 접근을 바꿈 (포즈 변경, 크롭 변경, 화풍 변경)
+- 최소 1회 검수 후 수정, 결함이 모두 해결될 때까지 반복
+- 공통 검수 기준, 확대 검수, 수정 운영(방법 전환과 구도 전환 포함)은 `references/common-guide.md`를 따름
 - 얼굴과 손처럼 작은 부위는 `qa.zoom`으로 확대하여 확인
 
 ### 7 전달

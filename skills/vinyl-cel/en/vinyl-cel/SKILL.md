@@ -50,6 +50,12 @@ A skill that draws people, landscapes, cities and still lifes with code alone. T
 - Quality grows with the number of times a render is looked at
     + Appeal cannot be judged from coordinates, so render a preview after every change and open it to check
 
+## Common drawing guide
+
+- Read `references/common-guide.md` before planning starts
+    + It covers building elements outside the bundled range, the definition of a defect, review criteria, zoomed review, revision practice and delivery conditions
+- Apply this skill's own review items and defect remedies on top of the common review criteria
+
 ## Process
 
 1. (Planning) Write a design brief first
@@ -64,6 +70,7 @@ A skill that draws people, landscapes, cities and still lifes with code alone. T
     + Takes 2-10 seconds; an `_overview.png` is written alongside, and a `_face.png` too when there is a face
 5. (Review) Open the review images and check them against `references/qa.md`
     + When a defect is found, fix the data or constants and repeat step 4 until no defect is left
+    + Follow `references/common-guide.md` for the common review criteria, zoomed review and revision practice
 6. (Final) Render without `--preview` to get a PNG whose long side is 2133 pixels
     + Takes 5-50 seconds per style (city scenes take longest)
     + A 3D figure takes about 2 seconds per figure in preview and 5-15 seconds in the final render (longer on larger canvases), so a pose sheet of 19 figures takes 5-7 minutes per style in the final render

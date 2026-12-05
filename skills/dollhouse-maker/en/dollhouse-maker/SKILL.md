@@ -32,6 +32,12 @@ A skill that constructs pictures in code, in the order a painter works. Forms ar
     + The trunk outline is grown by the ease and cut into a band between the neckline and the hem
     + Sleeves and trouser legs are tubes laid along the bones, so they fit every pose and view as they are
 
+## Common drawing guide
+
+- Read `references/common-guide.md` before planning starts
+    + It covers building elements outside the bundled range, the definition of a defect, review criteria, zoomed review, revision practice and delivery conditions
+- Apply this skill's own review items and defect remedies on top of the common review criteria
+
 ## Workflow
 
 Check the output of each stage before moving on. Trying to finish in one pass makes defects hard to locate.
@@ -186,6 +192,8 @@ After rendering, check the items below in the image itself. Causes and fixes for
 - Does each person have five fingers, five toes, and two eyes looking the same way?
 - Does the light direction agree across all shapes and cast shadows?
 - Do shapes cut off at the edge of the picture look natural?
+
+Follow `references/common-guide.md` for the common review criteria, zoomed review and revision practice.
 
 ## Scope
 

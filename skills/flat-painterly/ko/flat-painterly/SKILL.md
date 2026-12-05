@@ -39,6 +39,12 @@ from codepaint import geometry as g
 from codepaint.styles import anime, oil, watercolor, illustration
 ```
 
+## 공통 작화 지침
+
+- 기획 시작 전에 `references/common-guide.md`를 읽음
+    + 수록 범위 밖 요청의 작도, 결함의 정의, 검수 기준, 확대 검수, 수정 운영, 전달 조건을 수록
+- 이 스킬의 검수 항목과 결함 처방은 공통 검수 기준에 더해 적용
+
 ## 작화 공정
 
 각 단계는 산출물 1개와 통과 조건 1개를 가짐. 통과 조건을 만족하지 못하면 다음 단계로 넘어가지 않음.
@@ -92,8 +98,9 @@ from codepaint.styles import anime, oil, watercolor, illustration
 ### 7단계 검수
 
 - 전체 이미지 1장과 초점부 확대 이미지 1장 이상을 직접 확인
-- `references/craft.md`의 검수 목록으로 결함을 찾고 영향이 큰 순서로 3개까지 고친 뒤 다시 렌더
-- 검수와 수정은 3회까지 반복하고 남은 약점은 사용자에게 그대로 보고
+- `references/craft.md`의 검수 목록으로 결함을 찾고 영향이 큰 결함부터 고친 뒤 다시 렌더
+- 검수와 수정은 결함이 모두 해결될 때까지 반복
+- 공통 검수 기준, 확대 검수, 수정 운영은 `references/common-guide.md`를 따름
 - 최종본은 `scale` 1.25 이상으로 렌더하고 장면 코드와 함께 전달
 
 ## 장면 코드 작성 규칙

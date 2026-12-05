@@ -31,6 +31,12 @@ python -c "import numpy, PIL, scipy; print(PIL.__version__)"   # on failure: pip
     + Put `sys.path.insert(0, "<skill folder>/scripts")` at the top of the working script
 - Check that it runs with `python scripts/examples/portrait.py --style anime --out test.png`
 
+## Common drawing guide
+
+- Read `references/common-guide.md` before planning starts
+    + It covers building elements outside the bundled range, the definition of a defect, review criteria, zoomed review, revision practice and delivery conditions
+- Apply this skill's own review items and defect remedies on top of the common review criteria
+
 ## Workflow
 
 Keep each step's output as a file. Detailed techniques are in `references/drawing-process.md`.
@@ -90,6 +96,7 @@ Keep each step's output as a file. Detailed techniques are in `references/drawin
 - Open the rendered PNG, look at it, then fix the defects
     + At least two rounds, with extra zoomed crops of key areas such as the face
 - Check the silhouette, proportions, part stacking order, consistent light direction, the three value bands, line weight variation and cropping at the picture edges
+- Follow `references/common-guide.md` for the common review criteria, zoomed review and revision practice
 - If images cannot be viewed in the environment, tell the user so and hand over the `fx.stage_sheet` result as well
 
 ## Quick start

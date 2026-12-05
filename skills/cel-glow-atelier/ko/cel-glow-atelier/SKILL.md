@@ -1,6 +1,6 @@
 ---
 name: cel-glow-atelier
-description: 이미지 생성 모델 없이 Python(numpy, OpenCV) 코드만으로 그림을 빚는 일러스트 작업실. 파라미터 리그가 형태를 잡고 광원 벡터 1개에서 마스크 연산으로 모든 명암을 뽑아, 경계가 또렷한 셀 음영, 에어브러시 그라데이션, 림라이트와 블룸의 빛 번짐, 머리카락 천사링을 지닌 애니메풍, 부드러운 일러스트풍, 붓 터치를 재구성한 유화풍 3가지 맛을 낸다. 남녀 흉상과 전신(정면, 반측면, 옆모습, 뒷모습, 앉기, 기대기, 손 제스처, 성별별 의상 20종, 머리 12종, 눈매와 코와 입 프리셋, 피부톤 6단계), 두 인물 투샷, 도시 거리와 야경, 눈과 안개 같은 날씨, 자연 풍경, 실내, 상자와 원기둥으로 만드는 사물, 정물까지 같은 광원 아래 한 장면으로 그린다. 참조 문서 6종은 process.md(작화 공정), portrait-spec.md(인물 spec 키), figure-spec.md(전신, 포즈, 의상, 투샷), scenery.md(풍경과 도시 연산), style-guide.md(팔레트와 광원 레시피), paintkit-api.md(저수준 그리기 API). 사용자가 "코드로 그림 그려줘", "일러스트 그려줘", "캐릭터 그려줘", "인물 일러스트", "전신 일러스트", "남자 캐릭터", "투샷", "커플 일러스트", "애니메풍", "일러스트풍", "유화풍", "풍경화", "도시 야경", "배경 그려줘", "정물화", "사물 그려줘", "procedural illustration" 등을 요청하거나 확산모델 없이 그림이 필요하면 반드시 이 스킬을 사용할 것. 차트, 다이어그램, 아이콘, 로고에는 사용하지 않음.
+description: 이미지 생성 모델 없이 Python(numpy, OpenCV) 코드만으로 그림을 빚는 일러스트 작업실. 파라미터 리그가 형태를 잡고 광원 벡터 1개에서 마스크 연산으로 모든 명암을 뽑아, 경계가 또렷한 셀 음영, 에어브러시 그라데이션, 림라이트와 블룸의 빛 번짐, 머리카락 천사링을 지닌 애니메풍, 부드러운 일러스트풍, 붓 터치를 재구성한 유화풍 3가지 맛을 낸다. 남녀 흉상과 전신(정면, 반측면, 옆모습, 뒷모습, 앉기, 기대기, 손 제스처, 성별별 의상 20종, 머리 12종, 눈매와 코와 입 프리셋, 피부톤 6단계), 두 인물 투샷, 도시 거리와 야경, 눈과 안개 같은 날씨, 자연 풍경, 실내, 상자와 원기둥으로 만드는 사물, 정물까지 같은 광원 아래 한 장면으로 그린다. 주요 참조 문서는 process.md(작화 공정), portrait-spec.md(인물 spec 키), figure-spec.md(전신, 포즈, 의상, 투샷), scenery.md(풍경과 도시 연산), style-guide.md(팔레트와 광원 레시피), paintkit-api.md(저수준 그리기 API). 사용자가 "코드로 그림 그려줘", "일러스트 그려줘", "캐릭터 그려줘", "인물 일러스트", "전신 일러스트", "남자 캐릭터", "투샷", "커플 일러스트", "애니메풍", "일러스트풍", "유화풍", "풍경화", "도시 야경", "배경 그려줘", "정물화", "사물 그려줘", "procedural illustration" 등을 요청하거나 확산모델 없이 그림이 필요하면 반드시 이 스킬을 사용할 것. 차트, 다이어그램, 아이콘, 로고에는 사용하지 않음.
 license: GPL-3.0-or-later with an output exception. Terms in LICENSE and THIRD_PARTY_NOTICES.md
 ---
 
@@ -54,6 +54,12 @@ python3 -c "import numpy, cv2; print(numpy.__version__, cv2.__version__)"
 - 경로 C2 예시 : `assets/examples/still_life_example.py` (화병 정물), `assets/examples/landscape_example.py` (저수준 풍경), `assets/examples/doomer_still_life_example.py` (밤 부엌 창가, 창밖 장면 연산과 담배 연기 재사용)
 - 경로 C 작업 전 `references/paintkit-api.md` 필독
 
+## 공통 작화 지침
+
+- 기획 시작 전에 `references/common-guide.md`를 읽음
+    + 수록 범위 밖 요청의 작도, 결함의 정의, 검수 기준, 확대 검수, 수정 운영, 전달 조건을 수록
+- 이 스킬의 검수 항목과 결함 처방은 공통 검수 기준에 더해 적용
+
 ## 작업 순서
 
 그림은 공정 순서대로 만들 때 실패가 줄어듦. 상세는 `references/process.md` 참조.
@@ -77,6 +83,7 @@ python3 scripts/render.py my_spec.json out.png --stages stages.png
     + 이미지를 볼 수 없는 환경이면 사용자에게 결과 확인을 요청
     + 아래 검수 항목으로 결함을 찾고 spec을 수정하여 재렌더
     + 얼굴은 확대하여 별도 확인 (눈, 턱선, 머리카락 경계)
+    + 공통 검수 기준, 확대 검수, 수정 운영은 `references/common-guide.md`를 따름
 6. (전달) 최종 PNG 전달, 요청 시 공정 시트(`--stages`)도 함께 전달
 
 ## spec 핵심

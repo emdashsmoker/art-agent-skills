@@ -56,6 +56,12 @@ python3 -c "import numpy, cv2; print(numpy.__version__, cv2.__version__)"
 - Path C2 examples : `assets/examples/still_life_example.py` (vase still life), `assets/examples/landscape_example.py` (low-level landscape), `assets/examples/doomer_still_life_example.py` (kitchen window at night, reusing the scene operations for the view and the cigarette smoke)
 - Read `references/paintkit-api.md` before working on path C
 
+## Common drawing guide
+
+- Read `references/common-guide.md` before planning starts
+    + It covers building elements outside the bundled range, the definition of a defect, review criteria, zoomed review, revision practice and delivery conditions
+- Apply this skill's own review items and defect remedies on top of the common review criteria
+
 ## Work order
 
 Pictures fail less when made in process order. Details in `references/process.md`.
@@ -79,6 +85,7 @@ python3 scripts/render.py my_spec.json out.png --stages stages.png
     + In an environment that cannot view images, ask the user to check the result
     + Find defects with the review checklist below, edit the spec and render again
     + Zoom in on the face and check it separately (eyes, jawline, hair edges)
+    + Follow `references/common-guide.md` for the common review criteria, zoomed review and revision practice
 6. (Deliver) Deliver the final PNG, and the process sheet (`--stages`) on request
 
 ## Spec essentials

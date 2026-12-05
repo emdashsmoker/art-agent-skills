@@ -65,6 +65,12 @@ python scripts/selftest.py || pip install -r scripts/requirements.txt
 ```
 - 실행 환경 정책상 필요하면 pip 옵션(가상환경, `--break-system-packages` 등)을 환경에 맞게 선택
 
+## 공통 작화 지침
+
+- 기획 시작 전에 `references/common-guide.md`를 읽음
+    + 수록 범위 밖 요청의 작도, 결함의 정의, 검수 기준, 확대 검수, 수정 운영, 전달 조건을 수록
+- 이 스킬의 검수 항목과 결함 처방은 공통 검수 기준에 더해 적용
+
 ## 작업 절차
 
 ### 1. 요청 해석과 디자인 브리프
@@ -102,7 +108,8 @@ python scripts/render.py spec.json -o draft.png --quality draft
 ```
 - 렌더 결과 이미지를 직접 열어 검수 항목 확인
 - 결함은 references/process.md의 결함 진단표로 원인 확인 후 스펙 수정
-- 초안 반복은 3회 이내 권장
+- 초안 반복은 결함이 모두 해결될 때까지 진행
+- 공통 검수 기준, 확대 검수, 수정 운영은 `references/common-guide.md`를 따름
 
 ### 4. 최종 렌더와 전달
 ```bash
@@ -114,7 +121,7 @@ python scripts/render.py spec.json -o final.png --quality final
 
 ### 5. 스펙으로 표현할 수 없는 요청
 - 새 의상, 헤어스타일, 배경, 화풍은 references/extending.md의 레시피로 엔진 확장
-- 확장 전에 사용자에게 추가 범위와 예상 한계를 알리고 진행 여부 확인
+- 확장 범위와 예상 한계는 작업 시작 시 사용자에게 알림
 
 ## 검수 항목
 - 얼굴: 좌우 눈 크기와 높이 균형, 홍채 하이라이트 방향이 광원과 일치

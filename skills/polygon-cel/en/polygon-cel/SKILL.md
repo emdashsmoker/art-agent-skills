@@ -107,7 +107,7 @@ python scripts/render.py spec.json -o draft.png --quality draft
 ```
 - Open the rendered image itself and go through the review checklist
 - Find the cause of a defect in the defect table of references/process.md, then fix the spec
-- Keep draft iterations to 3 or fewer
+- Repeat draft iterations until the defects are resolved, following the criteria in the review checklist section
 
 ### 4. Final render and delivery
 ```bash
@@ -118,10 +118,22 @@ python scripts/render.py spec.json -o final.png --quality final
 - To inspect the process, `--passes DIR` saves the color pass, the line pass, and the character masks
 
 ### 5. Requests the spec cannot express
-- Extend the engine for new outfits, hairstyles, backgrounds, or styles with the recipes in references/extending.md
-- Before extending, tell the user the added scope and the expected limits, then confirm whether to proceed
+- The spec and the examples are starting points that cover the people, objects and scenery requested most often
+- Extend the engine with the recipes in references/extending.md for a subject, pose, outfit, hairstyle, background, or style that the spec does not include, and carry on with the work
+    + Apply the scene's light, line, shading and style treatment to the new element in the same way
+    + Check the proportions of the large masses on a draft render, then add detail
+- Build the poses, views, outfits, props and objects that the Scope section describes as outside the supported range in the way above when they are requested
+- Zoom into newly built elements during inspection, and tell the user about them at delivery
 
 ## Review checklist
+- The common inspection criteria are in `references/inspection.md`; read them before the first inspection
+    + After checking the whole canvas, zoom into the face, hands, feet, joints, garment edges and straps, parts that touch or overlap, and the points that props touch, one region at a time
+    + Treat awkwardness outside the checklists as a defect too
+    + When a result that departs from a drawing rule looks better than the result that follows it, choose the one that departs
+- Repeat fixes with no upper limit on their number until the defects are resolved
+    + When repeated fixes bring little improvement, change the approach in this order: how the region is constructed, the pose, the camera, the staging
+    + Confirm on the final-size render that no defect remains, then deliver
+- The items below are the inspection items specific to the templates and styles of this skill
 - Face: both eyes balanced in size and height, iris highlights on the side of the light source
 - Hair: bang tips do not cut the face outline awkwardly, back hair does not look like a flat board
 - Body: shoulder to neck connection, sleeve to bodice seams, fingers not tangled
@@ -304,5 +316,6 @@ python scripts/render.py spec.json -o final.png --quality final
 ## Reference files
 - references/spec.md: every spec field, allowed values, defaults, palette guidelines (read whenever writing a spec)
 - references/process.md: principles of each step, proportion canon, style algorithms, defect table, limits (read when reviewing and debugging)
+- references/inspection.md: common inspection criteria, zoomed inspection, fixing and delivery (read before the first inspection)
 - references/extending.md: layer model, coordinate systems, stack order, extension recipes (read when modifying the engine)
 - assets/examples/*.json: 66 example specs by subject, framing, view, posture, style, gender, outfit, background, two-shot, group, and mood (the 9 starting with duo_ are two-shots, the 4 starting with group_ are groups, the 7 starting with doomer_ use the doomer mood)

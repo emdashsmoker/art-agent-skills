@@ -79,11 +79,29 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 
 수정 방향은 `references/styles.md`의 "문제와 처방" 표 참조
 
+- 공통 검수 기준은 `references/inspection.md`에 있으며 첫 검수 전에 읽음
+    + 전체 화면을 확인한 뒤 얼굴, 손, 발, 관절, 옷의 가장자리와 끈, 맞닿거나 겹친 부위, 소품이 닿는 지점을 부위마다 확대하여 확인
+    + 검수 항목에 없는 어색함도 결함으로 처리
+    + 작화 규칙을 따른 결과보다 규칙에서 벗어난 결과가 더 보기 좋으면 벗어난 결과를 선택
+- 수정은 횟수 상한 없이 결함이 해결될 때까지 반복
+    + 수정을 거듭해도 개선이 작으면 해당 부위의 구성 방법, 자세, 카메라, 연출 순서로 접근을 변경
+    + 최종 크기의 렌더에서 결함이 남지 않은 상태를 확인한 뒤 전달
+
 ### 6. 전달
 
 - 완성 이미지, 사양 파일, 디자인 방향 문서를 함께 전달
     + 사양 파일이 있으면 사용자가 시드, 화풍, 구도만 바꿔 다시 뽑을 수 있음
 - 달성하지 못한 부분은 숨기지 않고 명시
+
+## 범위 밖 요청
+
+- 리그, 프리셋, 예제는 자주 요청되는 인물, 사물, 풍경을 다루는 출발점
+- 수록되지 않은 대상, 자세, 의상, 소품은 이 스킬의 작도 원리와 저수준 도구로 새로 구성하여 진행
+    + 가장 가까운 예제와 `references/extending.md`의 Python API와 기본 도형에서 출발
+    + 새로 구성한 요소에도 장면의 광원, 선, 음영, 화풍 처리를 동일하게 적용
+    + 큰 덩어리의 비례를 저해상도 렌더로 확인한 뒤 세부를 추가
+- `references/extending.md`의 현재 한계가 지원 범위 밖으로 설명한 자세, 시점, 의상, 소품, 사물은 요청을 받으면 위 방법으로 새로 구성
+- 새로 구성한 요소는 검수에서 확대하여 확인하고 전달할 때 사용자에게 알림
 
 ## 참조 문서
 
@@ -95,6 +113,7 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 | `references/scenes.md` | 배경, 사물(고전 정물부터 컴퓨터와 현대 가구까지), 카메라(로우 앵글, 더치 틸트, 어깨 너머 포함), 조명을 정할 때 |
 | `references/styles.md` | 화풍을 고르거나 조정할 때, 미술사조 재현, 두머 계열, 문제 처방 |
 | `references/extending.md` | 카탈로그에 없는 형태나 화풍이 필요할 때, 한계 확인 |
+| `references/inspection.md` | 첫 검수 전 (공통 검수 기준, 확대 검수, 수정과 전달 기준) |
 
 전체 선택지는 `python scripts/catalog.py [figures|poses|hair|outfits|props|environments|light|styles|post|shapes]`로 출력
 

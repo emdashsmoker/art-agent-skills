@@ -95,7 +95,13 @@ Each stage has one output and one pass condition. Do not move on until the pass 
 
 - Look at one full image and at least one enlarged crop of the focal area
 - Find defects with the review checklist in `references/craft.md`, fix up to three in order of impact and render again
-- Repeat review and fixes up to three times and report remaining weaknesses to the user as they are
+- The common inspection criteria are in `references/inspection.md`; read them before the first inspection
+    + After checking the whole canvas, zoom into the face, hands, feet, joints, garment edges and straps, parts that touch or overlap, and the points that props touch, one region at a time
+    + Treat awkwardness outside the checklists as a defect too
+    + When a result that departs from a drawing rule looks better than the result that follows it, choose the one that departs
+- Repeat fixes with no upper limit on their number until the defects are resolved
+    + When repeated fixes bring little improvement, change the approach in this order: how the region is constructed, the pose, the camera, the staging
+    + Confirm on the final-size render that no defect remains, then deliver
 - Render the final at `scale` 1.25 or above and deliver it with the scene code
 
 ## Scene Code Rules
@@ -167,10 +173,21 @@ python <skill>/scripts/inspect_image.py out/final.png --width 1600 --crop 800 15
 
 - `references/api.md`: every engine function and argument. Read it before writing scene code
 - `references/craft.md`: painting principles that apply to every style (composition, values, color, form) and the review checklist. Read it during the brief and review stages
+- `references/inspection.md`: common inspection criteria, zoomed inspection, fixing and delivery. Read it before the first inspection
 - `references/style-*.md`: per-style workflow, pass argument tuning, common defects and remedies
 - `references/figure.md`: rig poses, verified pose values, body marker coordinates, lower body markers, hands, figure studies, the 3D rig and heads by angle, face and hair templates, outfits, two-shots and the stage
 - `references/subjects.md`: methods for landscapes, cities, still lifes and modern objects, with the perspective and solid tools
 - `references/mood-doomer.md`: color, light, subjects, composition, recipes by style and post-processing values for the doomer mood. Read it together with the style reference
+
+## Requests outside the built-in range
+
+- The rigs, presets and examples are starting points that cover the people, objects and scenery requested most often
+- Build a subject, pose, outfit or prop that they do not include with this skill's construction principles and low-level tools, and carry on with the work
+    + Start from the closest example and the engine functions in `references/api.md`, `g.Frame` unit coordinates and the solid tools of `solids` (`references/subjects.md`)
+    + Apply the scene's light, line, shading and style treatment to the new element in the same way
+    + Check the proportions of the large masses on a low-resolution render, then add detail
+- Build the poses, views, outfits, props and objects that the Limits section describes as outside the supported range in the way above when they are requested
+- Zoom into newly built elements during inspection, and tell the user about them at delivery
 
 ## Limits
 

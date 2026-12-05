@@ -163,6 +163,14 @@ art.save("out.png")
 
 ## Inspection checklist
 
+- The common inspection criteria are in `references/inspection.md`; read them before the first inspection
+    + After checking the whole canvas, zoom into the face, hands, feet, joints, garment edges and straps, parts that touch or overlap, and the points that props touch, one region at a time
+    + Treat awkwardness outside the checklists as a defect too
+    + When a result that departs from a drawing rule looks better than the result that follows it, choose the one that departs
+- Repeat fixes with no upper limit on their number until the defects are resolved
+    + When repeated fixes bring little improvement, change the approach in this order: how the region is constructed, the pose, the camera, the staging
+    + Confirm on the final-size render that no defect remains, then deliver
+
 Open the render and check each item.
 
 - Form: does the subject read from its silhouette alone?
@@ -256,6 +264,7 @@ Read a document only when drawing its subject.
 | Document | Contents | When to read |
 |---|---|---|
 | `references/api.md` | Full list of engine functions | Always, before writing a script |
+| `references/inspection.md` | Common inspection criteria, zoomed inspection, fixing and delivery | Always, before the first inspection |
 | `references/figure.md` | Faces, hair style, hair colour and feature templates, head props, head turning, full-body proportion, poses, hands, feet, the 3-D mannequin, figure study anatomy, clothes | When drawing people |
 | `references/wardrobe.md` | Clothes, skirts and dresses, wind, 10 pose presets, two-shots, camera framing, 9 places, combination examples, 4 doomer figures | When drawing clothed people or two people |
 | `references/scenery.md` | Sky, clouds, mountains, water, trees, grass | When drawing nature |
@@ -295,6 +304,16 @@ The examples are finished scene scripts. Copying the closest one and editing it 
     + Minor: a character set as under 18, or a character drawn with a child's body (a body before secondary sexual characteristics)
     + Art-style traits such as large eyes alone do not make a character a minor
     + If part of a request falls here, decline only that part and continue with the rest
+
+## Requests outside the built-in range
+
+- The rigs, presets and examples are starting points that cover the people, objects and scenery requested most often
+- Build a subject, pose, outfit or prop that they do not include with this skill's construction principles and low-level tools, and carry on with the work
+    + Start from the closest example and the engine functions in `references/api.md` and the 3-D mannequin (`references/figure.md`)
+    + Apply the scene's light, line, shading and style treatment to the new element in the same way
+    + Check the proportions of the large masses on a low-resolution render, then add detail
+- Build the poses, views, outfits, props and objects that the Limits section describes as outside the supported range in the way above when they are requested
+- Zoom into newly built elements during inspection, and tell the user about them at delivery
 
 ## Limits
 

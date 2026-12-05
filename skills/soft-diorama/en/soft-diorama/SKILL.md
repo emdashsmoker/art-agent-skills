@@ -101,6 +101,14 @@ python <skill>/scripts/inspect_render.py out.png grid.png --grid 100          # 
 python <skill>/scripts/inspect_render.py out.png face.png --crop 280,200,780,800 --zoom 2   # zoom in
 ```
 
+- The common inspection criteria are in `references/inspection.md`; read them before the first inspection
+    + After checking the whole canvas, zoom into the face, hands, feet, joints, garment edges and straps, parts that touch or overlap, and the points that props touch, one region at a time
+    + Treat awkwardness outside the checklists as a defect too
+    + When a result that departs from a drawing rule looks better than the result that follows it, choose the one that departs
+- Repeat fixes with no upper limit on their number until the defects are resolved
+    + When repeated fixes bring little improvement, change the approach in this order: how the region is constructed, the pose, the camera, the staging
+    + Confirm on the final-size render that no defect remains, then deliver
+
 Checklist
 
 - Form: face proportions, left-right balance, a silhouette that reads at a glance
@@ -168,6 +176,16 @@ vase = cv.blob([(400, 470), (560, 640), (520, 830), (380, 830), (340, 640)])
 cv.paint_form(vase, '#7fb0c4', light=(-0.7, -0.7), shadow=0.22, line_width=2.4, rim=0.5)
 ```
 
+## Requests outside the built-in range
+
+- The rigs, presets and examples are starting points that cover the people, objects and scenery requested most often
+- Build a subject, pose, outfit or prop that they do not include with this skill's construction principles and low-level tools, and carry on with the work
+    + Start from the closest example and the design order in `references/primitives.md`
+    + Apply the scene's light, line, shading and style treatment to the new element in the same way
+    + Check the proportions of the large masses on a low-resolution render, then add detail
+- Build the poses, views, outfits, props and objects that the Scope of the figure rigs section below describes as outside the supported range in the way above when they are requested
+- Zoom into newly built elements during inspection, and tell the user about them at delivery
+
 ## Scope of the figure rigs
 
 | Rig | Call | Supports |
@@ -217,3 +235,4 @@ draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e
 | `references/styles.md` | Recipes per style, lighting, troubleshooting table |
 | `references/doomer.md` | When drawing with the winter-night city mood preset. Design direction, palette, material functions, fixed cast, example scenes |
 | `references/primitives.md` | When designing a subject the rigs do not cover from basic shapes |
+| `references/inspection.md` | Before the first inspection. Common inspection criteria, zoomed inspection, fixing and delivery |

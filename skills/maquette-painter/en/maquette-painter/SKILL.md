@@ -181,7 +181,13 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 - Fix a defect at the stage where it arises
     + `python scene.py --buffers` shows base colour, form (normals), lighting, regions, line and depth separately, so the stage at fault can be found
 - Checklists and remedies for each defect are in `references/critique.md`
-- Review at least once before revising; if the same defect survives two fixes, change the approach (another pose, another crop, another style)
+- The common inspection criteria are in `references/inspection.md`; read them before the first inspection
+    + After checking the whole canvas, zoom into the face, hands, feet, joints, garment edges and straps, parts that touch or overlap, and the points that props touch, one region at a time
+    + Treat awkwardness outside the checklists as a defect too
+    + When a result that departs from a drawing rule looks better than the result that follows it, choose the one that departs
+- Repeat fixes with no upper limit on their number until the defects are resolved
+    + When repeated fixes bring little improvement, change the approach in this order: how the region is constructed, the pose, the camera, the staging
+    + Confirm on the final-size render that no defect remains, then deliver
 - Enlarge small parts such as faces and hands with `qa.zoom`
 
 ### 7 Deliver
@@ -205,6 +211,16 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 - The face drawing mode follows the style automatically (anime, semi, classic)
 - For a style not in the presets, adjust the parameters of the closest preset (see the recipes in `references/styles.md`)
 
+## Requests outside the built-in range
+
+- The rigs, presets and examples are starting points that cover the people, objects and scenery requested most often
+- Build a subject, pose, outfit or prop that they do not include with this skill's construction principles and low-level tools, and carry on with the work
+    + Start from the closest example and `Canvas` and `geom` in `references/api.md`, the custom subjects (`Sculpture`) in `references/scenery-objects.md` and `scripts/examples/custom_subject_cat.py`
+    + Apply the scene's light, line, shading and style treatment to the new element in the same way
+    + Check the proportions of the large masses on a low-resolution render, then add detail
+- Build the poses, views, outfits, props and objects that the expected quality section and the known limits in `references/critique.md` describe as outside the supported range in the way above when they are requested
+- Zoom into newly built elements during inspection, and tell the user about them at delivery
+
 ## Expected quality
 
 | Level | Subjects | State |
@@ -213,7 +229,7 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 | Good | Full figures and clothing, build and muscle tone of classical figure studies (female and male), semi-realistic faces, male faces and short hair, two-person contact poses and hand-holding from behind, figures in perspective scenes, three-point perspective, oil figures, weather scenes and wet ground, interiors and seated figures, figures holding umbrellas, kimono and hanbok, doomer figures (beanie, hoodie, cigarette) | Needs pose and lighting adjustment |
 | Limited | Tendon- and vein-level anatomy, complex clothing folds, curly and braided hair, poses with two people's arms wrapped round each other such as a hug, resting the chin on a hand, lying poses, crowds, kimono patterns that bend with the folds | Offer a stylised result |
 
-- Tell the user in advance what kind of result to expect for requests at the Limited level
+- Carry out requests at the Limited level as the section on requests outside the built-in range describes, and tell the user at delivery what kind of result it is
 
 ## Reference documents
 
@@ -225,3 +241,4 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 | `references/styles.md` | When choosing or adjusting styles, lights, medium parameters and finishing passes |
 | `references/api.md` | When drawing directly with low-level tools such as `Canvas` and `geom` |
 | `references/critique.md` | When reviewing a render and fixing defects |
+| `references/inspection.md` | Before the first inspection (common inspection criteria, zoomed inspection, fixing and delivery) |

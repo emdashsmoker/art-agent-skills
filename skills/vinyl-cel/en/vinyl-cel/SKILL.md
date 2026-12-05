@@ -21,7 +21,7 @@ A skill that draws people, landscapes, cities and still lifes with code alone. T
     + 3D figures support every angle (front, 3/4, side, back) and standing, walking, running, sitting, kneeling and lying, with outfits changed on 4 adult male and female builds
     + 3D scenes put 22 modern objects (including a drinking glass, a cable, an ashtray and a cassette), 15 pieces of furniture (including a bed and a radiator) and 4 interiors (living room, office, cafe, bedroom) under one perspective camera with the figures
     + Outdoor 3D scenes put panel apartment blocks, the ground (snowfield, road), the sky, 5 kinds of street furniture and weather (fog, snow) under the same camera, and street lamps light the ground and the figures alike
-    + Animals, acrobatic poses (handstands, flips) and poses where two figures touch (hugging, piggyback) are not in the rig, so when asked for them, first explain the limit and ask whether to extend the rig
+    + Animals, acrobatic poses (handstands, flips) and poses where two figures touch (hugging, piggyback) are not in the rig, so build them as the section on requests outside the built-in range describes
 
 ## How it works
 
@@ -62,7 +62,7 @@ A skill that draws people, landscapes, cities and still lifes with code alone. T
     + A copied script finds the toolkit through the environment variable `CODEILLUST_HOME` (the path of this skill's `scripts` folder)
 4. (Preview) `CODEILLUST_HOME=<skill>/scripts python <scene>.py --style <style> --preview --out out/`
     + Takes 2-10 seconds; an `_overview.png` is written alongside, and a `_face.png` too when there is a face
-5. (Review) Open the review images and check them against `references/qa.md`
+5. (Review) Open the review images and check them against `references/qa.md` and `references/inspection.md`
     + When a defect is found, fix the data or constants and repeat step 4 until no defect is left
 6. (Final) Render without `--preview` to get a PNG whose long side is 2133 pixels
     + Takes 5-50 seconds per style (city scenes take longest)
@@ -277,6 +277,16 @@ def compose(painter):
 - Falling snow is an overlay drawn after the finish (`canvas.overlays`), so painterly brushwork does not smear the snowflakes
 - Tuning constants for each style and the steps to add a new style are in `references/styles.md`
 
+## Requests outside the built-in range
+
+- The rigs, presets and examples are starting points that cover the people, objects and scenery requested most often
+- Build a subject, pose, outfit or prop that they do not include with this skill's construction principles and low-level tools, and carry on with the work
+    + Start from the closest example and the New parts and Relief parts sections below and the steps for extending the rigs in `references/pipeline.md`
+    + Apply the scene's light, line, shading and style treatment to the new element in the same way
+    + Check the proportions of the large masses on a low-resolution render, then add detail
+- Build the poses, views, outfits, props and objects that the Premises section and the limits in `references/subjects.md` describe as outside the supported range in the way above when they are requested
+- Zoom into newly built elements during inspection, and tell the user about them at delivery
+
 ## New parts
 
 Props that are not in the rig are added inside `compose()` with the same recipe. `bow()` in `scripts/codeillust/props.py` is the model.
@@ -313,6 +323,13 @@ relief.render(painter)                                      # cel or soft shadin
 
 ## Review
 
+- The common inspection criteria are in `references/inspection.md`; read them before the first inspection
+    + After checking the whole canvas, zoom into the face, hands, feet, joints, garment edges and straps, parts that touch or overlap, and the points that props touch, one region at a time
+    + Treat awkwardness outside the checklists as a defect too
+    + When a result that departs from a drawing rule looks better than the result that follows it, choose the one that departs
+- Repeat fixes with no upper limit on their number until the defects are resolved
+    + When repeated fixes bring little improvement, change the approach in this order: how the region is constructed, the pose, the camera, the staging
+    + Confirm on the final-size render that no defect remains, then deliver
 - The automatic check (`selftest.py`) only detects structural defects
     + It checks exposed scalp, misplaced eyes, preserved limb lengths, vanishing point convergence, holes in terrain, reproducibility and differences between styles
     + For 3D figures it checks bone lengths across all poses and builds, hands reaching their targets, skin showing through any outfit from the front, side and back, a height of 7.5 heads, and the face hidden from behind
@@ -345,3 +362,4 @@ relief.render(painter)                                      # cel or soft shadin
 - `references/api.md`: coordinate systems, `Character` fields and functions by module
 - `references/styles.md`: recipes and tuning constants for each style
 - `references/qa.md`: review checklist and fixes by symptom
+- `references/inspection.md`: common inspection criteria, zoomed inspection, fixing and delivery

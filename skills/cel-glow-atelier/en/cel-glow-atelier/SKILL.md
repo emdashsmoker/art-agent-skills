@@ -245,6 +245,16 @@ All keys and ranges are in `references/portrait-spec.md`. The most used keys are
 
 ## Review checklist
 
+- The common inspection criteria are in `references/inspection.md`; read them before the first inspection
+    + After checking the whole canvas, zoom into the face, hands, feet, joints, garment edges and straps, parts that touch or overlap, and the points that props touch, one region at a time
+    + Treat awkwardness outside the checklists as a defect too
+    + When a result that departs from a drawing rule looks better than the result that follows it, choose the one that departs
+- Repeat fixes with no upper limit on their number until the defects are resolved
+    + When repeated fixes bring little improvement, change the approach in this order: how the region is constructed, the pose, the camera, the staging
+    + Confirm on the final-size render that no defect remains, then deliver
+
+The items below are the inspection items specific to the rigs and styles of this skill
+
 - (Face) Do both eyes match the intended size and height
 - (Face) Is the jawline smooth, with no kinks or bumps
 - (Face) Are the hair, eye shape and skin tone of the people in one picture distinct from each other
@@ -328,6 +338,16 @@ All keys and ranges are in `references/portrait-spec.md`. The most used keys are
     + A request to depict a prepubescent child's body
 - Hints of age alone, such as the art style (big eyes, young face), short height or a slim build, do not make a character a minor
 
+## Requests outside the built-in range
+
+- The rigs, presets and examples are starting points that cover the people, objects and scenery requested most often
+- Build a subject, pose, outfit or prop that they do not include with this skill's construction principles and low-level tools, and carry on with the work
+    + Start from the closest example and path B (layers added after `scene.build`), path C2 (`paintkit` primitives) and `references/paintkit-api.md`
+    + Apply the scene's light, line, shading and style treatment to the new element in the same way
+    + Check the proportions of the large masses on a low-resolution render, then add detail
+- Build the poses, views, outfits, props and objects that the Limits section describes as outside the supported range in the way above when they are requested
+- Zoom into newly built elements during inspection, and tell the user about them at delivery
+
 ## Limits
 
 - Bust face rotation reaches about 35 degrees (three-quarter); full profile and back views are only in the full body rig
@@ -352,13 +372,13 @@ All keys and ranges are in `references/portrait-spec.md`. The most used keys are
 - Hands are 7 gestures turned by rotation (`roll`) and tilt (`pitch`); views looking up at a hand from below are not supported
 - Elements outside the rigs and builders must be drawn directly with path B or C2, which is harder
 - The quality level is clean 2D illustration, a different field from the realism of diffusion models
-- For requests it cannot draw, tell the user the possible range first
 
 ## Reference files
 
 | File | When to read |
 |---|---|
 | `references/process.md` | When you need judgment criteria and fixing tips per process stage |
+| `references/inspection.md` | Before the first inspection (common inspection criteria, zoomed inspection, fixing and delivery) |
 | `references/portrait-spec.md` | When checking all spec keys, ranges, hair and face presets, skin tones, background kinds |
 | `references/figure-spec.md` | When setting full body, male body, poses, furniture, profile, back view, background people, two-shots, hand angles, full body outfits, framing |
 | `references/scenery.md` | When building city, landscape and interior scenes, doomer city operations, matching perspective of character and background |

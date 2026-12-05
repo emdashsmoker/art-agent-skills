@@ -162,6 +162,16 @@ The full parameter lists are in `references/subjects.md` and the engine API is i
 - Use `neon` for night scenes with light sources in the picture such as signs, monitors or lamps
 - The finishing standards per style are under the style finishing items of `references/craft.md`
 
+## Requests outside the built-in range
+
+- The rigs, presets and examples are starting points that cover the people, objects and scenery requested most often
+- Build a subject, pose, outfit or prop that they do not include with this skill's construction principles and low-level tools, and carry on with the work
+    + Start from the closest example and the rules for constructing a new subject below, `scripts/examples/custom_scene.py` and `references/api.md`
+    + Apply the scene's light, line, shading and style treatment to the new element in the same way
+    + Check the proportions of the large masses on a low-resolution render, then add detail
+- Build the poses, views, outfits, props and objects that the Limits section describes as outside the supported range in the way above when they are requested
+- Zoom into newly built elements during inspection, and tell the user about them at delivery
+
 ## Rules for constructing a new subject
 
 - Break the subject into 3-7 large masses first and add small details after the masses are right
@@ -177,6 +187,14 @@ The full parameter lists are in `references/subjects.md` and the engine API is i
 - Fix all randomness with `seed` so the same input reproduces the same picture
 
 ## Review
+
+- The common inspection criteria are in `references/inspection.md`; read them before the first inspection
+    + After checking the whole canvas, zoom into the face, hands, feet, joints, garment edges and straps, parts that touch or overlap, and the points that props touch, one region at a time
+    + Treat awkwardness outside the checklists as a defect too
+    + When a result that departs from a drawing rule looks better than the result that follows it, choose the one that departs
+- Repeat fixes with no upper limit on their number until the defects are resolved
+    + When repeated fixes bring little improvement, change the approach in this order: how the region is constructed, the pose, the camera, the staging
+    + Confirm on the final-size render that no defect remains, then deliver
 
 After rendering, check the items below in the image itself. Causes and fixes for each defect are in the defect table of `references/craft.md`.
 
@@ -235,3 +253,4 @@ After rendering, check the items below in the image itself. Causes and fixes for
 - `references/api.md`: the whole engine API (Scene, Part, Line, Stroke, Ribbon, connected shapes, styles, materials, brushwork, post effects, backdrops, review tools). Read it when constructing a new subject directly
 - `references/subjects.md`: parameters, coordinate conventions and proportions of the subject modules. Read it when working with people, landscapes or cities
 - `references/craft.md`: drawing standards for composition, value, color and line, and the defect table. Read it when writing the design note and during review
+- `references/inspection.md`: common inspection criteria, zoomed inspection, fixing and delivery. Read it before the first inspection

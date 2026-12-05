@@ -145,6 +145,13 @@ python render.py --spec my.json --out out.png --stages stages/              # st
 
 - Check the full image and zoomed crops of the face, hands and feet separately. Line defects do not show in small thumbnails.
 - To look at hands and feet alone, `python scripts/check_proportions.py --hands hands.png` renders gestures and foot poses from several directions.
+- The common inspection criteria are in `references/inspection.md`; read them before the first inspection.
+    + After checking the whole canvas, zoom into the face, hands, feet, joints, garment edges and straps, parts that touch or overlap, and the points that props touch, one region at a time.
+    + Treat awkwardness outside the checklists as a defect too.
+    + When a result that departs from a drawing rule looks better than the result that follows it, choose the one that departs.
+- Repeat fixes with no upper limit on their number until the defects are resolved.
+    + When repeated fixes bring little improvement, change the approach in this order: how the region is constructed, the pose, the camera, the staging.
+    + Confirm on the final-size render that no defect remains, then deliver.
 - When a defect is found, start from the adjustment point in the table below.
 
 | Symptom | Cause | Adjustment |
@@ -196,6 +203,16 @@ python render.py --spec my.json --out out.png --stages stages/              # st
 
 - Deliver the final PNG with the spec JSON used, so the result can be reproduced
 - The same spec with the same `canvas.seed` and `hair.seed` always produces the same image.
+
+## Requests outside the built-in range
+
+- The rigs, presets and examples are starting points that cover the people, objects and scenery requested most often
+- Build a subject, pose, outfit or prop that they do not include with this skill's construction principles and low-level tools, and carry on with the work
+    + Start from the closest example and the documents in the Extension section below (the extension steps in `references/pipeline.md`) and `pose.custom`, which sets the joints directly
+    + Apply the scene's light, line, shading and style treatment to the new element in the same way
+    + Check the proportions of the large masses on a low-resolution render, then add detail
+- Build the poses, views, outfits, props and objects that the Limits section describes as outside the supported range in the way above when they are requested
+- Zoom into newly built elements during inspection, and tell the user about them at delivery
 
 ## Extension
 

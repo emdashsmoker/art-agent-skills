@@ -35,6 +35,7 @@ python -c "import numpy, PIL, scipy; print(PIL.__version__)"   # 실패 시 pip 
 
 ### 1단계 (기획)
 
+- 작업 시작 시 `references/quality.md`의 공통 완성도 지침을 읽음
 - 디자인 방향 문서(.md)를 먼저 작성
     + 핵심 인상 1문장, 구도, 색 3-5개, 빛의 방향, 화풍을 기록
 - 명도 구조를 어두움, 중간, 밝음 3단으로 배분
@@ -88,6 +89,8 @@ python -c "import numpy, PIL, scipy; print(PIL.__version__)"   # 실패 시 pip 
 - 렌더링한 PNG를 직접 열어 확인 후 결함을 수정
     + 최소 2회 반복, 얼굴 등 핵심부는 확대 크롭으로 추가 확인
 - 점검 항목은 실루엣, 비례, 조각 겹침 순서, 빛 방향 일관성, 명도 3단 분리, 선 굵기 변화, 화면 가장자리 잘림
+- `references/quality.md`의 공통 점검 항목을 함께 적용
+- 모든 점검 항목이 통과하면 전달
 - 이미지를 볼 수 없는 환경이면 그 사실을 사용자에게 알리고 `fx.stage_sheet` 결과를 함께 전달
 
 ## 빠른 시작
@@ -208,6 +211,7 @@ painting.fill(painting.mask(screen(geo.rounded_rect(0.1, 0.1, 0.9, 0.9, 0.05))),
 
 | 파일 | 내용 | 읽는 시점 |
 |---|---|---|
+| `references/quality.md` | 표현 범위 확장, 결함의 기준, 공통 점검 항목, 결함 수정, 전달 조건 | 모든 작업 시작 전 |
 | `references/drawing-process.md` | 단계별 기법, 결함과 수정법 | 모든 작업 시작 전 |
 | `references/engine-api.md` | 엔진 함수 전체 목록 | 자유 주제 구성 시 |
 | `references/figure-rig.md` | 흉상 리그 매개변수, 인상 프리셋, 표정, 헤어 8종, 색 팔레트, 소품(안경, 귀걸이, 수염, 비니) | 얼굴, 머리, 색 작업 시 |

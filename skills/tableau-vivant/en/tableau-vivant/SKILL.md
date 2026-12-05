@@ -34,6 +34,7 @@ bash scripts/install.sh        # once. Installs PyTorch CPU, the body model and 
 
 ### 1. Planning
 
+- At the start of work, read the common quality guide in `references/quality.md`
 - Separate what the request already fixes from what it leaves open
 - Ask about the open items in one batch, using the option tables in `references/planning.md`
     + Axes: purpose, subject and genre, style, figures, composition, lighting, colour, detail, background
@@ -69,7 +70,7 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 
 ### 5. Review and fix
 
-Open the finished image and check the items below. If there is a defect, fix the spec and render again
+Open the finished image and check the items below and the common check items in `references/quality.md`. If there is a defect, fix the spec and render again
 
 - Is any face hidden by hair, hands or shadow?
 - Are hands and feet where they were meant to be, without passing through the body?
@@ -83,7 +84,7 @@ For how to fix things, see the "Problems and fixes" table in `references/styles.
 
 ### 6. Delivery
 
-- Deliver the finished image together with the spec file and the design direction document
+- Once every check item passes, deliver the finished image together with the spec file and the design direction document
     + With the spec file the user can re-render with only the seed, style or composition changed
 - State plainly whatever was not achieved
 
@@ -91,6 +92,7 @@ For how to fix things, see the "Problems and fixes" table in `references/styles.
 
 | Document | When to read |
 | --- | --- |
+| `references/quality.md` | At the start of work (extending coverage, what counts as a defect, common check items, fixing defects, delivery conditions) |
 | `references/planning.md` | When preparing planning questions, when writing the design direction document |
 | `references/spec.md` | When writing a spec file (all fields) |
 | `references/figures.md` | When people appear (female and male builds, face stylisation, expressions, poses, hands, held props, pairs and groups, hair, beards, outfits) |

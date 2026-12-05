@@ -57,6 +57,8 @@ from atelier import Art, STYLES, spline, ellipse, symmetric, rotate, mix
 
 ### 1단계 기획
 
+작업을 시작할 때 `references/quality.md`의 공통 완성도 지침을 읽는다.
+
 스크립트 상단에 상수로 적는다.
 
 - 대상과 구도: 화면 비율 `ASPECT`, 카메라 `VIEW = (중심 x, 중심 y, 확대율)`
@@ -161,7 +163,7 @@ art.save("out.png")
 
 ## 검수 기준
 
-렌더링을 열어 아래 항목을 하나씩 확인한다.
+렌더링을 열어 아래 항목을 하나씩 확인한다. `references/quality.md`의 공통 점검 항목도 함께 적용한다.
 
 - 형태: 실루엣만으로 대상이 읽히는가
 - 비례: 인물의 눈, 코, 입, 턱이 `references/figure.md`의 범위 안에 있는가
@@ -253,6 +255,7 @@ art.save("out.png")
 
 | 문서 | 내용 | 읽는 때 |
 |---|---|---|
+| `references/quality.md` | 표현 범위 확장, 결함의 기준, 공통 점검 항목, 결함 수정, 전달 조건 | 작업 시작 시 항상 |
 | `references/api.md` | 엔진 함수 전체 목록 | 스크립트를 쓰기 전 항상 |
 | `references/figure.md` | 얼굴, 머리 모양과 머리색과 이목구비 템플릿, 머리 소품, 머리 돌리기, 전신 비례, 자세, 손, 발, 3차원 마네킹, 인체 습작, 옷 | 사람을 그릴 때 |
 | `references/wardrobe.md` | 옷, 치마와 드레스, 바람, 포즈 프리셋 10종, 투샷, 카메라 프레이밍, 장면 9종, 조합 예제, 두머 인물 4종 | 옷 입은 인물이나 2명을 그릴 때 |

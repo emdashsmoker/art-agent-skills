@@ -47,6 +47,7 @@ Each stage has one output and one pass condition. Do not move on until the pass 
 
 ### Stage 1 Brief
 
+- At the start of work, read the common quality guide in `references/quality.md`
 - The output is `brief.md` in the output folder
     + One-sentence subject, style, one focal point, canvas size, layout of 3-5 large masses, light direction
     + Value plan: what belongs to the light, middle and dark value groups
@@ -94,8 +95,8 @@ Each stage has one output and one pass condition. Do not move on until the pass 
 ### Stage 7 Review
 
 - Look at one full image and at least one enlarged crop of the focal area
-- Find defects with the review checklist in `references/craft.md`, fix up to three in order of impact and render again
-- Repeat review and fixes up to three times and report remaining weaknesses to the user as they are
+- Find defects with the review checklist in `references/craft.md` and the common check items in `references/quality.md`, fix them in order of impact and render again
+- Repeat review and fixes until every check item passes
 - Render the final at `scale` 1.25 or above and deliver it with the scene code
 
 ## Scene Code Rules
@@ -167,6 +168,7 @@ python <skill>/scripts/inspect_image.py out/final.png --width 1600 --crop 800 15
 
 - `references/api.md`: every engine function and argument. Read it before writing scene code
 - `references/craft.md`: painting principles that apply to every style (composition, values, color, form) and the review checklist. Read it during the brief and review stages
+- `references/quality.md`: extending coverage, what counts as a defect, common check items, fixing defects and delivery conditions. Read it at the start of work
 - `references/style-*.md`: per-style workflow, pass argument tuning, common defects and remedies
 - `references/figure.md`: rig poses, verified pose values, body marker coordinates, lower body markers, hands, figure studies, the 3D rig and heads by angle, face and hair templates, outfits, two-shots and the stage
 - `references/subjects.md`: methods for landscapes, cities, still lifes and modern objects, with the perspective and solid tools

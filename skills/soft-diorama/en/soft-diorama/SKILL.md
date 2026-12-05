@@ -52,6 +52,8 @@ Each step leaves an artifact that can be checked. A skipped step turns into a bi
 
 ### 1. Plan
 
+At the start of work, read the common quality guide in `references/quality.md`.
+
 Settle these six items in a comment at the top of the scene script or in a short note.
 
 | Item | What to decide |
@@ -94,7 +96,7 @@ python my_scene.py out.png
 
 ### 4. Review
 
-Always open the rendered PNG. Reading the code alone is no grounds for calling it done.
+Always open the rendered PNG. Reading the code alone is no grounds for calling it done. Apply the common check items in `references/quality.md` as well.
 
 ```bash
 python <skill>/scripts/inspect_render.py out.png grid.png --grid 100          # check coordinates
@@ -114,6 +116,7 @@ Checklist
 
 - Note each problem with its coordinates, fix the script, render again
 - Iterate at least twice. A first render is rarely the final one
+- Keep iterating until every check item passes
 - For fixes by symptom, see the troubleshooting table in `references/styles.md`
 
 ### 6. Deliver
@@ -209,6 +212,7 @@ draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e
 
 | File | When to read |
 |---|---|
+| `references/quality.md` | At the start of work (extending coverage, what counts as a defect, common check items, fixing defects, delivery conditions) |
 | `references/api.md` | To check the arguments and behavior of engine functions |
 | `references/figure.md` | When drawing figures. Face, hair, look parameters, adjusting the impression, adding props |
 | `references/fullbody.md` | When drawing full bodies, poses, body turns, seated poses, men, zoom, body shape, garments (winter outerwear included), hairstyles, face styles and expressions, figure studies, hands |

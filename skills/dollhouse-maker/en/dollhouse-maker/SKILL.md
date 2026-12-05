@@ -38,6 +38,7 @@ Check the output of each stage before moving on. Trying to finish in one pass ma
 
 1. (Dependencies) Install the three packages in `scripts/requirements.txt` following the package rules of the working environment, then run `python scripts/selftest.py out_dir` once to confirm the engine works
 2. (Planning) Fix the subject, aspect ratio, style, light direction and a single focal point in sentences
+    + At the start of work, read the common quality guide in `references/quality.md`
     + Apply defaults to anything the user did not specify and report that defaults were applied
 3. (Design note) Record the composition, a palette of 3-5 colors and the value structure (where the lightest and the darkest areas are) in a short `.md`
     + Write it against the composition, color and value items of `references/craft.md`
@@ -164,6 +165,7 @@ The full parameter lists are in `references/subjects.md` and the engine API is i
 
 ## Rules for constructing a new subject
 
+- Construct subjects outside the lists as well, following the rules below and the extending coverage section of `references/quality.md`
 - Break the subject into 3-7 large masses first and add small details after the masses are right
     + A picture with wrong mass proportions cannot be rescued with details
 - Draw round masses as `polys` (polygons) and elongated forms as a `Ribbon` (an axis with widths on each side)
@@ -178,7 +180,7 @@ The full parameter lists are in `references/subjects.md` and the engine API is i
 
 ## Review
 
-After rendering, check the items below in the image itself. Causes and fixes for each defect are in the defect table of `references/craft.md`.
+After rendering, check the items below in the image itself. Causes and fixes for each defect are in the defect table of `references/craft.md`. Apply the common check items in `references/quality.md` as well.
 
 - Can the subject be read from the silhouette alone?
 - Is the strongest value contrast at the focal point?
@@ -235,3 +237,4 @@ After rendering, check the items below in the image itself. Causes and fixes for
 - `references/api.md`: the whole engine API (Scene, Part, Line, Stroke, Ribbon, connected shapes, styles, materials, brushwork, post effects, backdrops, review tools). Read it when constructing a new subject directly
 - `references/subjects.md`: parameters, coordinate conventions and proportions of the subject modules. Read it when working with people, landscapes or cities
 - `references/craft.md`: drawing standards for composition, value, color and line, and the defect table. Read it when writing the design note and during review
+- `references/quality.md`: extending coverage, what counts as a defect, common check items, fixing defects and delivery conditions. Read it at the start of work

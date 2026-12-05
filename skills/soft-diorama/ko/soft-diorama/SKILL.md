@@ -46,6 +46,8 @@ python <skill>/scripts/selftest.py                 # "all passed" 확인
 
 ### 1. 기획
 
+작업을 시작할 때 `references/quality.md`의 공통 완성도 지침을 읽는다.
+
 장면 스크립트 상단 주석 또는 짧은 메모로 아래 6개를 확정한다.
 
 | 항목 | 정할 내용 |
@@ -88,7 +90,7 @@ python my_scene.py out.png
 
 ### 4. 검수
 
-렌더한 PNG를 반드시 직접 열어 본다. 코드만 읽고 완료로 판단하지 않는다.
+렌더한 PNG를 반드시 직접 열어 본다. 코드만 읽고 완료로 판단하지 않는다. `references/quality.md`의 공통 점검 항목도 함께 적용한다.
 
 ```bash
 python <skill>/scripts/inspect_render.py out.png grid.png --grid 100          # 좌표 확인
@@ -108,6 +110,7 @@ python <skill>/scripts/inspect_render.py out.png face.png --crop 280,200,780,800
 
 - 발견한 문제를 좌표와 함께 적고 스크립트를 고친 뒤 다시 렌더한다
 - 최소 2회 반복한다. 첫 렌더가 그대로 완성인 경우는 드물다
+- 모든 점검 항목이 통과할 때까지 반복한다
 - 증상별 처방은 `references/styles.md`의 문제 해결 표를 본다
 
 ### 6. 전달
@@ -203,6 +206,7 @@ draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e
 
 | 파일 | 읽는 시점 |
 |---|---|
+| `references/quality.md` | 작업을 시작할 때 (표현 범위 확장, 결함의 기준, 공통 점검 항목, 결함 수정, 전달 조건) |
 | `references/api.md` | 엔진 함수의 인자와 동작을 확인할 때 |
 | `references/figure.md` | 인물을 그릴 때. 얼굴, 머리카락, look 매개변수, 인상 조절, 소품 추가 |
 | `references/fullbody.md` | 전신, 포즈, 몸 돌리기, 앉은 자세, 남성, 줌, 체형, 의상(겨울 외투 포함), 헤어스타일, 얼굴 스타일과 표정, 인체화, 손을 그릴 때 |

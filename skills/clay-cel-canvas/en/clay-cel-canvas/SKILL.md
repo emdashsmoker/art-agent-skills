@@ -59,6 +59,8 @@ After each stage, render at 512 px and open the image yourself. If you see a def
 
 ### Stage 1: plan
 
+At the start of work, read the common quality guide in `references/quality.md`.
+
 Write constants at the top of the script.
 
 - Subject and composition: picture ratio `ASPECT`, camera `VIEW = (centre x, centre y, zoom)`
@@ -163,7 +165,7 @@ art.save("out.png")
 
 ## Inspection checklist
 
-Open the render and check each item.
+Open the render and check each item. Apply the common check items in `references/quality.md` as well.
 
 - Form: does the subject read from its silhouette alone?
 - Proportion: are the person's eyes, nose, mouth and jaw within the ranges in `references/figure.md`?
@@ -255,6 +257,7 @@ Read a document only when drawing its subject.
 
 | Document | Contents | When to read |
 |---|---|---|
+| `references/quality.md` | Extending coverage, what counts as a defect, common check items, fixing defects, delivery conditions | Always, at the start of work |
 | `references/api.md` | Full list of engine functions | Always, before writing a script |
 | `references/figure.md` | Faces, hair style, hair colour and feature templates, head props, head turning, full-body proportion, poses, hands, feet, the 3-D mannequin, figure study anatomy, clothes | When drawing people |
 | `references/wardrobe.md` | Clothes, skirts and dresses, wind, 10 pose presets, two-shots, camera framing, 9 places, combination examples, 4 doomer figures | When drawing clothed people or two people |

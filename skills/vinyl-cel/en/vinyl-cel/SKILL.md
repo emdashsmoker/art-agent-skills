@@ -21,7 +21,7 @@ A skill that draws people, landscapes, cities and still lifes with code alone. T
     + 3D figures support every angle (front, 3/4, side, back) and standing, walking, running, sitting, kneeling and lying, with outfits changed on 4 adult male and female builds
     + 3D scenes put 22 modern objects (including a drinking glass, a cable, an ashtray and a cassette), 15 pieces of furniture (including a bed and a radiator) and 4 interiors (living room, office, cafe, bedroom) under one perspective camera with the figures
     + Outdoor 3D scenes put panel apartment blocks, the ground (snowfield, road), the sky, 5 kinds of street furniture and weather (fog, snow) under the same camera, and street lamps light the ground and the figures alike
-    + Animals, acrobatic poses (handstands, flips) and poses where two figures touch (hugging, piggyback) are not in the rig, so when asked for them, first explain the limit and ask whether to extend the rig
+    + Animals, acrobatic poses (handstands, flips) and poses where two figures touch (hugging, piggyback) are not in the rig, so extend the rig for them without asking first, following the extending coverage section of `references/quality.md`
 
 ## How it works
 
@@ -53,6 +53,7 @@ A skill that draws people, landscapes, cities and still lifes with code alone. T
 ## Process
 
 1. (Planning) Write a design brief first
+    + At the start of work, read the common quality guide in `references/quality.md`
     + Settle one key message, the composition, the palette, the light direction and the style; the template is in `references/pipeline.md`
 2. (Check) Run `python scripts/selftest.py`
     + Continue after confirming every item is PASS
@@ -324,10 +325,11 @@ relief.render(painter)                                      # cel or soft shadin
     + v6 items: no pose sinks into the floor, lying poses rest on several points, object overlaps are detected and the 4 interiors have none, cables lie on surfaces, glass lets light through, bikini strings stay on the skin, seated skirts cover the thighs, fingers stay inside pockets, and small painterly faces get fine brushes
 - Appeal and finish are judged by looking at the rendered image
     + Fixes by symptom are in `references/qa.md`
+    + Apply the common check items in `references/quality.md` as well
 
 ## Delivery
 
-- Deliver the final PNG together with the scene script
+- Once every check item passes, deliver the final PNG together with the scene script
     + With the script, a third party can reproduce the same picture
 - Report the limits of the result as they are
     + Passing the automatic check means structural consistency and does not guarantee the picture's appeal
@@ -340,6 +342,7 @@ relief.render(painter)                                      # cel or soft shadin
 - `assets/reference_modern.jpg`: results of the modern object sheet, desk still life, office, living room, cafe and bedroom scenes
 - `assets/reference_doomer.jpg`: results of the 7 doomer set scenes (man, woman, two-shot, establishing shot, cityscape, landscape, still life) and style variants
 - `assets/reference_light.jpg`: results of the light scene examples (night desk, afternoon window, sunset bench, beach sunset)
+- `references/quality.md`: extending coverage, what counts as a defect, common check items, fixing defects and delivery conditions (read at the start of work)
 - `references/subjects.md`: parts, tuning tips and limits for each subject
 - `references/pipeline.md`: principles of each process step, the design brief template and the steps to extend the rigs
 - `references/api.md`: coordinate systems, `Character` fields and functions by module

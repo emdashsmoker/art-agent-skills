@@ -32,6 +32,7 @@ bash scripts/install.sh        # 최초 1회. PyTorch CPU, 인체 모델 등 설
 
 ### 1. 기획
 
+- 작업 시작 시 `references/quality.md`의 공통 완성도 지침을 읽음
 - 사용자 요청에서 확정된 항목과 미정 항목을 구분
 - 미정 항목은 `references/planning.md`의 선택지 표를 근거로 한 번에 묶어 질의
     + 축: 목적, 주제와 장르, 화풍, 인물, 구도, 조명, 색감, 디테일, 배경
@@ -67,7 +68,7 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 
 ### 5. 검수와 수정
 
-완성 이미지를 직접 열어 아래 항목을 확인. 결함이 있으면 사양을 고쳐 다시 렌더
+완성 이미지를 직접 열어 아래 항목과 `references/quality.md`의 공통 점검 항목을 확인. 결함이 있으면 사양을 고쳐 다시 렌더
 
 - 얼굴이 머리카락, 손, 그림자에 가려지지 않았는가
 - 손과 발이 의도한 위치에 있고 몸을 뚫지 않는가
@@ -81,7 +82,7 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 
 ### 6. 전달
 
-- 완성 이미지, 사양 파일, 디자인 방향 문서를 함께 전달
+- 모든 점검 항목이 통과하면 완성 이미지, 사양 파일, 디자인 방향 문서를 함께 전달
     + 사양 파일이 있으면 사용자가 시드, 화풍, 구도만 바꿔 다시 뽑을 수 있음
 - 달성하지 못한 부분은 숨기지 않고 명시
 
@@ -89,6 +90,7 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 
 | 문서 | 읽을 시점 |
 | --- | --- |
+| `references/quality.md` | 작업 시작 시 (표현 범위 확장, 결함의 기준, 공통 점검 항목, 결함 수정, 전달 조건) |
 | `references/planning.md` | 기획 질의를 만들 때, 디자인 방향 문서를 쓸 때 |
 | `references/spec.md` | 사양 파일을 작성할 때 (전체 필드) |
 | `references/figures.md` | 인물이 등장할 때 (여성과 남성 체형, 얼굴 양식화, 표정, 자세, 손, 손에 든 사물, 투샷과 군상, 머리, 수염, 의상) |

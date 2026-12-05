@@ -58,9 +58,11 @@ license: GPL-3.0-or-later, Copyright (C) 2026 Em Dash Smoker. Images rendered wi
     + 초상은 `scripts/scene_template.py`, 그 외는 `scripts/examples/`의 해당 파일
     + 인물은 `Character` 데이터, 배경과 소품은 `compose()` 함수
     + 복사한 스크립트는 환경변수 `CODEILLUST_HOME`(본 스킬의 `scripts` 폴더 경로)으로 툴킷을 찾음
+    + 예제와 부품에 없는 소재는 `references/quality-guide.md`의 범위 밖 소재 절과 아래 새 부품, 입체 부품 절에 따라 기능을 확장
 4. (미리보기) `CODEILLUST_HOME=<스킬>/scripts python <scene>.py --style <화풍> --preview --out out/`
     + 2-10초 소요, `_overview.png`가 함께 생성되고 얼굴이 있으면 `_face.png`도 생성
-5. (검수) 생성된 검수용 이미지를 직접 열어 `references/qa.md` 기준으로 점검
+5. (검수) 생성된 검수용 이미지를 직접 열어 `references/qa.md`와 `references/quality-guide.md` 기준으로 점검
+    + 얼굴 외의 확대 대상은 `references/quality-guide.md`의 확대 검수 절을 따름
     + 결함 발견 시 데이터나 상수를 고친 뒤 4단계 반복, 결함이 없을 때까지 지속
 6. (최종) `--preview` 없이 렌더하여 긴 변 2133픽셀 PNG 산출
     + 화풍당 5-50초 소요(도시 장면이 가장 김)
@@ -322,10 +324,11 @@ relief.render(painter)                                      # 화풍에 맞춰 �
     + v6 항목은 전 자세의 바닥 침투 없음, 누운 자세의 다점 접지, 물체 겹침 검출과 실내 4종의 무관통, 케이블 접지, 유리 투과, 비키니 끈의 피부 위 유지, 앉은 치마의 허벅지 덮음, 주머니 속 손가락, 회화풍 작은 얼굴의 붓 세밀도
 - 매력과 완성도는 렌더 이미지를 직접 보고 판단
     + 증상별 처방은 `references/qa.md`
+    + 모든 그림에 공통인 점검 항목, 확대 검수, 수정 반복, 전달 조건은 `references/quality-guide.md`
 
 ## 전달
 
-- 최종 PNG와 장면 스크립트를 함께 전달
+- 결함이 모두 해결되면 최종 PNG와 장면 스크립트를 함께 전달
     + 스크립트가 있어야 제3자가 동일 그림을 재현
 - 결과의 한계를 그대로 보고
     + 자동 점검 통과는 구조 정합을 뜻하며 그림의 매력을 보증하지 않음
@@ -343,3 +346,4 @@ relief.render(painter)                                      # 화풍에 맞춰 �
 - `references/api.md`: 좌표계, `Character` 필드, 모듈별 함수
 - `references/styles.md`: 화풍별 레시피와 조정 상수
 - `references/qa.md`: 검수 항목과 증상별 처방
+- `references/quality-guide.md`: 범위 밖 소재의 확장, 모든 그림에 공통인 점검 항목, 확대 검수, 수정 반복, 전달 조건

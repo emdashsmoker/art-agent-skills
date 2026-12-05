@@ -107,21 +107,24 @@ python scripts/render.py spec.json -o draft.png --quality draft
 ```
 - Open the rendered image itself and go through the review checklist
 - Find the cause of a defect in the defect table of references/process.md, then fix the spec
-- Keep draft iterations to 3 or fewer
+- Continue draft iterations until every defect is resolved
+- For a defect whose improvement stalls, follow the revision loop section of references/quality-guide.md
 
 ### 4. Final render and delivery
 ```bash
 python scripts/render.py spec.json -o final.png --quality final
 ```
 - final renders at 2x resolution and downsamples, so lines are smoother (takes about 3 times as long)
+- Review the final render again and deliver once every defect is resolved
 - Deliver the final PNG and the spec JSON used
 - To inspect the process, `--passes DIR` saves the color pass, the line pass, and the character masks
 
 ### 5. Requests the spec cannot express
-- Extend the engine for new outfits, hairstyles, backgrounds, or styles with the recipes in references/extending.md
-- Before extending, tell the user the added scope and the expected limits, then confirm whether to proceed
+- Extend the engine for new subjects, outfits, hairstyles, backgrounds, or styles with the recipes in references/extending.md and the out-of-scope subjects section of references/quality-guide.md
+- Tell the user the added scope and the expected limits, then proceed with the extension
 
 ## Review checklist
+- Common: apply the check items, zoomed check and delivery condition of references/quality-guide.md together with the items below
 - Face: both eyes balanced in size and height, iris highlights on the side of the light source
 - Hair: bang tips do not cut the face outline awkwardly, back hair does not look like a flat board
 - Body: shoulder to neck connection, sleeve to bodice seams, fingers not tangled
@@ -305,4 +308,5 @@ python scripts/render.py spec.json -o final.png --quality final
 - references/spec.md: every spec field, allowed values, defaults, palette guidelines (read whenever writing a spec)
 - references/process.md: principles of each step, proportion canon, style algorithms, defect table, limits (read when reviewing and debugging)
 - references/extending.md: layer model, coordinate systems, stack order, extension recipes (read when modifying the engine)
+- references/quality-guide.md: extending to out-of-scope requests, check items common to every picture, zoomed check, revision loop, delivery condition (read when extending and reviewing)
 - assets/examples/*.json: 66 example specs by subject, framing, view, posture, style, gender, outfit, background, two-shot, group, and mood (the 9 starting with duo_ are two-shots, the 4 starting with group_ are groups, the 7 starting with doomer_ use the doomer mood)

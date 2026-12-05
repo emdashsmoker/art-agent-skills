@@ -60,9 +60,11 @@ A skill that draws people, landscapes, cities and still lifes with code alone. T
     + Portraits start from `scripts/scene_template.py`, everything else from the matching file in `scripts/examples/`
     + Figures are `Character` data, and backgrounds and props are the `compose()` function
     + A copied script finds the toolkit through the environment variable `CODEILLUST_HOME` (the path of this skill's `scripts` folder)
+    + For subjects that the examples and parts do not cover, extend the functions following the out-of-scope subjects section of `references/quality-guide.md` and the new parts and relief parts sections below
 4. (Preview) `CODEILLUST_HOME=<skill>/scripts python <scene>.py --style <style> --preview --out out/`
     + Takes 2-10 seconds; an `_overview.png` is written alongside, and a `_face.png` too when there is a face
-5. (Review) Open the review images and check them against `references/qa.md`
+5. (Review) Open the review images and check them against `references/qa.md` and `references/quality-guide.md`
+    + For zoom targets other than the face, follow the zoomed check section of `references/quality-guide.md`
     + When a defect is found, fix the data or constants and repeat step 4 until no defect is left
 6. (Final) Render without `--preview` to get a PNG whose long side is 2133 pixels
     + Takes 5-50 seconds per style (city scenes take longest)
@@ -324,10 +326,11 @@ relief.render(painter)                                      # cel or soft shadin
     + v6 items: no pose sinks into the floor, lying poses rest on several points, object overlaps are detected and the 4 interiors have none, cables lie on surfaces, glass lets light through, bikini strings stay on the skin, seated skirts cover the thighs, fingers stay inside pockets, and small painterly faces get fine brushes
 - Appeal and finish are judged by looking at the rendered image
     + Fixes by symptom are in `references/qa.md`
+    + Check items common to every picture, the zoomed check, the revision loop and the delivery condition are in `references/quality-guide.md`
 
 ## Delivery
 
-- Deliver the final PNG together with the scene script
+- Once every defect is resolved, deliver the final PNG together with the scene script
     + With the script, a third party can reproduce the same picture
 - Report the limits of the result as they are
     + Passing the automatic check means structural consistency and does not guarantee the picture's appeal
@@ -345,3 +348,4 @@ relief.render(painter)                                      # cel or soft shadin
 - `references/api.md`: coordinate systems, `Character` fields and functions by module
 - `references/styles.md`: recipes and tuning constants for each style
 - `references/qa.md`: review checklist and fixes by symptom
+- `references/quality-guide.md`: extending to out-of-scope subjects, check items common to every picture, zoomed check, revision loop and delivery condition

@@ -59,6 +59,7 @@ python <skill>/scripts/selftest.py                 # "all passed" 확인
 
 - 사용자가 인물의 연령대나 복장을 지정하지 않으면 성인 인물과 일상복을 기본값으로 한다
 - 사용자가 지정한 요소는 그대로 따르고 지정하지 않은 요소만 스스로 정한다
+- 리그와 예제에 없는 대상은 `references/primitives.md`와 `references/quality-guide.md`의 범위 밖 소재 절에 따라 기능을 확장해 그린다
 
 ### 2. 장면 스크립트 작성
 
@@ -88,7 +89,7 @@ python my_scene.py out.png
 
 ### 4. 검수
 
-렌더한 PNG를 반드시 직접 열어 본다. 코드만 읽고 완료로 판단하지 않는다.
+렌더한 PNG를 반드시 직접 열어 본다. 코드만 읽고 완료로 판단하지 않는다. 검수 전에 `references/quality-guide.md`를 읽고 그 문서의 점검 항목, 확대 검수, 수정 반복, 전달 조건을 아래 항목과 함께 적용한다.
 
 ```bash
 python <skill>/scripts/inspect_render.py out.png grid.png --grid 100          # 좌표 확인
@@ -107,12 +108,13 @@ python <skill>/scripts/inspect_render.py out.png face.png --crop 280,200,780,800
 ### 5. 수정 반복
 
 - 발견한 문제를 좌표와 함께 적고 스크립트를 고친 뒤 다시 렌더한다
+- 결함이 모두 해결될 때까지 반복한다
 - 최소 2회 반복한다. 첫 렌더가 그대로 완성인 경우는 드물다
 - 증상별 처방은 `references/styles.md`의 문제 해결 표를 본다
 
 ### 6. 전달
 
-- 최종 PNG와 장면 스크립트를 함께 전달한다 (스크립트가 있으면 사용자가 수정을 요청하기 쉽다)
+- 결함이 모두 해결되면 최종 PNG와 장면 스크립트를 함께 전달한다 (스크립트가 있으면 사용자가 수정을 요청하기 쉽다)
 - 과정 시트가 필요하면 `scripts/examples/process_sheet.py` 방식으로 선화-밑색-명암-완성 4컷을 만든다
 
 ## 화풍표
@@ -211,3 +213,4 @@ draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e
 | `references/styles.md` | 화풍별 조리법, 조명 연출, 문제 해결 표 |
 | `references/doomer.md` | 두머 무드 프리셋으로 그릴 때. 디자인 방향, 팔레트, 소재 함수, 고정 캐스트, 예제 장면 |
 | `references/primitives.md` | 리그에 없는 대상을 기본 도형으로 설계할 때 |
+| `references/quality-guide.md` | 리그에 없는 대상을 확장할 때, 검수를 시작할 때. 공통 점검 항목, 확대 검수, 수정 반복, 전달 조건 |

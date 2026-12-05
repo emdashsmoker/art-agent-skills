@@ -40,10 +40,10 @@ license: GPL-3.0-or-later with an additional permission for generated images (se
 3. (디자인 문서) 구도, 색 팔레트 3-5색, 명암 구조(가장 밝은 곳과 가장 어두운 곳의 위치)를 짧은 `.md`로 기록
     + 작성 기준은 `references/craft.md`의 구도, 색, 명암 항목
 4. (밑그림) 큰 도형부터 뒤에서 앞 순서로 `Part` 배치, 선과 세부 없이 1차 렌더링
-    + 전용 모듈이 있는 소재는 모듈을 사용, 없는 소재는 `scripts/examples/custom_scene.py` 방식으로 직접 작도
+    + 전용 모듈이 있는 소재는 모듈을 사용, 없는 소재는 `scripts/examples/custom_scene.py` 방식과 `references/quality-guide.md`의 범위 밖 소재 절에 따라 기능을 확장하여 작도
 5. (선과 세부) 외곽선 굵기, 이목구비, 주름, 머리카락 가닥 등 `Line`과 `Stroke` 추가
 6. (채색과 명암) 재질, 광원, 그림자 거리, 보조 음영 도형 조정
-7. (후보정과 검수) 화풍 마감 적용 후 렌더링 결과를 직접 열어 확인, 결함 수정 후 재렌더링
+7. (후보정과 검수) 화풍 마감 적용 후 렌더링 결과를 직접 열어 확인, 결함이 모두 해결될 때까지 수정과 재렌더링 반복
     + 얼굴, 손, 관절은 `review.zoom`으로 확대 확인
     + 이미지를 열 수 없는 환경은 `review.stats` 수치로 대체
 
@@ -176,7 +176,7 @@ save(finish(build_landscape(LandscapeSpec(seed=3)), "painterly"), "lake.png")
 
 ## 검수
 
-렌더링 후 아래 항목을 이미지에서 직접 확인한다. 결함별 원인과 조치는 `references/craft.md`의 결함 대응표에 있다.
+렌더링 후 아래 항목을 이미지에서 직접 확인한다. 결함별 원인과 조치는 `references/craft.md`의 결함 대응표에 있다. 검수 전에 `references/quality-guide.md`를 읽고 그 문서의 점검 항목, 확대 검수, 수정 반복, 전달 조건을 함께 적용한다.
 
 - 실루엣만으로 소재가 읽히는가
 - 초점에 가장 강한 명암 대비가 놓였는가
@@ -233,3 +233,4 @@ save(finish(build_landscape(LandscapeSpec(seed=3)), "painterly"), "lake.png")
 - `references/api.md`: 엔진 API 전체(Scene, Part, Line, Stroke, Ribbon, 이어지는 도형, 화풍, 재질, 붓질, 후보정, 배경, 검수 도구). 새 소재를 직접 작도할 때 읽기
 - `references/subjects.md`: 소재 모듈의 매개변수, 좌표 규약, 비례 수치. 인물, 풍경, 도시를 다룰 때 읽기
 - `references/craft.md`: 구도, 명암, 색, 선의 작화 기준과 결함 대응표. 디자인 문서 작성과 검수 단계에서 읽기
+- `references/quality-guide.md`: 범위 밖 소재의 확장, 모든 그림에 공통인 점검 항목, 확대 검수, 수정 반복, 전달 조건. 새 소재 작도와 검수 단계에서 읽기

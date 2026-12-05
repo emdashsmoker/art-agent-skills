@@ -125,4 +125,4 @@ A document mapping a human artist's process onto code work. It defines the outpu
 - Move values by 10-20% within the allowed range
 - For a quick check, shrink `canvas` to [800, 1000] and render (about 3 seconds)
 - To change only the hair shape, change `hair_seed`
-- A defect not solved after 3 revisions is likely a limit of the rig, so tell the user and offer alternatives
+- A defect whose improvement stalls after repeated revisions is likely a limit of the rig, so adjust the composition and staging conservatively following the revision loop section of `references/quality-guide.md`

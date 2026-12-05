@@ -179,12 +179,14 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 - 결함은 발생 단계에서 수정
     + `python scene.py --buffers`가 밑색, 형태(normal), 조명, 영역, 선화, 깊이를 따로 보여 주므로 원인 단계를 특정 가능
 - 점검 항목과 결함별 처방은 `references/critique.md` 참조
-- 최소 1회 검수 후 수정, 같은 결함이 2회 수정에도 남으면 접근을 바꿈 (포즈 변경, 크롭 변경, 화풍 변경)
+- `references/quality-guide.md`의 점검 항목, 확대 검수, 수정 반복, 전달 조건을 함께 적용
+- 결함이 모두 해결될 때까지 수정
+- 개선이 정체된 결함은 `references/quality-guide.md`의 수정 반복 절에 따라 포즈와 크롭부터 보수적으로 조정
 - 얼굴과 손처럼 작은 부위는 `qa.zoom`으로 확대하여 확인
 
 ### 7 전달
 
-- 최종 PNG, 적용한 선택 내역(사용자 지정과 기본값 구분), 재현 명령을 함께 전달
+- 결함이 모두 해결되면 최종 PNG, 적용한 선택 내역(사용자 지정과 기본값 구분), 재현 명령을 함께 전달
 - 사용자가 수정 요청을 하면 `Brief` 값 또는 `build` 내용만 고쳐 다시 렌더 (시드가 같으면 결과가 재현됨)
 
 ## 화풍 계열
@@ -202,6 +204,7 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 - 화풍은 매체, 매체 파라미터, 권장 조명, 마감 패스의 묶음
 - 얼굴 작화 방식은 화풍에 따라 3종 (anime, semi, classic)으로 자동 선택
 - 프리셋에 없는 화풍은 가장 가까운 프리셋의 파라미터를 조정하여 구성 (`references/styles.md`의 조합 요령 참조)
+- 프리셋에 없는 소재, 자세, 의상은 `references/quality-guide.md`의 범위 밖 소재 절에 따라 기능을 확장
 
 ## 완성도 기대 수준
 
@@ -223,3 +226,4 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 | `references/styles.md` | 화풍, 조명, 매체 파라미터, 마감 패스를 고르거나 조정할 때 |
 | `references/api.md` | `Canvas`, `geom` 등 저수준 도구로 직접 그릴 때 |
 | `references/critique.md` | 렌더 결과를 검수하고 결함을 고칠 때 |
+| `references/quality-guide.md` | 프리셋에 없는 대상을 그릴 때, 검수와 수정을 시작할 때 |

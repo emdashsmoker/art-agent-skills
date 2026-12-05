@@ -181,12 +181,14 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 - Fix a defect at the stage where it arises
     + `python scene.py --buffers` shows base colour, form (normals), lighting, regions, line and depth separately, so the stage at fault can be found
 - Checklists and remedies for each defect are in `references/critique.md`
-- Review at least once before revising; if the same defect survives two fixes, change the approach (another pose, another crop, another style)
+- Apply the check items, zoomed check, revision loop and delivery condition of `references/quality-guide.md` together
+- Revise until every defect is resolved
+- For a defect whose improvement stalls, adjust conservatively, starting with the pose and crop, following the revision loop section of `references/quality-guide.md`
 - Enlarge small parts such as faces and hands with `qa.zoom`
 
 ### 7 Deliver
 
-- Deliver the final PNG with the choices applied (marking user choices and defaults) and the command that reproduces it
+- Once every defect is resolved, deliver the final PNG with the choices applied (marking user choices and defaults) and the command that reproduces it
 - When the user asks for changes, edit only the `Brief` values or the `build` contents and render again (the same seed reproduces the result)
 
 ## Style families
@@ -204,6 +206,7 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 - A style bundles a medium, its parameters, a recommended light and finishing passes
 - The face drawing mode follows the style automatically (anime, semi, classic)
 - For a style not in the presets, adjust the parameters of the closest preset (see the recipes in `references/styles.md`)
+- For subjects, poses and outfits not in the presets, extend the functions following the out-of-scope subjects section of `references/quality-guide.md`
 
 ## Expected quality
 
@@ -225,3 +228,4 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 | `references/styles.md` | When choosing or adjusting styles, lights, medium parameters and finishing passes |
 | `references/api.md` | When drawing directly with low-level tools such as `Canvas` and `geom` |
 | `references/critique.md` | When reviewing a render and fixing defects |
+| `references/quality-guide.md` | When drawing a subject not in the presets, when starting review and revision |

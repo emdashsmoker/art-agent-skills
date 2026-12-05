@@ -65,6 +65,7 @@ Settle these six items in a comment at the top of the scene script or in a short
 
 - When the user gives no age or clothing for a figure, default to an adult in everyday clothes
 - Follow every element the user specifies. Decide only the elements left open
+- Draw subjects that the rigs and examples do not cover by extending the functions, following `references/primitives.md` and the out-of-scope subjects section of `references/quality-guide.md`
 
 ### 2. Write the scene script
 
@@ -94,7 +95,7 @@ python my_scene.py out.png
 
 ### 4. Review
 
-Always open the rendered PNG. Reading the code alone is no grounds for calling it done.
+Always open the rendered PNG. Reading the code alone is no grounds for calling it done. Before checking, read `references/quality-guide.md` and apply its check items, zoomed check, revision loop and delivery condition together with the items below.
 
 ```bash
 python <skill>/scripts/inspect_render.py out.png grid.png --grid 100          # check coordinates
@@ -113,12 +114,13 @@ Checklist
 ### 5. Iterate
 
 - Note each problem with its coordinates, fix the script, render again
+- Iterate until every defect is resolved
 - Iterate at least twice. A first render is rarely the final one
 - For fixes by symptom, see the troubleshooting table in `references/styles.md`
 
 ### 6. Deliver
 
-- Deliver the final PNG together with the scene script (with the script, the user can easily ask for changes)
+- Once every defect is resolved, deliver the final PNG together with the scene script (with the script, the user can easily ask for changes)
 - When a process sheet is needed, make four panels (line art, flat color, shading, finished) the way `scripts/examples/process_sheet.py` does
 
 ## Style table
@@ -217,3 +219,4 @@ draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e
 | `references/styles.md` | Recipes per style, lighting, troubleshooting table |
 | `references/doomer.md` | When drawing with the winter-night city mood preset. Design direction, palette, material functions, fixed cast, example scenes |
 | `references/primitives.md` | When designing a subject the rigs do not cover from basic shapes |
+| `references/quality-guide.md` | When extending to a subject the rigs do not cover, when starting a review. Common check items, zoomed check, revision loop, delivery condition |

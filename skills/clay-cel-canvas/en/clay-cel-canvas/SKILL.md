@@ -68,6 +68,7 @@ Write constants at the top of the script.
     + Base it on 1 main colour, 1 complementary or contrasting colour, and 1 near-neutral colour
 - Style: choose `anime`, `illust` or `painterly`
     + See `references/styles.md` for how to choose
+- For a subject not covered by the examples and reference files, start from the closest example and extend the functions following the out-of-scope subjects section of `references/quality-guide.md`
 
 ### Stage 2: form
 
@@ -163,7 +164,7 @@ art.save("out.png")
 
 ## Inspection checklist
 
-Open the render and check each item.
+Open the render and check each item. Before checking, read `references/quality-guide.md` and apply its check items, zoomed check, revision loop and delivery condition together.
 
 - Form: does the subject read from its silhouette alone?
 - Proportion: are the person's eyes, nose, mouth and jaw within the ranges in `references/figure.md`?
@@ -256,6 +257,7 @@ Read a document only when drawing its subject.
 | Document | Contents | When to read |
 |---|---|---|
 | `references/api.md` | Full list of engine functions | Always, before writing a script |
+| `references/quality-guide.md` | Extending to out-of-scope subjects, check items common to every picture, zoomed check, revision loop, delivery condition | When drawing an out-of-scope subject, when starting a check |
 | `references/figure.md` | Faces, hair style, hair colour and feature templates, head props, head turning, full-body proportion, poses, hands, feet, the 3-D mannequin, figure study anatomy, clothes | When drawing people |
 | `references/wardrobe.md` | Clothes, skirts and dresses, wind, 10 pose presets, two-shots, camera framing, 9 places, combination examples, 4 doomer figures | When drawing clothed people or two people |
 | `references/scenery.md` | Sky, clouds, mountains, water, trees, grass | When drawing nature |

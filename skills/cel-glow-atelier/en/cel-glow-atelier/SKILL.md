@@ -55,6 +55,7 @@ python3 -c "import numpy, cv2; print(numpy.__version__, cv2.__version__)"
 - Path C1 example : `assets/examples/desk_setup_example.py` (a desk with monitor, laptop and keyboard)
 - Path C2 examples : `assets/examples/still_life_example.py` (vase still life), `assets/examples/landscape_example.py` (low-level landscape), `assets/examples/doomer_still_life_example.py` (kitchen window at night, reusing the scene operations for the view and the cigarette smoke)
 - Read `references/paintkit-api.md` before working on path C
+- For a subject not in the table, start from the closest path and extend the functions following the out-of-scope subjects section of `references/quality-guide.md`
 
 ## Work order
 
@@ -79,7 +80,7 @@ python3 scripts/render.py my_spec.json out.png --stages stages.png
     + In an environment that cannot view images, ask the user to check the result
     + Find defects with the review checklist below, edit the spec and render again
     + Zoom in on the face and check it separately (eyes, jawline, hair edges)
-6. (Deliver) Deliver the final PNG, and the process sheet (`--stages`) on request
+6. (Deliver) Once every defect is resolved, deliver the final PNG, and the process sheet (`--stages`) on request
 
 ## Spec essentials
 
@@ -245,6 +246,8 @@ All keys and ranges are in `references/portrait-spec.md`. The most used keys are
 
 ## Review checklist
 
+The items below list defects that often appear in this skill's style and engine. Before checking, read `references/quality-guide.md` and apply its check items, zoomed check, revision loop and delivery condition together
+
 - (Face) Do both eyes match the intended size and height
 - (Face) Is the jawline smooth, with no kinks or bumps
 - (Face) Are the hair, eye shape and skin tone of the people in one picture distinct from each other
@@ -359,6 +362,7 @@ All keys and ranges are in `references/portrait-spec.md`. The most used keys are
 | File | When to read |
 |---|---|
 | `references/process.md` | When you need judgment criteria and fixing tips per process stage |
+| `references/quality-guide.md` | When extending to a subject not in the table, and when starting a check |
 | `references/portrait-spec.md` | When checking all spec keys, ranges, hair and face presets, skin tones, background kinds |
 | `references/figure-spec.md` | When setting full body, male body, poses, furniture, profile, back view, background people, two-shots, hand angles, full body outfits, framing |
 | `references/scenery.md` | When building city, landscape and interior scenes, doomer city operations, matching perspective of character and background |

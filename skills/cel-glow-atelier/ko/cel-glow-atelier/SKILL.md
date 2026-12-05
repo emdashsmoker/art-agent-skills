@@ -53,6 +53,7 @@ python3 -c "import numpy, cv2; print(numpy.__version__, cv2.__version__)"
 - 경로 C1 예시 : `assets/examples/desk_setup_example.py` (모니터, 노트북, 키보드가 놓인 책상)
 - 경로 C2 예시 : `assets/examples/still_life_example.py` (화병 정물), `assets/examples/landscape_example.py` (저수준 풍경), `assets/examples/doomer_still_life_example.py` (밤 부엌 창가, 창밖 장면 연산과 담배 연기 재사용)
 - 경로 C 작업 전 `references/paintkit-api.md` 필독
+- 표에 없는 소재는 가장 가까운 경로에서 시작하여 `references/quality-guide.md`의 범위 밖 소재 절에 따라 기능을 확장
 
 ## 작업 순서
 
@@ -77,7 +78,7 @@ python3 scripts/render.py my_spec.json out.png --stages stages.png
     + 이미지를 볼 수 없는 환경이면 사용자에게 결과 확인을 요청
     + 아래 검수 항목으로 결함을 찾고 spec을 수정하여 재렌더
     + 얼굴은 확대하여 별도 확인 (눈, 턱선, 머리카락 경계)
-6. (전달) 최종 PNG 전달, 요청 시 공정 시트(`--stages`)도 함께 전달
+6. (전달) 결함이 모두 해결되면 최종 PNG 전달, 요청 시 공정 시트(`--stages`)도 함께 전달
 
 ## spec 핵심
 
@@ -243,6 +244,8 @@ python3 scripts/render.py my_spec.json out.png --stages stages.png
 
 ## 검수 항목
 
+아래 항목은 이 스킬의 화풍과 엔진에서 자주 생기는 결함 목록. 검수 전에 `references/quality-guide.md`를 읽고 그 문서의 점검 항목, 확대 검수, 수정 반복, 전달 조건을 함께 적용
+
 - (얼굴) 눈 2개의 크기와 높이가 의도와 일치하는가
 - (얼굴) 턱선이 매끈한가, 꺾이거나 울퉁불퉁한 곳이 없는가
 - (얼굴) 한 그림 속 인물들의 머리, 눈매, 피부톤이 서로 구별되는가
@@ -357,6 +360,7 @@ python3 scripts/render.py my_spec.json out.png --stages stages.png
 | 파일 | 읽는 시점 |
 |---|---|
 | `references/process.md` | 공정별 판단 기준과 수정 요령이 필요할 때 |
+| `references/quality-guide.md` | 표에 없는 소재를 확장할 때, 검수를 시작할 때 |
 | `references/portrait-spec.md` | spec의 전체 키, 범위, 머리와 얼굴 프리셋, 피부톤, 배경 종류를 확인할 때 |
 | `references/figure-spec.md` | 전신, 남성 체형, 포즈, 가구, 옆모습, 뒷모습, 배경 인물, 투샷, 손 각도, 전신 의상, 구도 설정 시 |
 | `references/scenery.md` | 도시, 풍경, 실내 장면, 두머 도시 연산, 인물과 배경의 원근을 맞출 때 |

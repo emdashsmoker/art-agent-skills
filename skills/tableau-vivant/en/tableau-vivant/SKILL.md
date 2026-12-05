@@ -39,6 +39,7 @@ bash scripts/install.sh        # once. Installs PyTorch CPU, the body model and 
     + Axes: purpose, subject and genre, style, figures, composition, lighting, colour, detail, background
     + Mark a recommended default on each axis. If the user says "you decide", go ahead with the defaults and state the values applied
 - If the user has already specified enough, skip the questions and proceed
+- Extend the functions for forms and styles not in the catalogue, following `references/extending.md` and the out-of-scope subjects section of `references/quality-guide.md`
 
 ### 2. Design
 
@@ -69,7 +70,7 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 
 ### 5. Review and fix
 
-Open the finished image and check the items below. If there is a defect, fix the spec and render again
+Open the finished image and check the items below. If there is a defect, fix the spec and render again. Before checking, read `references/quality-guide.md` and apply its check items, zoomed check, revision loop and delivery condition together
 
 - Is any face hidden by hair, hands or shadow?
 - Are hands and feet where they were meant to be, without passing through the body?
@@ -83,7 +84,7 @@ For how to fix things, see the "Problems and fixes" table in `references/styles.
 
 ### 6. Delivery
 
-- Deliver the finished image together with the spec file and the design direction document
+- Once every defect is resolved, deliver the finished image together with the spec file and the design direction document
     + With the spec file the user can re-render with only the seed, style or composition changed
 - State plainly whatever was not achieved
 
@@ -97,6 +98,7 @@ For how to fix things, see the "Problems and fixes" table in `references/styles.
 | `references/scenes.md` | When choosing backgrounds, props (from classical still life to computers and modern furniture), camera (including low angle, dutch tilt, over the shoulder) and lighting |
 | `references/styles.md` | When choosing or tuning a style, recreating art movements, the doomer family, fixing problems |
 | `references/extending.md` | When a form or style is not in the catalogue, checking limits |
+| `references/quality-guide.md` | When extending to a subject not in the catalogue, when starting review and revision |
 
 Print every option with `python scripts/catalog.py [figures|poses|hair|outfits|props|environments|light|styles|post|shapes]`
 

@@ -42,10 +42,10 @@ Check the output of each stage before moving on. Trying to finish in one pass ma
 3. (Design note) Record the composition, a palette of 3-5 colors and the value structure (where the lightest and the darkest areas are) in a short `.md`
     + Write it against the composition, color and value items of `references/craft.md`
 4. (Underdrawing) Place `Part`s from the large shapes down, back to front, and render once without lines or details
-    + Use the dedicated module when the subject has one; otherwise construct it directly as in `scripts/examples/custom_scene.py`
+    + Use the dedicated module when the subject has one; otherwise extend the functions as in `scripts/examples/custom_scene.py`, following the out-of-scope subjects section of `references/quality-guide.md`
 5. (Lines and details) Add `Line` and `Stroke`: outline weights, facial features, folds, strands of hair
 6. (Color and shading) Adjust materials, light, cast shadow distance and auxiliary shading shapes
-7. (Finishing and review) Apply the style finish, open the rendered result and check it, fix defects and render again
+7. (Finishing and review) Apply the style finish, open the rendered result and check it, then repeat fixing and rendering until every defect is resolved
     + Zoom into faces, hands and joints with `review.zoom`
     + Where images cannot be opened, use the numbers from `review.stats` instead
 
@@ -178,7 +178,7 @@ The full parameter lists are in `references/subjects.md` and the engine API is i
 
 ## Review
 
-After rendering, check the items below in the image itself. Causes and fixes for each defect are in the defect table of `references/craft.md`.
+After rendering, check the items below in the image itself. Causes and fixes for each defect are in the defect table of `references/craft.md`. Before checking, read `references/quality-guide.md` and apply its check items, zoomed check, revision loop and delivery condition together.
 
 - Can the subject be read from the silhouette alone?
 - Is the strongest value contrast at the focal point?
@@ -235,3 +235,4 @@ After rendering, check the items below in the image itself. Causes and fixes for
 - `references/api.md`: the whole engine API (Scene, Part, Line, Stroke, Ribbon, connected shapes, styles, materials, brushwork, post effects, backdrops, review tools). Read it when constructing a new subject directly
 - `references/subjects.md`: parameters, coordinate conventions and proportions of the subject modules. Read it when working with people, landscapes or cities
 - `references/craft.md`: drawing standards for composition, value, color and line, and the defect table. Read it when writing the design note and during review
+- `references/quality-guide.md`: extending to out-of-scope subjects, check items common to every picture, zoomed check, revision loop and delivery condition. Read it when constructing a new subject and during review

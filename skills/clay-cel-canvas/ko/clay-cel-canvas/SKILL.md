@@ -66,6 +66,7 @@ from atelier import Art, STYLES, spline, ellipse, symmetric, rotate, mix
     + 주조색 1개, 보색 또는 대비색 1개, 무채색에 가까운 색 1개를 기준으로 삼는다
 - 화풍: `anime`, `illust`, `painterly` 중 선택한다
     + 선택 기준은 `references/styles.md` 참조
+- 예제와 참고 파일에 없는 대상은 가장 가까운 예제에서 시작해 `references/quality-guide.md`의 범위 밖 소재 절에 따라 기능을 확장한다
 
 ### 2단계 형태
 
@@ -161,7 +162,7 @@ art.save("out.png")
 
 ## 검수 기준
 
-렌더링을 열어 아래 항목을 하나씩 확인한다.
+렌더링을 열어 아래 항목을 하나씩 확인한다. 검수 전에 `references/quality-guide.md`를 읽고 그 문서의 점검 항목, 확대 검수, 수정 반복, 전달 조건을 함께 적용한다.
 
 - 형태: 실루엣만으로 대상이 읽히는가
 - 비례: 인물의 눈, 코, 입, 턱이 `references/figure.md`의 범위 안에 있는가
@@ -254,6 +255,7 @@ art.save("out.png")
 | 문서 | 내용 | 읽는 때 |
 |---|---|---|
 | `references/api.md` | 엔진 함수 전체 목록 | 스크립트를 쓰기 전 항상 |
+| `references/quality-guide.md` | 범위 밖 대상의 확장, 모든 그림에 공통인 점검 항목, 확대 검수, 수정 반복, 전달 조건 | 범위 밖 대상을 그릴 때, 검수를 시작할 때 |
 | `references/figure.md` | 얼굴, 머리 모양과 머리색과 이목구비 템플릿, 머리 소품, 머리 돌리기, 전신 비례, 자세, 손, 발, 3차원 마네킹, 인체 습작, 옷 | 사람을 그릴 때 |
 | `references/wardrobe.md` | 옷, 치마와 드레스, 바람, 포즈 프리셋 10종, 투샷, 카메라 프레이밍, 장면 9종, 조합 예제, 두머 인물 4종 | 옷 입은 인물이나 2명을 그릴 때 |
 | `references/scenery.md` | 하늘, 구름, 산, 물, 나무, 풀밭 | 자연 풍경을 그릴 때 |

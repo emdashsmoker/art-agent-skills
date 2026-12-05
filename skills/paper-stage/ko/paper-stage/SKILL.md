@@ -85,6 +85,7 @@ python -c "import numpy, PIL, scipy; print(PIL.__version__)"   # 실패 시 pip 
 
 ### 6단계 (검증)
 
+- 첫 검수 전에 `references/defect-review.md`를 읽고 아래 점검 항목과 함께 적용
 - 렌더링한 PNG를 직접 열어 확인 후 결함을 수정
     + 최소 2회 반복, 얼굴 등 핵심부는 확대 크롭으로 추가 확인
 - 점검 항목은 실루엣, 비례, 조각 겹침 순서, 빛 방향 일관성, 명도 3단 분리, 선 굵기 변화, 화면 가장자리 잘림
@@ -209,6 +210,7 @@ painting.fill(painting.mask(screen(geo.rounded_rect(0.1, 0.1, 0.9, 0.9, 0.05))),
 | 파일 | 내용 | 읽는 시점 |
 |---|---|---|
 | `references/drawing-process.md` | 단계별 기법, 결함과 수정법 | 모든 작업 시작 전 |
+| `references/defect-review.md` | 결함 판정 기준, 결함 유형, 확대 검수, 수정 반복 | 첫 검증 전 |
 | `references/engine-api.md` | 엔진 함수 전체 목록 | 자유 주제 구성 시 |
 | `references/figure-rig.md` | 흉상 리그 매개변수, 인상 프리셋, 표정, 헤어 8종, 색 팔레트, 소품(안경, 귀걸이, 수염, 비니) | 얼굴, 머리, 색 작업 시 |
 | `references/figure-body.md` | 포즈 프리셋, 3/4와 측면, 여성과 남성 체형, 의상, 인체 습작, 뒷모습, 손 | 전신과 손 작업 시 |
@@ -225,6 +227,13 @@ painting.fill(painting.mask(screen(geo.rounded_rect(0.1, 0.1, 0.9, 0.9, 0.05))),
     + 남성 정면 인체 습작은 하체가 매끈한 마네킹처럼 보이므로 짧은 하의(`wardrobe.trunks`)가 자연스러움
 - 목표 품질은 정돈된 일러스트 수준
     + 사진 수준의 사실 묘사는 대상 외
+
+## 목록 밖 요청
+
+- 수록된 리그, 의상, 예제는 자주 그리는 인물, 정물, 사물, 풍경을 위한 출발점
+- 목록 밖 대상은 가장 가까운 `scripts/examples/` 예제와 `references/engine-api.md`의 기본 도형으로 새 조각을 작성하여 그림
+    + 실제 구조의 큰 덩어리, 연결 부위, 부품 개수를 먼저 분해한 뒤 이 스킬의 화풍, 비례, 광원 규칙으로 그림
+    + 전달할 때 새로 작성한 요소를 알림
 
 ## 금지
 

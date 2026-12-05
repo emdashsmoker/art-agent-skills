@@ -52,13 +52,16 @@ A skill that draws pictures with code alone, without neural networks. It provide
 - (Several people) Three or more people work the same way (the `companions` list). Values for group photos, toasts, dances and selfies are in the several-people section of `references/subjects.md`
 - (Weather) Rain, snow or petals with the top-level `weather`. Outdoors it covers the whole picture. Indoors it shows only through the windows
 - Setting keys per subject are in `references/subjects.md`. Portrait and face keys are in `references/spec.md`
+- The bundled subjects and settings are starting points for the figures, still lifes, objects and landscapes drawn most often
 - For a subject not on the list, write a new module following `references/extending.md`
+    + First break the real structure into its large masses, connections and part counts, then draw it with the style, proportion and light rules of this skill
+    + On delivery, name the elements that were newly written
 
 ## Scope
 
 - (Supported) The 18 subjects above, 8 styles, 8 expressions, looks (face shape, eye shape, hair style and colour, skin tone, freckles, identity seed), 5 built-in accessories (cigarette included), 6 held objects, 3 cloth patterns, 3 kinds of weather, composition changes through the spec, composed scenes (any number of figures), hand and arm contact (holding hands, arm over the shoulder, leaning, joined hands), hug and kiss in profile, shared props (bench, table, umbrella), props added through hook modules
 - (Unsupported) 3/4 rotation of back views and seated poses, a lying pose seen from the front, skirt folds that drape over the thighs of seated or kneeling figures in profile (trousers recommended), photographic detail
-    + For an unsupported request, tell the user the limit first and propose what is possible
+    + Unsupported requests are also drawn by extending the engine following `references/extending.md`
 - The built-in body tables use adult proportions (adult body and face proportions)
 - Rule on minors
     + No unclothed or sexual depiction of anyone under 18
@@ -193,6 +196,7 @@ python render.py --subject portrait --style anime --spec <spec>.json --out <outp
 
 ### 4. Review
 
+- Before the first review, read `references/defect-review.md` and apply it together with the review items below
 - Open the result PNG as an image and look at it. Zoom into the key parts and look again
     + At least one full view and one crop of a focal part such as the face or hands
 - What to check
@@ -278,3 +282,4 @@ python render.py --subject portrait --style anime --spec <spec>.json --out <outp
 - `references/subjects.md`: setting keys of full figures (with outfits), scene composition (with several people), hands, still life, desk, landscape, city, park and cherry-blossom avenue, rooftop and fireworks, panel blocks and outskirts, cafe and rooms, weather
 - `references/pipeline.md`: how each stage is implemented and how the styles differ (other media finishes included). Read it to trace a defect or to build a new style
 - `references/extending.md`: how to add hook props, new expression and look presets, new hair styles, new outfits, new built-in accessories, new interior items, new styles, new held objects, new poses and new subjects
+- `references/defect-review.md`: defect judgment standards, defect types, zoomed review and the revision loop. Read it before the first review

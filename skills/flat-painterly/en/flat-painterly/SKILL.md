@@ -93,9 +93,10 @@ Each stage has one output and one pass condition. Do not move on until the pass 
 
 ### Stage 7 Review
 
+- Before the first review, read `references/defect-review.md` and apply it together with the checklist in `references/craft.md`
 - Look at one full image and at least one enlarged crop of the focal area
 - Find defects with the review checklist in `references/craft.md`, fix up to three in order of impact and render again
-- Repeat review and fixes up to three times and report remaining weaknesses to the user as they are
+- Repeat review and fixes until the defects are resolved
 - Render the final at `scale` 1.25 or above and deliver it with the scene code
 
 ## Scene Code Rules
@@ -167,6 +168,7 @@ python <skill>/scripts/inspect_image.py out/final.png --width 1600 --crop 800 15
 
 - `references/api.md`: every engine function and argument. Read it before writing scene code
 - `references/craft.md`: painting principles that apply to every style (composition, values, color, form) and the review checklist. Read it during the brief and review stages
+- `references/defect-review.md`: defect judgment standards, defect types, zoomed review and the revision loop. Read it before the first review
 - `references/style-*.md`: per-style workflow, pass argument tuning, common defects and remedies
 - `references/figure.md`: rig poses, verified pose values, body marker coordinates, lower body markers, hands, figure studies, the 3D rig and heads by angle, face and hair templates, outfits, two-shots and the stage
 - `references/subjects.md`: methods for landscapes, cities, still lifes and modern objects, with the perspective and solid tools
@@ -196,3 +198,10 @@ python <skill>/scripts/inspect_image.py out/final.png --width 1600 --crop 800 15
 - The solid tools handle only combinations of boxes, round slabs and prisms
     + Objects with many free-form surfaces, such as game pads and cars, need 2D outlines as a supplement
 - No portraits of real people, characters from existing works or copies of specific artists' pictures. Only the general techniques of each style are used
+
+## Requests outside the catalog
+
+- The bundled rigs, examples and subject tools are starting points for the figures, still lifes, objects and landscapes drawn most often
+- Draw a subject outside the catalog by writing new parts or scene code with the functions in `references/api.md`, starting from the nearest example
+    + First break the real structure into its large masses, connections and part counts, then draw it with the style, proportion and light rules of this skill
+    + On delivery, name the elements that were newly written

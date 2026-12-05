@@ -21,7 +21,7 @@ A skill that draws people, landscapes, cities and still lifes with code alone. T
     + 3D figures support every angle (front, 3/4, side, back) and standing, walking, running, sitting, kneeling and lying, with outfits changed on 4 adult male and female builds
     + 3D scenes put 22 modern objects (including a drinking glass, a cable, an ashtray and a cassette), 15 pieces of furniture (including a bed and a radiator) and 4 interiors (living room, office, cafe, bedroom) under one perspective camera with the figures
     + Outdoor 3D scenes put panel apartment blocks, the ground (snowfield, road), the sky, 5 kinds of street furniture and weather (fog, snow) under the same camera, and street lamps light the ground and the figures alike
-    + Animals, acrobatic poses (handstands, flips) and poses where two figures touch (hugging, piggyback) are not in the rig, so when asked for them, first explain the limit and ask whether to extend the rig
+    + Animals, acrobatic poses (handstands, flips) and poses where two figures touch (hugging, piggyback) are not in the rig, so draw them by extending it as the new parts and relief parts sections describe
 
 ## How it works
 
@@ -63,6 +63,7 @@ A skill that draws people, landscapes, cities and still lifes with code alone. T
 4. (Preview) `CODEILLUST_HOME=<skill>/scripts python <scene>.py --style <style> --preview --out out/`
     + Takes 2-10 seconds; an `_overview.png` is written alongside, and a `_face.png` too when there is a face
 5. (Review) Open the review images and check them against `references/qa.md`
+    + Before the first review, read `references/defect-review.md` and apply it together with `references/qa.md`
     + When a defect is found, fix the data or constants and repeat step 4 until no defect is left
 6. (Final) Render without `--preview` to get a PNG whose long side is 2133 pixels
     + Takes 5-50 seconds per style (city scenes take longest)
@@ -279,6 +280,8 @@ def compose(painter):
 
 ## New parts
 
+The bundled rigs, props and examples are starting points for the figures, still lifes, objects and landscapes drawn most often. For a subject outside the catalog, first break the real structure into its large masses, connections and part counts, then draw it with the recipes below. On delivery, name the elements that were newly written.
+
 Props that are not in the rig are added inside `compose()` with the same recipe. `bow()` in `scripts/codeillust/props.py` is the model.
 
 ```python
@@ -345,3 +348,4 @@ relief.render(painter)                                      # cel or soft shadin
 - `references/api.md`: coordinate systems, `Character` fields and functions by module
 - `references/styles.md`: recipes and tuning constants for each style
 - `references/qa.md`: review checklist and fixes by symptom
+- `references/defect-review.md`: defect judgment standards, defect types, zoomed review and the revision loop

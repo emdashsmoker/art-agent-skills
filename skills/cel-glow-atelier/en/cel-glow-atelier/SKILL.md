@@ -245,6 +245,8 @@ All keys and ranges are in `references/portrait-spec.md`. The most used keys are
 
 ## Review checklist
 
+Before the first review, read `references/defect-review.md` and apply it together with the items below
+
 - (Face) Do both eyes match the intended size and height
 - (Face) Is the jawline smooth, with no kinks or bumps
 - (Face) Are the hair, eye shape and skin tone of the people in one picture distinct from each other
@@ -352,13 +354,20 @@ All keys and ranges are in `references/portrait-spec.md`. The most used keys are
 - Hands are 7 gestures turned by rotation (`roll`) and tilt (`pitch`); views looking up at a hand from below are not supported
 - Elements outside the rigs and builders must be drawn directly with path B or C2, which is harder
 - The quality level is clean 2D illustration, a different field from the realism of diffusion models
-- For requests it cannot draw, tell the user the possible range first
+
+## Requests outside the catalog
+
+- The bundled rigs, presets and examples are starting points for the figures, still lifes, objects and landscapes drawn most often
+- Draw a subject outside the catalog by writing new parts with path B or C2, starting from the nearest example (`references/paintkit-api.md`)
+    + First break the real structure into its large masses, connections and part counts, then draw it with the style, proportion and light rules of this skill
+    + On delivery, name the elements that were newly written
 
 ## Reference files
 
 | File | When to read |
 |---|---|
 | `references/process.md` | When you need judgment criteria and fixing tips per process stage |
+| `references/defect-review.md` | Before the first review (defect judgment standards, defect types, zoomed review, revision loop) |
 | `references/portrait-spec.md` | When checking all spec keys, ranges, hair and face presets, skin tones, background kinds |
 | `references/figure-spec.md` | When setting full body, male body, poses, furniture, profile, back view, background people, two-shots, hand angles, full body outfits, framing |
 | `references/scenery.md` | When building city, landscape and interior scenes, doomer city operations, matching perspective of character and background |

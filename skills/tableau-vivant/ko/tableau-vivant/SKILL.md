@@ -69,6 +69,8 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 
 완성 이미지를 직접 열어 아래 항목을 확인. 결함이 있으면 사양을 고쳐 다시 렌더
 
+첫 검수 전에 `references/defect-review.md`를 읽고 아래 항목과 함께 적용
+
 - 얼굴이 머리카락, 손, 그림자에 가려지지 않았는가
 - 손과 발이 의도한 위치에 있고 몸을 뚫지 않는가
 - 의상 재단선과 머리카락 끝이 깨끗한가
@@ -85,6 +87,13 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
     + 사양 파일이 있으면 사용자가 시드, 화풍, 구도만 바꿔 다시 뽑을 수 있음
 - 달성하지 못한 부분은 숨기지 않고 명시
 
+## 목록 밖 요청
+
+- 수록된 카탈로그와 예제는 자주 그리는 인물, 정물, 사물, 풍경을 위한 출발점
+- 목록 밖 대상은 가장 가까운 예제와 `references/extending.md`의 방법으로 새 형태를 작성하여 그림
+    + 실제 구조의 큰 덩어리, 연결 부위, 부품 개수를 먼저 분해한 뒤 이 스킬의 화풍, 비례, 광원 규칙으로 그림
+    + 전달할 때 새로 작성한 요소를 알림
+
 ## 참조 문서
 
 | 문서 | 읽을 시점 |
@@ -95,6 +104,7 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 | `references/scenes.md` | 배경, 사물(고전 정물부터 컴퓨터와 현대 가구까지), 카메라(로우 앵글, 더치 틸트, 어깨 너머 포함), 조명을 정할 때 |
 | `references/styles.md` | 화풍을 고르거나 조정할 때, 미술사조 재현, 두머 계열, 문제 처방 |
 | `references/extending.md` | 카탈로그에 없는 형태나 화풍이 필요할 때, 한계 확인 |
+| `references/defect-review.md` | 첫 검수 전 (결함 판정 기준, 결함 유형, 확대 검수, 수정 반복) |
 
 전체 선택지는 `python scripts/catalog.py [figures|poses|hair|outfits|props|environments|light|styles|post|shapes]`로 출력
 

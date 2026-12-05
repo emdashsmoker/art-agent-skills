@@ -88,7 +88,7 @@ python my_scene.py out.png
 
 ### 4. 검수
 
-렌더한 PNG를 반드시 직접 열어 본다. 코드만 읽고 완료로 판단하지 않는다.
+렌더한 PNG를 반드시 직접 열어 본다. 코드만 읽고 완료로 판단하지 않는다. 첫 검수 전에 `references/defect-review.md`를 읽고 아래 점검 항목과 함께 적용한다.
 
 ```bash
 python <skill>/scripts/inspect_render.py out.png grid.png --grid 100          # 좌표 확인
@@ -199,11 +199,19 @@ man = Figure(**framing(cv.size, 'waist'), sex='male', pose=Pose(turn=-30, head_y
 draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e3', sleeve=1.25, scoop=0.25)])
 ```
 
+## 목록 밖 요청
+
+- 수록된 리그와 예제는 자주 그리는 인물, 정물, 사물, 풍경을 위한 출발점이다
+- 목록 밖 대상은 가장 가까운 `scripts/examples/` 예제와 `references/api.md`의 엔진 함수로 새 부품이나 장면 코드를 작성해 그린다
+    + 실제 구조의 큰 덩어리, 연결 부위, 부품 개수를 먼저 분해한 뒤 이 스킬의 화풍, 비례, 광원 규칙으로 그린다
+    + 전달할 때 새로 작성한 요소를 알린다
+
 ## 참조 문서
 
 | 파일 | 읽는 시점 |
 |---|---|
 | `references/api.md` | 엔진 함수의 인자와 동작을 확인할 때 |
+| `references/defect-review.md` | 첫 검수 전. 결함 판정 기준, 결함 유형, 확대 검수, 수정 반복 |
 | `references/figure.md` | 인물을 그릴 때. 얼굴, 머리카락, look 매개변수, 인상 조절, 소품 추가 |
 | `references/fullbody.md` | 전신, 포즈, 몸 돌리기, 앉은 자세, 남성, 줌, 체형, 의상(겨울 외투 포함), 헤어스타일, 얼굴 스타일과 표정, 인체화, 손을 그릴 때 |
 | `references/city.md` | 도시, 거리, 원근이 있는 건물과 바닥, 2점 투시 카메라를 쓸 때 |

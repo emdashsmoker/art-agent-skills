@@ -181,7 +181,9 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 - Fix a defect at the stage where it arises
     + `python scene.py --buffers` shows base colour, form (normals), lighting, regions, line and depth separately, so the stage at fault can be found
 - Checklists and remedies for each defect are in `references/critique.md`
-- Review at least once before revising; if the same defect survives two fixes, change the approach (another pose, another crop, another style)
+- Before the first review, read `references/defect-review.md` and apply it together with `references/critique.md`
+- Repeat review and revision until the defects are resolved
+- For a defect that repeated fixes barely improve, adjust the pose or crop as the revision loop section of `references/defect-review.md` describes
 - Enlarge small parts such as faces and hands with `qa.zoom`
 
 ### 7 Deliver
@@ -215,11 +217,19 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 
 - Tell the user in advance what kind of result to expect for requests at the Limited level
 
+## Requests outside the catalog
+
+- The bundled rigs, presets and examples are starting points for the figures, still lifes, objects and landscapes drawn most often
+- Draw a subject outside the catalog by writing new parts the way the custom subjects section of `references/scenery-objects.md` builds them, starting from the nearest example
+    + First break the real structure into its large masses, connections and part counts, then draw it with the style, proportion and light rules of this skill
+    + On delivery, name the elements that were newly written
+
 ## Reference documents
 
 | Document | When to read |
 |---|---|
 | `references/workflow.md` | When you need the details of planning questions, the art-direction note and the iteration procedure |
+| `references/defect-review.md` | Before the first review (defect judgment standards, defect types, zoomed review, revision loop) |
 | `references/figure.md` | When drawing figures (pose conventions, hands, hair, clothing, faces, crops) |
 | `references/scenery-objects.md` | When drawing landscapes, perspective backgrounds, still lifes and custom subjects |
 | `references/styles.md` | When choosing or adjusting styles, lights, medium parameters and finishing passes |

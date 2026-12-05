@@ -94,7 +94,7 @@ python my_scene.py out.png
 
 ### 4. Review
 
-Always open the rendered PNG. Reading the code alone is no grounds for calling it done.
+Always open the rendered PNG. Reading the code alone is no grounds for calling it done. Before the first review, read `references/defect-review.md` and apply it together with the checks below.
 
 ```bash
 python <skill>/scripts/inspect_render.py out.png grid.png --grid 100          # check coordinates
@@ -205,11 +205,19 @@ man = Figure(**framing(cv.size, 'waist'), sex='male', pose=Pose(turn=-30, head_y
 draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e3', sleeve=1.25, scoop=0.25)])
 ```
 
+## Requests outside the catalog
+
+- The bundled rigs and examples are starting points for the figures, still lifes, objects and landscapes drawn most often
+- Draw a subject outside the catalog by writing new parts or scene code with the engine functions in `references/api.md`, starting from the nearest example in `scripts/examples/`
+    + First break the real structure into its large masses, connections and part counts, then draw it with the style, proportion and light rules of this skill
+    + On delivery, name the elements that were newly written
+
 ## Reference documents
 
 | File | When to read |
 |---|---|
 | `references/api.md` | To check the arguments and behavior of engine functions |
+| `references/defect-review.md` | Before the first review. Defect judgment standards, defect types, zoomed review, revision loop |
 | `references/figure.md` | When drawing figures. Face, hair, look parameters, adjusting the impression, adding props |
 | `references/fullbody.md` | When drawing full bodies, poses, body turns, seated poses, men, zoom, body shape, garments (winter outerwear included), hairstyles, face styles and expressions, figure studies, hands |
 | `references/city.md` | When using cities, streets, buildings and ground in perspective, the two-point camera |

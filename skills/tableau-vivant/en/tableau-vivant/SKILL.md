@@ -71,6 +71,8 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 
 Open the finished image and check the items below. If there is a defect, fix the spec and render again
 
+Before the first review, read `references/defect-review.md` and apply it together with the items below
+
 - Is any face hidden by hair, hands or shadow?
 - Are hands and feet where they were meant to be, without passing through the body?
 - Are garment cut lines and hair ends clean?
@@ -87,6 +89,13 @@ For how to fix things, see the "Problems and fixes" table in `references/styles.
     + With the spec file the user can re-render with only the seed, style or composition changed
 - State plainly whatever was not achieved
 
+## Requests outside the catalog
+
+- The bundled catalogue and examples are starting points for the figures, still lifes, objects and landscapes drawn most often
+- Draw a subject outside the catalog by writing new forms following `references/extending.md`, starting from the nearest example
+    + First break the real structure into its large masses, connections and part counts, then draw it with the style, proportion and light rules of this skill
+    + On delivery, name the elements that were newly written
+
 ## Reference documents
 
 | Document | When to read |
@@ -97,6 +106,7 @@ For how to fix things, see the "Problems and fixes" table in `references/styles.
 | `references/scenes.md` | When choosing backgrounds, props (from classical still life to computers and modern furniture), camera (including low angle, dutch tilt, over the shoulder) and lighting |
 | `references/styles.md` | When choosing or tuning a style, recreating art movements, the doomer family, fixing problems |
 | `references/extending.md` | When a form or style is not in the catalogue, checking limits |
+| `references/defect-review.md` | Before the first review (defect judgment standards, defect types, zoomed review, revision loop) |
 
 Print every option with `python scripts/catalog.py [figures|poses|hair|outfits|props|environments|light|styles|post|shapes]`
 

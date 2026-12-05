@@ -87,6 +87,7 @@ Keep each step's output as a file. Detailed techniques are in `references/drawin
 
 ### Step 6 (checking)
 
+- Before the first check, read `references/defect-review.md` and apply it together with the checks below
 - Open the rendered PNG, look at it, then fix the defects
     + At least two rounds, with extra zoomed crops of key areas such as the face
 - Check the silhouette, proportions, part stacking order, consistent light direction, the three value bands, line weight variation and cropping at the picture edges
@@ -211,6 +212,7 @@ painting.fill(painting.mask(screen(geo.rounded_rect(0.1, 0.1, 0.9, 0.9, 0.05))),
 | File | Contents | When to read |
 |---|---|---|
 | `references/drawing-process.md` | techniques per step, defects and fixes | before any work |
+| `references/defect-review.md` | defect judgment standards, defect types, zoomed review, revision loop | before the first check |
 | `references/engine-api.md` | full list of engine functions | when building a free subject |
 | `references/figure-rig.md` | bust rig parameters, face presets, expressions, 8 hairstyles, colour palette, accessories (glasses, earrings, stubble, beanie) | for faces, hair and colour |
 | `references/figure-body.md` | pose presets, three-quarter and profile, female and male builds, outfits, figure studies, back views, hands | for full figures and hands |
@@ -227,6 +229,13 @@ painting.fill(painting.mask(screen(geo.rounded_rect(0.1, 0.1, 0.9, 0.9, 0.05))),
     + A man seen unclothed from the front reads as a smooth mannequin, so short trunks (`wardrobe.trunks`) look more natural
 - The target quality is a tidy illustration
     + Photographic realism is out of scope
+
+## Requests outside the catalog
+
+- The bundled rigs, outfits and examples are starting points for the figures, still lifes, objects and landscapes drawn most often
+- Draw a subject outside the catalog by writing new pieces with the basic shapes in `references/engine-api.md`, starting from the nearest example in `scripts/examples/`
+    + First break the real structure into its large masses, connections and part counts, then draw it with the style, proportion and light rules of this skill
+    + On delivery, name the elements that were newly written
 
 ## Not allowed
 

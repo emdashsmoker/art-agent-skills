@@ -162,6 +162,8 @@ save(finish(build_landscape(LandscapeSpec(seed=3)), "painterly"), "lake.png")
 
 ## 새 소재 작도 규칙
 
+- 수록된 소재 모듈과 예제는 자주 그리는 인물, 정물, 사물, 풍경을 위한 출발점
+- 전용 모듈이 없는 소재는 가장 가까운 예제와 아래 규칙으로 직접 작도
 - 큰 덩어리 3-7개로 먼저 분해하고 작은 세부는 덩어리가 맞은 뒤에 추가
     + 덩어리 비례가 틀린 그림은 세부로 회복되지 않음
 - 둥근 덩어리는 `polys`(다각형), 길쭉한 형태는 `Ribbon`(축과 좌우 폭)으로 작도
@@ -173,10 +175,11 @@ save(finish(build_landscape(LandscapeSpec(seed=3)), "painterly"), "lake.png")
 - 이어지는 두 도형의 경계(목과 어깨, 팔과 몸통)는 `fade_t` 또는 `erase`로 흐려 이음매 제거
 - 좌표는 기준 단위 1개(머리 높이, 몸 길이 등)의 배수로 계산하여 크기 변경에 대응
 - 난수는 모두 `seed`로 고정하여 동일 입력에서 동일 그림 재현
+- 전달할 때 새로 작도한 요소를 알림
 
 ## 검수
 
-렌더링 후 아래 항목을 이미지에서 직접 확인한다. 결함별 원인과 조치는 `references/craft.md`의 결함 대응표에 있다.
+렌더링 후 아래 항목을 이미지에서 직접 확인한다. 결함별 원인과 조치는 `references/craft.md`의 결함 대응표에 있다. 첫 검수 전에 `references/defect-review.md`를 읽고 아래 항목과 함께 적용한다.
 
 - 실루엣만으로 소재가 읽히는가
 - 초점에 가장 강한 명암 대비가 놓였는가
@@ -233,3 +236,4 @@ save(finish(build_landscape(LandscapeSpec(seed=3)), "painterly"), "lake.png")
 - `references/api.md`: 엔진 API 전체(Scene, Part, Line, Stroke, Ribbon, 이어지는 도형, 화풍, 재질, 붓질, 후보정, 배경, 검수 도구). 새 소재를 직접 작도할 때 읽기
 - `references/subjects.md`: 소재 모듈의 매개변수, 좌표 규약, 비례 수치. 인물, 풍경, 도시를 다룰 때 읽기
 - `references/craft.md`: 구도, 명암, 색, 선의 작화 기준과 결함 대응표. 디자인 문서 작성과 검수 단계에서 읽기
+- `references/defect-review.md`: 결함 판정 기준, 결함 유형, 확대 검수, 수정 반복 기준. 첫 검수 전에 읽기

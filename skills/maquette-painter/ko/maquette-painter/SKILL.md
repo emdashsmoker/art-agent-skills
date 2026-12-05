@@ -179,7 +179,9 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 - 결함은 발생 단계에서 수정
     + `python scene.py --buffers`가 밑색, 형태(normal), 조명, 영역, 선화, 깊이를 따로 보여 주므로 원인 단계를 특정 가능
 - 점검 항목과 결함별 처방은 `references/critique.md` 참조
-- 최소 1회 검수 후 수정, 같은 결함이 2회 수정에도 남으면 접근을 바꿈 (포즈 변경, 크롭 변경, 화풍 변경)
+- 첫 검수 전에 `references/defect-review.md`를 읽고 `references/critique.md`와 함께 적용
+- 검수와 수정은 결함이 해결될 때까지 반복
+- 수정을 거듭해도 개선 폭이 작은 결함은 `references/defect-review.md`의 수정 반복 절에 따라 포즈나 크롭을 조정
 - 얼굴과 손처럼 작은 부위는 `qa.zoom`으로 확대하여 확인
 
 ### 7 전달
@@ -213,11 +215,19 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 
 - 한계 수준의 요청은 결과의 성격을 사용자에게 미리 알림
 
+## 목록 밖 요청
+
+- 수록된 리그, 프리셋, 예제는 자주 그리는 인물, 정물, 사물, 풍경을 위한 출발점
+- 목록 밖 대상은 가장 가까운 예제와 `references/scenery-objects.md`의 커스텀 대상 방식으로 새 부품을 작성하여 그림
+    + 실제 구조의 큰 덩어리, 연결 부위, 부품 개수를 먼저 분해한 뒤 이 스킬의 화풍, 비례, 광원 규칙으로 그림
+    + 전달할 때 새로 작성한 요소를 알림
+
 ## 참조 문서
 
 | 문서 | 읽는 시점 |
 |---|---|
 | `references/workflow.md` | 기획 질의, 아트 디렉션 문서, 반복 절차의 세부가 필요할 때 |
+| `references/defect-review.md` | 첫 검수 전 (결함 판정 기준, 결함 유형, 확대 검수, 수정 반복) |
 | `references/figure.md` | 인물을 그릴 때 (포즈 규약, 손, 머리, 의상, 얼굴, 크롭) |
 | `references/scenery-objects.md` | 풍경, 원근 배경, 정물, 커스텀 대상을 그릴 때 |
 | `references/styles.md` | 화풍, 조명, 매체 파라미터, 마감 패스를 고르거나 조정할 때 |

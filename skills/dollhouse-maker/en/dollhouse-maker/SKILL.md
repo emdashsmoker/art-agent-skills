@@ -164,6 +164,8 @@ The full parameter lists are in `references/subjects.md` and the engine API is i
 
 ## Rules for constructing a new subject
 
+- The bundled subject modules and examples are starting points for the figures, still lifes, objects and landscapes drawn most often
+- Construct a subject without its own module directly, from the nearest example and the rules below
 - Break the subject into 3-7 large masses first and add small details after the masses are right
     + A picture with wrong mass proportions cannot be rescued with details
 - Draw round masses as `polys` (polygons) and elongated forms as a `Ribbon` (an axis with widths on each side)
@@ -175,10 +177,11 @@ The full parameter lists are in `references/subjects.md` and the engine API is i
 - Soften the boundary between two connected shapes (neck and shoulders, arm and trunk) with `fade_t` or `erase`
 - Compute coordinates as multiples of one reference unit (head height, body length) so the size can change
 - Fix all randomness with `seed` so the same input reproduces the same picture
+- On delivery, name the elements that were newly constructed
 
 ## Review
 
-After rendering, check the items below in the image itself. Causes and fixes for each defect are in the defect table of `references/craft.md`.
+After rendering, check the items below in the image itself. Causes and fixes for each defect are in the defect table of `references/craft.md`. Before the first review, read `references/defect-review.md` and apply it together with the items below.
 
 - Can the subject be read from the silhouette alone?
 - Is the strongest value contrast at the focal point?
@@ -235,3 +238,4 @@ After rendering, check the items below in the image itself. Causes and fixes for
 - `references/api.md`: the whole engine API (Scene, Part, Line, Stroke, Ribbon, connected shapes, styles, materials, brushwork, post effects, backdrops, review tools). Read it when constructing a new subject directly
 - `references/subjects.md`: parameters, coordinate conventions and proportions of the subject modules. Read it when working with people, landscapes or cities
 - `references/craft.md`: drawing standards for composition, value, color and line, and the defect table. Read it when writing the design note and during review
+- `references/defect-review.md`: defect judgment standards, defect types, zoomed review and the revision loop. Read it before the first review

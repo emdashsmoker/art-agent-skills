@@ -163,7 +163,7 @@ art.save("out.png")
 
 ## Inspection checklist
 
-Open the render and check each item.
+Open the render and check each item. Before the first inspection, read `references/defect-review.md` and apply it together with the items below.
 
 - Form: does the subject read from its silhouette alone?
 - Proportion: are the person's eyes, nose, mouth and jaw within the ranges in `references/figure.md`?
@@ -256,6 +256,7 @@ Read a document only when drawing its subject.
 | Document | Contents | When to read |
 |---|---|---|
 | `references/api.md` | Full list of engine functions | Always, before writing a script |
+| `references/defect-review.md` | Defect judgment standards, defect types, zoomed review, revision loop | Before the first inspection |
 | `references/figure.md` | Faces, hair style, hair colour and feature templates, head props, head turning, full-body proportion, poses, hands, feet, the 3-D mannequin, figure study anatomy, clothes | When drawing people |
 | `references/wardrobe.md` | Clothes, skirts and dresses, wind, 10 pose presets, two-shots, camera framing, 9 places, combination examples, 4 doomer figures | When drawing clothed people or two people |
 | `references/scenery.md` | Sky, clouds, mountains, water, trees, grass | When drawing nature |
@@ -319,3 +320,10 @@ The examples are finished scene scripts. Copying the closest one and editing it 
     + The 3 figure study examples use classical figure-study compositions
 - Finishing one picture takes 5-15 rounds of rendering and inspection
     + Cutting the rounds lowers quality first
+
+## Requests outside the catalog
+
+- The bundled mannequin, outfits and examples are starting points for the figures, still lifes, objects and landscapes drawn most often
+- Draw a subject outside the catalog by writing new parts or scene code with the engine functions in `references/api.md`, starting from the nearest example
+    + First break the real structure into its large masses, connections and part counts, then draw it with the style, proportion and light rules of this skill
+    + On delivery, name the elements that were newly written

@@ -187,12 +187,23 @@ After rendering, check the items below in the image itself. Causes and fixes for
 - Does the light direction agree across all shapes and cast shadows?
 - Do shapes cut off at the edge of the picture look natural?
 
+Read `references/review.md` before the review. Apply its check items, zoomed review and fix strategy together with the items above. Deliver when the review record shows no remaining defects.
+
 ## Scope
 
 - Unclothed figures and sexual depictions of minors are not drawn
     + The criterion is the depiction of a pre-pubescent body (child proportions, undeveloped chest and pelvis)
     + The same rule applies to a person whose age or setting is stated as under 18
     + Style traits alone (large eyes and a small nose in the anime style) are not taken as a sign of a minor
+
+## Requests outside the built-in range
+
+- Build subjects, poses, outfits, props and scenes that the rigs, presets and examples lack from this skill's reference files and engine functions
+    + Extension is the standard way to widen what this skill's style can draw
+    + Start each new element from the closest example or part
+    + Apply this skill's process and style rules to new elements as well
+- Include newly built elements in the zoomed review of `references/review.md`
+- At delivery, report the newly built elements and any remaining limits
 
 ## Limits
 
@@ -235,3 +246,4 @@ After rendering, check the items below in the image itself. Causes and fixes for
 - `references/api.md`: the whole engine API (Scene, Part, Line, Stroke, Ribbon, connected shapes, styles, materials, brushwork, post effects, backdrops, review tools). Read it when constructing a new subject directly
 - `references/subjects.md`: parameters, coordinate conventions and proportions of the subject modules. Read it when working with people, landscapes or cities
 - `references/craft.md`: drawing standards for composition, value, color and line, and the defect table. Read it when writing the design note and during review
+- `references/review.md`: defect criteria, check items, zoomed review and fix strategy. Read it before the review starts

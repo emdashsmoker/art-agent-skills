@@ -58,12 +58,22 @@ A skill that draws pictures with code alone, without neural networks. It provide
 
 - (Supported) The 18 subjects above, 8 styles, 8 expressions, looks (face shape, eye shape, hair style and colour, skin tone, freckles, identity seed), 5 built-in accessories (cigarette included), 6 held objects, 3 cloth patterns, 3 kinds of weather, composition changes through the spec, composed scenes (any number of figures), hand and arm contact (holding hands, arm over the shoulder, leaning, joined hands), hug and kiss in profile, shared props (bench, table, umbrella), props added through hook modules
 - (Unsupported) 3/4 rotation of back views and seated poses, a lying pose seen from the front, skirt folds that drape over the thighs of seated or kneeling figures in profile (trousers recommended), photographic detail
-    + For an unsupported request, tell the user the limit first and propose what is possible
+    + Extend for unsupported subjects and poses by the section on requests outside the built-in range below
+    + Photographic detail lies outside the style, so tell the user the limit first and propose what is possible
 - The built-in body tables use adult proportions (adult body and face proportions)
 - Rule on minors
     + No unclothed or sexual depiction of anyone under 18
     + Judge only by explicit signals: an age under 18 set in the request, a minor student status set in the request, a depiction of a pre-pubescent child's body
     + A youthful face, small stature or an anime drawing style are common in adults as well, so they alone are not treated as signs of a minor
+
+## Requests outside the built-in range
+
+- Build subjects, poses, outfits, props and scenes that the rigs, presets and examples lack from this skill's reference files and engine functions
+    + Extension is the standard way to widen what this skill's style can draw
+    + Start each new element from the closest example or part
+    + Apply this skill's process and style rules to new elements as well
+- Include newly built elements in the zoomed review of `references/review.md`
+- At delivery, report the newly built elements and any remaining limits
 
 ## Dependencies
 
@@ -195,6 +205,8 @@ python render.py --subject portrait --style anime --spec <spec>.json --out <outp
 
 - Open the result PNG as an image and look at it. Zoom into the key parts and look again
     + At least one full view and one crop of a focal part such as the face or hands
+- Read `references/review.md` before the review
+- Apply its check items, zoomed review and fix strategy together with the checks below
 - What to check
     + (Proportion) spacing of the features, head-to-body ratio, limb lengths
     + (Overlap) fringe and eyes, arms and torso, front-to-back order of objects
@@ -206,7 +218,7 @@ python render.py --subject portrait --style anime --spec <spec>.json --out <outp
 
 ### 5. Iterate and deliver
 
-- Change the spec and render again until the review passes
+- Change the spec and render again until the review record shows no remaining defects
 - Deliver the final PNG with the spec JSON used
     + The same spec and `seed` reproduce the same picture
 - If the user is curious about the process, deliver the stage images too
@@ -278,3 +290,4 @@ python render.py --subject portrait --style anime --spec <spec>.json --out <outp
 - `references/subjects.md`: setting keys of full figures (with outfits), scene composition (with several people), hands, still life, desk, landscape, city, park and cherry-blossom avenue, rooftop and fireworks, panel blocks and outskirts, cafe and rooms, weather
 - `references/pipeline.md`: how each stage is implemented and how the styles differ (other media finishes included). Read it to trace a defect or to build a new style
 - `references/extending.md`: how to add hook props, new expression and look presets, new hair styles, new outfits, new built-in accessories, new interior items, new styles, new held objects, new poses and new subjects
+- `references/review.md`: defect criteria, check items, zoomed review and fix strategy. Read it before the review starts

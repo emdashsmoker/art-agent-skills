@@ -96,6 +96,8 @@ python my_scene.py out.png
 
 Always open the rendered PNG. Reading the code alone is no grounds for calling it done.
 
+Read `references/review.md` before the review. Apply its check items, zoomed review and fix strategy together with the checklist below.
+
 ```bash
 python <skill>/scripts/inspect_render.py out.png grid.png --grid 100          # check coordinates
 python <skill>/scripts/inspect_render.py out.png face.png --crop 280,200,780,800 --zoom 2   # zoom in
@@ -114,6 +116,7 @@ Checklist
 
 - Note each problem with its coordinates, fix the script, render again
 - Iterate at least twice. A first render is rarely the final one
+- Iterate until the review record shows no remaining defects
 - For fixes by symptom, see the troubleshooting table in `references/styles.md`
 
 ### 6. Deliver
@@ -205,6 +208,15 @@ man = Figure(**framing(cv.size, 'waist'), sex='male', pose=Pose(turn=-30, head_y
 draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e3', sleeve=1.25, scoop=0.25)])
 ```
 
+## Requests outside the built-in range
+
+Build subjects, poses, outfits, props and scenes that the rigs, presets and examples lack from this skill's reference files and engine functions. Extension is the standard way to widen what this skill's style can draw.
+
+- Start each new element from the closest example or part
+- Apply this skill's process and style rules to new elements as well
+- Include newly built elements in the zoomed review of `references/review.md`
+- At delivery, report the newly built elements and any remaining limits
+
 ## Reference documents
 
 | File | When to read |
@@ -217,3 +229,4 @@ draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e
 | `references/styles.md` | Recipes per style, lighting, troubleshooting table |
 | `references/doomer.md` | When drawing with the winter-night city mood preset. Design direction, palette, material functions, fixed cast, example scenes |
 | `references/primitives.md` | When designing a subject the rigs do not cover from basic shapes |
+| `references/review.md` | Before the review starts. Defect criteria, check items, zoomed review, fix strategy |

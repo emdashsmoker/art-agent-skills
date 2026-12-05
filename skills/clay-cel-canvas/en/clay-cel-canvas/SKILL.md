@@ -175,6 +175,8 @@ Open the render and check each item.
 
 Crop and zoom into small areas. Defects in eyes and mouths do not show at full-picture scale.
 
+Read `references/review.md` before the review. Apply its check items, zoomed review and fix strategy together with the items above. Deliver when the review record shows no remaining defects.
+
 ## Common defects
 
 | Symptom | Cause | Fix |
@@ -262,6 +264,7 @@ Read a document only when drawing its subject.
 | `references/city.md` | Perspective projection, buildings, windows, reflections on a wet road | When drawing streets and buildings |
 | `references/still-life.md` | Still-life arrangement, textures of vessels and fruit, cloth, modern objects drawn with camera projection | When drawing objects |
 | `references/styles.md` | Rules per style, making a new style, the mood layer | When choosing or changing a style or mood |
+| `references/review.md` | Defect criteria, check items, zoomed review, fix strategy | Before the review starts |
 
 The examples are finished scene scripts. Copying the closest one and editing it is faster than starting from an empty file.
 
@@ -295,6 +298,15 @@ The examples are finished scene scripts. Copying the closest one and editing it 
     + Minor: a character set as under 18, or a character drawn with a child's body (a body before secondary sexual characteristics)
     + Art-style traits such as large eyes alone do not make a character a minor
     + If part of a request falls here, decline only that part and continue with the rest
+
+## Requests outside the built-in range
+
+Build subjects, poses, outfits, props and scenes that the rigs, presets and examples lack from this skill's reference files and engine functions. Extension is the standard way to widen what this skill's style can draw.
+
+- Start each new element from the closest example or part
+- Apply this skill's process and style rules to new elements as well
+- Include newly built elements in the zoomed review of `references/review.md`
+- At delivery, report the newly built elements and any remaining limits
 
 ## Limits
 

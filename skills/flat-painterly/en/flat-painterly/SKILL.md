@@ -94,8 +94,10 @@ Each stage has one output and one pass condition. Do not move on until the pass 
 ### Stage 7 Review
 
 - Look at one full image and at least one enlarged crop of the focal area
-- Find defects with the review checklist in `references/craft.md`, fix up to three in order of impact and render again
-- Repeat review and fixes up to three times and report remaining weaknesses to the user as they are
+- Read `references/review.md` before the review
+- Find defects with the review checklist in `references/craft.md` and the check items in `references/review.md`, fix them in order of impact and render again
+- Repeat review and fixes until no defect is left
+- Follow the zoomed review and the fix strategy in `references/review.md` for enlargements and changes of approach
 - Render the final at `scale` 1.25 or above and deliver it with the scene code
 
 ## Scene Code Rules
@@ -171,6 +173,16 @@ python <skill>/scripts/inspect_image.py out/final.png --width 1600 --crop 800 15
 - `references/figure.md`: rig poses, verified pose values, body marker coordinates, lower body markers, hands, figure studies, the 3D rig and heads by angle, face and hair templates, outfits, two-shots and the stage
 - `references/subjects.md`: methods for landscapes, cities, still lifes and modern objects, with the perspective and solid tools
 - `references/mood-doomer.md`: color, light, subjects, composition, recipes by style and post-processing values for the doomer mood. Read it together with the style reference
+- `references/review.md`: defect criteria, check items, zoomed review and fix strategy. Read it before the review starts
+
+## Requests outside the built-in range
+
+- Build subjects, poses, outfits, props and scenes that the rigs, presets and examples lack from this skill's reference files and engine functions
+    + Extension is the standard way to widen what this skill's style can draw
+    + Start each new element from the closest example or part
+    + Apply this skill's process and style rules to new elements as well
+- Include newly built elements in the zoomed review of `references/review.md`
+- At delivery, report the newly built elements and any remaining limits
 
 ## Limits
 

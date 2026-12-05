@@ -81,11 +81,24 @@ Open the finished image and check the items below. If there is a defect, fix the
 
 For how to fix things, see the "Problems and fixes" table in `references/styles.md`
 
+- Read `references/review.md` before the review
+- Apply its check items, zoomed review and fix strategy together with the items above
+- Deliver when the review record shows no remaining defects
+
 ### 6. Delivery
 
 - Deliver the finished image together with the spec file and the design direction document
     + With the spec file the user can re-render with only the seed, style or composition changed
 - State plainly whatever was not achieved
+
+## Requests outside the built-in range
+
+- Build subjects, poses, outfits, props and scenes that the rigs, presets and examples lack from this skill's reference files and engine functions
+    + Extension is the standard way to widen what this skill's style can draw
+    + Start each new element from the closest example or part
+    + Apply this skill's process and style rules to new elements as well
+- Include newly built elements in the zoomed review of `references/review.md`
+- At delivery, report the newly built elements and any remaining limits
 
 ## Reference documents
 
@@ -97,6 +110,7 @@ For how to fix things, see the "Problems and fixes" table in `references/styles.
 | `references/scenes.md` | When choosing backgrounds, props (from classical still life to computers and modern furniture), camera (including low angle, dutch tilt, over the shoulder) and lighting |
 | `references/styles.md` | When choosing or tuning a style, recreating art movements, the doomer family, fixing problems |
 | `references/extending.md` | When a form or style is not in the catalogue, checking limits |
+| `references/review.md` | Before the review starts (defect criteria, check items, zoomed review, fix strategy) |
 
 Print every option with `python scripts/catalog.py [figures|poses|hair|outfits|props|environments|light|styles|post|shapes]`
 

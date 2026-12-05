@@ -105,21 +105,28 @@ python scripts/selftest.py || pip install -r scripts/requirements.txt
 ```bash
 python scripts/render.py spec.json -o draft.png --quality draft
 ```
+- Read `references/review.md` before the review
 - Open the rendered image itself and go through the review checklist
+- Apply its check items, zoomed review and fix strategy together with the review checklist below
 - Find the cause of a defect in the defect table of references/process.md, then fix the spec
-- Keep draft iterations to 3 or fewer
+- Repeat draft renders and review until no defect is left
 
 ### 4. Final render and delivery
 ```bash
 python scripts/render.py spec.json -o final.png --quality final
 ```
 - final renders at 2x resolution and downsamples, so lines are smoother (takes about 3 times as long)
+- Deliver when the review record shows no remaining defects
 - Deliver the final PNG and the spec JSON used
 - To inspect the process, `--passes DIR` saves the color pass, the line pass, and the character masks
 
 ### 5. Requests the spec cannot express
 - Extend the engine for new outfits, hairstyles, backgrounds, or styles with the recipes in references/extending.md
-- Before extending, tell the user the added scope and the expected limits, then confirm whether to proceed
+    + Extension is the standard way to widen what this skill's style can draw
+    + Start each new element from the closest example or part
+- Write the added scope and the expected limits in the brief shared with the user
+- Include newly built elements in the zoomed review of `references/review.md`
+- At delivery, report the newly built elements and any remaining limits
 
 ## Review checklist
 - Face: both eyes balanced in size and height, iris highlights on the side of the light source
@@ -305,4 +312,5 @@ python scripts/render.py spec.json -o final.png --quality final
 - references/spec.md: every spec field, allowed values, defaults, palette guidelines (read whenever writing a spec)
 - references/process.md: principles of each step, proportion canon, style algorithms, defect table, limits (read when reviewing and debugging)
 - references/extending.md: layer model, coordinate systems, stack order, extension recipes (read when modifying the engine)
+- references/review.md: defect criteria, check items, zoomed review, fix strategy (read before reviewing)
 - assets/examples/*.json: 66 example specs by subject, framing, view, posture, style, gender, outfit, background, two-shot, group, and mood (the 9 starting with duo_ are two-shots, the 4 starting with group_ are groups, the 7 starting with doomer_ use the doomer mood)

@@ -143,6 +143,8 @@ python render.py --spec my.json --out out.png --stages stages/              # �
 
 - 전체 이미지와 얼굴, 손, 발 확대 크롭을 각각 확인한다. 축소 썸네일에서는 선 결함이 보이지 않는다.
 - 손과 발만 따로 보려면 `python scripts/check_proportions.py --hands hands.png`로 제스처와 발 자세를 여러 방향에서 렌더한다.
+- 검수 전에 `references/review.md`를 읽는다.
+- `references/review.md`의 점검 항목, 확대 검수, 수정 전략을 아래 표와 함께 적용한다.
 - 결함 발견 시 아래 표의 조정 지점부터 수정한다.
 
 | 증상 | 원인 | 조정 |
@@ -192,11 +194,18 @@ python render.py --spec my.json --out out.png --stages stages/              # �
 
 ### 5단계 (전달) 결과 전달
 
+- 검수 기록에 남은 결함이 없을 때 전달한다.
 - 최종 PNG와 사용한 명세 JSON을 함께 전달하여 재현 가능성을 확보
 - 같은 명세와 같은 `canvas.seed`, `hair.seed`는 항상 같은 이미지를 산출한다.
 
 ## 확장
 
+- 리그, 프리셋, 예제에 없는 대상, 자세, 의상, 소품, 장면은 이 스킬의 참조 문서와 엔진 함수로 새로 구성
+    + 확장은 이 스킬의 화풍으로 그릴 대상을 늘리는 기본 작업 방식
+    + 새 요소는 가장 가까운 예제나 부품에서 출발
+    + 새 요소에도 이 스킬의 공정과 화풍 규칙을 적용
+- 새로 구성한 요소는 `references/review.md`의 확대 검수 대상에 포함
+- 전달 시 새로 구성한 요소와 남은 한계를 함께 보고
 - 새 포즈, 해부 표식, 손 제스처, 의상, 장면, 시간대, 정물 세트, 화풍 추가 절차는 `references/pipeline.md` 참조
 - 인체 비례의 출처, 환산식, 형태 설계(손과 발 포함), 검수 절차는 `references/anatomy.md` 참조. 인체 형태를 바꾸면 `python scripts/check_proportions.py`(비례 오차, 윤곽 혹, 손발 비율 검사)가 통과해야 한다
 - 화풍 렌더러의 내부 파라미터와 튜닝 방법은 `references/styles.md` 참조

@@ -181,11 +181,15 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 - Fix a defect at the stage where it arises
     + `python scene.py --buffers` shows base colour, form (normals), lighting, regions, line and depth separately, so the stage at fault can be found
 - Checklists and remedies for each defect are in `references/critique.md`
-- Review at least once before revising; if the same defect survives two fixes, change the approach (another pose, another crop, another style)
+- Read `references/review.md` before the review
+- Apply its check items, zoomed review and fix strategy together with `references/critique.md`
+- Repeat review and fixes until no defect is left
+- Change the approach conservatively by the fix strategy in `references/review.md`
 - Enlarge small parts such as faces and hands with `qa.zoom`
 
 ### 7 Deliver
 
+- Deliver when the review record shows no remaining defects
 - Deliver the final PNG with the choices applied (marking user choices and defaults) and the command that reproduces it
 - When the user asks for changes, edit only the `Brief` values or the `build` contents and render again (the same seed reproduces the result)
 
@@ -215,6 +219,15 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 
 - Tell the user in advance what kind of result to expect for requests at the Limited level
 
+## Requests outside the built-in range
+
+- Build subjects, poses, outfits, props and scenes that the rigs, presets and examples lack from this skill's reference files and engine functions
+    + Extension is the standard way to widen what this skill's style can draw
+    + Start each new element from the closest example or part
+    + Apply this skill's process and style rules to new elements as well
+- Include newly built elements in the zoomed review of `references/review.md`
+- At delivery, report the newly built elements and any remaining limits
+
 ## Reference documents
 
 | Document | When to read |
@@ -225,3 +238,4 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 | `references/styles.md` | When choosing or adjusting styles, lights, medium parameters and finishing passes |
 | `references/api.md` | When drawing directly with low-level tools such as `Canvas` and `geom` |
 | `references/critique.md` | When reviewing a render and fixing defects |
+| `references/review.md` | Before the review starts (defect criteria, check items, zoomed review, fix strategy) |

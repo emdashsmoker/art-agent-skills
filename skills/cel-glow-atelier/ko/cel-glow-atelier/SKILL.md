@@ -75,9 +75,11 @@ python3 scripts/render.py my_spec.json out.png --stages stages.png
 
 5. (검수) 결과 PNG를 직접 열어 눈으로 확인
     + 이미지를 볼 수 없는 환경이면 사용자에게 결과 확인을 요청
+    + 검수 전에 `references/review.md`를 읽음
+    + `references/review.md`의 점검 항목, 확대 검수, 수정 전략을 아래 검수 항목과 함께 적용
     + 아래 검수 항목으로 결함을 찾고 spec을 수정하여 재렌더
     + 얼굴은 확대하여 별도 확인 (눈, 턱선, 머리카락 경계)
-6. (전달) 최종 PNG 전달, 요청 시 공정 시트(`--stages`)도 함께 전달
+6. (전달) 검수 기록에 남은 결함이 없을 때 최종 PNG 전달, 요청 시 공정 시트(`--stages`)도 함께 전달
 
 ## spec 핵심
 
@@ -326,6 +328,15 @@ python3 scripts/render.py my_spec.json out.png --stages stages.png
     + 이차성징 이전의 아동 체형을 묘사하도록 요구한 경우
 - 화풍(큰 눈, 동안), 작은 키, 마른 체형처럼 나이를 암시하는 요소만으로는 미성년자로 판단하지 않음
 
+## 표현 범위 밖 요청
+
+- 리그, 프리셋, 예제에 없는 대상, 자세, 의상, 소품, 장면은 이 스킬의 참조 문서와 엔진 함수로 새로 구성
+    + 확장은 이 스킬의 화풍으로 그릴 대상을 늘리는 기본 작업 방식
+    + 새 요소는 가장 가까운 예제나 부품에서 출발
+    + 새 요소에도 이 스킬의 공정과 화풍 규칙을 적용
+- 새로 구성한 요소는 `references/review.md`의 확대 검수 대상에 포함
+- 전달 시 새로 구성한 요소와 남은 한계를 함께 보고
+
 ## 한계
 
 - 흉상의 얼굴 회전은 약 35도(반측면)까지이며 완전 측면과 뒷모습은 전신 리그에서만 지원
@@ -362,5 +373,6 @@ python3 scripts/render.py my_spec.json out.png --stages stages.png
 | `references/scenery.md` | 도시, 풍경, 실내 장면, 두머 도시 연산, 인물과 배경의 원근을 맞출 때 |
 | `references/style-guide.md` | 팔레트 설계, 장면별 광원 레시피, 두머 색 레시피, 화풍 미세 조정 시 |
 | `references/paintkit-api.md` | 경로 B, C로 직접 그릴 때 (사물 빌더 `objects` 포함) |
+| `references/review.md` | 검수를 시작하기 전 (결함 기준, 점검 항목, 확대 검수, 수정 전략) |
 | `assets/examples/*.json` | 시작 spec (여성 흉상 5종, 남성 흉상 4종, 전신 35종, 투샷 6종, 장면 7종) |
 | `assets/examples/*.py` | 혼합 모드와 자유 장면 예시 코드 |

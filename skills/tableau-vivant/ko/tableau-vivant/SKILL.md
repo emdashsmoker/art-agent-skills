@@ -79,11 +79,24 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 
 수정 방향은 `references/styles.md`의 "문제와 처방" 표 참조
 
+- 검수 전에 `references/review.md`를 읽음
+- `references/review.md`의 점검 항목, 확대 검수, 수정 전략을 위 항목과 함께 적용
+- 검수 기록에 남은 결함이 없을 때 전달
+
 ### 6. 전달
 
 - 완성 이미지, 사양 파일, 디자인 방향 문서를 함께 전달
     + 사양 파일이 있으면 사용자가 시드, 화풍, 구도만 바꿔 다시 뽑을 수 있음
 - 달성하지 못한 부분은 숨기지 않고 명시
+
+## 표현 범위 밖 요청
+
+- 리그, 프리셋, 예제에 없는 대상, 자세, 의상, 소품, 장면은 이 스킬의 참조 문서와 엔진 함수로 새로 구성
+    + 확장은 이 스킬의 화풍으로 그릴 대상을 늘리는 기본 작업 방식
+    + 새 요소는 가장 가까운 예제나 부품에서 출발
+    + 새 요소에도 이 스킬의 공정과 화풍 규칙을 적용
+- 새로 구성한 요소는 `references/review.md`의 확대 검수 대상에 포함
+- 전달 시 새로 구성한 요소와 남은 한계를 함께 보고
 
 ## 참조 문서
 
@@ -95,6 +108,7 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 | `references/scenes.md` | 배경, 사물(고전 정물부터 컴퓨터와 현대 가구까지), 카메라(로우 앵글, 더치 틸트, 어깨 너머 포함), 조명을 정할 때 |
 | `references/styles.md` | 화풍을 고르거나 조정할 때, 미술사조 재현, 두머 계열, 문제 처방 |
 | `references/extending.md` | 카탈로그에 없는 형태나 화풍이 필요할 때, 한계 확인 |
+| `references/review.md` | 검수를 시작하기 전 (결함 기준, 점검 항목, 확대 검수, 수정 전략) |
 
 전체 선택지는 `python scripts/catalog.py [figures|poses|hair|outfits|props|environments|light|styles|post|shapes]`로 출력
 

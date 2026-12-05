@@ -77,9 +77,11 @@ python3 scripts/render.py my_spec.json out.png --stages stages.png
 
 5. (Review) Open the result PNG and check it with your own eyes
     + In an environment that cannot view images, ask the user to check the result
+    + Read `references/review.md` before the review
+    + Apply its check items, zoomed review and fix strategy together with the review checklist below
     + Find defects with the review checklist below, edit the spec and render again
     + Zoom in on the face and check it separately (eyes, jawline, hair edges)
-6. (Deliver) Deliver the final PNG, and the process sheet (`--stages`) on request
+6. (Deliver) When the review record shows no remaining defects, deliver the final PNG, and the process sheet (`--stages`) on request
 
 ## Spec essentials
 
@@ -328,6 +330,15 @@ All keys and ranges are in `references/portrait-spec.md`. The most used keys are
     + A request to depict a prepubescent child's body
 - Hints of age alone, such as the art style (big eyes, young face), short height or a slim build, do not make a character a minor
 
+## Requests outside the built-in range
+
+- Build subjects, poses, outfits, props and scenes that the rigs, presets and examples lack from this skill's reference files and engine functions
+    + Extension is the standard way to widen what this skill's style can draw
+    + Start each new element from the closest example or part
+    + Apply this skill's process and style rules to new elements as well
+- Include newly built elements in the zoomed review of `references/review.md`
+- At delivery, report the newly built elements and any remaining limits
+
 ## Limits
 
 - Bust face rotation reaches about 35 degrees (three-quarter); full profile and back views are only in the full body rig
@@ -364,5 +375,6 @@ All keys and ranges are in `references/portrait-spec.md`. The most used keys are
 | `references/scenery.md` | When building city, landscape and interior scenes, doomer city operations, matching perspective of character and background |
 | `references/style-guide.md` | When designing palettes, scene lighting recipes, the doomer color recipe, fine-tuning styles |
 | `references/paintkit-api.md` | When drawing directly with path B or C (including the object builder `objects`) |
+| `references/review.md` | Before the review starts (defect criteria, check items, zoomed review, fix strategy) |
 | `assets/examples/*.json` | Starting specs (5 female busts, 4 male busts, 35 full bodies, 6 two-shots, 7 scenes) |
 | `assets/examples/*.py` | Example code for the mixed mode and free scenes |

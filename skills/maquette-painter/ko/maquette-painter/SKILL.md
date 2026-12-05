@@ -179,11 +179,15 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 - 결함은 발생 단계에서 수정
     + `python scene.py --buffers`가 밑색, 형태(normal), 조명, 영역, 선화, 깊이를 따로 보여 주므로 원인 단계를 특정 가능
 - 점검 항목과 결함별 처방은 `references/critique.md` 참조
-- 최소 1회 검수 후 수정, 같은 결함이 2회 수정에도 남으면 접근을 바꿈 (포즈 변경, 크롭 변경, 화풍 변경)
+- 검수 전에 `references/review.md`를 읽음
+- `references/review.md`의 점검 항목, 확대 검수, 수정 전략을 `references/critique.md`와 함께 적용
+- 검수와 수정은 결함이 남지 않을 때까지 반복
+- 접근 변경은 `references/review.md`의 수정 전략에 따라 보수적으로 진행
 - 얼굴과 손처럼 작은 부위는 `qa.zoom`으로 확대하여 확인
 
 ### 7 전달
 
+- 검수 기록에 남은 결함이 없을 때 전달
 - 최종 PNG, 적용한 선택 내역(사용자 지정과 기본값 구분), 재현 명령을 함께 전달
 - 사용자가 수정 요청을 하면 `Brief` 값 또는 `build` 내용만 고쳐 다시 렌더 (시드가 같으면 결과가 재현됨)
 
@@ -213,6 +217,15 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 
 - 한계 수준의 요청은 결과의 성격을 사용자에게 미리 알림
 
+## 표현 범위 밖 요청
+
+- 리그, 프리셋, 예제에 없는 대상, 자세, 의상, 소품, 장면은 이 스킬의 참조 문서와 엔진 함수로 새로 구성
+    + 확장은 이 스킬의 화풍으로 그릴 대상을 늘리는 기본 작업 방식
+    + 새 요소는 가장 가까운 예제나 부품에서 출발
+    + 새 요소에도 이 스킬의 공정과 화풍 규칙을 적용
+- 새로 구성한 요소는 `references/review.md`의 확대 검수 대상에 포함
+- 전달 시 새로 구성한 요소와 남은 한계를 함께 보고
+
 ## 참조 문서
 
 | 문서 | 읽는 시점 |
@@ -223,3 +236,4 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 | `references/styles.md` | 화풍, 조명, 매체 파라미터, 마감 패스를 고르거나 조정할 때 |
 | `references/api.md` | `Canvas`, `geom` 등 저수준 도구로 직접 그릴 때 |
 | `references/critique.md` | 렌더 결과를 검수하고 결함을 고칠 때 |
+| `references/review.md` | 검수를 시작하기 전 (결함 기준, 점검 항목, 확대 검수, 수정 전략) |

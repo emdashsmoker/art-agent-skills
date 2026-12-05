@@ -90,6 +90,8 @@ python my_scene.py out.png
 
 렌더한 PNG를 반드시 직접 열어 본다. 코드만 읽고 완료로 판단하지 않는다.
 
+검수 전에 `references/review.md`를 읽는다. 그 문서의 점검 항목, 확대 검수, 수정 전략을 아래 점검 항목과 함께 적용한다.
+
 ```bash
 python <skill>/scripts/inspect_render.py out.png grid.png --grid 100          # 좌표 확인
 python <skill>/scripts/inspect_render.py out.png face.png --crop 280,200,780,800 --zoom 2   # 확대
@@ -108,6 +110,7 @@ python <skill>/scripts/inspect_render.py out.png face.png --crop 280,200,780,800
 
 - 발견한 문제를 좌표와 함께 적고 스크립트를 고친 뒤 다시 렌더한다
 - 최소 2회 반복한다. 첫 렌더가 그대로 완성인 경우는 드물다
+- 검수 기록에 남은 결함이 없을 때까지 반복한다
 - 증상별 처방은 `references/styles.md`의 문제 해결 표를 본다
 
 ### 6. 전달
@@ -199,6 +202,15 @@ man = Figure(**framing(cv.size, 'waist'), sex='male', pose=Pose(turn=-30, head_y
 draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e3', sleeve=1.25, scoop=0.25)])
 ```
 
+## 표현 범위 밖 요청
+
+리그, 프리셋, 예제에 없는 대상, 자세, 의상, 소품, 장면은 이 스킬의 참조 문서와 엔진 함수로 새로 구성한다. 확장은 이 스킬의 화풍으로 그릴 대상을 늘리는 기본 작업 방식이다.
+
+- 새 요소는 가장 가까운 예제나 부품에서 출발한다
+- 새 요소에도 이 스킬의 공정과 화풍 규칙을 적용한다
+- 새로 구성한 요소는 `references/review.md`의 확대 검수 대상에 포함한다
+- 전달할 때 새로 구성한 요소와 남은 한계를 함께 알린다
+
 ## 참조 문서
 
 | 파일 | 읽는 시점 |
@@ -211,3 +223,4 @@ draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e
 | `references/styles.md` | 화풍별 조리법, 조명 연출, 문제 해결 표 |
 | `references/doomer.md` | 두머 무드 프리셋으로 그릴 때. 디자인 방향, 팔레트, 소재 함수, 고정 캐스트, 예제 장면 |
 | `references/primitives.md` | 리그에 없는 대상을 기본 도형으로 설계할 때 |
+| `references/review.md` | 검수를 시작하기 전. 결함 기준, 점검 항목, 확대 검수, 수정 전략 |

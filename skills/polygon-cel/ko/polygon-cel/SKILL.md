@@ -90,6 +90,7 @@ python scripts/selftest.py || pip install -r scripts/requirements.txt
     + 화풍 미지정 시 인물은 anime_cel, 정물화와 풍경화는 painterly 또는 watercolor, 도시는 anime_cel
     + 색은 references/spec.md의 팔레트 구성 요령 적용
 - 모호한 핵심 요소(화풍, 구도)가 결과를 크게 바꾸면 렌더 전에 1회 질문
+- references/review.md를 먼저 읽고 범위 밖 소재의 확장 방법과 결함이 잦은 부위를 브리프에 반영
 
 ### 2. 스펙 작성
 - references/spec.md에서 필드와 허용값 확인
@@ -102,19 +103,20 @@ python scripts/render.py spec.json -o draft.png --quality draft
 ```
 - 렌더 결과 이미지를 직접 열어 검수 항목 확인
 - 결함은 references/process.md의 결함 진단표로 원인 확인 후 스펙 수정
-- 초안 반복은 3회 이내 권장
+- references/review.md의 검수 절차와 결함 분류를 아래 검수 항목과 함께 적용
+- 초안 반복은 결함이 해결될 때까지 진행하며 반복 원칙은 references/review.md의 수정 반복 절을 따름
 
 ### 4. 최종 렌더와 전달
 ```bash
 python scripts/render.py spec.json -o final.png --quality final
 ```
 - final은 2배 해상도 렌더 후 축소하므로 선이 더 매끄러움 (소요 시간 약 3배)
-- 전달물은 최종 PNG와 사용한 스펙 JSON
+- final 렌더를 다시 검수하고 결함 해소를 검수 기록으로 확인한 뒤 최종 PNG와 사용한 스펙 JSON을 전달
 - 공정 확인이 필요하면 `--passes DIR`로 채색 패스, 선화 패스, 인물 마스크 저장
 
 ### 5. 스펙으로 표현할 수 없는 요청
 - 새 의상, 헤어스타일, 배경, 화풍은 references/extending.md의 레시피로 엔진 확장
-- 확장 전에 사용자에게 추가 범위와 예상 한계를 알리고 진행 여부 확인
+- 확장은 references/review.md의 범위 밖 소재 절에 따라 진행하며 작업 시작 시 확장 대상을, 전달 시 남은 한계를 사용자에게 알림
 
 ## 검수 항목
 - 얼굴: 좌우 눈 크기와 높이 균형, 홍채 하이라이트 방향이 광원과 일치
@@ -300,4 +302,5 @@ python scripts/render.py spec.json -o final.png --quality final
 - references/spec.md: 스펙 전체 필드, 허용값, 기본값, 팔레트 요령 (스펙 작성 시 항상 참조)
 - references/process.md: 공정별 원리, 비례 캐논, 화풍 알고리즘, 결함 진단표, 한계 (검수와 디버깅 시 참조)
 - references/extending.md: 레이어 모델, 좌표계, 스택 순서, 확장 레시피 (엔진 수정 시 참조)
+- references/review.md: 범위 밖 소재 확장, 결함이 잦은 부위, 공통 결함 분류, 수정 반복 원칙 (기획과 검수 시 참조)
 - assets/examples/*.json: 주제, 구도, 시점, 자세, 화풍, 성별, 의상, 배경, 투샷, 단체, 무드별 예시 스펙 66종 (duo_로 시작하는 9종이 투샷, group_으로 시작하는 4종이 단체, doomer_로 시작하는 7종이 두머 무드)

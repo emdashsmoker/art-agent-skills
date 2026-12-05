@@ -58,7 +58,8 @@ A skill that draws pictures with code alone, without neural networks. It provide
 
 - (Supported) The 18 subjects above, 8 styles, 8 expressions, looks (face shape, eye shape, hair style and colour, skin tone, freckles, identity seed), 5 built-in accessories (cigarette included), 6 held objects, 3 cloth patterns, 3 kinds of weather, composition changes through the spec, composed scenes (any number of figures), hand and arm contact (holding hands, arm over the shoulder, leaning, joined hands), hug and kiss in profile, shared props (bench, table, umbrella), props added through hook modules
 - (Unsupported) 3/4 rotation of back views and seated poses, a lying pose seen from the front, skirt folds that drape over the thighs of seated or kneeling figures in profile (trousers recommended), photographic detail
-    + For an unsupported request, tell the user the limit first and propose what is possible
+    + Draw unsupported poses and subjects by extending them as the subjects outside the catalog section of `references/review.md` and `references/extending.md` describe; tell the user what will be extended when work starts and the remaining limits at delivery
+    + For photographic detail, tell the user first that it is outside the styles' range
 - The built-in body tables use adult proportions (adult body and face proportions)
 - Rule on minors
     + No unclothed or sexual depiction of anyone under 18
@@ -78,6 +79,7 @@ A skill that draws pictures with code alone, without neural networks. It provide
 - Pull the subject, style, elements and mood out of the request into a short design memo
     + (Figure) hair, eyes, facial impression, outfit, pose, background
     + (Scene) composition, light direction, key colours, main objects
+- Read `references/review.md` first and bring its extension method for subjects outside the catalog and its defect-prone areas into the design memo
 - How to choose a style
 
 | Style | `--style` | Character | Suits |
@@ -201,13 +203,15 @@ python render.py --subject portrait --style anime --spec <spec>.json --out <outp
     + (Volume) light direction matching shadow direction, sense of mass
     + (Colour) whether the main elements stand apart from each other
     + (Defects) broken lines, floating pieces, seam lines, unintended stains
+- Apply the review procedure and defect categories of `references/review.md` together with the items above
 - When a defect shows, narrow down the stage that causes it with the `--stages` images, then change only the setting involved
     + Form problems in `1_sketch`, colour problems in `2_flat`, shading problems in `3_shaded`
 
 ### 5. Iterate and deliver
 
 - Change the spec and render again until the review passes
-- Deliver the final PNG with the spec JSON used
+    + Follow the fix iteration section of `references/review.md`
+- Confirm in the review record that the defects are solved, then deliver the final PNG with the spec JSON used
     + The same spec and `seed` reproduce the same picture
 - If the user is curious about the process, deliver the stage images too
 
@@ -278,3 +282,4 @@ python render.py --subject portrait --style anime --spec <spec>.json --out <outp
 - `references/subjects.md`: setting keys of full figures (with outfits), scene composition (with several people), hands, still life, desk, landscape, city, park and cherry-blossom avenue, rooftop and fireworks, panel blocks and outskirts, cafe and rooms, weather
 - `references/pipeline.md`: how each stage is implemented and how the styles differ (other media finishes included). Read it to trace a defect or to build a new style
 - `references/extending.md`: how to add hook props, new expression and look presets, new hair styles, new outfits, new built-in accessories, new interior items, new styles, new held objects, new poses and new subjects
+- `references/review.md`: extending subjects outside the catalog, defect-prone areas, common defect categories, fix iteration. Read it during planning and review

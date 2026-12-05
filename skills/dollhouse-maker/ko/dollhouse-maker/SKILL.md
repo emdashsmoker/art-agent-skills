@@ -37,6 +37,7 @@ license: GPL-3.0-or-later with an additional permission for generated images (se
 1. (의존성) `scripts/requirements.txt`의 패키지 3종을 작업 환경의 패키지 관리 규칙에 맞춰 설치한 뒤 `python scripts/selftest.py 출력폴더` 1회 실행으로 엔진 정상 여부 확인
 2. (기획) 소재, 화면 비율, 화풍, 광원 방향, 초점 1곳을 문장으로 확정
     + 사용자가 지정하지 않은 항목은 기본값을 적용하고 적용 사실을 보고
+    + `references/review.md`를 먼저 읽고 범위 밖 소재의 확장 방법과 결함이 잦은 부위를 기획에 반영
 3. (디자인 문서) 구도, 색 팔레트 3-5색, 명암 구조(가장 밝은 곳과 가장 어두운 곳의 위치)를 짧은 `.md`로 기록
     + 작성 기준은 `references/craft.md`의 구도, 색, 명암 항목
 4. (밑그림) 큰 도형부터 뒤에서 앞 순서로 `Part` 배치, 선과 세부 없이 1차 렌더링
@@ -185,6 +186,8 @@ save(finish(build_landscape(LandscapeSpec(seed=3)), "painterly"), "lake.png")
 - 빛 방향이 모든 도형과 드리운 그림자에서 일치하는가
 - 화면 가장자리에서 잘린 도형이 어색하지 않은가
 
+`references/review.md`의 검수 절차와 결함 분류를 위 항목과 함께 적용한다. 결함 해소를 검수 기록으로 확인한 뒤 전달한다.
+
 ## 작도 범위
 
 - 미성년자의 노출과 성적 묘사는 작도하지 않음
@@ -233,3 +236,4 @@ save(finish(build_landscape(LandscapeSpec(seed=3)), "painterly"), "lake.png")
 - `references/api.md`: 엔진 API 전체(Scene, Part, Line, Stroke, Ribbon, 이어지는 도형, 화풍, 재질, 붓질, 후보정, 배경, 검수 도구). 새 소재를 직접 작도할 때 읽기
 - `references/subjects.md`: 소재 모듈의 매개변수, 좌표 규약, 비례 수치. 인물, 풍경, 도시를 다룰 때 읽기
 - `references/craft.md`: 구도, 명암, 색, 선의 작화 기준과 결함 대응표. 디자인 문서 작성과 검수 단계에서 읽기
+- `references/review.md`: 범위 밖 소재 확장, 결함이 잦은 부위, 공통 결함 분류, 수정 반복 원칙. 기획과 검수 단계에서 읽기

@@ -64,6 +64,7 @@ python scripts/check_env.py --full # test render of every style (about 1 minute)
 - When the request is specific enough, or the user leaves it to you, skip the questions and state the defaults you applied in the report
 - Record the choices with `Brief.from_answers(...)` and check for typos with `brief.validate()`
 - The meaning of each option and how to ask about it are in `references/workflow.md`
+- Read `references/review.md` first and bring its extension method for subjects outside the catalog and its defect-prone areas into the plan
 
 ### 2 Design
 
@@ -181,7 +182,9 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 - Fix a defect at the stage where it arises
     + `python scene.py --buffers` shows base colour, form (normals), lighting, regions, line and depth separately, so the stage at fault can be found
 - Checklists and remedies for each defect are in `references/critique.md`
-- Review at least once before revising; if the same defect survives two fixes, change the approach (another pose, another crop, another style)
+- Apply the review procedure and defect categories of `references/review.md` together with the items in `references/critique.md`
+- Review at least once before revising; keep fixing a defect until it is solved, and adjust the pose or crop only for a defect that fixes targeting different causes do not improve, as the fix iteration section of `references/review.md` describes
+- Confirm in the review record that the defects are solved before delivery
 - Enlarge small parts such as faces and hands with `qa.zoom`
 
 ### 7 Deliver
@@ -225,3 +228,4 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 | `references/styles.md` | When choosing or adjusting styles, lights, medium parameters and finishing passes |
 | `references/api.md` | When drawing directly with low-level tools such as `Canvas` and `geom` |
 | `references/critique.md` | When reviewing a render and fixing defects |
+| `references/review.md` | When planning and when reviewing (extending subjects outside the catalog, defect-prone areas, common defect categories, fix iteration) |

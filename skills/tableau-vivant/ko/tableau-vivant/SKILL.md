@@ -37,6 +37,7 @@ bash scripts/install.sh        # 최초 1회. PyTorch CPU, 인체 모델 등 설
     + 축: 목적, 주제와 장르, 화풍, 인물, 구도, 조명, 색감, 디테일, 배경
     + 각 축에 추천 기본값을 표시. 사용자가 "알아서"라고 하면 기본값으로 진행하고 적용값을 명시
 - 사용자가 이미 충분히 지정했다면 질의를 생략하고 진행
+- `references/review.md`를 먼저 읽고 범위 밖 소재의 확장 방법과 결함이 잦은 부위를 기획에 반영
 
 ### 2. 디자인
 
@@ -79,9 +80,11 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 
 수정 방향은 `references/styles.md`의 "문제와 처방" 표 참조
 
+`references/review.md`의 검수 절차와 결함 분류를 위 항목과 함께 적용하고 결함이 해결될 때까지 반복
+
 ### 6. 전달
 
-- 완성 이미지, 사양 파일, 디자인 방향 문서를 함께 전달
+- 결함 해소를 검수 기록으로 확인한 뒤 완성 이미지, 사양 파일, 디자인 방향 문서를 함께 전달
     + 사양 파일이 있으면 사용자가 시드, 화풍, 구도만 바꿔 다시 뽑을 수 있음
 - 달성하지 못한 부분은 숨기지 않고 명시
 
@@ -95,6 +98,7 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 | `references/scenes.md` | 배경, 사물(고전 정물부터 컴퓨터와 현대 가구까지), 카메라(로우 앵글, 더치 틸트, 어깨 너머 포함), 조명을 정할 때 |
 | `references/styles.md` | 화풍을 고르거나 조정할 때, 미술사조 재현, 두머 계열, 문제 처방 |
 | `references/extending.md` | 카탈로그에 없는 형태나 화풍이 필요할 때, 한계 확인 |
+| `references/review.md` | 기획할 때와 검수할 때 (범위 밖 소재 확장, 결함이 잦은 부위, 공통 결함 분류, 수정 반복 원칙) |
 
 전체 선택지는 `python scripts/catalog.py [figures|poses|hair|outfits|props|environments|light|styles|post|shapes]`로 출력
 

@@ -65,6 +65,7 @@ Settle these six items in a comment at the top of the scene script or in a short
 
 - When the user gives no age or clothing for a figure, default to an adult in everyday clothes
 - Follow every element the user specifies. Decide only the elements left open
+- Read `references/review.md` first and bring its extension method for subjects outside the catalog and its defect-prone areas into the plan
 
 ### 2. Write the scene script
 
@@ -110,15 +111,18 @@ Checklist
 - Focus: important parts such as the face checked at zoom
 - Edges: nothing cut awkwardly at the canvas border
 
+Apply the review procedure and defect categories of `references/review.md` together with the items above.
+
 ### 5. Iterate
 
 - Note each problem with its coordinates, fix the script, render again
 - Iterate at least twice. A first render is rarely the final one
+- Keep iterating until the defects are solved, following the fix iteration section of `references/review.md`
 - For fixes by symptom, see the troubleshooting table in `references/styles.md`
 
 ### 6. Deliver
 
-- Deliver the final PNG together with the scene script (with the script, the user can easily ask for changes)
+- Confirm in the review record that the defects are solved, then deliver the final PNG together with the scene script (with the script, the user can easily ask for changes)
 - When a process sheet is needed, make four panels (line art, flat color, shading, finished) the way `scripts/examples/process_sheet.py` does
 
 ## Style table
@@ -217,3 +221,4 @@ draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e
 | `references/styles.md` | Recipes per style, lighting, troubleshooting table |
 | `references/doomer.md` | When drawing with the winter-night city mood preset. Design direction, palette, material functions, fixed cast, example scenes |
 | `references/primitives.md` | When designing a subject the rigs do not cover from basic shapes |
+| `references/review.md` | When planning and when reviewing. Extending subjects outside the catalog, defect-prone areas, common defect categories, fix iteration |

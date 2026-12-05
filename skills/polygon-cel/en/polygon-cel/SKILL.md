@@ -95,6 +95,7 @@ python scripts/selftest.py || pip install -r scripts/requirements.txt
     + Without a requested style use anime_cel for characters, painterly or watercolor for still lifes and landscapes, anime_cel for cities
     + For color apply the palette guidelines in references/spec.md
 - If an ambiguous key element (style, framing) would change the result a lot, ask once before rendering
+- Read references/review.md first and bring its extension method for subjects outside the catalog and its defect-prone areas into the brief
 
 ### 2. Write the spec
 - Check fields and allowed values in references/spec.md
@@ -107,19 +108,20 @@ python scripts/render.py spec.json -o draft.png --quality draft
 ```
 - Open the rendered image itself and go through the review checklist
 - Find the cause of a defect in the defect table of references/process.md, then fix the spec
-- Keep draft iterations to 3 or fewer
+- Apply the review procedure and defect categories of references/review.md together with the review checklist below
+- Continue draft iterations until the defects are solved, following the fix iteration section of references/review.md
 
 ### 4. Final render and delivery
 ```bash
 python scripts/render.py spec.json -o final.png --quality final
 ```
 - final renders at 2x resolution and downsamples, so lines are smoother (takes about 3 times as long)
-- Deliver the final PNG and the spec JSON used
+- Review the final render again, confirm in the review record that the defects are solved, then deliver the final PNG and the spec JSON used
 - To inspect the process, `--passes DIR` saves the color pass, the line pass, and the character masks
 
 ### 5. Requests the spec cannot express
 - Extend the engine for new outfits, hairstyles, backgrounds, or styles with the recipes in references/extending.md
-- Before extending, tell the user the added scope and the expected limits, then confirm whether to proceed
+- Extend as the subjects outside the catalog section of references/review.md describes; tell the user what will be extended when work starts and the remaining limits at delivery
 
 ## Review checklist
 - Face: both eyes balanced in size and height, iris highlights on the side of the light source
@@ -305,4 +307,5 @@ python scripts/render.py spec.json -o final.png --quality final
 - references/spec.md: every spec field, allowed values, defaults, palette guidelines (read whenever writing a spec)
 - references/process.md: principles of each step, proportion canon, style algorithms, defect table, limits (read when reviewing and debugging)
 - references/extending.md: layer model, coordinate systems, stack order, extension recipes (read when modifying the engine)
+- references/review.md: extending subjects outside the catalog, defect-prone areas, common defect categories, fix iteration (read when planning and reviewing)
 - assets/examples/*.json: 66 example specs by subject, framing, view, posture, style, gender, outfit, background, two-shot, group, and mood (the 9 starting with duo_ are two-shots, the 4 starting with group_ are groups, the 7 starting with doomer_ use the doomer mood)

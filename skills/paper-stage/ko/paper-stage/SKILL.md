@@ -37,6 +37,7 @@ python -c "import numpy, PIL, scipy; print(PIL.__version__)"   # 실패 시 pip 
 
 - 디자인 방향 문서(.md)를 먼저 작성
     + 핵심 인상 1문장, 구도, 색 3-5개, 빛의 방향, 화풍을 기록
+- `references/review.md`를 먼저 읽고 범위 밖 소재의 확장 방법과 결함이 잦은 부위를 방향 문서에 반영
 - 명도 구조를 어두움, 중간, 밝음 3단으로 배분
     + 주제가 배경과 다른 명도에 놓여야 실루엣이 읽힘
 - 화풍 선택 기준은 아래 표 적용
@@ -88,6 +89,8 @@ python -c "import numpy, PIL, scipy; print(PIL.__version__)"   # 실패 시 pip 
 - 렌더링한 PNG를 직접 열어 확인 후 결함을 수정
     + 최소 2회 반복, 얼굴 등 핵심부는 확대 크롭으로 추가 확인
 - 점검 항목은 실루엣, 비례, 조각 겹침 순서, 빛 방향 일관성, 명도 3단 분리, 선 굵기 변화, 화면 가장자리 잘림
+- `references/review.md`의 검수 절차와 결함 분류를 함께 적용하고 결함이 해결될 때까지 반복
+- 결함 해소를 검수 기록으로 확인한 뒤 전달
 - 이미지를 볼 수 없는 환경이면 그 사실을 사용자에게 알리고 `fx.stage_sheet` 결과를 함께 전달
 
 ## 빠른 시작
@@ -209,6 +212,7 @@ painting.fill(painting.mask(screen(geo.rounded_rect(0.1, 0.1, 0.9, 0.9, 0.05))),
 | 파일 | 내용 | 읽는 시점 |
 |---|---|---|
 | `references/drawing-process.md` | 단계별 기법, 결함과 수정법 | 모든 작업 시작 전 |
+| `references/review.md` | 범위 밖 소재 확장, 결함이 잦은 부위, 공통 결함 분류, 수정 반복 원칙 | 기획과 검증 단계 |
 | `references/engine-api.md` | 엔진 함수 전체 목록 | 자유 주제 구성 시 |
 | `references/figure-rig.md` | 흉상 리그 매개변수, 인상 프리셋, 표정, 헤어 8종, 색 팔레트, 소품(안경, 귀걸이, 수염, 비니) | 얼굴, 머리, 색 작업 시 |
 | `references/figure-body.md` | 포즈 프리셋, 3/4와 측면, 여성과 남성 체형, 의상, 인체 습작, 뒷모습, 손 | 전신과 손 작업 시 |

@@ -59,6 +59,7 @@ python <skill>/scripts/selftest.py                 # "all passed" 확인
 
 - 사용자가 인물의 연령대나 복장을 지정하지 않으면 성인 인물과 일상복을 기본값으로 한다
 - 사용자가 지정한 요소는 그대로 따르고 지정하지 않은 요소만 스스로 정한다
+- `references/review.md`를 먼저 읽고 범위 밖 소재의 확장 방법과 결함이 잦은 부위를 기획에 반영한다
 
 ### 2. 장면 스크립트 작성
 
@@ -104,15 +105,18 @@ python <skill>/scripts/inspect_render.py out.png face.png --crop 280,200,780,800
 - 초점: 얼굴처럼 중요한 부위를 확대해서 확인했는가
 - 가장자리: 캔버스 경계에서 어색하게 잘리는 곳이 없는가
 
+`references/review.md`의 검수 절차와 결함 분류를 위 항목과 함께 적용한다.
+
 ### 5. 수정 반복
 
 - 발견한 문제를 좌표와 함께 적고 스크립트를 고친 뒤 다시 렌더한다
 - 최소 2회 반복한다. 첫 렌더가 그대로 완성인 경우는 드물다
+- 결함이 해결될 때까지 반복하며 반복 원칙은 `references/review.md`의 수정 반복 절을 따른다
 - 증상별 처방은 `references/styles.md`의 문제 해결 표를 본다
 
 ### 6. 전달
 
-- 최종 PNG와 장면 스크립트를 함께 전달한다 (스크립트가 있으면 사용자가 수정을 요청하기 쉽다)
+- 결함 해소를 검수 기록으로 확인한 뒤 최종 PNG와 장면 스크립트를 함께 전달한다 (스크립트가 있으면 사용자가 수정을 요청하기 쉽다)
 - 과정 시트가 필요하면 `scripts/examples/process_sheet.py` 방식으로 선화-밑색-명암-완성 4컷을 만든다
 
 ## 화풍표
@@ -211,3 +215,4 @@ draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e
 | `references/styles.md` | 화풍별 조리법, 조명 연출, 문제 해결 표 |
 | `references/doomer.md` | 두머 무드 프리셋으로 그릴 때. 디자인 방향, 팔레트, 소재 함수, 고정 캐스트, 예제 장면 |
 | `references/primitives.md` | 리그에 없는 대상을 기본 도형으로 설계할 때 |
+| `references/review.md` | 기획할 때와 검수할 때. 범위 밖 소재 확장, 결함이 잦은 부위, 공통 결함 분류, 수정 반복 원칙 |

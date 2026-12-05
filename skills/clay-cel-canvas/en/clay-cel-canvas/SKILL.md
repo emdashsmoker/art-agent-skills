@@ -59,7 +59,7 @@ After each stage, render at 512 px and open the image yourself. If you see a def
 
 ### Stage 1: plan
 
-Write constants at the top of the script.
+Write constants at the top of the script. First read `references/review.md` and bring its extension method for subjects outside the catalog and its defect-prone areas into the plan.
 
 - Subject and composition: picture ratio `ASPECT`, camera `VIEW = (centre x, centre y, zoom)`
 - Light: `LIGHT = (x, y, z)` is the direction the light comes from
@@ -175,6 +175,8 @@ Open the render and check each item.
 
 Crop and zoom into small areas. Defects in eyes and mouths do not show at full-picture scale.
 
+Apply the review procedure and defect categories of `references/review.md` together with the items above. Confirm in the review record that the defects are solved before delivery.
+
 ## Common defects
 
 | Symptom | Cause | Fix |
@@ -256,6 +258,7 @@ Read a document only when drawing its subject.
 | Document | Contents | When to read |
 |---|---|---|
 | `references/api.md` | Full list of engine functions | Always, before writing a script |
+| `references/review.md` | Extending subjects outside the catalog, defect-prone areas, common defect categories, fix iteration | Always, when planning and when reviewing |
 | `references/figure.md` | Faces, hair style, hair colour and feature templates, head props, head turning, full-body proportion, poses, hands, feet, the 3-D mannequin, figure study anatomy, clothes | When drawing people |
 | `references/wardrobe.md` | Clothes, skirts and dresses, wind, 10 pose presets, two-shots, camera framing, 9 places, combination examples, 4 doomer figures | When drawing clothed people or two people |
 | `references/scenery.md` | Sky, clouds, mountains, water, trees, grass | When drawing nature |

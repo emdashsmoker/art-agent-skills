@@ -96,6 +96,7 @@ python render.py --spec my.json --out out.png --stages stages/              # �
 ### 1단계 (기획) 요청을 명세로 번역
 
 - 요청에서 주제, 화풍, 프레이밍 또는 포즈, 인상, 색을 추출
+- `references/review.md`를 먼저 읽고 범위 밖 소재의 확장 방법과 결함이 잦은 부위를 명세에 반영
 - 기본값과 다른 필드만 JSON에 기록
     + 모든 필드와 범위는 `references/spec-reference.md` 참조
 - 인물 인상 키워드는 아래 번역표를 출발점으로 사용
@@ -143,6 +144,7 @@ python render.py --spec my.json --out out.png --stages stages/              # �
 
 - 전체 이미지와 얼굴, 손, 발 확대 크롭을 각각 확인한다. 축소 썸네일에서는 선 결함이 보이지 않는다.
 - 손과 발만 따로 보려면 `python scripts/check_proportions.py --hands hands.png`로 제스처와 발 자세를 여러 방향에서 렌더한다.
+- `references/review.md`의 검수 절차와 결함 분류를 함께 적용한다. 결함 해소를 검수 기록으로 확인한 뒤 5단계로 진행한다.
 - 결함 발견 시 아래 표의 조정 지점부터 수정한다.
 
 | 증상 | 원인 | 조정 |
@@ -197,6 +199,7 @@ python render.py --spec my.json --out out.png --stages stages/              # �
 
 ## 확장
 
+- 카탈로그에 없는 소재와 연출은 `references/review.md`의 범위 밖 소재 절에 따라 기존 리그와 도형을 조합해 구성
 - 새 포즈, 해부 표식, 손 제스처, 의상, 장면, 시간대, 정물 세트, 화풍 추가 절차는 `references/pipeline.md` 참조
 - 인체 비례의 출처, 환산식, 형태 설계(손과 발 포함), 검수 절차는 `references/anatomy.md` 참조. 인체 형태를 바꾸면 `python scripts/check_proportions.py`(비례 오차, 윤곽 혹, 손발 비율 검사)가 통과해야 한다
 - 화풍 렌더러의 내부 파라미터와 튜닝 방법은 `references/styles.md` 참조

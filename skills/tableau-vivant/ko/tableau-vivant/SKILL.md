@@ -32,6 +32,7 @@ bash scripts/install.sh        # 최초 1회. PyTorch CPU, 인체 모델 등 설
 
 ### 1. 기획
 
+- 기획 전에 `references/guidelines.md` 읽기
 - 사용자 요청에서 확정된 항목과 미정 항목을 구분
 - 미정 항목은 `references/planning.md`의 선택지 표를 근거로 한 번에 묶어 질의
     + 축: 목적, 주제와 장르, 화풍, 인물, 구도, 조명, 색감, 디테일, 배경
@@ -77,7 +78,7 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 - 화풍 고유의 특징(선, 붓질, 번짐)이 읽히는가
 - 사용자가 지정한 조건(인물 특징, 색, 소품)이 모두 반영되었는가
 
-수정 방향은 `references/styles.md`의 "문제와 처방" 표 참조
+수정 방향은 `references/styles.md`의 "문제와 처방" 표 참조. 공통 결함 유형, 확대 검수, 수정, 전달 기준은 `references/guidelines.md` 적용
 
 ### 6. 전달
 
@@ -89,6 +90,7 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 
 | 문서 | 읽을 시점 |
 | --- | --- |
+| `references/guidelines.md` | 기획 전 항상 (표현 범위 확장, 기획에서 정할 요소, 결함 유형, 확대 검수, 수정, 전달) |
 | `references/planning.md` | 기획 질의를 만들 때, 디자인 방향 문서를 쓸 때 |
 | `references/spec.md` | 사양 파일을 작성할 때 (전체 필드) |
 | `references/figures.md` | 인물이 등장할 때 (여성과 남성 체형, 얼굴 양식화, 표정, 자세, 손, 손에 든 사물, 투샷과 군상, 머리, 수염, 의상) |

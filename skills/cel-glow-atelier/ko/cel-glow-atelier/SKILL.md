@@ -56,7 +56,7 @@ python3 -c "import numpy, cv2; print(numpy.__version__, cv2.__version__)"
 
 ## 작업 순서
 
-그림은 공정 순서대로 만들 때 실패가 줄어듦. 상세는 `references/process.md` 참조.
+그림은 공정 순서대로 만들 때 실패가 줄어듦. 상세는 `references/process.md` 참조. 기획 전에 `references/guidelines.md`를 읽음.
 
 1. (기획) 요청에서 인물, 분위기, 화풍, 광원 방향, 인물별 의상을 확정
     + 의상은 각 인물의 성별에 맞는 목록에서 고름 (아래 전신 `outfit` 성별 구분)
@@ -77,7 +77,9 @@ python3 scripts/render.py my_spec.json out.png --stages stages.png
     + 이미지를 볼 수 없는 환경이면 사용자에게 결과 확인을 요청
     + 아래 검수 항목으로 결함을 찾고 spec을 수정하여 재렌더
     + 얼굴은 확대하여 별도 확인 (눈, 턱선, 머리카락 경계)
+    + `references/guidelines.md`의 결함 유형, 확대 검수, 수정 절을 함께 적용
 6. (전달) 최종 PNG 전달, 요청 시 공정 시트(`--stages`)도 함께 전달
+    + 기록한 결함이 모두 해결된 상태를 확인한 뒤 전달 (`references/guidelines.md`의 전달 절)
 
 ## spec 핵심
 
@@ -350,13 +352,14 @@ python3 scripts/render.py my_spec.json out.png --stages stages.png
 - 손은 7개 제스처를 회전(`roll`)과 기울임(`pitch`)으로 돌려 그리며, 손을 아래에서 올려다보는 시점은 지원하지 않음
 - 리그와 빌더 밖 요소는 경로 B 또는 C2로 직접 그려야 하며 난도가 높음
 - 품질 수준은 깔끔한 2D 일러스트이며 확산모델의 사실 묘사와는 다른 영역
-- 못 그리는 요청은 가능한 범위를 사용자에게 먼저 알림
+- 리그와 빌더 밖 요청은 `references/guidelines.md`의 표현 범위 확장에 따라 새로 구성하고 새로 구성한 요소를 전달 시 알림
 
 ## 참조 파일
 
 | 파일 | 읽는 시점 |
 |---|---|
 | `references/process.md` | 공정별 판단 기준과 수정 요령이 필요할 때 |
+| `references/guidelines.md` | 기획 전 항상 (표현 범위 확장, 기획에서 정할 요소, 결함 유형, 확대 검수, 수정, 전달) |
 | `references/portrait-spec.md` | spec의 전체 키, 범위, 머리와 얼굴 프리셋, 피부톤, 배경 종류를 확인할 때 |
 | `references/figure-spec.md` | 전신, 남성 체형, 포즈, 가구, 옆모습, 뒷모습, 배경 인물, 투샷, 손 각도, 전신 의상, 구도 설정 시 |
 | `references/scenery.md` | 도시, 풍경, 실내 장면, 두머 도시 연산, 인물과 배경의 원근을 맞출 때 |

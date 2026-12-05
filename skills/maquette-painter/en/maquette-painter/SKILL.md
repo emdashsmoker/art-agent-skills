@@ -57,6 +57,7 @@ python scripts/check_env.py --full # test render of every style (about 1 minute)
 
 ### 1 Plan
 
+- Read `references/guidelines.md` before planning
 - Run `python scripts/brief_menu.py [subject]` to get the list of options and show it to the user
     + It covers subject, style, purpose, aspect ratio, composition, detail, palette, lighting, mood, background, character settings and finish
     + Every item has a default, so "use the defaults" is a valid answer
@@ -180,8 +181,8 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 - Open the rendered image and look at it (where images cannot be viewed, use the `image check` numbers and the `--buffers` output instead)
 - Fix a defect at the stage where it arises
     + `python scene.py --buffers` shows base colour, form (normals), lighting, regions, line and depth separately, so the stage at fault can be found
-- Checklists and remedies for each defect are in `references/critique.md`
-- Review at least once before revising; if the same defect survives two fixes, change the approach (another pose, another crop, another style)
+- Checklists and remedies for each defect are in `references/critique.md`; the shared defect types and the zoomed check are in `references/guidelines.md`
+- Review at least once before revising, and repeat until the defects are solved. Follow the fixing and delivery sections of `references/guidelines.md` for changing the build method, adjusting the composition and staging, and the delivery conditions
 - Enlarge small parts such as faces and hands with `qa.zoom`
 
 ### 7 Deliver
@@ -219,6 +220,7 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 
 | Document | When to read |
 |---|---|
+| `references/guidelines.md` | Always, before planning (extending the range of subjects, items to fix during planning, defect types, the zoomed check, fixing, delivery) |
 | `references/workflow.md` | When you need the details of planning questions, the art-direction note and the iteration procedure |
 | `references/figure.md` | When drawing figures (pose conventions, hands, hair, clothing, faces, crops) |
 | `references/scenery-objects.md` | When drawing landscapes, perspective backgrounds, still lifes and custom subjects |

@@ -52,7 +52,7 @@ Each step leaves an artifact that can be checked. A skipped step turns into a bi
 
 ### 1. Plan
 
-Settle these six items in a comment at the top of the scene script or in a short note.
+Read `references/guidelines.md` before planning. Settle these six items in a comment at the top of the scene script or in a short note.
 
 | Item | What to decide |
 |---|---|
@@ -110,11 +110,14 @@ Checklist
 - Focus: important parts such as the face checked at zoom
 - Edges: nothing cut awkwardly at the canvas border
 
+Apply the defect types and zoomed check of `references/guidelines.md` as well.
+
 ### 5. Iterate
 
 - Note each problem with its coordinates, fix the script, render again
 - Iterate at least twice. A first render is rarely the final one
 - For fixes by symptom, see the troubleshooting table in `references/styles.md`
+- Follow the fixing and delivery sections of `references/guidelines.md` for changing the build method, adjusting the composition and staging, and the delivery conditions
 
 ### 6. Deliver
 
@@ -209,6 +212,7 @@ draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e
 
 | File | When to read |
 |---|---|
+| `references/guidelines.md` | Always, before planning. Extending the range of subjects, items to fix during planning, defect types, the zoomed check, fixing, delivery |
 | `references/api.md` | To check the arguments and behavior of engine functions |
 | `references/figure.md` | When drawing figures. Face, hair, look parameters, adjusting the impression, adding props |
 | `references/fullbody.md` | When drawing full bodies, poses, body turns, seated poses, men, zoom, body shape, garments (winter outerwear included), hairstyles, face styles and expressions, figure studies, hands |

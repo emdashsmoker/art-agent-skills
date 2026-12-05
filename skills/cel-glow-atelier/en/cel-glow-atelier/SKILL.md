@@ -58,7 +58,7 @@ python3 -c "import numpy, cv2; print(numpy.__version__, cv2.__version__)"
 
 ## Work order
 
-Pictures fail less when made in process order. Details in `references/process.md`.
+Pictures fail less when made in process order. Details in `references/process.md`. Read `references/guidelines.md` before planning.
 
 1. (Plan) Fix the characters, mood, style, light direction and each character's outfit from the request
     + Pick outfits from the list matching each character's gender (gender groups of the full body `outfit` below)
@@ -79,7 +79,9 @@ python3 scripts/render.py my_spec.json out.png --stages stages.png
     + In an environment that cannot view images, ask the user to check the result
     + Find defects with the review checklist below, edit the spec and render again
     + Zoom in on the face and check it separately (eyes, jawline, hair edges)
+    + Apply the defect types, zoomed check and fixing sections of `references/guidelines.md` as well
 6. (Deliver) Deliver the final PNG, and the process sheet (`--stages`) on request
+    + Deliver after confirming that every recorded defect is solved (delivery section of `references/guidelines.md`)
 
 ## Spec essentials
 
@@ -352,13 +354,14 @@ All keys and ranges are in `references/portrait-spec.md`. The most used keys are
 - Hands are 7 gestures turned by rotation (`roll`) and tilt (`pitch`); views looking up at a hand from below are not supported
 - Elements outside the rigs and builders must be drawn directly with path B or C2, which is harder
 - The quality level is clean 2D illustration, a different field from the realism of diffusion models
-- For requests it cannot draw, tell the user the possible range first
+- For requests outside the rigs and builders, build new elements as the section on extending the range of subjects in `references/guidelines.md` describes, and report the new elements at delivery
 
 ## Reference files
 
 | File | When to read |
 |---|---|
 | `references/process.md` | When you need judgment criteria and fixing tips per process stage |
+| `references/guidelines.md` | Always, before planning (extending the range of subjects, items to fix during planning, defect types, the zoomed check, fixing, delivery) |
 | `references/portrait-spec.md` | When checking all spec keys, ranges, hair and face presets, skin tones, background kinds |
 | `references/figure-spec.md` | When setting full body, male body, poses, furniture, profile, back view, background people, two-shots, hand angles, full body outfits, framing |
 | `references/scenery.md` | When building city, landscape and interior scenes, doomer city operations, matching perspective of character and background |

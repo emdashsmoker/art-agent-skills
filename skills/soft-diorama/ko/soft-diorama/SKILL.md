@@ -46,7 +46,7 @@ python <skill>/scripts/selftest.py                 # "all passed" 확인
 
 ### 1. 기획
 
-장면 스크립트 상단 주석 또는 짧은 메모로 아래 6개를 확정한다.
+기획 전에 `references/guidelines.md`를 읽는다. 장면 스크립트 상단 주석 또는 짧은 메모로 아래 6개를 확정한다.
 
 | 항목 | 정할 내용 |
 |---|---|
@@ -104,11 +104,14 @@ python <skill>/scripts/inspect_render.py out.png face.png --crop 280,200,780,800
 - 초점: 얼굴처럼 중요한 부위를 확대해서 확인했는가
 - 가장자리: 캔버스 경계에서 어색하게 잘리는 곳이 없는가
 
+`references/guidelines.md`의 결함 유형과 확대 검수를 함께 적용한다.
+
 ### 5. 수정 반복
 
 - 발견한 문제를 좌표와 함께 적고 스크립트를 고친 뒤 다시 렌더한다
 - 최소 2회 반복한다. 첫 렌더가 그대로 완성인 경우는 드물다
 - 증상별 처방은 `references/styles.md`의 문제 해결 표를 본다
+- 구성 방식 변경, 구도와 연출 조정, 전달 조건은 `references/guidelines.md`의 수정과 전달 절을 따른다
 
 ### 6. 전달
 
@@ -203,6 +206,7 @@ draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e
 
 | 파일 | 읽는 시점 |
 |---|---|
+| `references/guidelines.md` | 기획 전 항상. 표현 범위 확장, 기획에서 정할 요소, 결함 유형, 확대 검수, 수정, 전달 |
 | `references/api.md` | 엔진 함수의 인자와 동작을 확인할 때 |
 | `references/figure.md` | 인물을 그릴 때. 얼굴, 머리카락, look 매개변수, 인상 조절, 소품 추가 |
 | `references/fullbody.md` | 전신, 포즈, 몸 돌리기, 앉은 자세, 남성, 줌, 체형, 의상(겨울 외투 포함), 헤어스타일, 얼굴 스타일과 표정, 인체화, 손을 그릴 때 |

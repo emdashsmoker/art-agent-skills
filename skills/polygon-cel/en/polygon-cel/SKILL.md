@@ -73,6 +73,7 @@ python scripts/selftest.py || pip install -r scripts/requirements.txt
 ## Workflow
 
 ### 1. Read the request and write a design brief
+- Read references/guidelines.md before writing the brief
 - Before rendering, write a 5-line brief and share it with the user
     + (Key message) one sentence on the mood the picture conveys
     + (Style) the chosen style and why
@@ -107,21 +108,23 @@ python scripts/render.py spec.json -o draft.png --quality draft
 ```
 - Open the rendered image itself and go through the review checklist
 - Find the cause of a defect in the defect table of references/process.md, then fix the spec
-- Keep draft iterations to 3 or fewer
+- Repeat fixes until the defects are solved, and follow the fixing section of references/guidelines.md for the order of changing the build method and adjusting the composition
 
 ### 4. Final render and delivery
 ```bash
 python scripts/render.py spec.json -o final.png --quality final
 ```
 - final renders at 2x resolution and downsamples, so lines are smoother (takes about 3 times as long)
+- Deliver after confirming that every recorded defect is solved (delivery section of references/guidelines.md)
 - Deliver the final PNG and the spec JSON used
 - To inspect the process, `--passes DIR` saves the color pass, the line pass, and the character masks
 
 ### 5. Requests the spec cannot express
 - Extend the engine for new outfits, hairstyles, backgrounds, or styles with the recipes in references/extending.md
-- Before extending, tell the user the added scope and the expected limits, then confirm whether to proceed
+- Extend as the section on extending the range of subjects in references/guidelines.md describes, and report the added scope and the remaining limits at delivery
 
 ## Review checklist
+- Shared: apply the defect types and zoomed check of references/guidelines.md together with the items below
 - Face: both eyes balanced in size and height, iris highlights on the side of the light source
 - Hair: bang tips do not cut the face outline awkwardly, back hair does not look like a flat board
 - Body: shoulder to neck connection, sleeve to bodice seams, fingers not tangled
@@ -304,5 +307,6 @@ python scripts/render.py spec.json -o final.png --quality final
 ## Reference files
 - references/spec.md: every spec field, allowed values, defaults, palette guidelines (read whenever writing a spec)
 - references/process.md: principles of each step, proportion canon, style algorithms, defect table, limits (read when reviewing and debugging)
+- references/guidelines.md: extending the range of subjects, items to fix during planning, defect types, the zoomed check, fixing, delivery (read before writing every brief)
 - references/extending.md: layer model, coordinate systems, stack order, extension recipes (read when modifying the engine)
 - assets/examples/*.json: 66 example specs by subject, framing, view, posture, style, gender, outfit, background, two-shot, group, and mood (the 9 starting with duo_ are two-shots, the 4 starting with group_ are groups, the 7 starting with doomer_ use the doomer mood)

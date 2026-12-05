@@ -19,7 +19,7 @@ license: GPL-3.0-or-later, Copyright (C) 2026 Em Dash Smoker. Images rendered wi
     + 3D 인물은 모든 각도(정면, 3/4, 측면, 뒷모습)와 서기, 걷기, 달리기, 앉기, 무릎 꿇기, 눕기를 지원하며 남녀 성인 4체형에 의상을 갈아입히는 구조
     + 3D 장면은 현대 사물 22종(유리컵, 케이블, 재떨이, 카세트 포함), 가구 15종(침대, 라디에이터 포함), 실내 4종(거실, 사무실, 카페, 침실)을 인물과 하나의 원근 카메라로 묶음
     + 야외 3D 장면은 패널 아파트, 땅(눈밭, 도로), 하늘, 거리 소품 5종, 날씨(안개, 눈)를 같은 카메라로 묶고 가로등 빛이 땅과 인물을 함께 비춤
-    + 동물, 곡예 자세(물구나무, 공중회전), 두 인물이 맞닿는 자세(포옹, 업기)는 리그에 없으므로 요청받으면 한계를 먼저 알리고 확장 여부를 질의
+    + 동물, 곡예 자세(물구나무, 공중회전), 두 인물이 맞닿는 자세(포옹, 업기)는 리그에 없으므로 요청받으면 `references/guidelines.md`의 표현 범위 확장에 따라 새로 구성하고 새로 구성한 요소를 전달 시 안내
 
 ## 작동 원리
 
@@ -52,6 +52,7 @@ license: GPL-3.0-or-later, Copyright (C) 2026 Em Dash Smoker. Images rendered wi
 
 1. (기획) 디자인 방향 문서를 먼저 작성
     + 핵심 메시지 1개, 구도, 팔레트, 광원 방향, 화풍을 확정, 양식은 `references/pipeline.md`
+    + 기획 전에 `references/guidelines.md` 읽기
 2. (점검) `python scripts/selftest.py` 실행
     + 전 항목 PASS 확인 후 진행
 3. (작도) 소재에 맞는 예제 장면을 작업 폴더로 복사하여 수정
@@ -60,7 +61,7 @@ license: GPL-3.0-or-later, Copyright (C) 2026 Em Dash Smoker. Images rendered wi
     + 복사한 스크립트는 환경변수 `CODEILLUST_HOME`(본 스킬의 `scripts` 폴더 경로)으로 툴킷을 찾음
 4. (미리보기) `CODEILLUST_HOME=<스킬>/scripts python <scene>.py --style <화풍> --preview --out out/`
     + 2-10초 소요, `_overview.png`가 함께 생성되고 얼굴이 있으면 `_face.png`도 생성
-5. (검수) 생성된 검수용 이미지를 직접 열어 `references/qa.md` 기준으로 점검
+5. (검수) 생성된 검수용 이미지를 직접 열어 `references/qa.md`와 `references/guidelines.md` 기준으로 점검
     + 결함 발견 시 데이터나 상수를 고친 뒤 4단계 반복, 결함이 없을 때까지 지속
 6. (최종) `--preview` 없이 렌더하여 긴 변 2133픽셀 PNG 산출
     + 화풍당 5-50초 소요(도시 장면이 가장 김)
@@ -343,3 +344,4 @@ relief.render(painter)                                      # 화풍에 맞춰 �
 - `references/api.md`: 좌표계, `Character` 필드, 모듈별 함수
 - `references/styles.md`: 화풍별 레시피와 조정 상수
 - `references/qa.md`: 검수 항목과 증상별 처방
+- `references/guidelines.md`: 표현 범위 확장, 기획에서 정할 요소, 결함 유형, 확대 검수, 수정, 전달

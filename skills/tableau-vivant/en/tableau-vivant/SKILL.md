@@ -34,6 +34,7 @@ bash scripts/install.sh        # once. Installs PyTorch CPU, the body model and 
 
 ### 1. Planning
 
+- Read `references/guidelines.md` before planning
 - Separate what the request already fixes from what it leaves open
 - Ask about the open items in one batch, using the option tables in `references/planning.md`
     + Axes: purpose, subject and genre, style, figures, composition, lighting, colour, detail, background
@@ -79,7 +80,7 @@ Open the finished image and check the items below. If there is a defect, fix the
 - Can the style's own traits (line, brushwork, bleeding) be read?
 - Is every condition the user gave (figure traits, colours, props) reflected?
 
-For how to fix things, see the "Problems and fixes" table in `references/styles.md`
+For how to fix things, see the "Problems and fixes" table in `references/styles.md`. Apply the shared defect types, zoomed check, fixing and delivery criteria of `references/guidelines.md`
 
 ### 6. Delivery
 
@@ -91,6 +92,7 @@ For how to fix things, see the "Problems and fixes" table in `references/styles.
 
 | Document | When to read |
 | --- | --- |
+| `references/guidelines.md` | Always, before planning (extending the range of subjects, items to fix during planning, defect types, the zoomed check, fixing, delivery) |
 | `references/planning.md` | When preparing planning questions, when writing the design direction document |
 | `references/spec.md` | When writing a spec file (all fields) |
 | `references/figures.md` | When people appear (female and male builds, face stylisation, expressions, poses, hands, held props, pairs and groups, hair, beards, outfits) |

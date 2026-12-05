@@ -21,7 +21,7 @@ A skill that draws people, landscapes, cities and still lifes with code alone. T
     + 3D figures support every angle (front, 3/4, side, back) and standing, walking, running, sitting, kneeling and lying, with outfits changed on 4 adult male and female builds
     + 3D scenes put 22 modern objects (including a drinking glass, a cable, an ashtray and a cassette), 15 pieces of furniture (including a bed and a radiator) and 4 interiors (living room, office, cafe, bedroom) under one perspective camera with the figures
     + Outdoor 3D scenes put panel apartment blocks, the ground (snowfield, road), the sky, 5 kinds of street furniture and weather (fog, snow) under the same camera, and street lamps light the ground and the figures alike
-    + Animals, acrobatic poses (handstands, flips) and poses where two figures touch (hugging, piggyback) are not in the rig, so when asked for them, first explain the limit and ask whether to extend the rig
+    + Animals, acrobatic poses (handstands, flips) and poses where two figures touch (hugging, piggyback) are not in the rig, so when asked for them, explain the expected limits and draw them anew with the method in the section on new parts
 
 ## How it works
 
@@ -62,7 +62,8 @@ A skill that draws people, landscapes, cities and still lifes with code alone. T
     + A copied script finds the toolkit through the environment variable `CODEILLUST_HOME` (the path of this skill's `scripts` folder)
 4. (Preview) `CODEILLUST_HOME=<skill>/scripts python <scene>.py --style <style> --preview --out out/`
     + Takes 2-10 seconds; an `_overview.png` is written alongside, and a `_face.png` too when there is a face
-5. (Review) Open the review images and check them against `references/qa.md`
+5. (Review) Open the review images and check them against the shared criteria in `references/inspection.md` and against `references/qa.md`
+    + Crop and zoom into hands and feet, joints, garment edges and contact points one at a time
     + When a defect is found, fix the data or constants and repeat step 4 until no defect is left
 6. (Final) Render without `--preview` to get a PNG whose long side is 2133 pixels
     + Takes 5-50 seconds per style (city scenes take longest)
@@ -295,6 +296,10 @@ painter.part("hat", painter.canvas.mask(hat_brim), palette.trim, roundness=0.4)
     + If the receiving part is already drawn, glaze it with `painter.glaze(shadow, shadow_colour, strength)` and then draw the prop
 - Props attached to the head convert head-unit coordinates to canvas units with `Head(character)`
     + Hats use `flat()`, things on the face use `on_face()` and things on the hair use `on_skull()`
+- Draw a subject, pose, outfit or composition that the skill does not hold by building it anew with the same method and the steps to extend the rigs in `references/pipeline.md`
+    + Design a new part from the reference document and code of the closest existing part
+    + Match the proportions, coordinate system, layer order and lighting of a new part to the existing parts
+    + A new part is one of the areas where defects are frequent in `references/inspection.md`, so zoom in on it during review
 
 ## Relief parts
 
@@ -323,10 +328,12 @@ relief.render(painter)                                      # cel or soft shadin
     + v6.1 items: mirrored poses are symmetric, shoulder straps lie on the shoulder
     + v6 items: no pose sinks into the floor, lying poses rest on several points, object overlaps are detected and the 4 interiors have none, cables lie on surfaces, glass lets light through, bikini strings stay on the skin, seated skirts cover the thighs, fingers stay inside pockets, and small painterly faces get fine brushes
 - Appeal and finish are judged by looking at the rendered image
+    + The shared inspection criteria are in `references/inspection.md`
     + Fixes by symptom are in `references/qa.md`
 
 ## Delivery
 
+- Deliver after the review confirms that every defect is resolved
 - Deliver the final PNG together with the scene script
     + With the script, a third party can reproduce the same picture
 - Report the limits of the result as they are
@@ -345,3 +352,4 @@ relief.render(painter)                                      # cel or soft shadin
 - `references/api.md`: coordinate systems, `Character` fields and functions by module
 - `references/styles.md`: recipes and tuning constants for each style
 - `references/qa.md`: review checklist and fixes by symptom
+- `references/inspection.md`: shared inspection criteria, areas where defects are frequent, zoomed inspection, fixing defects, delivery conditions

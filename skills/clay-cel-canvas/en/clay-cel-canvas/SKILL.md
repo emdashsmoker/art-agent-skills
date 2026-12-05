@@ -163,7 +163,7 @@ art.save("out.png")
 
 ## Inspection checklist
 
-Open the render and check each item.
+Open the render and check the shared criteria in `references/inspection.md` and each item below. The items below are the ones to check first in this skill's engine.
 
 - Form: does the subject read from its silhouette alone?
 - Proportion: are the person's eyes, nose, mouth and jaw within the ranges in `references/figure.md`?
@@ -173,7 +173,9 @@ Open the render and check each item.
 - Focus: does the most worked area match where the eye goes?
 - Style: do lines, shadow edges and texture follow the chosen style's rules?
 
-Crop and zoom into small areas. Defects in eyes and mouths do not show at full-picture scale.
+Crop and zoom into small areas. Defects in eyes and mouths do not show at full-picture scale. Zoom into the face, hands and feet, joints, garment edges and contact points one at a time.
+
+Repeat fixing and rendering until every defect is resolved. Deliver the picture after confirming that every defect is resolved.
 
 ## Common defects
 
@@ -256,6 +258,7 @@ Read a document only when drawing its subject.
 | Document | Contents | When to read |
 |---|---|---|
 | `references/api.md` | Full list of engine functions | Always, before writing a script |
+| `references/inspection.md` | Shared inspection criteria, areas where defects are frequent, zoomed inspection, fixing defects, delivery conditions | Before designing forms and when inspecting a render |
 | `references/figure.md` | Faces, hair style, hair colour and feature templates, head props, head turning, full-body proportion, poses, hands, feet, the 3-D mannequin, figure study anatomy, clothes | When drawing people |
 | `references/wardrobe.md` | Clothes, skirts and dresses, wind, 10 pose presets, two-shots, camera framing, 9 places, combination examples, 4 doomer figures | When drawing clothed people or two people |
 | `references/scenery.md` | Sky, clouds, mountains, water, trees, grass | When drawing nature |
@@ -319,3 +322,12 @@ The examples are finished scene scripts. Copying the closest one and editing it 
     + The 3 figure study examples use classical figure-study compositions
 - Finishing one picture takes 5-15 rounds of rendering and inspection
     + Cutting the rounds lowers quality first
+
+## Extending the range
+
+- This skill holds the construction methods and examples for the people, objects, still lifes and landscapes that are drawn often
+- Draw a subject, pose, garment, prop or composition that the skill does not hold by building it anew with the methods it holds
+- Design a new part from the reference file and example code of the closest existing part
+- Match the proportions, coordinates, drawing order and shading method of a new part to the existing parts
+- For a request beyond what the skill holds, tell the user the expected limits and proceed
+- A new part is one of the areas where defects are frequent in `references/inspection.md`, so zoom in on it during inspection

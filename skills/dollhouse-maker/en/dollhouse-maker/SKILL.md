@@ -46,8 +46,10 @@ Check the output of each stage before moving on. Trying to finish in one pass ma
 5. (Lines and details) Add `Line` and `Stroke`: outline weights, facial features, folds, strands of hair
 6. (Color and shading) Adjust materials, light, cast shadow distance and auxiliary shading shapes
 7. (Finishing and review) Apply the style finish, open the rendered result and check it, fix defects and render again
-    + Zoom into faces, hands and joints with `review.zoom`
+    + Zoom into the face, hands and feet, joints, garment edges and contact points one at a time with `review.zoom`
+    + Repeat fixing and rendering until every defect is resolved
     + Where images cannot be opened, use the numbers from `review.stats` instead
+8. (Delivery) Deliver the output after the review confirms that every defect is resolved
 
 ## Quick start
 
@@ -178,7 +180,7 @@ The full parameter lists are in `references/subjects.md` and the engine API is i
 
 ## Review
 
-After rendering, check the items below in the image itself. Causes and fixes for each defect are in the defect table of `references/craft.md`.
+After rendering, check the shared criteria in `references/inspection.md` and the items below in the image itself. Causes and fixes for each defect are in the defect table of `references/craft.md`.
 
 - Can the subject be read from the silhouette alone?
 - Is the strongest value contrast at the focal point?
@@ -230,8 +232,18 @@ After rendering, check the items below in the image itself. Causes and fixes for
 - Subjects without a dedicated module, such as animals, need direct construction
 - One render at 1024x1280 takes about 2-9 seconds, a painterly city about 13 seconds, a 2000x1300 pencil picture about 20 seconds
 
+## Extending the range
+
+- This skill holds the construction modules and examples for the people, objects, scenes and landscapes that are drawn often
+- Draw a subject, pose, garment, prop or composition that the skill does not hold by building it anew under the rules for constructing a new subject
+- Design a new part from the reference document and code of the closest existing module
+- Match the proportions, coordinate conventions, stacking order and shading method of a new part to the existing modules
+- For a request beyond what the skill holds, tell the user the expected limits and proceed
+- A new part is one of the areas where defects are frequent in `references/inspection.md`, so zoom in on it during review
+
 ## Reference documents
 
 - `references/api.md`: the whole engine API (Scene, Part, Line, Stroke, Ribbon, connected shapes, styles, materials, brushwork, post effects, backdrops, review tools). Read it when constructing a new subject directly
 - `references/subjects.md`: parameters, coordinate conventions and proportions of the subject modules. Read it when working with people, landscapes or cities
 - `references/craft.md`: drawing standards for composition, value, color and line, and the defect table. Read it when writing the design note and during review
+- `references/inspection.md`: shared inspection criteria, areas where defects are frequent, zoomed inspection, fixing defects, delivery conditions. Read it before designing forms and during review

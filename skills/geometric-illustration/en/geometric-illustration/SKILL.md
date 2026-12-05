@@ -144,8 +144,9 @@ python render.py --spec my.json --out out.png --stages stages/              # st
 ### Step 4 (Review) Open the rendered images and check them
 
 - Check the full image and zoomed crops of the face, hands and feet separately. Line defects do not show in small thumbnails.
+- Follow the shared inspection criteria in `references/inspection.md`. Zoom in on joints, garment edges and contact points one at a time as well.
 - To look at hands and feet alone, `python scripts/check_proportions.py --hands hands.png` renders gestures and foot poses from several directions.
-- When a defect is found, start from the adjustment point in the table below.
+- When a defect is found, start from the adjustment point in the table below. Repeat fixing and rendering until every defect is resolved.
 
 | Symptom | Cause | Adjustment |
 |---|---|---|
@@ -194,15 +195,20 @@ python render.py --spec my.json --out out.png --stages stages/              # st
 
 ### Step 5 (Delivery) Deliver the result
 
+- Deliver after the review confirms that every defect is resolved
 - Deliver the final PNG with the spec JSON used, so the result can be reproduced
 - The same spec with the same `canvas.seed` and `hair.seed` always produces the same image.
 
 ## Extension
 
+- This skill holds the rigs and scene modules for the people, still lifes, cities and landscapes that are drawn often. Draw a subject, pose, outfit, prop or composition that the skill does not hold by building it anew with the steps below
 - Steps to add poses, anatomy marks, hand gestures, outfits, scenes, times of day, still life sets and styles are in `references/pipeline.md`
 - Sources of the body proportions, conversion formulas, form design (hands and feet included) and the review procedure are in `references/anatomy.md`. After changing the body form, `python scripts/check_proportions.py` (proportion error, outline bumps, hand and foot ratios) must pass
 - Internal parameters of the style renderers and how to tune them are in `references/styles.md`
 - The principle when extending is to keep the split in which "rigs and scenes own only shapes, styles own only compositing"
+- Design a new part from the reference file and code of the closest existing part. Match the proportions, coordinates, occlusion order and shading method of a new part to the existing parts
+- For a request beyond what the skill holds, tell the user the expected limits and proceed
+- A new part is one of the areas where defects are frequent in `references/inspection.md`, so zoom in on it during review
 
 ## Limits
 

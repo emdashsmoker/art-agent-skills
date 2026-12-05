@@ -101,23 +101,25 @@ python <skill>/scripts/inspect_render.py out.png grid.png --grid 100          # 
 python <skill>/scripts/inspect_render.py out.png face.png --crop 280,200,780,800 --zoom 2   # zoom in
 ```
 
-Checklist
+Checklist (the shared inspection criteria are in `references/inspection.md`)
 
 - Form: face proportions, left-right balance, a silhouette that reads at a glance
 - Occlusion: front objects properly cover the ones behind, with no floating lines or gaps
 - Value: every shadow follows the same light direction
 - Color: background and subject separate, nothing blown out to white or clumped into mud
-- Focus: important parts such as the face checked at zoom
+- Focus: the face, hands and feet, joints, garment edges and contact points checked at zoom, one at a time
 - Edges: nothing cut awkwardly at the canvas border
 
 ### 5. Iterate
 
 - Note each problem with its coordinates, fix the script, render again
 - Iterate at least twice. A first render is rarely the final one
+- Repeat fixing until every defect is resolved
 - For fixes by symptom, see the troubleshooting table in `references/styles.md`
 
 ### 6. Deliver
 
+- Deliver after the review confirms that every defect is resolved
 - Deliver the final PNG together with the scene script (with the script, the user can easily ask for changes)
 - When a process sheet is needed, make four panels (line art, flat color, shading, finished) the way `scripts/examples/process_sheet.py` does
 
@@ -205,6 +207,15 @@ man = Figure(**framing(cv.size, 'waist'), sex='male', pose=Pose(turn=-30, head_y
 draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e3', sleeve=1.25, scoop=0.25)])
 ```
 
+## Extending the range
+
+- This skill holds the rigs and examples for the people, objects, still lifes and landscapes that are drawn often
+- Draw a subject, pose, garment, prop or composition that the skill does not hold by building it anew with basic shapes and the closest example (`references/primitives.md`)
+- Design a new part from the reference document and code of the closest existing part
+- Match the proportions, coordinates, layer order and shading method of a new part to the existing parts
+- For a request beyond what the skill holds, tell the user the expected limits and proceed
+- A new part is one of the areas where defects are frequent in `references/inspection.md`, so zoom in on it during review
+
 ## Reference documents
 
 | File | When to read |
@@ -217,3 +228,4 @@ draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e
 | `references/styles.md` | Recipes per style, lighting, troubleshooting table |
 | `references/doomer.md` | When drawing with the winter-night city mood preset. Design direction, palette, material functions, fixed cast, example scenes |
 | `references/primitives.md` | When designing a subject the rigs do not cover from basic shapes |
+| `references/inspection.md` | Before designing forms and when reviewing a render. Shared inspection criteria, zoomed inspection, fixing defects, delivery conditions |

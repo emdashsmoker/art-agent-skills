@@ -105,21 +105,27 @@ python scripts/selftest.py || pip install -r scripts/requirements.txt
 ```bash
 python scripts/render.py spec.json -o draft.png --quality draft
 ```
-- Open the rendered image itself and go through the review checklist
+- Open the rendered image itself and go through the shared criteria in references/inspection.md and the review checklist below
+- Zoom in on the face, hands and feet, joints, garment edges, and contact points one at a time
 - Find the cause of a defect in the defect table of references/process.md, then fix the spec
-- Keep draft iterations to 3 or fewer
+- Keep iterating on the draft until every defect is resolved
 
 ### 4. Final render and delivery
 ```bash
 python scripts/render.py spec.json -o final.png --quality final
 ```
 - final renders at 2x resolution and downsamples, so lines are smoother (takes about 3 times as long)
+- Review the final render again by the same criteria
+- Deliver after confirming that every defect is resolved
 - Deliver the final PNG and the spec JSON used
 - To inspect the process, `--passes DIR` saves the color pass, the line pass, and the character masks
 
 ### 5. Requests the spec cannot express
-- Extend the engine for new outfits, hairstyles, backgrounds, or styles with the recipes in references/extending.md
-- Before extending, tell the user the added scope and the expected limits, then confirm whether to proceed
+- Draw new outfits, hairstyles, poses, props, backgrounds, or styles by extending the engine with the recipes in references/extending.md
+- Design an extension part from the code and reference file of the closest existing part
+- Match the proportions, coordinate system, stack order, and shading method of an extension part to the existing parts
+- Before extending, tell the user the added scope and the expected limits, then proceed
+- An extension part is one of the areas where defects are frequent in references/inspection.md, so zoom in on it during review
 
 ## Review checklist
 - Face: both eyes balanced in size and height, iris highlights on the side of the light source
@@ -304,5 +310,6 @@ python scripts/render.py spec.json -o final.png --quality final
 ## Reference files
 - references/spec.md: every spec field, allowed values, defaults, palette guidelines (read whenever writing a spec)
 - references/process.md: principles of each step, proportion canon, style algorithms, defect table, limits (read when reviewing and debugging)
+- references/inspection.md: shared inspection criteria, areas where defects are frequent, zoomed inspection, fixing defects, delivery conditions (read before designing forms and when reviewing)
 - references/extending.md: layer model, coordinate systems, stack order, extension recipes (read when modifying the engine)
 - assets/examples/*.json: 66 example specs by subject, framing, view, posture, style, gender, outfit, background, two-shot, group, and mood (the 9 starting with duo_ are two-shots, the 4 starting with group_ are groups, the 7 starting with doomer_ use the doomer mood)

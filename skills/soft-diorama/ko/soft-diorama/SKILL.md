@@ -95,23 +95,25 @@ python <skill>/scripts/inspect_render.py out.png grid.png --grid 100          # 
 python <skill>/scripts/inspect_render.py out.png face.png --crop 280,200,780,800 --zoom 2   # 확대
 ```
 
-점검 항목
+점검 항목 (공통 검수 기준은 `references/inspection.md`)
 
 - 형태: 얼굴 비례, 좌우 균형, 실루엣이 한눈에 읽히는가
 - 가림: 앞 물체가 뒤 물체를 제대로 덮는가, 떠 있는 선이나 빈틈이 없는가
 - 명암: 모든 그림자가 같은 광원 방향을 따르는가
 - 색: 배경과 주인공이 분리되는가, 하얗게 날아가거나 탁하게 뭉친 곳이 없는가
-- 초점: 얼굴처럼 중요한 부위를 확대해서 확인했는가
+- 초점: 얼굴, 손발, 관절, 옷의 가장자리, 접촉 지점을 하나씩 확대해서 확인했는가
 - 가장자리: 캔버스 경계에서 어색하게 잘리는 곳이 없는가
 
 ### 5. 수정 반복
 
 - 발견한 문제를 좌표와 함께 적고 스크립트를 고친 뒤 다시 렌더한다
 - 최소 2회 반복한다. 첫 렌더가 그대로 완성인 경우는 드물다
+- 수정은 결함이 모두 해결될 때까지 반복한다
 - 증상별 처방은 `references/styles.md`의 문제 해결 표를 본다
 
 ### 6. 전달
 
+- 검수에서 결함이 모두 해결된 상태를 확인한 뒤 전달한다
 - 최종 PNG와 장면 스크립트를 함께 전달한다 (스크립트가 있으면 사용자가 수정을 요청하기 쉽다)
 - 과정 시트가 필요하면 `scripts/examples/process_sheet.py` 방식으로 선화-밑색-명암-완성 4컷을 만든다
 
@@ -199,6 +201,15 @@ man = Figure(**framing(cv.size, 'waist'), sex='male', pose=Pose(turn=-30, head_y
 draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e3', sleeve=1.25, scoop=0.25)])
 ```
 
+## 표현 범위 확장
+
+- 이 스킬은 자주 그리는 인물, 사물, 정물, 풍경의 리그와 예제를 수록한다
+- 수록하지 않은 대상, 자세, 옷, 소품, 구도는 기본 도형과 가장 가까운 예제를 응용해 새로 만들어 그린다 (`references/primitives.md`)
+- 새 부품은 가장 가까운 기존 부품의 참조 문서와 코드를 근거로 설계한다
+- 새 부품의 비례, 좌표, 레이어 순서, 음영 방식은 기존 부품에 맞춘다
+- 수록 범위를 넘는 요청은 예상되는 한계를 사용자에게 알리고 진행한다
+- 새 부품은 `references/inspection.md`의 결함이 잦은 부위에 해당하므로 검수할 때 확대해 확인한다
+
 ## 참조 문서
 
 | 파일 | 읽는 시점 |
@@ -211,3 +222,4 @@ draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e
 | `references/styles.md` | 화풍별 조리법, 조명 연출, 문제 해결 표 |
 | `references/doomer.md` | 두머 무드 프리셋으로 그릴 때. 디자인 방향, 팔레트, 소재 함수, 고정 캐스트, 예제 장면 |
 | `references/primitives.md` | 리그에 없는 대상을 기본 도형으로 설계할 때 |
+| `references/inspection.md` | 형태를 설계하기 전과 렌더 결과를 검수할 때. 공통 검수 기준, 확대 검수, 결함 수정, 전달 조건 |

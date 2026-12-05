@@ -180,12 +180,14 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 - Open the rendered image and look at it (where images cannot be viewed, use the `image check` numbers and the `--buffers` output instead)
 - Fix a defect at the stage where it arises
     + `python scene.py --buffers` shows base colour, form (normals), lighting, regions, line and depth separately, so the stage at fault can be found
-- Checklists and remedies for each defect are in `references/critique.md`
-- Review at least once before revising; if the same defect survives two fixes, change the approach (another pose, another crop, another style)
-- Enlarge small parts such as faces and hands with `qa.zoom`
+- The shared inspection criteria are in `references/inspection.md`; checklists and remedies for each defect are in `references/critique.md`
+- Repeat fixing until every defect is resolved
+- For a defect that repeated fixes do not reduce, widen the means in the order for fixing defects in `references/inspection.md` (adjust values, change the construction, adjust the staging, adjust the composition)
+- Enlarge the face, hands and feet, joints, garment edges and contact points one at a time with `qa.zoom`
 
 ### 7 Deliver
 
+- Deliver after the review confirms that every defect is resolved
 - Deliver the final PNG with the choices applied (marking user choices and defaults) and the command that reproduces it
 - When the user asks for changes, edit only the `Brief` values or the `build` contents and render again (the same seed reproduces the result)
 
@@ -215,6 +217,15 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 
 - Tell the user in advance what kind of result to expect for requests at the Limited level
 
+## Extending the range
+
+- This skill holds the modules and examples for the people, objects, still lifes and landscapes that are drawn often
+- Draw a subject, pose, outfit, prop or composition that the skill does not hold by building it anew with `Sculpture`, `geom` and `Canvas` (`scripts/examples/custom_subject_cat.py`)
+- Design a new part from the reference document and code of the closest existing module
+- Match the proportions, coordinate units, layer depth and lighting of a new part to the existing modules
+- For a request beyond what the skill holds, tell the user the expected limits and proceed
+- A new part is one of the areas where defects are frequent in `references/inspection.md`, so zoom in on it during review
+
 ## Reference documents
 
 | Document | When to read |
@@ -225,3 +236,4 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 | `references/styles.md` | When choosing or adjusting styles, lights, medium parameters and finishing passes |
 | `references/api.md` | When drawing directly with low-level tools such as `Canvas` and `geom` |
 | `references/critique.md` | When reviewing a render and fixing defects |
+| `references/inspection.md` | Before designing forms and when reviewing a render (shared inspection criteria, zoomed inspection, fixing defects, delivery conditions) |

@@ -88,9 +88,12 @@ Keep each step's output as a file. Detailed techniques are in `references/drawin
 ### Step 6 (checking)
 
 - Open the rendered PNG, look at it, then fix the defects
-    + At least two rounds, with extra zoomed crops of key areas such as the face
+    + At least two rounds, continued until every defect is resolved
+    + Extra zoomed crops of the face, hands and feet, joints, garment edges and contact points, one at a time
+- Apply the shared inspection criteria in `references/inspection.md`
 - Check the silhouette, proportions, part stacking order, consistent light direction, the three value bands, line weight variation and cropping at the picture edges
 - If images cannot be viewed in the environment, tell the user so and hand over the `fx.stage_sheet` result as well
+- Deliver after confirming that every defect is resolved
 
 ## Quick start
 
@@ -211,6 +214,7 @@ painting.fill(painting.mask(screen(geo.rounded_rect(0.1, 0.1, 0.9, 0.9, 0.05))),
 | File | Contents | When to read |
 |---|---|---|
 | `references/drawing-process.md` | techniques per step, defects and fixes | before any work |
+| `references/inspection.md` | shared inspection criteria, areas where defects are frequent, zoomed inspection, fixing defects, delivery conditions | before designing forms and at the checking step |
 | `references/engine-api.md` | full list of engine functions | when building a free subject |
 | `references/figure-rig.md` | bust rig parameters, face presets, expressions, 8 hairstyles, colour palette, accessories (glasses, earrings, stubble, beanie) | for faces, hair and colour |
 | `references/figure-body.md` | pose presets, three-quarter and profile, female and male builds, outfits, figure studies, back views, hands | for full figures and hands |
@@ -227,6 +231,15 @@ painting.fill(painting.mask(screen(geo.rounded_rect(0.1, 0.1, 0.9, 0.9, 0.05))),
     + A man seen unclothed from the front reads as a smooth mannequin, so short trunks (`wardrobe.trunks`) look more natural
 - The target quality is a tidy illustration
     + Photographic realism is out of scope
+
+## Extending the range
+
+- This skill holds the rigs and examples for the people, objects, still lifes and landscapes that are drawn often
+- Draw a subject, pose, garment, prop or composition that the skill does not hold by building it anew with the engine primitives and the closest example
+- Design a new part from the reference file and code of the closest existing part
+- Match the proportions, coordinates, stacking order and shading method of a new part to the existing parts
+- For a request beyond what the skill holds, tell the user the expected limits and proceed
+- A new part is one of the areas where defects are frequent in `references/inspection.md`, so zoom in on it during checking
 
 ## Not allowed
 

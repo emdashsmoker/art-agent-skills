@@ -178,12 +178,14 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 - 렌더 이미지를 직접 열어 확인 (이미지 보기 기능이 없는 환경에서는 `image check` 수치와 `--buffers` 출력으로 대체)
 - 결함은 발생 단계에서 수정
     + `python scene.py --buffers`가 밑색, 형태(normal), 조명, 영역, 선화, 깊이를 따로 보여 주므로 원인 단계를 특정 가능
-- 점검 항목과 결함별 처방은 `references/critique.md` 참조
-- 최소 1회 검수 후 수정, 같은 결함이 2회 수정에도 남으면 접근을 바꿈 (포즈 변경, 크롭 변경, 화풍 변경)
-- 얼굴과 손처럼 작은 부위는 `qa.zoom`으로 확대하여 확인
+- 공통 검수 기준은 `references/inspection.md`, 점검 항목과 결함별 처방은 `references/critique.md` 참조
+- 수정은 결함이 모두 해결될 때까지 반복
+- 수정을 거듭해도 줄지 않는 결함은 `references/inspection.md`의 결함 수정 순서(수치 조정, 구성 변경, 연출 조정, 구도 조정)로 수단을 넓힘
+- 얼굴, 손발, 관절, 옷의 가장자리, 접촉 지점은 `qa.zoom`으로 하나씩 확대하여 확인
 
 ### 7 전달
 
+- 검수에서 결함이 모두 해결된 상태를 확인한 뒤 전달
 - 최종 PNG, 적용한 선택 내역(사용자 지정과 기본값 구분), 재현 명령을 함께 전달
 - 사용자가 수정 요청을 하면 `Brief` 값 또는 `build` 내용만 고쳐 다시 렌더 (시드가 같으면 결과가 재현됨)
 
@@ -213,6 +215,15 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 
 - 한계 수준의 요청은 결과의 성격을 사용자에게 미리 알림
 
+## 표현 범위 확장
+
+- 이 스킬이 수록한 범위는 자주 그리는 인물, 사물, 정물, 풍경의 모듈과 예제
+- 수록하지 않은 대상, 자세, 의상, 소품, 구도는 `Sculpture`, `geom`, `Canvas`로 새로 만들어 그림 (`scripts/examples/custom_subject_cat.py`)
+- 새 부품은 가장 가까운 기존 모듈의 참조 문서와 코드를 근거로 설계
+- 새 부품의 비례, 좌표 단위, 레이어 depth, 조명은 기존 모듈에 맞춤
+- 수록 범위를 넘는 요청은 예상되는 한계를 사용자에게 알리고 진행
+- 새 부품은 `references/inspection.md`의 결함이 잦은 부위에 해당하므로 검수할 때 확대해 확인
+
 ## 참조 문서
 
 | 문서 | 읽는 시점 |
@@ -223,3 +234,4 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 | `references/styles.md` | 화풍, 조명, 매체 파라미터, 마감 패스를 고르거나 조정할 때 |
 | `references/api.md` | `Canvas`, `geom` 등 저수준 도구로 직접 그릴 때 |
 | `references/critique.md` | 렌더 결과를 검수하고 결함을 고칠 때 |
+| `references/inspection.md` | 형태를 설계하기 전과 렌더 결과를 검수할 때 (공통 검수 기준, 확대 검수, 결함 수정, 전달 조건) |

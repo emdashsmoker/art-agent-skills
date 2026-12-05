@@ -5,8 +5,9 @@
 1. Render with `--preview`
 2. Open `_overview.png` and check the overall impression and composition
 3. Open `_face.png` and check the eyes, nose, mouth and fringe
-4. Go through the items below and apply the fix for any defect
-5. When there is no defect, render at final size and repeat steps 2-3 once
+4. Crop and zoom into hands and feet, joints, garment edges and contact points one at a time and check them (zoomed inspection in `references/inspection.md`)
+5. Go through the shared criteria in `references/inspection.md` and the items below and apply the fix for any defect
+6. When there is no defect, render at final size and repeat steps 2-4 once
     + Thin lines and grain that the preview hides show at final size
 
 ## Checklist

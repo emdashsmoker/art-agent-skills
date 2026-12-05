@@ -77,9 +77,10 @@ python3 scripts/render.py my_spec.json out.png --stages stages.png
 
 5. (Review) Open the result PNG and check it with your own eyes
     + In an environment that cannot view images, ask the user to check the result
-    + Find defects with the review checklist below, edit the spec and render again
-    + Zoom in on the face and check it separately (eyes, jawline, hair edges)
-6. (Deliver) Deliver the final PNG, and the process sheet (`--stages`) on request
+    + Find defects with the shared criteria in `references/inspection.md` and the review checklist below, edit the spec and render again
+    + Zoom in on the face, hands and feet, joints, garment edges and contact points one at a time and check them separately
+    + Repeat fixing and rendering until every defect is resolved
+6. (Deliver) After the review confirms that every defect is resolved, deliver the final PNG, and the process sheet (`--stages`) on request
 
 ## Spec essentials
 
@@ -245,6 +246,7 @@ All keys and ranges are in `references/portrait-spec.md`. The most used keys are
 
 ## Review checklist
 
+- (Shared) Have the defect criteria, checklist and zoomed inspection in `references/inspection.md` been applied first
 - (Face) Do both eyes match the intended size and height
 - (Face) Is the jawline smooth, with no kinks or bumps
 - (Face) Are the hair, eye shape and skin tone of the people in one picture distinct from each other
@@ -352,13 +354,22 @@ All keys and ranges are in `references/portrait-spec.md`. The most used keys are
 - Hands are 7 gestures turned by rotation (`roll`) and tilt (`pitch`); views looking up at a hand from below are not supported
 - Elements outside the rigs and builders must be drawn directly with path B or C2, which is harder
 - The quality level is clean 2D illustration, a different field from the realism of diffusion models
-- For requests it cannot draw, tell the user the possible range first
+
+## Extending the range
+
+- This skill holds the rigs and builders for the people, objects, still lifes and landscapes that are drawn often
+- Draw a subject, pose, outfit, prop or composition that the skill does not hold by building it anew with path B or C
+- Design a new part from the reference file and example code of the closest existing part
+- Match the proportions, coordinates, layer order and light source of a new part to the existing parts
+- For a request beyond what the skill holds, tell the user the expected limits and proceed
+- A new part is one of the areas where defects are frequent in `references/inspection.md`, so zoom in on it during review
 
 ## Reference files
 
 | File | When to read |
 |---|---|
 | `references/process.md` | When you need judgment criteria and fixing tips per process stage |
+| `references/inspection.md` | Before designing forms and when reviewing a render (shared inspection criteria, zoomed inspection, fixing defects, delivery conditions) |
 | `references/portrait-spec.md` | When checking all spec keys, ranges, hair and face presets, skin tones, background kinds |
 | `references/figure-spec.md` | When setting full body, male body, poses, furniture, profile, back view, background people, two-shots, hand angles, full body outfits, framing |
 | `references/scenery.md` | When building city, landscape and interior scenes, doomer city operations, matching perspective of character and background |

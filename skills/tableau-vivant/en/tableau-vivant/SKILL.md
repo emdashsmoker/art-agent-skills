@@ -69,7 +69,7 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 
 ### 5. Review and fix
 
-Open the finished image and check the items below. If there is a defect, fix the spec and render again
+Open the finished image and check the shared criteria in `references/inspection.md` and the items below. If there is a defect, fix the spec and render again. Repeat fixing until every defect is resolved
 
 - Is any face hidden by hair, hands or shadow?
 - Are hands and feet where they were meant to be, without passing through the body?
@@ -78,11 +78,13 @@ Open the finished image and check the items below. If there is a defect, fix the
 - Does the light and dark contrast gather toward the subject?
 - Can the style's own traits (line, brushwork, bleeding) be read?
 - Is every condition the user gave (figure traits, colours, props) reflected?
+- Have the face, hands and feet, joints, garment edges and contact points been checked at zoom, one at a time?
 
 For how to fix things, see the "Problems and fixes" table in `references/styles.md`
 
 ### 6. Delivery
 
+- Deliver after the review confirms that every defect is resolved
 - Deliver the finished image together with the spec file and the design direction document
     + With the spec file the user can re-render with only the seed, style or composition changed
 - State plainly whatever was not achieved
@@ -97,6 +99,7 @@ For how to fix things, see the "Problems and fixes" table in `references/styles.
 | `references/scenes.md` | When choosing backgrounds, props (from classical still life to computers and modern furniture), camera (including low angle, dutch tilt, over the shoulder) and lighting |
 | `references/styles.md` | When choosing or tuning a style, recreating art movements, the doomer family, fixing problems |
 | `references/extending.md` | When a form or style is not in the catalogue, checking limits |
+| `references/inspection.md` | Before designing forms, when reviewing the finished image (shared inspection criteria, zoomed inspection, fixing defects, delivery conditions) |
 
 Print every option with `python scripts/catalog.py [figures|poses|hair|outfits|props|environments|light|styles|post|shapes]`
 
@@ -119,3 +122,7 @@ Print every option with `python scripts/catalog.py [figures|poses|hair|outfits|p
     + Male figure studies look natural when composed with the classical `perizoma` or with `briefs`
 - The same spec and seed reproduce the same picture. Vary it by changing `canvas.seed`
 - Treat the limits honestly. Complex folds, realistic hair strands and photographic texture are currently out of scope. Details in `references/extending.md`
+- Draw a subject, pose, outfit, prop or composition that is not in the catalogue by building it anew with the methods in `references/extending.md`
+    + Design a new part from the reference document and code of the closest existing part
+    + For a request beyond what the skill holds, tell the user the expected limits and proceed
+    + A new part is one of the areas where defects are frequent in `references/inspection.md`, so zoom in on it during review

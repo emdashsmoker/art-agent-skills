@@ -93,10 +93,11 @@ Each stage has one output and one pass condition. Do not move on until the pass 
 
 ### Stage 7 Review
 
-- Look at one full image and at least one enlarged crop of the focal area
-- Find defects with the review checklist in `references/craft.md`, fix up to three in order of impact and render again
-- Repeat review and fixes up to three times and report remaining weaknesses to the user as they are
-- Render the final at `scale` 1.25 or above and deliver it with the scene code
+- Look at one full image, then zoom in on the focal area and on the areas where defects are frequent (the face, hands and feet, joints, garment edges and contact points) one at a time
+- Find defects with the shared criteria in `references/inspection.md` and the review checklist in `references/craft.md`, fix them starting with the one of greatest impact and render again
+- Repeat review and fixes until every defect is resolved
+- Render the final at `scale` 1.25 or above and review it again by the same criteria
+- After confirming that every defect is resolved, deliver the final with the scene code
 
 ## Scene Code Rules
 
@@ -167,6 +168,7 @@ python <skill>/scripts/inspect_image.py out/final.png --width 1600 --crop 800 15
 
 - `references/api.md`: every engine function and argument. Read it before writing scene code
 - `references/craft.md`: painting principles that apply to every style (composition, values, color, form) and the review checklist. Read it during the brief and review stages
+- `references/inspection.md`: shared inspection criteria, areas where defects are frequent, zoomed inspection, fixing defects, delivery conditions. Read it before designing forms and during the review stage
 - `references/style-*.md`: per-style workflow, pass argument tuning, common defects and remedies
 - `references/figure.md`: rig poses, verified pose values, body marker coordinates, lower body markers, hands, figure studies, the 3D rig and heads by angle, face and hair templates, outfits, two-shots and the stage
 - `references/subjects.md`: methods for landscapes, cities, still lifes and modern objects, with the perspective and solid tools
@@ -196,3 +198,12 @@ python <skill>/scripts/inspect_image.py out/final.png --width 1600 --crop 800 15
 - The solid tools handle only combinations of boxes, round slabs and prisms
     + Objects with many free-form surfaces, such as game pads and cars, need 2D outlines as a supplement
 - No portraits of real people, characters from existing works or copies of specific artists' pictures. Only the general techniques of each style are used
+
+## Extending the Range
+
+- This skill holds the tools and examples for the people, objects, still lifes and landscapes that are drawn often
+- Draw a subject, pose, garment, prop or composition that the skill does not hold by building it anew with the tools and examples it holds
+- Design a new part from the reference file and example code of the closest existing part
+- Match the proportions, coordinates, drawing order and shading method of a new part to the existing parts
+- For a request beyond what the skill holds, tell the user the expected limits and proceed
+- A new part is one of the areas where defects are frequent in `references/inspection.md`, so zoom in on it during review

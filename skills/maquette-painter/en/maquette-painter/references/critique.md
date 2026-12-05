@@ -16,8 +16,9 @@
 - Structure: are shapes, proportions and overlap order right?
 - Values: is the light direction consistent, and do the value masses separate?
 - Colour: does the scheme match the plan, and is the accent colour at the focal point?
-- Details: enlarge faces, hands and edges (`qa.zoom`) and check them
+- Details: enlarge the face, hands and feet, joints, garment edges, contact points and picture edges one at a time (`qa.zoom`) and check them
 - Medium: does the texture help the picture? (texture that buries the forms is too much)
+- Shared: apply the defect criteria, checklist, defect fixing and delivery conditions in `references/inspection.md` as well
 
 ## Checks by stage
 
@@ -153,4 +154,4 @@ The `image check` items printed by the final render of `studio.run`.
 - Distant pedestrians are simple silhouettes; draw near figures with `Character`
 - Cars are bodies joined from flat pieces, so curved reflections and small parts (wipers, aerials) are left out
 - Modern objects are assembled from plates, so small parts such as cables, ports and logos must be added by hand
-- For requests at a limit, offer what is possible instead (another crop, a simpler pose, a stylised style)
+- For requests at a limit, tell the user the expected limits and proceed as the section on extending the range in SKILL.md describes

@@ -21,7 +21,7 @@ A skill that draws people, landscapes, cities and still lifes with code alone. T
     + 3D figures support every angle (front, 3/4, side, back) and standing, walking, running, sitting, kneeling and lying, with outfits changed on 4 adult male and female builds
     + 3D scenes put 22 modern objects (including a drinking glass, a cable, an ashtray and a cassette), 15 pieces of furniture (including a bed and a radiator) and 4 interiors (living room, office, cafe, bedroom) under one perspective camera with the figures
     + Outdoor 3D scenes put panel apartment blocks, the ground (snowfield, road), the sky, 5 kinds of street furniture and weather (fog, snow) under the same camera, and street lamps light the ground and the figures alike
-    + Animals, acrobatic poses (handstands, flips) and poses where two figures touch (hugging, piggyback) are not in the rig, so when asked for them, first explain the limit and ask whether to extend the rig
+    + Animals, acrobatic poses (handstands, flips) and poses where two figures touch (hugging, piggyback) are not in the rig, so when asked for them, follow Extending the range in the Common drawing standards section
 
 ## How it works
 
@@ -62,7 +62,7 @@ A skill that draws people, landscapes, cities and still lifes with code alone. T
     + A copied script finds the toolkit through the environment variable `CODEILLUST_HOME` (the path of this skill's `scripts` folder)
 4. (Preview) `CODEILLUST_HOME=<skill>/scripts python <scene>.py --style <style> --preview --out out/`
     + Takes 2-10 seconds; an `_overview.png` is written alongside, and a `_face.png` too when there is a face
-5. (Review) Open the review images and check them against `references/qa.md`
+5. (Review) Open the review images and check them against the Common review items in the Common drawing standards section and `references/qa.md`
     + When a defect is found, fix the data or constants and repeat step 4 until no defect is left
 6. (Final) Render without `--preview` to get a PNG whose long side is 2133 pixels
     + Takes 5-50 seconds per style (city scenes take longest)
@@ -310,6 +310,51 @@ relief.render(painter)                                      # cel or soft shadin
 
 - A swell without a rim is `swell()`, a swell with a rim is `bump()`, and a dent is `groove()`
 - Cloth and labels lying on a surface use `add(..., drape=True)`
+
+## Common drawing standards
+
+These standards apply to every picture. Apply them together with this skill's subject-specific steps and review items.
+
+### Extending the range
+
+- The rigs, presets and examples are starting points for common figures, still lifes, objects and landscapes. When a request names a subject, pose, outfit, prop or composition outside the lists, extend the range and draw it.
+- Find the part closest in form and structure in the reference documents and the example code, then write the new part or function the way that part is built.
+- Before drawing a new subject, write down its structure (the kinds of parts, how many there are and how they connect). A bicycle, for example, has 2 wheels, a frame that joins the two wheel axles, handlebars, a saddle, pedals and a chain.
+- Give a new part the same coordinate basis, light and painting steps as the existing elements, so that everything in the picture reads as one style.
+- The poses, views, outfits and objects that the skill documents mark as unsupported or limited show the range the rigs and presets cover today. Extend the range the same way and draw these forms too.
+- In review, zoom in on newly written parts first. On delivery, tell the user what was extended.
+
+### Common review items
+
+Open the rendered image and check it from the whole picture down to the details. Parentheses hold examples.
+
+| Group | What to check |
+|---|---|
+| Request | Are the requested subjects, counts, traits and staging all in the picture? |
+| Composition | Does the subject read at a glance? Does the eye go to the focal point? Do the picture edges crop forms at natural places? Is the picture free of spots where the outlines of different forms touch and read as one mass? Do sizes and vanishing directions agree with the perspective? |
+| Staging | Does the pose fit the action and the weight? Do the gaze and expression fit the scene? Do the parts that should touch (hand and object, foot and floor, hips and seat) touch? Do light and shadow keep one direction across the picture? |
+| Body | Are the counts right (5 fingers on a hand, 5 toes on a foot, 2 arms, 2 legs)? Do head, neck, torso and limbs connect without a break? Are body parts that touch (two legs held together, an arm against the torso, fingers side by side) told apart by line or shading? Do the joints bend the right way, and do left and right hands and feet face the right way? Are the proportions consistent from part to part? |
+| Clothing | Is the border between body and clothing clear? Is the clothing free of spots where skin comes through it? Do sleeves, collars, hems and straps run without a break? Do folds and drape fit the pose and gravity? |
+| Objects | Do the number and the joining of parts match the structure of the object (the 2 wheels and frame of a bicycle, the legs of a chair, the handle of a cup)? Could the form work (wheels joined to axles, legs reaching the floor)? Do both sides of a symmetric object match? |
+| Finish | Is the picture free of broken lines, floating pieces, gaps, stains and seam marks? Do the traits of the style hold across the picture? |
+
+- Review the body against the way this skill's style simplifies and exaggerates the human form. Omissions and exaggerations the style intends (a nose left out, a simplified hand, lengthened legs) count as the style's expression. For animals, apply the body items with the real counts and structure of the species.
+- When only part of a body part or object shows, its cause (an object in front, the picture edge, the pose) must be visible in the picture.
+- After checking the whole picture, zoom in on the defect-prone areas one at a time. These are the face, hands, feet, joints, the border between body and clothing, body parts that touch, and the joints between the parts of an object. Count fingers and toes one by one on each hand and foot in the zoomed view.
+- Check again in the rendered image even the parts whose counts and proportions the rig guarantees, because overlap, occlusion and newly written parts change the counts and connections that show in the picture.
+
+### The painter's eye
+
+- Look for defects outside the review items with a painter's eye. Find the cause of any area that would look awkward to someone seeing the picture for the first time, and fix it.
+- The drawing rules and recommended values of this skill are means to a good-looking picture. When a result that departs from a rule looks better than the result that follows it, choose the better-looking one. Compare the two as rendered images.
+
+### Revision loop
+
+- Settle the composition, pose, light and style before drawing. With the direction settled first, later revisions go into fixing defects.
+- Repeat revision, rendering and review with no limit on the number of rounds. Deliver the output after the review confirms that every defect is fixed.
+- Fix a defect at the stage of the process where it arises. When the same kind of fix does not reduce the defect, diagnose the cause again and change how the part is built.
+- Adjust the composition and staging only when the defect does not shrink even after repeated changes to how the part is built. Keep the adjustment to the smallest scope that preserves the requested subject, the figure's traits and the style (a simpler pose, another camera angle, another framing, covering with a prop or clothing).
+- Check every review item again on a picture whose composition or staging was adjusted. On delivery, tell the user what was adjusted.
 
 ## Review
 

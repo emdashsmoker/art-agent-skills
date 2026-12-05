@@ -32,7 +32,7 @@ license: GPL-3.0-or-later with an additional permission for generated images (se
 
 ## 작업 절차
 
-각 단계의 산출물을 확인한 뒤 다음 단계로 진행한다. 한 번에 완성하려는 시도는 결함 위치를 찾기 어렵게 만든다.
+각 단계의 산출물을 확인한 뒤 다음 단계로 진행한다. 한 번에 완성하려는 시도는 결함 위치를 찾기 어렵게 만든다. 소재와 화풍에 공통인 지침은 `references/common-guide.md`에 있으며 기획 전에 읽는다.
 
 1. (의존성) `scripts/requirements.txt`의 패키지 3종을 작업 환경의 패키지 관리 규칙에 맞춰 설치한 뒤 `python scripts/selftest.py 출력폴더` 1회 실행으로 엔진 정상 여부 확인
 2. (기획) 소재, 화면 비율, 화풍, 광원 방향, 초점 1곳을 문장으로 확정
@@ -176,7 +176,7 @@ save(finish(build_landscape(LandscapeSpec(seed=3)), "painterly"), "lake.png")
 
 ## 검수
 
-렌더링 후 아래 항목을 이미지에서 직접 확인한다. 결함별 원인과 조치는 `references/craft.md`의 결함 대응표에 있다.
+렌더링 후 아래 항목을 이미지에서 직접 확인한다. 결함별 원인과 조치는 `references/craft.md`의 결함 대응표에 있다. `references/common-guide.md`의 결함 유형과 확대 검수를 함께 적용한다. 수정과 전달은 같은 문서의 수정 방침과 전달 조건을 따른다.
 
 - 실루엣만으로 소재가 읽히는가
 - 초점에 가장 강한 명암 대비가 놓였는가
@@ -226,6 +226,7 @@ save(finish(build_landscape(LandscapeSpec(seed=3)), "painterly"), "lake.png")
     + 강한 원근의 근접 시점도 미지원
 - 사진 수준 사실 묘사는 범위 밖이며 양식화된 그림이 목표
 - 동물 등 전용 모듈이 없는 소재는 직접 작도 필요
+- 미지원 항목과 전용 모듈이 없는 소재는 `references/common-guide.md`의 표현 범위 확장 절에 따라 직접 작도하여 진행
 - 1024x1280 기준 렌더링 1회 소요는 약 2-9초, 도시 회화풍은 약 13초, 2000x1300 연필풍은 약 20초
 
 ## 참조 문서
@@ -233,3 +234,4 @@ save(finish(build_landscape(LandscapeSpec(seed=3)), "painterly"), "lake.png")
 - `references/api.md`: 엔진 API 전체(Scene, Part, Line, Stroke, Ribbon, 이어지는 도형, 화풍, 재질, 붓질, 후보정, 배경, 검수 도구). 새 소재를 직접 작도할 때 읽기
 - `references/subjects.md`: 소재 모듈의 매개변수, 좌표 규약, 비례 수치. 인물, 풍경, 도시를 다룰 때 읽기
 - `references/craft.md`: 구도, 명암, 색, 선의 작화 기준과 결함 대응표. 디자인 문서 작성과 검수 단계에서 읽기
+- `references/common-guide.md`: 소재와 화풍에 공통인 판단 원칙, 표현 범위 확장, 결함 유형, 확대 검수, 수정 방침, 전달 조건. 기획 전에 읽고 검수 단계에서 다시 적용

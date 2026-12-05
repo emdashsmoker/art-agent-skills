@@ -21,7 +21,7 @@ An engine that draws pictures with code, and the procedure for using it
 
 ## Procedure
 
-Each step's output is the next step's input. Skipping ahead makes rework expensive
+Each step's output is the next step's input. Skipping ahead makes rework expensive. The guide common to every subject and style is `references/common-guide.md`; read it before planning
 
 ### 0. Install (first)
 
@@ -79,18 +79,20 @@ Open the finished image and check the items below. If there is a defect, fix the
 - Can the style's own traits (line, brushwork, bleeding) be read?
 - Is every condition the user gave (figure traits, colours, props) reflected?
 
-For how to fix things, see the "Problems and fixes" table in `references/styles.md`
+For how to fix things, see the "Problems and fixes" table in `references/styles.md`. Apply the defect types and enlarged review in `references/common-guide.md` as well, and follow its Fixing section for fixes
 
 ### 6. Delivery
 
 - Deliver the finished image together with the spec file and the design direction document
     + With the spec file the user can re-render with only the seed, style or composition changed
+- Before delivery, confirm the Delivery section of `references/common-guide.md`
 - State plainly whatever was not achieved
 
 ## Reference documents
 
 | Document | When to read |
 | --- | --- |
+| `references/common-guide.md` | Before planning, and again at the review step (principles of judgment, extending the range, defect types, enlarged review, fixing, delivery) |
 | `references/planning.md` | When preparing planning questions, when writing the design direction document |
 | `references/spec.md` | When writing a spec file (all fields) |
 | `references/figures.md` | When people appear (female and male builds, face stylisation, expressions, poses, hands, held props, pairs and groups, hair, beards, outfits) |

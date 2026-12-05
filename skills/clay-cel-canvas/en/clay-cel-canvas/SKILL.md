@@ -55,7 +55,7 @@ from atelier import Art, STYLES, spline, ellipse, symmetric, rotate, mix
 
 ## Workflow
 
-After each stage, render at 512 px and open the image yourself. If you see a defect, fix it before moving on.
+After each stage, render at 512 px and open the image yourself. If you see a defect, fix it before moving on. The guide common to every subject and style is `references/common-guide.md`; read it before planning.
 
 ### Stage 1: plan
 
@@ -175,6 +175,8 @@ Open the render and check each item.
 
 Crop and zoom into small areas. Defects in eyes and mouths do not show at full-picture scale.
 
+Apply the defect types and enlarged review in `references/common-guide.md` as well. Fixes and delivery follow its Fixing and Delivery sections.
+
 ## Common defects
 
 | Symptom | Cause | Fix |
@@ -255,6 +257,7 @@ Read a document only when drawing its subject.
 
 | Document | Contents | When to read |
 |---|---|---|
+| `references/common-guide.md` | Principles of judgment, extending the range, defect types, enlarged review, fixing, delivery | Always, before planning, and again at the inspection step |
 | `references/api.md` | Full list of engine functions | Always, before writing a script |
 | `references/figure.md` | Faces, hair style, hair colour and feature templates, head props, head turning, full-body proportion, poses, hands, feet, the 3-D mannequin, figure study anatomy, clothes | When drawing people |
 | `references/wardrobe.md` | Clothes, skirts and dresses, wind, 10 pose presets, two-shots, camera framing, 9 places, combination examples, 4 doomer figures | When drawing clothed people or two people |
@@ -263,7 +266,7 @@ Read a document only when drawing its subject.
 | `references/still-life.md` | Still-life arrangement, textures of vessels and fruit, cloth, modern objects drawn with camera projection | When drawing objects |
 | `references/styles.md` | Rules per style, making a new style, the mood layer | When choosing or changing a style or mood |
 
-The examples are finished scene scripts. Copying the closest one and editing it is faster than starting from an empty file.
+The examples are finished scene scripts. Copying the closest one and editing it is faster than starting from an empty file. Subjects outside the examples and documents are drawn following the Extending the range section of `references/common-guide.md`.
 
 | Example | Scene | Reusable parts |
 |---|---|---|
@@ -317,5 +320,5 @@ The examples are finished scene scripts. Copying the closest one and editing it 
     + Proportion, centre of gravity and large curves are right; individual muscles are not modelled in detail
 - The mannequin has no pelvic forms
     + The 3 figure study examples use classical figure-study compositions
-- Finishing one picture takes 5-15 rounds of rendering and inspection
+- Finishing one picture often takes 5-15 rounds of rendering and inspection
     + Cutting the rounds lowers quality first

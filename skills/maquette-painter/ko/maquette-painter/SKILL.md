@@ -53,6 +53,8 @@ python scripts/check_env.py --full # 전 화풍 시험 렌더 (약 1분), 엔진
 | 6 검수와 수정 | 결과 확인, 결함 원인 단계로 돌아가 수정 | 수정된 `scene.py` |
 | 7 전달 | 최종 이미지와 선택 내역 보고 | 이미지, 요약 |
 
+- 소재와 화풍에 공통인 지침은 `references/common-guide.md`에 있으며 기획 전에 읽음
+
 ### 1 기획
 
 - `python scripts/brief_menu.py [subject]`로 선택지 목록을 얻어 사용자에게 제시
@@ -178,12 +180,14 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 - 렌더 이미지를 직접 열어 확인 (이미지 보기 기능이 없는 환경에서는 `image check` 수치와 `--buffers` 출력으로 대체)
 - 결함은 발생 단계에서 수정
     + `python scene.py --buffers`가 밑색, 형태(normal), 조명, 영역, 선화, 깊이를 따로 보여 주므로 원인 단계를 특정 가능
-- 점검 항목과 결함별 처방은 `references/critique.md` 참조
-- 최소 1회 검수 후 수정, 같은 결함이 2회 수정에도 남으면 접근을 바꿈 (포즈 변경, 크롭 변경, 화풍 변경)
+- 점검 항목과 결함별 처방은 `references/critique.md` 참조, `references/common-guide.md`의 결함 유형과 확대 검수도 함께 적용
+- 최소 1회 검수 후 수정, 수정은 `references/common-guide.md`의 수정 방침에 따라 결함이 모두 해결될 때까지 반복
+- 포즈, 크롭, 화풍 변경은 수정 방식을 바꿔도 개선이 정체된 결함에만 적용
 - 얼굴과 손처럼 작은 부위는 `qa.zoom`으로 확대하여 확인
 
 ### 7 전달
 
+- 전달 전에 `references/common-guide.md`의 전달 조건 확인
 - 최종 PNG, 적용한 선택 내역(사용자 지정과 기본값 구분), 재현 명령을 함께 전달
 - 사용자가 수정 요청을 하면 `Brief` 값 또는 `build` 내용만 고쳐 다시 렌더 (시드가 같으면 결과가 재현됨)
 
@@ -212,11 +216,13 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 | 한계 | 힘줄과 혈관 수준의 해부, 복잡한 의상 주름, 곱슬머리와 땋은 머리, 포옹처럼 두 팔이 서로 감기는 동작, 손으로 턱을 괴는 동작, 누운 자세, 군중, 기모노 무늬가 옷 주름을 따라 휘는 표현 | 양식화된 결과로 안내 |
 
 - 한계 수준의 요청은 결과의 성격을 사용자에게 미리 알림
+- 한계 수준의 요청과 라이브러리에 없는 대상은 `references/common-guide.md`의 표현 범위 확장 절에 따라 진행
 
 ## 참조 문서
 
 | 문서 | 읽는 시점 |
 |---|---|
+| `references/common-guide.md` | 기획 전에 읽고 검수 단계에서 다시 적용 (판단 원칙, 표현 범위 확장, 결함 유형, 확대 검수, 수정 방침, 전달 조건) |
 | `references/workflow.md` | 기획 질의, 아트 디렉션 문서, 반복 절차의 세부가 필요할 때 |
 | `references/figure.md` | 인물을 그릴 때 (포즈 규약, 손, 머리, 의상, 얼굴, 크롭) |
 | `references/scenery-objects.md` | 풍경, 원근 배경, 정물, 커스텀 대상을 그릴 때 |

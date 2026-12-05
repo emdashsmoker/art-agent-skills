@@ -68,6 +68,7 @@ python scripts/selftest.py || pip install -r scripts/requirements.txt
 ## 작업 절차
 
 ### 1. 요청 해석과 디자인 브리프
+- 착수 전에 references/common-guide.md를 읽음 (소재와 화풍에 공통인 판단 원칙, 표현 범위 확장, 검수, 수정, 전달 기준)
 - 렌더 전에 브리프 5줄을 작성하고 사용자에게 공유
     + (핵심 메시지) 그림이 전달할 분위기 1문장
     + (화풍) 선택 화풍과 선택 근거
@@ -100,21 +101,21 @@ python scripts/selftest.py || pip install -r scripts/requirements.txt
 ```bash
 python scripts/render.py spec.json -o draft.png --quality draft
 ```
-- 렌더 결과 이미지를 직접 열어 검수 항목 확인
+- 렌더 결과 이미지를 직접 열어 검수 항목과 references/common-guide.md의 결함 유형, 확대 검수 확인
 - 결함은 references/process.md의 결함 진단표로 원인 확인 후 스펙 수정
-- 초안 반복은 3회 이내 권장
+- 초안 반복은 references/common-guide.md의 수정 방침에 따라 결함이 모두 해결될 때까지 지속
 
 ### 4. 최종 렌더와 전달
 ```bash
 python scripts/render.py spec.json -o final.png --quality final
 ```
 - final은 2배 해상도 렌더 후 축소하므로 선이 더 매끄러움 (소요 시간 약 3배)
-- 전달물은 최종 PNG와 사용한 스펙 JSON
+- 전달물은 최종 PNG와 사용한 스펙 JSON, 전달 전에 references/common-guide.md의 전달 조건 확인
 - 공정 확인이 필요하면 `--passes DIR`로 채색 패스, 선화 패스, 인물 마스크 저장
 
 ### 5. 스펙으로 표현할 수 없는 요청
 - 새 의상, 헤어스타일, 배경, 화풍은 references/extending.md의 레시피로 엔진 확장
-- 확장 전에 사용자에게 추가 범위와 예상 한계를 알리고 진행 여부 확인
+- 확장으로 진행한다는 사실을 사용자에게 한 줄로 알린 뒤 references/common-guide.md의 표현 범위 확장 절에 따라 진행
 
 ## 검수 항목
 - 얼굴: 좌우 눈 크기와 높이 균형, 홍채 하이라이트 방향이 광원과 일치
@@ -297,6 +298,7 @@ python scripts/render.py spec.json -o final.png --quality final
 ```
 
 ## 참조 파일
+- references/common-guide.md: 소재와 화풍에 공통인 판단 원칙, 표현 범위 확장, 결함 유형, 확대 검수, 수정 방침, 전달 조건 (기획 전에 읽고 검수 시 다시 적용)
 - references/spec.md: 스펙 전체 필드, 허용값, 기본값, 팔레트 요령 (스펙 작성 시 항상 참조)
 - references/process.md: 공정별 원리, 비례 캐논, 화풍 알고리즘, 결함 진단표, 한계 (검수와 디버깅 시 참조)
 - references/extending.md: 레이어 모델, 좌표계, 스택 순서, 확장 레시피 (엔진 수정 시 참조)

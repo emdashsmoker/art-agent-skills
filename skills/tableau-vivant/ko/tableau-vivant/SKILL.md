@@ -19,7 +19,7 @@ license: GPL-3.0-or-later with an output exception. Terms in LICENSE and THIRD_P
 
 ## 작업 절차
 
-각 단계의 산출물이 다음 단계의 입력. 순서를 건너뛰면 재작업 비용이 커짐
+각 단계의 산출물이 다음 단계의 입력. 순서를 건너뛰면 재작업 비용이 커짐. 소재와 화풍에 공통인 지침은 `references/common-guide.md`에 있으며 기획 전에 읽음
 
 ### 0. 설치 (최우선)
 
@@ -77,18 +77,20 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 - 화풍 고유의 특징(선, 붓질, 번짐)이 읽히는가
 - 사용자가 지정한 조건(인물 특징, 색, 소품)이 모두 반영되었는가
 
-수정 방향은 `references/styles.md`의 "문제와 처방" 표 참조
+수정 방향은 `references/styles.md`의 "문제와 처방" 표 참조. `references/common-guide.md`의 결함 유형과 확대 검수를 함께 적용하고 수정은 같은 문서의 수정 방침을 따름
 
 ### 6. 전달
 
 - 완성 이미지, 사양 파일, 디자인 방향 문서를 함께 전달
     + 사양 파일이 있으면 사용자가 시드, 화풍, 구도만 바꿔 다시 뽑을 수 있음
+- 전달 전에 `references/common-guide.md`의 전달 조건 확인
 - 달성하지 못한 부분은 숨기지 않고 명시
 
 ## 참조 문서
 
 | 문서 | 읽을 시점 |
 | --- | --- |
+| `references/common-guide.md` | 기획 전에 읽고 검수 단계에서 다시 적용 (판단 원칙, 표현 범위 확장, 결함 유형, 확대 검수, 수정 방침, 전달 조건) |
 | `references/planning.md` | 기획 질의를 만들 때, 디자인 방향 문서를 쓸 때 |
 | `references/spec.md` | 사양 파일을 작성할 때 (전체 필드) |
 | `references/figures.md` | 인물이 등장할 때 (여성과 남성 체형, 얼굴 양식화, 표정, 자세, 손, 손에 든 사물, 투샷과 군상, 머리, 수염, 의상) |

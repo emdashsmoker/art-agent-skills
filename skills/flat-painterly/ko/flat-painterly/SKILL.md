@@ -41,7 +41,7 @@ from codepaint.styles import anime, oil, watercolor, illustration
 
 ## 작화 공정
 
-각 단계는 산출물 1개와 통과 조건 1개를 가짐. 통과 조건을 만족하지 못하면 다음 단계로 넘어가지 않음.
+각 단계는 산출물 1개와 통과 조건 1개를 가짐. 통과 조건을 만족하지 못하면 다음 단계로 넘어가지 않음. 소재와 화풍에 공통인 지침은 `references/common-guide.md`에 있으며 기획 전에 읽음.
 
 ### 1단계 기획
 
@@ -92,9 +92,9 @@ from codepaint.styles import anime, oil, watercolor, illustration
 ### 7단계 검수
 
 - 전체 이미지 1장과 초점부 확대 이미지 1장 이상을 직접 확인
-- `references/craft.md`의 검수 목록으로 결함을 찾고 영향이 큰 순서로 3개까지 고친 뒤 다시 렌더
-- 검수와 수정은 3회까지 반복하고 남은 약점은 사용자에게 그대로 보고
-- 최종본은 `scale` 1.25 이상으로 렌더하고 장면 코드와 함께 전달
+- `references/craft.md`의 검수 목록과 `references/common-guide.md`의 결함 유형, 확대 검수로 결함을 찾고 영향이 큰 순서로 3개까지 고친 뒤 다시 렌더
+- 검수와 수정은 `references/common-guide.md`의 수정 방침에 따라 결함이 모두 해결될 때까지 반복
+- 최종본은 `scale` 1.25 이상으로 렌더하고 같은 문서의 전달 조건을 확인한 뒤 장면 코드와 함께 전달
 
 ## 장면 코드 작성 규칙
 
@@ -160,11 +160,13 @@ python <skill>/scripts/inspect_image.py out/final.png --width 1600 --crop 800 15
 | 두머 분위기(패널 아파트 단지, 나트륨 가로등, 겨울 저녁) | 공통 팔레트와 광원 1곳, `Perspective`와 `solids`의 동, 화풍별 처방 | `references/mood-doomer.md` | 남성 `anime_doomer_bus_stop.py`, 여성 `oil_doomer_overpass.py`, 투샷 `illustration_doomer_rooftop.py`, 설정샷 `anime_doomer_courtyard.py`, 도시 `watercolor_doomer_block.py`, 풍경 `oil_doomer_pylons.py`, 사물 `watercolor_doomer_kitchen.py` |
 
 - 주제가 정해지면 해당 참조 문서를 화풍 문서와 함께 읽음
+- 표에 없는 주제와 리그가 다루지 않는 자세, 의상, 사물은 `references/common-guide.md`의 표현 범위 확장 절에 따라 확장하여 진행
 
 ## 참조 문서
 
 - `references/api.md`: 엔진의 모든 함수와 인자. 장면 코드를 쓰기 전에 읽음
 - `references/craft.md`: 화풍과 무관한 작화 원칙(구도, 명암, 색, 형태)과 검수 목록. 기획과 검수 단계에서 읽음
+- `references/common-guide.md`: 소재와 화풍에 공통인 판단 원칙, 표현 범위 확장, 결함 유형, 확대 검수, 수정 방침, 전달 조건. 기획 전에 읽고 검수 단계에서 다시 적용
 - `references/style-*.md`: 화풍별 작업 순서, 패스 인자 조절법, 흔한 결함과 처방
 - `references/figure.md`: 인체 리그의 자세 지정, 검증된 자세 값, 몸의 표지 좌표, 하반신 표지, 손, 인체 습작, 3차원 리그와 각도별 머리, 얼굴과 머리 템플릿, 의상, 투샷과 무대
 - `references/subjects.md`: 풍경, 도시, 정물, 현대 사물의 작업법과 투시, 입체 도구

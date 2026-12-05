@@ -73,6 +73,7 @@ python scripts/selftest.py || pip install -r scripts/requirements.txt
 ## Workflow
 
 ### 1. Read the request and write a design brief
+- Read references/common-guide.md before starting (principles of judgment, extending the range, review, fixing and delivery, common to every subject and style)
 - Before rendering, write a 5-line brief and share it with the user
     + (Key message) one sentence on the mood the picture conveys
     + (Style) the chosen style and why
@@ -105,21 +106,21 @@ python scripts/selftest.py || pip install -r scripts/requirements.txt
 ```bash
 python scripts/render.py spec.json -o draft.png --quality draft
 ```
-- Open the rendered image itself and go through the review checklist
+- Open the rendered image itself and go through the review checklist and the defect types and enlarged review in references/common-guide.md
 - Find the cause of a defect in the defect table of references/process.md, then fix the spec
-- Keep draft iterations to 3 or fewer
+- Continue draft iterations until every defect is resolved, following the Fixing section of references/common-guide.md
 
 ### 4. Final render and delivery
 ```bash
 python scripts/render.py spec.json -o final.png --quality final
 ```
 - final renders at 2x resolution and downsamples, so lines are smoother (takes about 3 times as long)
-- Deliver the final PNG and the spec JSON used
+- Deliver the final PNG and the spec JSON used, after confirming the Delivery section of references/common-guide.md
 - To inspect the process, `--passes DIR` saves the color pass, the line pass, and the character masks
 
 ### 5. Requests the spec cannot express
 - Extend the engine for new outfits, hairstyles, backgrounds, or styles with the recipes in references/extending.md
-- Before extending, tell the user the added scope and the expected limits, then confirm whether to proceed
+- Tell the user in one line that the work proceeds by extension, then continue following the Extending the range section of references/common-guide.md
 
 ## Review checklist
 - Face: both eyes balanced in size and height, iris highlights on the side of the light source
@@ -302,6 +303,7 @@ python scripts/render.py spec.json -o final.png --quality final
 ```
 
 ## Reference files
+- references/common-guide.md: principles of judgment, extending the range, defect types, enlarged review, fixing and delivery, common to every subject and style (read before planning, apply again when reviewing)
 - references/spec.md: every spec field, allowed values, defaults, palette guidelines (read whenever writing a spec)
 - references/process.md: principles of each step, proportion canon, style algorithms, defect table, limits (read when reviewing and debugging)
 - references/extending.md: layer model, coordinate systems, stack order, extension recipes (read when modifying the engine)

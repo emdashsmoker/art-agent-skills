@@ -55,6 +55,8 @@ python scripts/check_env.py --full # test render of every style (about 1 minute)
 | 6 Review and fix | Inspect the result, return to the stage where a defect arose | revised `scene.py` |
 | 7 Deliver | Report the final image and the choices made | image, summary |
 
+- The guide common to every subject and style is `references/common-guide.md`; read it before planning
+
 ### 1 Plan
 
 - Run `python scripts/brief_menu.py [subject]` to get the list of options and show it to the user
@@ -180,12 +182,14 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 - Open the rendered image and look at it (where images cannot be viewed, use the `image check` numbers and the `--buffers` output instead)
 - Fix a defect at the stage where it arises
     + `python scene.py --buffers` shows base colour, form (normals), lighting, regions, line and depth separately, so the stage at fault can be found
-- Checklists and remedies for each defect are in `references/critique.md`
-- Review at least once before revising; if the same defect survives two fixes, change the approach (another pose, another crop, another style)
+- Checklists and remedies for each defect are in `references/critique.md`; apply the defect types and enlarged review in `references/common-guide.md` as well
+- Review at least once before revising, and keep fixing until every defect is resolved, following the Fixing section of `references/common-guide.md`
+- Change the pose, crop or style only for a defect whose improvement has stalled even after the kind of fix was changed
 - Enlarge small parts such as faces and hands with `qa.zoom`
 
 ### 7 Deliver
 
+- Before delivery, confirm the Delivery section of `references/common-guide.md`
 - Deliver the final PNG with the choices applied (marking user choices and defaults) and the command that reproduces it
 - When the user asks for changes, edit only the `Brief` values or the `build` contents and render again (the same seed reproduces the result)
 
@@ -214,11 +218,13 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 | Limited | Tendon- and vein-level anatomy, complex clothing folds, curly and braided hair, poses with two people's arms wrapped round each other such as a hug, resting the chin on a hand, lying poses, crowds, kimono patterns that bend with the folds | Offer a stylised result |
 
 - Tell the user in advance what kind of result to expect for requests at the Limited level
+- Requests at the Limited level and subjects outside the library proceed following the Extending the range section of `references/common-guide.md`
 
 ## Reference documents
 
 | Document | When to read |
 |---|---|
+| `references/common-guide.md` | Before planning, and again at the review step (principles of judgment, extending the range, defect types, enlarged review, fixing, delivery) |
 | `references/workflow.md` | When you need the details of planning questions, the art-direction note and the iteration procedure |
 | `references/figure.md` | When drawing figures (pose conventions, hands, hair, clothing, faces, crops) |
 | `references/scenery-objects.md` | When drawing landscapes, perspective backgrounds, still lifes and custom subjects |

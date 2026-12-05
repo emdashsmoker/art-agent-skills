@@ -117,6 +117,7 @@ A document mapping a human artist's process onto code work. It defines the outpu
     + Edge defects
 - When you find a defect, go back to the stage that caused it and fix it there
     + Do not cover form problems with finishing
+- Apply the defect types and the parts to enlarge in the Review section of `common-guide.md` as well
 
 ## Tips for revision loops
 
@@ -125,4 +126,4 @@ A document mapping a human artist's process onto code work. It defines the outpu
 - Move values by 10-20% within the allowed range
 - For a quick check, shrink `canvas` to [800, 1000] and render (about 3 seconds)
 - To change only the hair shape, change `hair_seed`
-- A defect not solved after 3 revisions is likely a limit of the rig, so tell the user and offer alternatives
+- A defect that value changes do not reduce is likely a form the rig does not cover, so change the kind of fix to direct drawing with path B or C2 (Fixing in `common-guide.md`)

@@ -34,7 +34,7 @@ A skill that constructs pictures in code, in the order a painter works. Forms ar
 
 ## Workflow
 
-Check the output of each stage before moving on. Trying to finish in one pass makes defects hard to locate.
+Check the output of each stage before moving on. Trying to finish in one pass makes defects hard to locate. The guide common to every subject and style is `references/common-guide.md`; read it before planning.
 
 1. (Dependencies) Install the three packages in `scripts/requirements.txt` following the package rules of the working environment, then run `python scripts/selftest.py out_dir` once to confirm the engine works
 2. (Planning) Fix the subject, aspect ratio, style, light direction and a single focal point in sentences
@@ -178,7 +178,7 @@ The full parameter lists are in `references/subjects.md` and the engine API is i
 
 ## Review
 
-After rendering, check the items below in the image itself. Causes and fixes for each defect are in the defect table of `references/craft.md`.
+After rendering, check the items below in the image itself. Causes and fixes for each defect are in the defect table of `references/craft.md`. Apply the defect types and enlarged review in `references/common-guide.md` as well. Fixes and delivery follow its Fixing and Delivery sections.
 
 - Can the subject be read from the silhouette alone?
 - Is the strongest value contrast at the focal point?
@@ -228,6 +228,7 @@ After rendering, check the items below in the image itself. Causes and fixes for
     + Close views with strong perspective are not supported either
 - Photographic realism is out of scope; the goal is stylized pictures
 - Subjects without a dedicated module, such as animals, need direct construction
+- Unsupported items and subjects without a dedicated module proceed by direct construction, following the Extending the range section of `references/common-guide.md`
 - One render at 1024x1280 takes about 2-9 seconds, a painterly city about 13 seconds, a 2000x1300 pencil picture about 20 seconds
 
 ## Reference documents
@@ -235,3 +236,4 @@ After rendering, check the items below in the image itself. Causes and fixes for
 - `references/api.md`: the whole engine API (Scene, Part, Line, Stroke, Ribbon, connected shapes, styles, materials, brushwork, post effects, backdrops, review tools). Read it when constructing a new subject directly
 - `references/subjects.md`: parameters, coordinate conventions and proportions of the subject modules. Read it when working with people, landscapes or cities
 - `references/craft.md`: drawing standards for composition, value, color and line, and the defect table. Read it when writing the design note and during review
+- `references/common-guide.md`: principles of judgment, extending the range, defect types, enlarged review, fixing and delivery, common to every subject and style. Read it before planning and apply it again during review

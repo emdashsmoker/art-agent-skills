@@ -59,6 +59,8 @@ After each stage, render at 512 px and open the image yourself. If you see a def
 
 ### Stage 1: plan
 
+Read the common drawing guide `references/common-guide.md` before planning.
+
 Write constants at the top of the script.
 
 - Subject and composition: picture ratio `ASPECT`, camera `VIEW = (centre x, centre y, zoom)`
@@ -175,6 +177,8 @@ Open the render and check each item.
 
 Crop and zoom into small areas. Defects in eyes and mouths do not show at full-picture scale.
 
+Apply the common review criteria, zoomed review and revision loop in `references/common-guide.md` together with the items above.
+
 ## Common defects
 
 | Symptom | Cause | Fix |
@@ -255,6 +259,7 @@ Read a document only when drawing its subject.
 
 | Document | Contents | When to read |
 |---|---|---|
+| `references/common-guide.md` | Extending the range, setting the direction, common review criteria, zoomed review, revision loop | At the start of work |
 | `references/api.md` | Full list of engine functions | Always, before writing a script |
 | `references/figure.md` | Faces, hair style, hair colour and feature templates, head props, head turning, full-body proportion, poses, hands, feet, the 3-D mannequin, figure study anatomy, clothes | When drawing people |
 | `references/wardrobe.md` | Clothes, skirts and dresses, wind, 10 pose presets, two-shots, camera framing, 9 places, combination examples, 4 doomer figures | When drawing clothed people or two people |

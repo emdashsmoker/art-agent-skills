@@ -59,6 +59,7 @@ python3 -c "import numpy, cv2; print(numpy.__version__, cv2.__version__)"
 그림은 공정 순서대로 만들 때 실패가 줄어듦. 상세는 `references/process.md` 참조.
 
 1. (기획) 요청에서 인물, 분위기, 화풍, 광원 방향, 인물별 의상을 확정
+    + 기획 전에 공통 작화 지침 `references/common-guide.md`를 읽음
     + 의상은 각 인물의 성별에 맞는 목록에서 고름 (아래 전신 `outfit` 성별 구분)
     + 사용자가 의상 예시를 나열하면 예시마다 맞는 성별의 인물에게 배정하고 다른 성별에는 그 성별의 같은 상황 의상을 고름 (예 : 여성 비키니에는 남성 `trunks`, 여성 크롭티와 핫팬츠에는 남성 `open_shirt_shorts`)
     + 다른 성별의 의상은 사용자가 그 조합을 명시한 경우에만 입힘
@@ -77,6 +78,7 @@ python3 scripts/render.py my_spec.json out.png --stages stages.png
     + 이미지를 볼 수 없는 환경이면 사용자에게 결과 확인을 요청
     + 아래 검수 항목으로 결함을 찾고 spec을 수정하여 재렌더
     + 얼굴은 확대하여 별도 확인 (눈, 턱선, 머리카락 경계)
+    + `references/common-guide.md`의 공통 검수 기준, 확대 검수, 수정 반복을 함께 적용
 6. (전달) 최종 PNG 전달, 요청 시 공정 시트(`--stages`)도 함께 전달
 
 ## spec 핵심
@@ -350,12 +352,13 @@ python3 scripts/render.py my_spec.json out.png --stages stages.png
 - 손은 7개 제스처를 회전(`roll`)과 기울임(`pitch`)으로 돌려 그리며, 손을 아래에서 올려다보는 시점은 지원하지 않음
 - 리그와 빌더 밖 요소는 경로 B 또는 C2로 직접 그려야 하며 난도가 높음
 - 품질 수준은 깔끔한 2D 일러스트이며 확산모델의 사실 묘사와는 다른 영역
-- 못 그리는 요청은 가능한 범위를 사용자에게 먼저 알림
+- 위 범위 밖의 요청은 `references/common-guide.md`의 표현 범위 확장에 따라 경로 B 또는 C2로 구성
 
 ## 참조 파일
 
 | 파일 | 읽는 시점 |
 |---|---|
+| `references/common-guide.md` | 작업을 시작할 때 (표현 범위 확장, 방향 설정, 공통 검수 기준, 확대 검수, 수정 반복) |
 | `references/process.md` | 공정별 판단 기준과 수정 요령이 필요할 때 |
 | `references/portrait-spec.md` | spec의 전체 키, 범위, 머리와 얼굴 프리셋, 피부톤, 배경 종류를 확인할 때 |
 | `references/figure-spec.md` | 전신, 남성 체형, 포즈, 가구, 옆모습, 뒷모습, 배경 인물, 투샷, 손 각도, 전신 의상, 구도 설정 시 |

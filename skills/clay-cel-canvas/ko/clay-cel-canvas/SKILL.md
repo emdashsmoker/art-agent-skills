@@ -57,6 +57,8 @@ from atelier import Art, STYLES, spline, ellipse, symmetric, rotate, mix
 
 ### 1단계 기획
 
+기획 전에 공통 작화 지침 `references/common-guide.md`를 읽는다.
+
 스크립트 상단에 상수로 적는다.
 
 - 대상과 구도: 화면 비율 `ASPECT`, 카메라 `VIEW = (중심 x, 중심 y, 확대율)`
@@ -173,6 +175,8 @@ art.save("out.png")
 
 작은 부위는 잘라서 확대해 본다. 전체 화면에서는 눈과 입의 결함이 보이지 않는다.
 
+`references/common-guide.md`의 공통 검수 기준, 확대 검수, 수정 반복을 위 항목과 함께 적용한다.
+
 ## 자주 생기는 결함
 
 | 증상 | 원인 | 처치 |
@@ -253,6 +257,7 @@ art.save("out.png")
 
 | 문서 | 내용 | 읽는 때 |
 |---|---|---|
+| `references/common-guide.md` | 표현 범위 확장, 방향 설정, 공통 검수 기준, 확대 검수, 수정 반복 | 작업을 시작할 때 |
 | `references/api.md` | 엔진 함수 전체 목록 | 스크립트를 쓰기 전 항상 |
 | `references/figure.md` | 얼굴, 머리 모양과 머리색과 이목구비 템플릿, 머리 소품, 머리 돌리기, 전신 비례, 자세, 손, 발, 3차원 마네킹, 인체 습작, 옷 | 사람을 그릴 때 |
 | `references/wardrobe.md` | 옷, 치마와 드레스, 바람, 포즈 프리셋 10종, 투샷, 카메라 프레이밍, 장면 9종, 조합 예제, 두머 인물 4종 | 옷 입은 인물이나 2명을 그릴 때 |

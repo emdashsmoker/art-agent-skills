@@ -55,6 +55,7 @@ python scripts/check_env.py --full # 전 화풍 시험 렌더 (약 1분), 엔진
 
 ### 1 기획
 
+- 기획 전에 공통 작화 지침 `references/common-guide.md`를 읽음
 - `python scripts/brief_menu.py [subject]`로 선택지 목록을 얻어 사용자에게 제시
     + 주제, 화풍, 용도, 화면 비율, 구도, 디테일, 색 조합, 조명, 분위기, 배경, 인물 설정, 마감을 포함
     + 모든 항목에 기본값이 있으므로 "기본값으로"라는 답도 유효
@@ -179,7 +180,7 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 - 결함은 발생 단계에서 수정
     + `python scene.py --buffers`가 밑색, 형태(normal), 조명, 영역, 선화, 깊이를 따로 보여 주므로 원인 단계를 특정 가능
 - 점검 항목과 결함별 처방은 `references/critique.md` 참조
-- 최소 1회 검수 후 수정, 같은 결함이 2회 수정에도 남으면 접근을 바꿈 (포즈 변경, 크롭 변경, 화풍 변경)
+- 공통 검수 기준, 확대 검수, 수정 반복은 `references/common-guide.md`를 따름
 - 얼굴과 손처럼 작은 부위는 `qa.zoom`으로 확대하여 확인
 
 ### 7 전달
@@ -217,6 +218,7 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 
 | 문서 | 읽는 시점 |
 |---|---|
+| `references/common-guide.md` | 작업을 시작할 때 (표현 범위 확장, 방향 설정, 공통 검수 기준, 확대 검수, 수정 반복) |
 | `references/workflow.md` | 기획 질의, 아트 디렉션 문서, 반복 절차의 세부가 필요할 때 |
 | `references/figure.md` | 인물을 그릴 때 (포즈 규약, 손, 머리, 의상, 얼굴, 크롭) |
 | `references/scenery-objects.md` | 풍경, 원근 배경, 정물, 커스텀 대상을 그릴 때 |

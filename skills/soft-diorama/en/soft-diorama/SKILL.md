@@ -52,6 +52,8 @@ Each step leaves an artifact that can be checked. A skipped step turns into a bi
 
 ### 1. Plan
 
+Read the common drawing guide `references/common-guide.md` before planning.
+
 Settle these six items in a comment at the top of the scene script or in a short note.
 
 | Item | What to decide |
@@ -110,10 +112,13 @@ Checklist
 - Focus: important parts such as the face checked at zoom
 - Edges: nothing cut awkwardly at the canvas border
 
+Apply the common review criteria and zoomed review in `references/common-guide.md` together with the items above.
+
 ### 5. Iterate
 
 - Note each problem with its coordinates, fix the script, render again
 - Iterate at least twice. A first render is rarely the final one
+- Keep iterating until the defects are gone, following the revision loop in `references/common-guide.md`
 - For fixes by symptom, see the troubleshooting table in `references/styles.md`
 
 ### 6. Deliver
@@ -209,6 +214,7 @@ draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e
 
 | File | When to read |
 |---|---|
+| `references/common-guide.md` | At the start of work. Extending the range, setting the direction, common review criteria, zoomed review, revision loop |
 | `references/api.md` | To check the arguments and behavior of engine functions |
 | `references/figure.md` | When drawing figures. Face, hair, look parameters, adjusting the impression, adding props |
 | `references/fullbody.md` | When drawing full bodies, poses, body turns, seated poses, men, zoom, body shape, garments (winter outerwear included), hairstyles, face styles and expressions, figure studies, hands |

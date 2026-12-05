@@ -34,6 +34,7 @@ bash scripts/install.sh        # once. Installs PyTorch CPU, the body model and 
 
 ### 1. Planning
 
+- Read the common drawing guide `references/common-guide.md` before planning
 - Separate what the request already fixes from what it leaves open
 - Ask about the open items in one batch, using the option tables in `references/planning.md`
     + Axes: purpose, subject and genre, style, figures, composition, lighting, colour, detail, background
@@ -79,6 +80,8 @@ Open the finished image and check the items below. If there is a defect, fix the
 - Can the style's own traits (line, brushwork, bleeding) be read?
 - Is every condition the user gave (figure traits, colours, props) reflected?
 
+Apply the common review criteria, zoomed review and revision loop in `references/common-guide.md` as well
+
 For how to fix things, see the "Problems and fixes" table in `references/styles.md`
 
 ### 6. Delivery
@@ -91,6 +94,7 @@ For how to fix things, see the "Problems and fixes" table in `references/styles.
 
 | Document | When to read |
 | --- | --- |
+| `references/common-guide.md` | At the start of work (extending the range, setting the direction, common review criteria, zoomed review, revision loop) |
 | `references/planning.md` | When preparing planning questions, when writing the design direction document |
 | `references/spec.md` | When writing a spec file (all fields) |
 | `references/figures.md` | When people appear (female and male builds, face stylisation, expressions, poses, hands, held props, pairs and groups, hair, beards, outfits) |

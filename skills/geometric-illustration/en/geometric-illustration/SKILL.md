@@ -97,6 +97,7 @@ python render.py --spec my.json --out out.png --stages stages/              # st
 
 ### Step 1 (Planning) Translate the request into a spec
 
+- Read the common drawing guide `references/common-guide.md` before planning
 - Extract subject, style, framing or pose, impression and colors from the request
 - Write only the fields that differ from the defaults into the JSON
     + All fields and ranges are in `references/spec-reference.md`
@@ -145,6 +146,7 @@ python render.py --spec my.json --out out.png --stages stages/              # st
 
 - Check the full image and zoomed crops of the face, hands and feet separately. Line defects do not show in small thumbnails.
 - To look at hands and feet alone, `python scripts/check_proportions.py --hands hands.png` renders gestures and foot poses from several directions.
+- Apply the common review criteria, zoomed review and revision loop in `references/common-guide.md` as well.
 - When a defect is found, start from the adjustment point in the table below.
 
 | Symptom | Cause | Adjustment |
@@ -199,6 +201,7 @@ python render.py --spec my.json --out out.png --stages stages/              # st
 
 ## Extension
 
+- Build subjects and actions outside the spec and the rig as described under extending the range in `references/common-guide.md`
 - Steps to add poses, anatomy marks, hand gestures, outfits, scenes, times of day, still life sets and styles are in `references/pipeline.md`
 - Sources of the body proportions, conversion formulas, form design (hands and feet included) and the review procedure are in `references/anatomy.md`. After changing the body form, `python scripts/check_proportions.py` (proportion error, outline bumps, hand and foot ratios) must pass
 - Internal parameters of the style renderers and how to tune them are in `references/styles.md`

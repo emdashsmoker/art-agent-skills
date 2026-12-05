@@ -73,6 +73,7 @@ python scripts/selftest.py || pip install -r scripts/requirements.txt
 ## Workflow
 
 ### 1. Read the request and write a design brief
+- Read references/common-guide.md before writing the brief (the criteria that every picture shares for extending the range, review, revision, discretion and delivery)
 - Before rendering, write a 5-line brief and share it with the user
     + (Key message) one sentence on the mood the picture conveys
     + (Style) the chosen style and why
@@ -106,8 +107,9 @@ python scripts/selftest.py || pip install -r scripts/requirements.txt
 python scripts/render.py spec.json -o draft.png --quality draft
 ```
 - Open the rendered image itself and go through the review checklist
+- Apply the review procedure and review items in references/common-guide.md as well
 - Find the cause of a defect in the defect table of references/process.md, then fix the spec
-- Keep draft iterations to 3 or fewer
+- Repeat draft review and fixes until every defect is resolved
 
 ### 4. Final render and delivery
 ```bash
@@ -119,7 +121,7 @@ python scripts/render.py spec.json -o final.png --quality final
 
 ### 5. Requests the spec cannot express
 - Extend the engine for new outfits, hairstyles, backgrounds, or styles with the recipes in references/extending.md
-- Before extending, tell the user the added scope and the expected limits, then confirm whether to proceed
+- Apply every review item in references/common-guide.md to the extended elements on enlarged views
 
 ## Review checklist
 - Face: both eyes balanced in size and height, iris highlights on the side of the light source
@@ -302,6 +304,7 @@ python scripts/render.py spec.json -o final.png --quality final
 ```
 
 ## Reference files
+- references/common-guide.md: the criteria that every picture shares for extending the range, review, revision, discretion and delivery (read before writing the brief in every job)
 - references/spec.md: every spec field, allowed values, defaults, palette guidelines (read whenever writing a spec)
 - references/process.md: principles of each step, proportion canon, style algorithms, defect table, limits (read when reviewing and debugging)
 - references/extending.md: layer model, coordinate systems, stack order, extension recipes (read when modifying the engine)

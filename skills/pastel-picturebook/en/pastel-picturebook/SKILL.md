@@ -58,7 +58,8 @@ A skill that draws pictures with code alone, without neural networks. It provide
 
 - (Supported) The 18 subjects above, 8 styles, 8 expressions, looks (face shape, eye shape, hair style and colour, skin tone, freckles, identity seed), 5 built-in accessories (cigarette included), 6 held objects, 3 cloth patterns, 3 kinds of weather, composition changes through the spec, composed scenes (any number of figures), hand and arm contact (holding hands, arm over the shoulder, leaning, joined hands), hug and kiss in profile, shared props (bench, table, umbrella), props added through hook modules
 - (Unsupported) 3/4 rotation of back views and seated poses, a lying pose seen from the front, skirt folds that drape over the thighs of seated or kneeling figures in profile (trousers recommended), photographic detail
-    + For an unsupported request, tell the user the limit first and propose what is possible
+    + Draw unsupported poses and elements by building them anew, following the "Extending the range" section of `references/common-guide.md` and the methods in `references/extending.md`
+    + For a request for photographic detail, tell the user first that the picture is drawn in this skill's style
 - The built-in body tables use adult proportions (adult body and face proportions)
 - Rule on minors
     + No unclothed or sexual depiction of anyone under 18
@@ -72,6 +73,8 @@ A skill that draws pictures with code alone, without neural networks. It provide
 - No other packages and no external API calls
 
 ## Procedure
+
+Read `references/common-guide.md` before planning. It covers the criteria that every picture shares for extending the range, review, revision, discretion and delivery.
 
 ### 1. Plan
 
@@ -195,6 +198,7 @@ python render.py --subject portrait --style anime --spec <spec>.json --out <outp
 
 - Open the result PNG as an image and look at it. Zoom into the key parts and look again
     + At least one full view and one crop of a focal part such as the face or hands
+- Apply the review procedure and review items in `references/common-guide.md` as well
 - What to check
     + (Proportion) spacing of the features, head-to-body ratio, limb lengths
     + (Overlap) fringe and eyes, arms and torso, front-to-back order of objects
@@ -206,7 +210,7 @@ python render.py --subject portrait --style anime --spec <spec>.json --out <outp
 
 ### 5. Iterate and deliver
 
-- Change the spec and render again until the review passes
+- Change the spec and render again until every defect is resolved
 - Deliver the final PNG with the spec JSON used
     + The same spec and `seed` reproduce the same picture
 - If the user is curious about the process, deliver the stage images too
@@ -274,6 +278,7 @@ python render.py --subject portrait --style anime --spec <spec>.json --out <outp
 
 ## References
 
+- `references/common-guide.md`: the criteria that every picture shares for extending the range, review, revision, discretion and delivery. Read it before planning in every job
 - `references/spec.md`: every setting of the portrait and the figure's face, hair, expressions, looks, accessories, palette and patterns
 - `references/subjects.md`: setting keys of full figures (with outfits), scene composition (with several people), hands, still life, desk, landscape, city, park and cherry-blossom avenue, rooftop and fireworks, panel blocks and outskirts, cafe and rooms, weather
 - `references/pipeline.md`: how each stage is implemented and how the styles differ (other media finishes included). Read it to trace a defect or to build a new style

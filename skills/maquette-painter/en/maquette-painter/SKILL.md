@@ -55,6 +55,8 @@ python scripts/check_env.py --full # test render of every style (about 1 minute)
 | 6 Review and fix | Inspect the result, return to the stage where a defect arose | revised `scene.py` |
 | 7 Deliver | Report the final image and the choices made | image, summary |
 
+Read `references/common-guide.md` before planning. It covers the criteria that every picture shares for extending the range, review, revision, discretion and delivery.
+
 ### 1 Plan
 
 - Run `python scripts/brief_menu.py [subject]` to get the list of options and show it to the user
@@ -181,7 +183,9 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 - Fix a defect at the stage where it arises
     + `python scene.py --buffers` shows base colour, form (normals), lighting, regions, line and depth separately, so the stage at fault can be found
 - Checklists and remedies for each defect are in `references/critique.md`
-- Review at least once before revising; if the same defect survives two fixes, change the approach (another pose, another crop, another style)
+- Apply the review procedure and review items in `references/common-guide.md` as well
+- Repeat review and fixes until every defect is resolved
+- If the same defect does not shrink over repeated fixes, first change the method that builds that form, following the "Revision" section of `references/common-guide.md`
 - Enlarge small parts such as faces and hands with `qa.zoom`
 
 ### 7 Deliver
@@ -211,14 +215,15 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 |---|---|---|
 | Stable | Flat illustration, stock art, anime and webtoon busts and half figures, landscapes in every medium, still lifes, modern objects, city streets and cars, ink painting, print styles, doomer backgrounds and still lifes | Done in 1-2 revisions |
 | Good | Full figures and clothing, build and muscle tone of classical figure studies (female and male), semi-realistic faces, male faces and short hair, two-person contact poses and hand-holding from behind, figures in perspective scenes, three-point perspective, oil figures, weather scenes and wet ground, interiors and seated figures, figures holding umbrellas, kimono and hanbok, doomer figures (beanie, hoodie, cigarette) | Needs pose and lighting adjustment |
-| Limited | Tendon- and vein-level anatomy, complex clothing folds, curly and braided hair, poses with two people's arms wrapped round each other such as a hug, resting the chin on a hand, lying poses, crowds, kimono patterns that bend with the folds | Offer a stylised result |
+| Limited | Tendon- and vein-level anatomy, complex clothing folds, curly and braided hair, poses with two people's arms wrapped round each other such as a hug, resting the chin on a hand, lying poses, crowds, kimono patterns that bend with the folds | Needs direct construction and repeated fixes |
 
-- Tell the user in advance what kind of result to expect for requests at the Limited level
+- For requests at the Limited level, construct the needed elements directly, following the "Extending the range" section of `references/common-guide.md`
 
 ## Reference documents
 
 | Document | When to read |
 |---|---|
+| `references/common-guide.md` | Before planning in every job (apply it at every render) |
 | `references/workflow.md` | When you need the details of planning questions, the art-direction note and the iteration procedure |
 | `references/figure.md` | When drawing figures (pose conventions, hands, hair, clothing, faces, crops) |
 | `references/scenery-objects.md` | When drawing landscapes, perspective backgrounds, still lifes and custom subjects |

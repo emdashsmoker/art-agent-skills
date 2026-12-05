@@ -120,9 +120,9 @@ A document mapping a human artist's process onto code work. It defines the outpu
 
 ## Tips for revision loops
 
-- Change only 1-3 keys per revision
+- Change only a few keys per revision
     + Changing many keys at once hides which one had the effect
 - Move values by 10-20% within the allowed range
 - For a quick check, shrink `canvas` to [800, 1000] and render (about 3 seconds)
 - To change only the hair shape, change `hair_seed`
-- A defect not solved after 3 revisions is likely a limit of the rig, so tell the user and offer alternatives
+- A defect that does not shrink over repeated revisions is likely a limit of the rig, so change the method that builds that form, following the "Revision" section of `references/common-guide.md`

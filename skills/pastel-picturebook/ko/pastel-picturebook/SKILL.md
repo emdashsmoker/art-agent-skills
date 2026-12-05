@@ -56,7 +56,8 @@ license: GPL-3.0-or-later with an output exception. Terms in LICENSE and OUTPUT_
 
 - 지원: 위 18개 피사체, 8개 화풍, 표정 8종, 개성(얼굴형, 눈매, 머리 모양과 색, 피부톤, 주근깨, 인물 시드), 내장 소품 5종(담배 포함), 손에 드는 물건 6종, 옷 무늬 3종, 날씨 3종, 설정을 통한 구성 변경, 피사체 합성 장면(인물 수 제한 없음), 손과 팔의 접촉(손잡기, 어깨동무, 기대기, 맞잡은 손), 측면 포옹과 입맞춤, 공유 소품(벤치, 탁자, 우산), 훅 모듈을 통한 소품 추가
 - 미지원: 뒷모습과 앉은 자세의 3/4 회전, 정면 누운 자세, 앉거나 무릎 꿇은 측면 인물의 치마 주름 늘어뜨림(바지 권장), 사진 수준 묘사
-    + 미지원 요청은 사용자에게 한계를 먼저 알리고 가능한 범위를 제안
+    + 미지원 자세와 요소는 `references/common-guide.md`의 표현 범위 확장 절과 `references/extending.md`의 방법에 따라 새로 만들어 그림
+    + 사진 수준 묘사 요청은 이 스킬의 화풍으로 그린다는 점을 먼저 알림
 - 내장 체형 표는 성인 비례(성인 체형과 얼굴 비례)
 - 미성년자 기준
     + 18세 미만 인물의 노출과 성적 묘사는 그리지 않음
@@ -70,6 +71,8 @@ license: GPL-3.0-or-later with an output exception. Terms in LICENSE and OUTPUT_
 - 그 외 패키지와 외부 API 호출 없음
 
 ## 작업 절차
+
+기획 전에 `references/common-guide.md`를 읽음. 이 문서는 모든 그림에 공통인 표현 범위 확장, 검수, 수정, 재량, 전달의 기준을 다룸.
 
 ### 1. 기획
 
@@ -192,6 +195,7 @@ python render.py --subject portrait --style anime --spec <설정>.json --out <�
 
 - 결과 PNG를 이미지로 직접 열어 확인, 핵심 부위는 확대해서 한 번 더 확인
     + 전체 1회, 얼굴이나 손 등 초점 부위 크롭 1회가 최소 기준
+- `references/common-guide.md`의 검수 절차와 검수 항목을 함께 적용
 - 검수 항목
     + 비례: 이목구비 간격, 머리와 몸의 비율, 팔다리 길이
     + 가림: 앞머리와 눈, 팔과 몸통, 사물 간 앞뒤 관계
@@ -203,7 +207,7 @@ python render.py --subject portrait --style anime --spec <설정>.json --out <�
 
 ### 5. 수정 반복과 전달
 
-- 설정 수정 후 재렌더링, 검수 통과까지 반복
+- 설정 수정 후 재렌더링, 결함이 모두 해결될 때까지 반복
 - 최종 PNG와 사용한 설정 JSON을 함께 전달
     + 같은 설정과 `seed`는 같은 그림을 재현
 - 사용자가 공정을 궁금해하면 단계 이미지도 함께 전달
@@ -271,6 +275,7 @@ python render.py --subject portrait --style anime --spec <설정>.json --out <�
 
 ## 참조 문서
 
+- `references/common-guide.md`: 모든 그림에 공통인 표현 범위 확장, 검수, 수정, 재량, 전달의 기준. 모든 작업의 기획 전에 읽기
 - `references/spec.md`: 초상과 인물 얼굴, 머리카락, 표정, 개성, 소품, 팔레트와 무늬 설정 전체 목록
 - `references/subjects.md`: 전신(의상 포함), 장면 합성(여러 인물 포함), 손, 정물, 책상, 풍경, 도시, 공원과 벚꽃길, 옥상과 불꽃놀이, 판넬 단지와 외곽 들판, 카페와 방, 날씨의 설정 항목
 - `references/pipeline.md`: 단계별 구현 원리와 화풍 차이(다른 매체 마감 포함). 결함 원인을 찾거나 화풍을 새로 만들 때 읽기

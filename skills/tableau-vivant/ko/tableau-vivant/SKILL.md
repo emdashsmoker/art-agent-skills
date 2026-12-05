@@ -21,6 +21,8 @@ license: GPL-3.0-or-later with an output exception. Terms in LICENSE and THIRD_P
 
 각 단계의 산출물이 다음 단계의 입력. 순서를 건너뛰면 재작업 비용이 커짐
 
+기획 전에 `references/common-guide.md`를 읽음. 이 문서는 모든 그림에 공통인 표현 범위 확장, 검수, 수정, 재량, 전달의 기준을 다룸.
+
 ### 0. 설치 (최우선)
 
 ```bash
@@ -77,6 +79,8 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 - 화풍 고유의 특징(선, 붓질, 번짐)이 읽히는가
 - 사용자가 지정한 조건(인물 특징, 색, 소품)이 모두 반영되었는가
 
+`references/common-guide.md`의 검수 절차와 검수 항목을 함께 적용. 결함이 모두 해결될 때까지 수정과 렌더를 반복
+
 수정 방향은 `references/styles.md`의 "문제와 처방" 표 참조
 
 ### 6. 전달
@@ -89,6 +93,7 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 
 | 문서 | 읽을 시점 |
 | --- | --- |
+| `references/common-guide.md` | 모든 작업의 기획 전 (렌더할 때마다 적용) |
 | `references/planning.md` | 기획 질의를 만들 때, 디자인 방향 문서를 쓸 때 |
 | `references/spec.md` | 사양 파일을 작성할 때 (전체 필드) |
 | `references/figures.md` | 인물이 등장할 때 (여성과 남성 체형, 얼굴 양식화, 표정, 자세, 손, 손에 든 사물, 투샷과 군상, 머리, 수염, 의상) |

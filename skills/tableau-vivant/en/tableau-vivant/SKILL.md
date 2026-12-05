@@ -23,6 +23,8 @@ An engine that draws pictures with code, and the procedure for using it
 
 Each step's output is the next step's input. Skipping ahead makes rework expensive
 
+Read `references/common-guide.md` before planning. It covers the criteria that every picture shares for extending the range, review, revision, discretion and delivery.
+
 ### 0. Install (first)
 
 ```bash
@@ -79,6 +81,8 @@ Open the finished image and check the items below. If there is a defect, fix the
 - Can the style's own traits (line, brushwork, bleeding) be read?
 - Is every condition the user gave (figure traits, colours, props) reflected?
 
+Apply the review procedure and review items in `references/common-guide.md` as well. Repeat fixes and renders until every defect is resolved
+
 For how to fix things, see the "Problems and fixes" table in `references/styles.md`
 
 ### 6. Delivery
@@ -91,6 +95,7 @@ For how to fix things, see the "Problems and fixes" table in `references/styles.
 
 | Document | When to read |
 | --- | --- |
+| `references/common-guide.md` | Before planning in every job (apply it at every render) |
 | `references/planning.md` | When preparing planning questions, when writing the design direction document |
 | `references/spec.md` | When writing a spec file (all fields) |
 | `references/figures.md` | When people appear (female and male builds, face stylisation, expressions, poses, hands, held props, pairs and groups, hair, beards, outfits) |

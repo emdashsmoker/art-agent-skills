@@ -90,7 +90,62 @@ Keep each step's output as a file. Detailed techniques are in `references/drawin
 - Open the rendered PNG, look at it, then fix the defects
     + At least two rounds, with extra zoomed crops of key areas such as the face
 - Check the silhouette, proportions, part stacking order, consistent light direction, the three value bands, line weight variation and cropping at the picture edges
+- Apply the items and delivery condition of the Common review section as well
 - If images cannot be viewed in the environment, tell the user so and hand over the `fx.stage_sheet` result as well
+
+## Common review
+
+This section applies to every picture together with the review items specific to this skill. Shapes placed by coordinates tend to merge, come apart, or end up with the wrong count. Such defects show up in the rendered image.
+
+### Review method
+
+- Check the whole frame, then enlarge each defect-prone area (face, hands, feet, joints, the boundary between body and clothing, the part joints of objects) one at a time.
+- Count in the enlarged view, separately for each hand, foot, and object.
+- Trace the outline of each body and object from end to end to find stretches that break off or blend into another shape.
+- Record the result on one line per picture, listing the areas checked and the numbers counted.
+
+### Defect criteria
+
+- A defect is a form that departs from the baseline form without a cause visible in the frame.
+    + The baseline form of the body is the proportion and simplification that the style of this skill defines.
+    + The baseline form of objects, and of body areas the style leaves undefined, is the real structure.
+    + Visible causes are an occluding object, the frame edge, the pose and viewing angle, and omission or exaggeration that the style defines.
+
+### Common items
+
+| Target | Item | Passing state |
+|---|---|---|
+| Body | Count | Body parts are drawn in the same count as the baseline form (five fingers per hand, five toes per foot, two arms, two legs) |
+| Body | Connection | Head, neck, torso, limbs, hands, and feet connect without a break |
+| Body | Separation | Touching areas such as legs held together, an arm against the torso, and overlapping fingers stay distinct through line or shading |
+| Body | Form | The placement of eyes, nose, and mouth, the body proportions, and the bending direction of joints match the baseline form |
+| Clothing | Boundary | The boundary between clothing and skin shows at the neckline, cuffs, and hem through hue, line, or shading |
+| Clothing | Wear | Clothing covers the body following its volume and pose |
+| Clothing | Parts | Both sleeves, both trouser legs, the pair of shoes, straps, and closures are all drawn without a break |
+| Object | Structure | The count and connection of parts match the real structure (for example, the two wheels, frame, handlebar, saddle, pedals, and chain of a bicycle) |
+| Object | Support | A resting object touches the floor or its support |
+| Object | Space | The size and tilt of each object fit the viewpoint and perspective of the scene |
+| Staging | Request | The number of people, traits, actions, props, and mood the user specified are all reflected |
+| Staging | Situation | Gaze, expression, and pose convey the requested situation |
+| Staging | Contact | Bodies and things in contact, as in holding, gripping, and leaning, meet at the contact point |
+| Staging | Light | The shading and cast shadows of every subject follow the same light source |
+| Composition | Subject | The subject reads first in the frame through its size, position, and value contrast |
+| Composition | Edges | A subject that crosses the frame edge is cropped at a natural position |
+| Composition | Overlap | The occlusion order of near and far subjects matches their distance |
+
+### Discretion
+
+- Review with the eye of a painter looking over a finished work.
+- Treat an awkward form as a defect even when it is missing from the common items and the items specific to this skill.
+- The formal rules of this skill (numbers and recommendations for proportion, palette, line, shading, and composition) are a means to a good-looking picture.
+- When a result that departs from a formal rule looks better than the result that follows it, choose the better-looking result.
+- Apply the conditions the user specified and the content restrictions of this skill as they are.
+
+### Delivery condition
+
+- Fix each defect found, render again, and review in the same way.
+- When the same defect remains after two fixes, change the construction method or adjust a pose, composition, or framing the user did not specify.
+- Deliver the output after the rendered image confirms that every defect is resolved.
 
 ## Quick start
 
@@ -227,6 +282,15 @@ painting.fill(painting.mask(screen(geo.rounded_rect(0.1, 0.1, 0.9, 0.9, 0.05))),
     + A man seen unclothed from the front reads as a smooth mannequin, so short trunks (`wardrobe.trunks`) look more natural
 - The target quality is a tidy illustration
     + Photographic realism is out of scope
+
+## Extending the expressive range
+
+- The guidance, code, and examples in this skill are reference material for the general depiction of figures, still lifes, objects, and landscapes.
+- The limits and unsupported lists describe the range that the bundled code currently covers.
+- Draw a subject, pose, garment, or scene outside that range by building it anew from the reference documents and code of the closest bundled case.
+- Before drawing a new subject, write down its real structure (component parts, the count of each part, and how the parts connect).
+- Use that structure in the common review as the baseline for checking counts and connections.
+- Apply the style of this skill, its content restrictions, and the common review to newly built elements in the same way.
 
 ## Not allowed
 

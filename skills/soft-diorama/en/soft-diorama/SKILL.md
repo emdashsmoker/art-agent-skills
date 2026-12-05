@@ -94,7 +94,7 @@ python my_scene.py out.png
 
 ### 4. Review
 
-Always open the rendered PNG. Reading the code alone is no grounds for calling it done.
+Always open the rendered PNG. Reading the code alone is no grounds for calling it done. Read `references/common-guidelines.md` before the review. Apply its enlarged review and defect check items together with the checklist below.
 
 ```bash
 python <skill>/scripts/inspect_render.py out.png grid.png --grid 100          # check coordinates
@@ -114,6 +114,7 @@ Checklist
 
 - Note each problem with its coordinates, fix the script, render again
 - Iterate at least twice. A first render is rarely the final one
+- Iterate until no defect remains. When the same defect remains, change the means in the order of the revision strategy in `references/common-guidelines.md`
 - For fixes by symptom, see the troubleshooting table in `references/styles.md`
 
 ### 6. Deliver
@@ -217,3 +218,4 @@ draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e
 | `references/styles.md` | Recipes per style, lighting, troubleshooting table |
 | `references/doomer.md` | When drawing with the winter-night city mood preset. Design direction, palette, material functions, fixed cast, example scenes |
 | `references/primitives.md` | When designing a subject the rigs do not cover from basic shapes |
+| `references/common-guidelines.md` | Before reviewing the first render, and when a request falls outside the rigs and examples. Extending coverage, enlarged review, defect check items, revision strategy, delivery standard |

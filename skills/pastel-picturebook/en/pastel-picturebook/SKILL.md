@@ -58,7 +58,7 @@ A skill that draws pictures with code alone, without neural networks. It provide
 
 - (Supported) The 18 subjects above, 8 styles, 8 expressions, looks (face shape, eye shape, hair style and colour, skin tone, freckles, identity seed), 5 built-in accessories (cigarette included), 6 held objects, 3 cloth patterns, 3 kinds of weather, composition changes through the spec, composed scenes (any number of figures), hand and arm contact (holding hands, arm over the shoulder, leaning, joined hands), hug and kiss in profile, shared props (bench, table, umbrella), props added through hook modules
 - (Unsupported) 3/4 rotation of back views and seated poses, a lying pose seen from the front, skirt folds that drape over the thighs of seated or kneeling figures in profile (trousers recommended), photographic detail
-    + For an unsupported request, tell the user the limit first and propose what is possible
+    + Carry out an unsupported request by extending, following the Extending coverage section of `references/common-guidelines.md` and the methods in `references/extending.md`
 - The built-in body tables use adult proportions (adult body and face proportions)
 - Rule on minors
     + No unclothed or sexual depiction of anyone under 18
@@ -195,6 +195,7 @@ python render.py --subject portrait --style anime --spec <spec>.json --out <outp
 
 - Open the result PNG as an image and look at it. Zoom into the key parts and look again
     + At least one full view and one crop of a focal part such as the face or hands
+- Before the review, read `references/common-guidelines.md` and apply its enlarged review, defect check items and revision strategy together with the checks below
 - What to check
     + (Proportion) spacing of the features, head-to-body ratio, limb lengths
     + (Overlap) fringe and eyes, arms and torso, front-to-back order of objects
@@ -277,4 +278,5 @@ python render.py --subject portrait --style anime --spec <spec>.json --out <outp
 - `references/spec.md`: every setting of the portrait and the figure's face, hair, expressions, looks, accessories, palette and patterns
 - `references/subjects.md`: setting keys of full figures (with outfits), scene composition (with several people), hands, still life, desk, landscape, city, park and cherry-blossom avenue, rooftop and fireworks, panel blocks and outskirts, cafe and rooms, weather
 - `references/pipeline.md`: how each stage is implemented and how the styles differ (other media finishes included). Read it to trace a defect or to build a new style
+- `references/common-guidelines.md`: extending coverage, enlarged review, defect check items, revision strategy and delivery standard. Read it before reviewing the first render and for a subject off the list or an unsupported request
 - `references/extending.md`: how to add hook props, new expression and look presets, new hair styles, new outfits, new built-in accessories, new interior items, new styles, new held objects, new poses and new subjects

@@ -76,7 +76,7 @@
     + Texture, bleeding and brushwork problems: the style parameters (`paint(..., params=...)`, or `style_params` in the dictionary a scene's `build` returns)
     + Colour and contrast problems: the finishing passes
 - After fixing the structure, check the rough again
-- Loop limit: if three rounds of review and revision do not converge, share the current result and the remaining defects with the user and ask for direction
+- Loop standard: repeat review and revision until no defect remains; when the same defect remains, change the means in the order of the revision strategy in `common-guidelines.md`
 
 ## Result report format
 

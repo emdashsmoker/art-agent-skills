@@ -1,2 +1,2 @@
-e49b58e42b8e5477a455ba69879aaab25d4249af60ba0670ca94cc58948c423d  maquette-painter-en.skill
-abae912a2c1f96daf7324d13462e504673dd9ab4e909cde8596660cd9aa1a4e0  maquette-painter-ko.skill
+8a2ae27ef4822e46c27e897c5567d3ffd5f7220e1366270e273e657824d9c307  maquette-painter-en.skill
+272b010d1cab9d1582fe1df093cf07f1090a16fe1620dc93544a46308b3a9235  maquette-painter-ko.skill

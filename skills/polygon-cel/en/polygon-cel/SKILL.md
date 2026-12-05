@@ -107,7 +107,8 @@ python scripts/render.py spec.json -o draft.png --quality draft
 ```
 - Open the rendered image itself and go through the review checklist
 - Find the cause of a defect in the defect table of references/process.md, then fix the spec
-- Keep draft iterations to 3 or fewer
+- Before the review, read references/common-guidelines.md and apply its enlarged review and defect check items as well
+- Repeat draft review and revision until no defect remains, and change the means in the order of the revision strategy in references/common-guidelines.md
 
 ### 4. Final render and delivery
 ```bash
@@ -119,7 +120,7 @@ python scripts/render.py spec.json -o final.png --quality final
 
 ### 5. Requests the spec cannot express
 - Extend the engine for new outfits, hairstyles, backgrounds, or styles with the recipes in references/extending.md
-- Before extending, tell the user the added scope and the expected limits, then confirm whether to proceed
+- Extend by the Extending coverage section of references/common-guidelines.md, and tell the user the added scope and the expected limits as the work proceeds
 
 ## Review checklist
 - Face: both eyes balanced in size and height, iris highlights on the side of the light source
@@ -305,4 +306,5 @@ python scripts/render.py spec.json -o final.png --quality final
 - references/spec.md: every spec field, allowed values, defaults, palette guidelines (read whenever writing a spec)
 - references/process.md: principles of each step, proportion canon, style algorithms, defect table, limits (read when reviewing and debugging)
 - references/extending.md: layer model, coordinate systems, stack order, extension recipes (read when modifying the engine)
+- references/common-guidelines.md: extending coverage, enlarged review, defect check items, revision strategy, delivery standard (read before reviewing the first render and for a request the spec cannot express)
 - assets/examples/*.json: 66 example specs by subject, framing, view, posture, style, gender, outfit, background, two-shot, group, and mood (the 9 starting with duo_ are two-shots, the 4 starting with group_ are groups, the 7 starting with doomer_ use the doomer mood)

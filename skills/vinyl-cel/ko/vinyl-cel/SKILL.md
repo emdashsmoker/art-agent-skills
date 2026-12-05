@@ -19,7 +19,7 @@ license: GPL-3.0-or-later, Copyright (C) 2026 Em Dash Smoker. Images rendered wi
     + 3D 인물은 모든 각도(정면, 3/4, 측면, 뒷모습)와 서기, 걷기, 달리기, 앉기, 무릎 꿇기, 눕기를 지원하며 남녀 성인 4체형에 의상을 갈아입히는 구조
     + 3D 장면은 현대 사물 22종(유리컵, 케이블, 재떨이, 카세트 포함), 가구 15종(침대, 라디에이터 포함), 실내 4종(거실, 사무실, 카페, 침실)을 인물과 하나의 원근 카메라로 묶음
     + 야외 3D 장면은 패널 아파트, 땅(눈밭, 도로), 하늘, 거리 소품 5종, 날씨(안개, 눈)를 같은 카메라로 묶고 가로등 빛이 땅과 인물을 함께 비춤
-    + 동물, 곡예 자세(물구나무, 공중회전), 두 인물이 맞닿는 자세(포옹, 업기)는 리그에 없으므로 요청받으면 한계를 먼저 알리고 확장 여부를 질의
+    + 동물, 곡예 자세(물구나무, 공중회전), 두 인물이 맞닿는 자세(포옹, 업기)는 리그에 없으므로 요청받으면 `references/common-guidelines.md`의 표현 범위 확장 절과 `references/pipeline.md`의 리그 확장 절차에 따라 확장하여 진행
 
 ## 작동 원리
 
@@ -61,6 +61,7 @@ license: GPL-3.0-or-later, Copyright (C) 2026 Em Dash Smoker. Images rendered wi
 4. (미리보기) `CODEILLUST_HOME=<스킬>/scripts python <scene>.py --style <화풍> --preview --out out/`
     + 2-10초 소요, `_overview.png`가 함께 생성되고 얼굴이 있으면 `_face.png`도 생성
 5. (검수) 생성된 검수용 이미지를 직접 열어 `references/qa.md` 기준으로 점검
+    + 검수 전에 `references/common-guidelines.md`를 읽고 확대 검수, 결함 점검 항목, 수정 전략을 함께 적용
     + 결함 발견 시 데이터나 상수를 고친 뒤 4단계 반복, 결함이 없을 때까지 지속
 6. (최종) `--preview` 없이 렌더하여 긴 변 2133픽셀 PNG 산출
     + 화풍당 5-50초 소요(도시 장면이 가장 김)
@@ -343,3 +344,4 @@ relief.render(painter)                                      # 화풍에 맞춰 �
 - `references/api.md`: 좌표계, `Character` 필드, 모듈별 함수
 - `references/styles.md`: 화풍별 레시피와 조정 상수
 - `references/qa.md`: 검수 항목과 증상별 처방
+- `references/common-guidelines.md`: 표현 범위 확장, 확대 검수, 결함 점검 항목, 수정 전략, 전달 기준

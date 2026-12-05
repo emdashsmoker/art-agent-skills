@@ -77,7 +77,8 @@ python3 scripts/render.py my_spec.json out.png --stages stages.png
 
 5. (Review) Open the result PNG and check it with your own eyes
     + In an environment that cannot view images, ask the user to check the result
-    + Find defects with the review checklist below, edit the spec and render again
+    + Before the review, read `references/common-guidelines.md` and apply its enlarged review, defect check items and revision strategy together with the review checklist below
+    + Find defects with the review checklist below, edit the spec and render again, and repeat until no defect remains
     + Zoom in on the face and check it separately (eyes, jawline, hair edges)
 6. (Deliver) Deliver the final PNG, and the process sheet (`--stages`) on request
 
@@ -352,13 +353,14 @@ All keys and ranges are in `references/portrait-spec.md`. The most used keys are
 - Hands are 7 gestures turned by rotation (`roll`) and tilt (`pitch`); views looking up at a hand from below are not supported
 - Elements outside the rigs and builders must be drawn directly with path B or C2, which is harder
 - The quality level is clean 2D illustration, a different field from the realism of diffusion models
-- For requests it cannot draw, tell the user the possible range first
+- For a request outside the rigs and builders, extend through path B or C2 by the Extending coverage section of `references/common-guidelines.md`
 
 ## Reference files
 
 | File | When to read |
 |---|---|
 | `references/process.md` | When you need judgment criteria and fixing tips per process stage |
+| `references/common-guidelines.md` | Before reviewing the first render, and when a request falls outside the rigs and builders |
 | `references/portrait-spec.md` | When checking all spec keys, ranges, hair and face presets, skin tones, background kinds |
 | `references/figure-spec.md` | When setting full body, male body, poses, furniture, profile, back view, background people, two-shots, hand angles, full body outfits, framing |
 | `references/scenery.md` | When building city, landscape and interior scenes, doomer city operations, matching perspective of character and background |

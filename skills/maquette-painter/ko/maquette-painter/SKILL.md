@@ -179,7 +179,8 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 - 결함은 발생 단계에서 수정
     + `python scene.py --buffers`가 밑색, 형태(normal), 조명, 영역, 선화, 깊이를 따로 보여 주므로 원인 단계를 특정 가능
 - 점검 항목과 결함별 처방은 `references/critique.md` 참조
-- 최소 1회 검수 후 수정, 같은 결함이 2회 수정에도 남으면 접근을 바꿈 (포즈 변경, 크롭 변경, 화풍 변경)
+- 검수 전에 `references/common-guidelines.md`를 읽고 확대 검수와 결함 점검 항목을 함께 적용
+- 검수와 수정은 결함이 남지 않을 때까지 반복, 같은 결함이 남으면 `references/common-guidelines.md`의 수정 전략 순서로 수단을 변경
 - 얼굴과 손처럼 작은 부위는 `qa.zoom`으로 확대하여 확인
 
 ### 7 전달
@@ -223,3 +224,4 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 | `references/styles.md` | 화풍, 조명, 매체 파라미터, 마감 패스를 고르거나 조정할 때 |
 | `references/api.md` | `Canvas`, `geom` 등 저수준 도구로 직접 그릴 때 |
 | `references/critique.md` | 렌더 결과를 검수하고 결함을 고칠 때 |
+| `references/common-guidelines.md` | 첫 렌더를 검수하기 전, 프리셋과 예제에 없는 대상을 요청받았을 때 |

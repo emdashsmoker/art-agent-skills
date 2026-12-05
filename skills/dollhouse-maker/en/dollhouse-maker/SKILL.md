@@ -46,6 +46,7 @@ Check the output of each stage before moving on. Trying to finish in one pass ma
 5. (Lines and details) Add `Line` and `Stroke`: outline weights, facial features, folds, strands of hair
 6. (Color and shading) Adjust materials, light, cast shadow distance and auxiliary shading shapes
 7. (Finishing and review) Apply the style finish, open the rendered result and check it, fix defects and render again
+    + Before the review, read `references/common-guidelines.md` and apply its enlarged review, defect check items and revision strategy
     + Zoom into faces, hands and joints with `review.zoom`
     + Where images cannot be opened, use the numbers from `review.stats` instead
 
@@ -178,7 +179,7 @@ The full parameter lists are in `references/subjects.md` and the engine API is i
 
 ## Review
 
-After rendering, check the items below in the image itself. Causes and fixes for each defect are in the defect table of `references/craft.md`.
+After rendering, check the items below in the image itself. Causes and fixes for each defect are in the defect table of `references/craft.md`. The common defect check items and the enlarged review targets are in `references/common-guidelines.md`.
 
 - Can the subject be read from the silhouette alone?
 - Is the strongest value contrast at the focal point?
@@ -235,3 +236,4 @@ After rendering, check the items below in the image itself. Causes and fixes for
 - `references/api.md`: the whole engine API (Scene, Part, Line, Stroke, Ribbon, connected shapes, styles, materials, brushwork, post effects, backdrops, review tools). Read it when constructing a new subject directly
 - `references/subjects.md`: parameters, coordinate conventions and proportions of the subject modules. Read it when working with people, landscapes or cities
 - `references/craft.md`: drawing standards for composition, value, color and line, and the defect table. Read it when writing the design note and during review
+- `references/common-guidelines.md`: extending coverage, enlarged review, defect check items, revision strategy and delivery standard. Read it before reviewing the first render and when a request has no dedicated module

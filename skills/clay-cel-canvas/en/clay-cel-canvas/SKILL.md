@@ -175,6 +175,8 @@ Open the render and check each item.
 
 Crop and zoom into small areas. Defects in eyes and mouths do not show at full-picture scale.
 
+Read `references/common-guidelines.md` before the inspection. Apply its enlarged review, defect check items, revision strategy and delivery standard together with the items above.
+
 ## Common defects
 
 | Symptom | Cause | Fix |
@@ -256,6 +258,7 @@ Read a document only when drawing its subject.
 | Document | Contents | When to read |
 |---|---|---|
 | `references/api.md` | Full list of engine functions | Always, before writing a script |
+| `references/common-guidelines.md` | Extending coverage, enlarged review, defect check items, revision strategy, delivery standard | Always, before inspecting the first render, and when a request falls outside the references and examples |
 | `references/figure.md` | Faces, hair style, hair colour and feature templates, head props, head turning, full-body proportion, poses, hands, feet, the 3-D mannequin, figure study anatomy, clothes | When drawing people |
 | `references/wardrobe.md` | Clothes, skirts and dresses, wind, 10 pose presets, two-shots, camera framing, 9 places, combination examples, 4 doomer figures | When drawing clothed people or two people |
 | `references/scenery.md` | Sky, clouds, mountains, water, trees, grass | When drawing nature |

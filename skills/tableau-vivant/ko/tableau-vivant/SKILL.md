@@ -69,6 +69,8 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 
 완성 이미지를 직접 열어 아래 항목을 확인. 결함이 있으면 사양을 고쳐 다시 렌더
 
+검수 전에 `references/common-guidelines.md`를 읽고 확대 검수, 결함 점검 항목, 수정 전략을 아래 항목과 함께 적용. 검수와 수정은 결함이 남지 않을 때까지 반복
+
 - 얼굴이 머리카락, 손, 그림자에 가려지지 않았는가
 - 손과 발이 의도한 위치에 있고 몸을 뚫지 않는가
 - 의상 재단선과 머리카락 끝이 깨끗한가
@@ -95,6 +97,7 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 | `references/scenes.md` | 배경, 사물(고전 정물부터 컴퓨터와 현대 가구까지), 카메라(로우 앵글, 더치 틸트, 어깨 너머 포함), 조명을 정할 때 |
 | `references/styles.md` | 화풍을 고르거나 조정할 때, 미술사조 재현, 두머 계열, 문제 처방 |
 | `references/extending.md` | 카탈로그에 없는 형태나 화풍이 필요할 때, 한계 확인 |
+| `references/common-guidelines.md` | 첫 렌더를 검수하기 전, 카탈로그에 없는 대상을 요청받았을 때 |
 
 전체 선택지는 `python scripts/catalog.py [figures|poses|hair|outfits|props|environments|light|styles|post|shapes]`로 출력
 

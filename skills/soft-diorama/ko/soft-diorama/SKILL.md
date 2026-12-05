@@ -88,7 +88,7 @@ python my_scene.py out.png
 
 ### 4. 검수
 
-렌더한 PNG를 반드시 직접 열어 본다. 코드만 읽고 완료로 판단하지 않는다.
+렌더한 PNG를 반드시 직접 열어 본다. 코드만 읽고 완료로 판단하지 않는다. 검수 전에 `references/common-guidelines.md`를 읽는다. 확대 검수와 결함 점검 항목을 아래 점검 항목과 함께 적용한다.
 
 ```bash
 python <skill>/scripts/inspect_render.py out.png grid.png --grid 100          # 좌표 확인
@@ -108,6 +108,7 @@ python <skill>/scripts/inspect_render.py out.png face.png --crop 280,200,780,800
 
 - 발견한 문제를 좌표와 함께 적고 스크립트를 고친 뒤 다시 렌더한다
 - 최소 2회 반복한다. 첫 렌더가 그대로 완성인 경우는 드물다
+- 결함이 남지 않을 때까지 반복한다. 같은 결함이 남으면 `references/common-guidelines.md`의 수정 전략 순서로 수단을 변경한다
 - 증상별 처방은 `references/styles.md`의 문제 해결 표를 본다
 
 ### 6. 전달
@@ -211,3 +212,4 @@ draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e
 | `references/styles.md` | 화풍별 조리법, 조명 연출, 문제 해결 표 |
 | `references/doomer.md` | 두머 무드 프리셋으로 그릴 때. 디자인 방향, 팔레트, 소재 함수, 고정 캐스트, 예제 장면 |
 | `references/primitives.md` | 리그에 없는 대상을 기본 도형으로 설계할 때 |
+| `references/common-guidelines.md` | 첫 렌더를 검수하기 전, 리그와 예제에 없는 대상을 요청받았을 때. 표현 범위 확장, 확대 검수, 결함 점검 항목, 수정 전략, 전달 기준 |

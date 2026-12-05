@@ -71,6 +71,8 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 
 Open the finished image and check the items below. If there is a defect, fix the spec and render again
 
+Before the review, read `references/common-guidelines.md` and apply its enlarged review, defect check items and revision strategy together with the items below. Repeat review and revision until no defect remains
+
 - Is any face hidden by hair, hands or shadow?
 - Are hands and feet where they were meant to be, without passing through the body?
 - Are garment cut lines and hair ends clean?
@@ -97,6 +99,7 @@ For how to fix things, see the "Problems and fixes" table in `references/styles.
 | `references/scenes.md` | When choosing backgrounds, props (from classical still life to computers and modern furniture), camera (including low angle, dutch tilt, over the shoulder) and lighting |
 | `references/styles.md` | When choosing or tuning a style, recreating art movements, the doomer family, fixing problems |
 | `references/extending.md` | When a form or style is not in the catalogue, checking limits |
+| `references/common-guidelines.md` | Before reviewing the first render, and when a request falls outside the catalogue |
 
 Print every option with `python scripts/catalog.py [figures|poses|hair|outfits|props|environments|light|styles|post|shapes]`
 

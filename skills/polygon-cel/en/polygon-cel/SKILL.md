@@ -95,6 +95,7 @@ python scripts/selftest.py || pip install -r scripts/requirements.txt
     + Without a requested style use anime_cel for characters, painterly or watercolor for still lifes and landscapes, anime_cel for cities
     + For color apply the palette guidelines in references/spec.md
 - If an ambiguous key element (style, framing) would change the result a lot, ask once before rendering
+- Read references/common-guide.md before the first render
 
 ### 2. Write the spec
 - Check fields and allowed values in references/spec.md
@@ -107,7 +108,7 @@ python scripts/render.py spec.json -o draft.png --quality draft
 ```
 - Open the rendered image itself and go through the review checklist
 - Find the cause of a defect in the defect table of references/process.md, then fix the spec
-- Keep draft iterations to 3 or fewer
+- Follow references/common-guide.md for the review criteria, zoomed review, fixing loop and delivery conditions
 
 ### 4. Final render and delivery
 ```bash
@@ -119,7 +120,7 @@ python scripts/render.py spec.json -o final.png --quality final
 
 ### 5. Requests the spec cannot express
 - Extend the engine for new outfits, hairstyles, backgrounds, or styles with the recipes in references/extending.md
-- Before extending, tell the user the added scope and the expected limits, then confirm whether to proceed
+- Follow the Before drawing section of references/common-guide.md for extensions
 
 ## Review checklist
 - Face: both eyes balanced in size and height, iris highlights on the side of the light source
@@ -302,6 +303,7 @@ python scripts/render.py spec.json -o final.png --quality final
 ```
 
 ## Reference files
+- references/common-guide.md: drawing elements beyond the built-in range, review criteria, zoomed review, fixing loop, delivery conditions (read before the first render)
 - references/spec.md: every spec field, allowed values, defaults, palette guidelines (read whenever writing a spec)
 - references/process.md: principles of each step, proportion canon, style algorithms, defect table, limits (read when reviewing and debugging)
 - references/extending.md: layer model, coordinate systems, stack order, extension recipes (read when modifying the engine)

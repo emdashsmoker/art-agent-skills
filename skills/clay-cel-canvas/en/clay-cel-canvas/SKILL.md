@@ -55,7 +55,7 @@ from atelier import Art, STYLES, spline, ellipse, symmetric, rotate, mix
 
 ## Workflow
 
-After each stage, render at 512 px and open the image yourself. If you see a defect, fix it before moving on.
+After each stage, render at 512 px and open the image yourself. If you see a defect, fix it before moving on. Read `references/common-guide.md` before the first render.
 
 ### Stage 1: plan
 
@@ -175,6 +175,8 @@ Open the render and check each item.
 
 Crop and zoom into small areas. Defects in eyes and mouths do not show at full-picture scale.
 
+Apply the review items, zoomed review, fixing steps and delivery conditions in `references/common-guide.md` as well.
+
 ## Common defects
 
 | Symptom | Cause | Fix |
@@ -255,6 +257,7 @@ Read a document only when drawing its subject.
 
 | Document | Contents | When to read |
 |---|---|---|
+| `references/common-guide.md` | Drawing elements beyond the built-in range, review criteria, zoomed review, fixing loop, delivery conditions | Always, before the first render |
 | `references/api.md` | Full list of engine functions | Always, before writing a script |
 | `references/figure.md` | Faces, hair style, hair colour and feature templates, head props, head turning, full-body proportion, poses, hands, feet, the 3-D mannequin, figure study anatomy, clothes | When drawing people |
 | `references/wardrobe.md` | Clothes, skirts and dresses, wind, 10 pose presets, two-shots, camera framing, 9 places, combination examples, 4 doomer figures | When drawing clothed people or two people |

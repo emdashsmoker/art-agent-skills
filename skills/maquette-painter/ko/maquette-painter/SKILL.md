@@ -62,6 +62,7 @@ python scripts/check_env.py --full # 전 화풍 시험 렌더 (약 1분), 엔진
 - 요청이 충분히 구체적이거나 사용자가 맡긴 경우 질의를 생략하고 적용한 기본값을 결과 보고에 명시
 - 선택 결과는 `Brief.from_answers(...)`로 기록, `brief.validate()`로 오타 확인
 - 선택지별 의미와 질의 요령은 `references/workflow.md` 참조
+- 첫 렌더 전에 `references/common-guide.md`를 읽음
 
 ### 2 디자인
 
@@ -179,7 +180,7 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 - 결함은 발생 단계에서 수정
     + `python scene.py --buffers`가 밑색, 형태(normal), 조명, 영역, 선화, 깊이를 따로 보여 주므로 원인 단계를 특정 가능
 - 점검 항목과 결함별 처방은 `references/critique.md` 참조
-- 최소 1회 검수 후 수정, 같은 결함이 2회 수정에도 남으면 접근을 바꿈 (포즈 변경, 크롭 변경, 화풍 변경)
+- 검수 기준, 확대 검수, 수정 반복, 연출 조정, 전달 조건은 `references/common-guide.md`를 따름
 - 얼굴과 손처럼 작은 부위는 `qa.zoom`으로 확대하여 확인
 
 ### 7 전달
@@ -217,6 +218,7 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 
 | 문서 | 읽는 시점 |
 |---|---|
+| `references/common-guide.md` | 첫 렌더 전 (범위 밖 요소 작도, 검수 기준, 확대 검수, 수정 반복, 전달 조건) |
 | `references/workflow.md` | 기획 질의, 아트 디렉션 문서, 반복 절차의 세부가 필요할 때 |
 | `references/figure.md` | 인물을 그릴 때 (포즈 규약, 손, 머리, 의상, 얼굴, 크롭) |
 | `references/scenery-objects.md` | 풍경, 원근 배경, 정물, 커스텀 대상을 그릴 때 |

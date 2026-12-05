@@ -90,6 +90,7 @@ python scripts/selftest.py || pip install -r scripts/requirements.txt
     + 화풍 미지정 시 인물은 anime_cel, 정물화와 풍경화는 painterly 또는 watercolor, 도시는 anime_cel
     + 색은 references/spec.md의 팔레트 구성 요령 적용
 - 모호한 핵심 요소(화풍, 구도)가 결과를 크게 바꾸면 렌더 전에 1회 질문
+- 첫 렌더 전에 references/common-guide.md를 읽음
 
 ### 2. 스펙 작성
 - references/spec.md에서 필드와 허용값 확인
@@ -102,7 +103,7 @@ python scripts/render.py spec.json -o draft.png --quality draft
 ```
 - 렌더 결과 이미지를 직접 열어 검수 항목 확인
 - 결함은 references/process.md의 결함 진단표로 원인 확인 후 스펙 수정
-- 초안 반복은 3회 이내 권장
+- 검수 기준, 확대 검수, 수정 반복, 전달 조건은 references/common-guide.md를 따름
 
 ### 4. 최종 렌더와 전달
 ```bash
@@ -114,7 +115,7 @@ python scripts/render.py spec.json -o final.png --quality final
 
 ### 5. 스펙으로 표현할 수 없는 요청
 - 새 의상, 헤어스타일, 배경, 화풍은 references/extending.md의 레시피로 엔진 확장
-- 확장 전에 사용자에게 추가 범위와 예상 한계를 알리고 진행 여부 확인
+- 확장은 references/common-guide.md의 작화 전 절을 따름
 
 ## 검수 항목
 - 얼굴: 좌우 눈 크기와 높이 균형, 홍채 하이라이트 방향이 광원과 일치
@@ -297,6 +298,7 @@ python scripts/render.py spec.json -o final.png --quality final
 ```
 
 ## 참조 파일
+- references/common-guide.md: 범위 밖 요소 작도, 검수 기준, 확대 검수, 수정 반복, 전달 조건 (첫 렌더 전 참조)
 - references/spec.md: 스펙 전체 필드, 허용값, 기본값, 팔레트 요령 (스펙 작성 시 항상 참조)
 - references/process.md: 공정별 원리, 비례 캐논, 화풍 알고리즘, 결함 진단표, 한계 (검수와 디버깅 시 참조)
 - references/extending.md: 레이어 모델, 좌표계, 스택 순서, 확장 레시피 (엔진 수정 시 참조)

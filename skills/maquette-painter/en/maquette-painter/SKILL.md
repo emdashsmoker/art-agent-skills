@@ -64,6 +64,7 @@ python scripts/check_env.py --full # test render of every style (about 1 minute)
 - When the request is specific enough, or the user leaves it to you, skip the questions and state the defaults you applied in the report
 - Record the choices with `Brief.from_answers(...)` and check for typos with `brief.validate()`
 - The meaning of each option and how to ask about it are in `references/workflow.md`
+- Read `references/common-guide.md` before the first render
 
 ### 2 Design
 
@@ -181,7 +182,7 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 - Fix a defect at the stage where it arises
     + `python scene.py --buffers` shows base colour, form (normals), lighting, regions, line and depth separately, so the stage at fault can be found
 - Checklists and remedies for each defect are in `references/critique.md`
-- Review at least once before revising; if the same defect survives two fixes, change the approach (another pose, another crop, another style)
+- Follow `references/common-guide.md` for the review criteria, zoomed review, fixing loop, staging adjustment and delivery conditions
 - Enlarge small parts such as faces and hands with `qa.zoom`
 
 ### 7 Deliver
@@ -219,6 +220,7 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 
 | Document | When to read |
 |---|---|
+| `references/common-guide.md` | Before the first render (drawing elements beyond the built-in range, review criteria, zoomed review, fixing loop, delivery conditions) |
 | `references/workflow.md` | When you need the details of planning questions, the art-direction note and the iteration procedure |
 | `references/figure.md` | When drawing figures (pose conventions, hands, hair, clothing, faces, crops) |
 | `references/scenery-objects.md` | When drawing landscapes, perspective backgrounds, still lifes and custom subjects |

@@ -59,6 +59,7 @@ python <skill>/scripts/selftest.py                 # "all passed" 확인
 
 - 사용자가 인물의 연령대나 복장을 지정하지 않으면 성인 인물과 일상복을 기본값으로 한다
 - 사용자가 지정한 요소는 그대로 따르고 지정하지 않은 요소만 스스로 정한다
+- 첫 렌더 전에 `references/common-guide.md`를 읽는다
 
 ### 2. 장면 스크립트 작성
 
@@ -103,6 +104,8 @@ python <skill>/scripts/inspect_render.py out.png face.png --crop 280,200,780,800
 - 색: 배경과 주인공이 분리되는가, 하얗게 날아가거나 탁하게 뭉친 곳이 없는가
 - 초점: 얼굴처럼 중요한 부위를 확대해서 확인했는가
 - 가장자리: 캔버스 경계에서 어색하게 잘리는 곳이 없는가
+
+`references/common-guide.md`의 검수 항목, 확대 검수, 수정 절차, 전달 조건을 함께 적용한다.
 
 ### 5. 수정 반복
 
@@ -203,6 +206,7 @@ draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e
 
 | 파일 | 읽는 시점 |
 |---|---|
+| `references/common-guide.md` | 첫 렌더 전 (범위 밖 요소 작도, 검수 기준, 확대 검수, 수정 반복, 전달 조건) |
 | `references/api.md` | 엔진 함수의 인자와 동작을 확인할 때 |
 | `references/figure.md` | 인물을 그릴 때. 얼굴, 머리카락, look 매개변수, 인상 조절, 소품 추가 |
 | `references/fullbody.md` | 전신, 포즈, 몸 돌리기, 앉은 자세, 남성, 줌, 체형, 의상(겨울 외투 포함), 헤어스타일, 얼굴 스타일과 표정, 인체화, 손을 그릴 때 |

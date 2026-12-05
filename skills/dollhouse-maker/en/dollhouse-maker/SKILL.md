@@ -39,6 +39,7 @@ Check the output of each stage before moving on. Trying to finish in one pass ma
 1. (Dependencies) Install the three packages in `scripts/requirements.txt` following the package rules of the working environment, then run `python scripts/selftest.py out_dir` once to confirm the engine works
 2. (Planning) Fix the subject, aspect ratio, style, light direction and a single focal point in sentences
     + Apply defaults to anything the user did not specify and report that defaults were applied
+    + Read `references/common-guide.md` before the first render
 3. (Design note) Record the composition, a palette of 3-5 colors and the value structure (where the lightest and the darkest areas are) in a short `.md`
     + Write it against the composition, color and value items of `references/craft.md`
 4. (Underdrawing) Place `Part`s from the large shapes down, back to front, and render once without lines or details
@@ -187,6 +188,8 @@ After rendering, check the items below in the image itself. Causes and fixes for
 - Does the light direction agree across all shapes and cast shadows?
 - Do shapes cut off at the edge of the picture look natural?
 
+Apply the review items, zoomed review, fixing steps and delivery conditions in `references/common-guide.md` as well.
+
 ## Scope
 
 - Unclothed figures and sexual depictions of minors are not drawn
@@ -232,6 +235,7 @@ After rendering, check the items below in the image itself. Causes and fixes for
 
 ## Reference documents
 
+- `references/common-guide.md`: drawing elements beyond the built-in range, review criteria, zoomed review, fixing loop, delivery conditions. Read it before the first render
 - `references/api.md`: the whole engine API (Scene, Part, Line, Stroke, Ribbon, connected shapes, styles, materials, brushwork, post effects, backdrops, review tools). Read it when constructing a new subject directly
 - `references/subjects.md`: parameters, coordinate conventions and proportions of the subject modules. Read it when working with people, landscapes or cities
 - `references/craft.md`: drawing standards for composition, value, color and line, and the defect table. Read it when writing the design note and during review

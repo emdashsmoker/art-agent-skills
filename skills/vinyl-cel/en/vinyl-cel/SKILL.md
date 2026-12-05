@@ -21,7 +21,7 @@ A skill that draws people, landscapes, cities and still lifes with code alone. T
     + 3D figures support every angle (front, 3/4, side, back) and standing, walking, running, sitting, kneeling and lying, with outfits changed on 4 adult male and female builds
     + 3D scenes put 22 modern objects (including a drinking glass, a cable, an ashtray and a cassette), 15 pieces of furniture (including a bed and a radiator) and 4 interiors (living room, office, cafe, bedroom) under one perspective camera with the figures
     + Outdoor 3D scenes put panel apartment blocks, the ground (snowfield, road), the sky, 5 kinds of street furniture and weather (fog, snow) under the same camera, and street lamps light the ground and the figures alike
-    + Animals, acrobatic poses (handstands, flips) and poses where two figures touch (hugging, piggyback) are not in the rig, so when asked for them, first explain the limit and ask whether to extend the rig
+    + Animals, acrobatic poses (handstands, flips) and poses where two figures touch (hugging, piggyback) are not in the rig, so draw them as extensions following the Before drawing section of `references/common-guide.md` and the New parts section below
 
 ## How it works
 
@@ -54,6 +54,7 @@ A skill that draws people, landscapes, cities and still lifes with code alone. T
 
 1. (Planning) Write a design brief first
     + Settle one key message, the composition, the palette, the light direction and the style; the template is in `references/pipeline.md`
+    + Read `references/common-guide.md` before the first render
 2. (Check) Run `python scripts/selftest.py`
     + Continue after confirming every item is PASS
 3. (Layout) Copy the example scene for the subject into a work folder and edit it
@@ -64,6 +65,7 @@ A skill that draws people, landscapes, cities and still lifes with code alone. T
     + Takes 2-10 seconds; an `_overview.png` is written alongside, and a `_face.png` too when there is a face
 5. (Review) Open the review images and check them against `references/qa.md`
     + When a defect is found, fix the data or constants and repeat step 4 until no defect is left
+    + Apply the review items, zoomed review, fixing steps and delivery conditions in `references/common-guide.md` as well
 6. (Final) Render without `--preview` to get a PNG whose long side is 2133 pixels
     + Takes 5-50 seconds per style (city scenes take longest)
     + A 3D figure takes about 2 seconds per figure in preview and 5-15 seconds in the final render (longer on larger canvases), so a pose sheet of 19 figures takes 5-7 minutes per style in the final render
@@ -345,3 +347,4 @@ relief.render(painter)                                      # cel or soft shadin
 - `references/api.md`: coordinate systems, `Character` fields and functions by module
 - `references/styles.md`: recipes and tuning constants for each style
 - `references/qa.md`: review checklist and fixes by symptom
+- `references/common-guide.md`: drawing elements beyond the built-in range, review criteria, zoomed review, fixing loop, delivery conditions (read before the first render)

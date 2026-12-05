@@ -65,6 +65,7 @@ Pictures fail less when made in process order. Details in `references/process.md
     + When the user lists outfit examples, give each example to a character of the matching gender and pick the same-situation outfit of the other gender for the others (e.g. male `trunks` for a female bikini, male `open_shirt_shorts` for a female crop top and hot pants)
     + Dress a character in the other gender's outfit only when the user states that combination
     + With 2 or more characters, give each a different hair style, eye shape and skin tone (so the people in one picture do not share one face)
+    + Read `references/common-guide.md` before the first render
 2. (Design) Write the palette and composition first as a 5-10 line note
     + Colors improvised while coding break the harmony
     + Palette rules in `references/style-guide.md`
@@ -79,6 +80,7 @@ python3 scripts/render.py my_spec.json out.png --stages stages.png
     + In an environment that cannot view images, ask the user to check the result
     + Find defects with the review checklist below, edit the spec and render again
     + Zoom in on the face and check it separately (eyes, jawline, hair edges)
+    + Apply the review items, zoomed review, fixing steps and delivery conditions in `references/common-guide.md` as well
 6. (Deliver) Deliver the final PNG, and the process sheet (`--stages`) on request
 
 ## Spec essentials
@@ -352,12 +354,13 @@ All keys and ranges are in `references/portrait-spec.md`. The most used keys are
 - Hands are 7 gestures turned by rotation (`roll`) and tilt (`pitch`); views looking up at a hand from below are not supported
 - Elements outside the rigs and builders must be drawn directly with path B or C2, which is harder
 - The quality level is clean 2D illustration, a different field from the realism of diffusion models
-- For requests it cannot draw, tell the user the possible range first
+- Draw requests outside the rigs and builders as extensions, following the Before drawing section of `references/common-guide.md`
 
 ## Reference files
 
 | File | When to read |
 |---|---|
+| `references/common-guide.md` | Before the first render (drawing elements beyond the built-in range, review criteria, zoomed review, fixing loop, delivery conditions) |
 | `references/process.md` | When you need judgment criteria and fixing tips per process stage |
 | `references/portrait-spec.md` | When checking all spec keys, ranges, hair and face presets, skin tones, background kinds |
 | `references/figure-spec.md` | When setting full body, male body, poses, furniture, profile, back view, background people, two-shots, hand angles, full body outfits, framing |

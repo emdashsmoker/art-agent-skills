@@ -65,6 +65,7 @@ Settle these six items in a comment at the top of the scene script or in a short
 
 - When the user gives no age or clothing for a figure, default to an adult in everyday clothes
 - Follow every element the user specifies. Decide only the elements left open
+- Read `references/common-guide.md` before the first render
 
 ### 2. Write the scene script
 
@@ -109,6 +110,8 @@ Checklist
 - Color: background and subject separate, nothing blown out to white or clumped into mud
 - Focus: important parts such as the face checked at zoom
 - Edges: nothing cut awkwardly at the canvas border
+
+Apply the review items, zoomed review, fixing steps and delivery conditions in `references/common-guide.md` as well.
 
 ### 5. Iterate
 
@@ -209,6 +212,7 @@ draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e
 
 | File | When to read |
 |---|---|
+| `references/common-guide.md` | Before the first render (drawing elements beyond the built-in range, review criteria, zoomed review, fixing loop, delivery conditions) |
 | `references/api.md` | To check the arguments and behavior of engine functions |
 | `references/figure.md` | When drawing figures. Face, hair, look parameters, adjusting the impression, adding props |
 | `references/fullbody.md` | When drawing full bodies, poses, body turns, seated poses, men, zoom, body shape, garments (winter outerwear included), hairstyles, face styles and expressions, figure studies, hands |

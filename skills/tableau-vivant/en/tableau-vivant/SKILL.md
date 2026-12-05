@@ -39,6 +39,7 @@ bash scripts/install.sh        # once. Installs PyTorch CPU, the body model and 
     + Axes: purpose, subject and genre, style, figures, composition, lighting, colour, detail, background
     + Mark a recommended default on each axis. If the user says "you decide", go ahead with the defaults and state the values applied
 - If the user has already specified enough, skip the questions and proceed
+- Read `references/common-guide.md` before the first render
 
 ### 2. Design
 
@@ -81,6 +82,8 @@ Open the finished image and check the items below. If there is a defect, fix the
 
 For how to fix things, see the "Problems and fixes" table in `references/styles.md`
 
+Apply the review items, zoomed review, fixing steps and delivery conditions in `references/common-guide.md` as well
+
 ### 6. Delivery
 
 - Deliver the finished image together with the spec file and the design direction document
@@ -91,6 +94,7 @@ For how to fix things, see the "Problems and fixes" table in `references/styles.
 
 | Document | When to read |
 | --- | --- |
+| `references/common-guide.md` | Before the first render (drawing elements beyond the built-in range, review criteria, zoomed review, fixing loop, delivery conditions) |
 | `references/planning.md` | When preparing planning questions, when writing the design direction document |
 | `references/spec.md` | When writing a spec file (all fields) |
 | `references/figures.md` | When people appear (female and male builds, face stylisation, expressions, poses, hands, held props, pairs and groups, hair, beards, outfits) |

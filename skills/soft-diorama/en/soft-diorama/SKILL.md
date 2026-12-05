@@ -46,6 +46,10 @@ python <skill>/scripts/selftest.py                 # check for "all passed"
 - Install the dependencies and pass the selftest before anything else. If it fails, fix that cause first
 - Do not use diffusion models, image-generation APIs or downloaded external images
 
+## Common guide
+
+Read `references/common-guide.md` before planning. It covers extending the bundled scope for requests outside it, the review items common to every picture, the close-up review, and the conditions for revision and delivery. Apply this skill's review items and defect remedies together with the common review items.
+
 ## Workflow
 
 Each step leaves an artifact that can be checked. A skipped step turns into a bigger fix later.
@@ -109,6 +113,8 @@ Checklist
 - Color: background and subject separate, nothing blown out to white or clumped into mud
 - Focus: important parts such as the face checked at zoom
 - Edges: nothing cut awkwardly at the canvas border
+
+Apply the review items and the close-up review in `references/common-guide.md` as well. Deliver after every defect is resolved.
 
 ### 5. Iterate
 
@@ -217,3 +223,4 @@ draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e
 | `references/styles.md` | Recipes per style, lighting, troubleshooting table |
 | `references/doomer.md` | When drawing with the winter-night city mood preset. Design direction, palette, material functions, fixed cast, example scenes |
 | `references/primitives.md` | When designing a subject the rigs do not cover from basic shapes |
+| `references/common-guide.md` | Always, before planning. Bundled scope extension, common review items, close-up review, revision and delivery conditions |

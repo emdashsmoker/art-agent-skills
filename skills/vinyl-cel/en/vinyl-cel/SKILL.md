@@ -21,7 +21,7 @@ A skill that draws people, landscapes, cities and still lifes with code alone. T
     + 3D figures support every angle (front, 3/4, side, back) and standing, walking, running, sitting, kneeling and lying, with outfits changed on 4 adult male and female builds
     + 3D scenes put 22 modern objects (including a drinking glass, a cable, an ashtray and a cassette), 15 pieces of furniture (including a bed and a radiator) and 4 interiors (living room, office, cafe, bedroom) under one perspective camera with the figures
     + Outdoor 3D scenes put panel apartment blocks, the ground (snowfield, road), the sky, 5 kinds of street furniture and weather (fog, snow) under the same camera, and street lamps light the ground and the figures alike
-    + Animals, acrobatic poses (handstands, flips) and poses where two figures touch (hugging, piggyback) are not in the rig, so when asked for them, first explain the limit and ask whether to extend the rig
+    + Animals, acrobatic poses (handstands, flips) and poses where two figures touch (hugging, piggyback) are not in the rig, so when asked for them, draft them anew following the bundled scope extension in `references/common-guide.md` and the rig extension steps in `references/pipeline.md`
 
 ## How it works
 
@@ -50,6 +50,12 @@ A skill that draws people, landscapes, cities and still lifes with code alone. T
 - Quality grows with the number of times a render is looked at
     + Appeal cannot be judged from coordinates, so render a preview after every change and open it to check
 
+## Common guide
+
+- Read `references/common-guide.md` before planning
+    + It covers extending the bundled scope for requests outside it, the review items common to every picture, the close-up review, and the conditions for revision and delivery
+    + Apply this skill's review items and defect remedies together with the common review items
+
 ## Process
 
 1. (Planning) Write a design brief first
@@ -64,6 +70,7 @@ A skill that draws people, landscapes, cities and still lifes with code alone. T
     + Takes 2-10 seconds; an `_overview.png` is written alongside, and a `_face.png` too when there is a face
 5. (Review) Open the review images and check them against `references/qa.md`
     + When a defect is found, fix the data or constants and repeat step 4 until no defect is left
+    + Apply the review items and the close-up review in `references/common-guide.md` as well
 6. (Final) Render without `--preview` to get a PNG whose long side is 2133 pixels
     + Takes 5-50 seconds per style (city scenes take longest)
     + A 3D figure takes about 2 seconds per figure in preview and 5-15 seconds in the final render (longer on larger canvases), so a pose sheet of 19 figures takes 5-7 minutes per style in the final render
@@ -345,3 +352,4 @@ relief.render(painter)                                      # cel or soft shadin
 - `references/api.md`: coordinate systems, `Character` fields and functions by module
 - `references/styles.md`: recipes and tuning constants for each style
 - `references/qa.md`: review checklist and fixes by symptom
+- `references/common-guide.md`: bundled scope extension, common review items, close-up review, revision and delivery conditions

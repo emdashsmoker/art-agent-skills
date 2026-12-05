@@ -56,6 +56,12 @@ python3 -c "import numpy, cv2; print(numpy.__version__, cv2.__version__)"
 - Path C2 examples : `assets/examples/still_life_example.py` (vase still life), `assets/examples/landscape_example.py` (low-level landscape), `assets/examples/doomer_still_life_example.py` (kitchen window at night, reusing the scene operations for the view and the cigarette smoke)
 - Read `references/paintkit-api.md` before working on path C
 
+## Common guide
+
+- Read `references/common-guide.md` before planning
+    + It covers extending the bundled scope for requests outside it, the review items common to every picture, the close-up review, and the conditions for revision and delivery
+    + Apply this skill's review items and defect remedies together with the common review items
+
 ## Work order
 
 Pictures fail less when made in process order. Details in `references/process.md`.
@@ -79,6 +85,7 @@ python3 scripts/render.py my_spec.json out.png --stages stages.png
     + In an environment that cannot view images, ask the user to check the result
     + Find defects with the review checklist below, edit the spec and render again
     + Zoom in on the face and check it separately (eyes, jawline, hair edges)
+    + Apply the review items and the close-up review in `references/common-guide.md` as well, and deliver after every defect is resolved
 6. (Deliver) Deliver the final PNG, and the process sheet (`--stages`) on request
 
 ## Spec essentials
@@ -352,7 +359,7 @@ All keys and ranges are in `references/portrait-spec.md`. The most used keys are
 - Hands are 7 gestures turned by rotation (`roll`) and tilt (`pitch`); views looking up at a hand from below are not supported
 - Elements outside the rigs and builders must be drawn directly with path B or C2, which is harder
 - The quality level is clean 2D illustration, a different field from the realism of diffusion models
-- For requests it cannot draw, tell the user the possible range first
+- For requests outside the rigs and builders, draft the missing elements anew under the bundled scope extension in `references/common-guide.md`
 
 ## Reference files
 
@@ -364,5 +371,6 @@ All keys and ranges are in `references/portrait-spec.md`. The most used keys are
 | `references/scenery.md` | When building city, landscape and interior scenes, doomer city operations, matching perspective of character and background |
 | `references/style-guide.md` | When designing palettes, scene lighting recipes, the doomer color recipe, fine-tuning styles |
 | `references/paintkit-api.md` | When drawing directly with path B or C (including the object builder `objects`) |
+| `references/common-guide.md` | Always, before planning (bundled scope extension, common review items, close-up review, revision and delivery conditions) |
 | `assets/examples/*.json` | Starting specs (5 female busts, 4 male busts, 35 full bodies, 6 two-shots, 7 scenes) |
 | `assets/examples/*.py` | Example code for the mixed mode and free scenes |

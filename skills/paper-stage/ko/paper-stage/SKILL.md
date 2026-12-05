@@ -29,6 +29,12 @@ python -c "import numpy, PIL, scipy; print(PIL.__version__)"   # 실패 시 pip 
     + 작업 스크립트 첫머리에 `sys.path.insert(0, "<스킬 폴더>/scripts")` 삽입
 - 동작 확인은 `python scripts/examples/portrait.py --style anime --out test.png`
 
+## 공통 지침
+
+- 기획 전에 `references/common-guide.md`를 읽음
+    + 수록 범위의 확장, 모든 그림에 공통인 검수 항목, 확대 검수, 수정과 전달 조건을 수록
+    + 이 스킬의 검수 항목과 결함 처방은 공통 검수 항목과 함께 적용
+
 ## 작업 절차
 
 각 단계의 산출물을 파일로 남긴다. 상세 기법은 `references/drawing-process.md` 참조.
@@ -87,6 +93,7 @@ python -c "import numpy, PIL, scipy; print(PIL.__version__)"   # 실패 시 pip 
 
 - 렌더링한 PNG를 직접 열어 확인 후 결함을 수정
     + 최소 2회 반복, 얼굴 등 핵심부는 확대 크롭으로 추가 확인
+    + `references/common-guide.md`의 검수 항목과 확대 검수를 함께 적용하고 결함이 모두 해결된 뒤 전달
 - 점검 항목은 실루엣, 비례, 조각 겹침 순서, 빛 방향 일관성, 명도 3단 분리, 선 굵기 변화, 화면 가장자리 잘림
 - 이미지를 볼 수 없는 환경이면 그 사실을 사용자에게 알리고 `fx.stage_sheet` 결과를 함께 전달
 
@@ -209,6 +216,7 @@ painting.fill(painting.mask(screen(geo.rounded_rect(0.1, 0.1, 0.9, 0.9, 0.05))),
 | 파일 | 내용 | 읽는 시점 |
 |---|---|---|
 | `references/drawing-process.md` | 단계별 기법, 결함과 수정법 | 모든 작업 시작 전 |
+| `references/common-guide.md` | 수록 범위의 확장, 공통 검수 항목, 확대 검수, 수정과 전달 조건 | 기획 전 |
 | `references/engine-api.md` | 엔진 함수 전체 목록 | 자유 주제 구성 시 |
 | `references/figure-rig.md` | 흉상 리그 매개변수, 인상 프리셋, 표정, 헤어 8종, 색 팔레트, 소품(안경, 귀걸이, 수염, 비니) | 얼굴, 머리, 색 작업 시 |
 | `references/figure-body.md` | 포즈 프리셋, 3/4와 측면, 여성과 남성 체형, 의상, 인체 습작, 뒷모습, 손 | 전신과 손 작업 시 |

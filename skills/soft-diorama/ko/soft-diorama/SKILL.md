@@ -40,6 +40,10 @@ python <skill>/scripts/selftest.py                 # "all passed" 확인
 - 의존성 설치와 selftest 통과를 가장 먼저 수행한다. 실패하면 그 원인부터 해결한다
 - 확산 모델, 이미지 생성 API, 외부 이미지 다운로드는 사용하지 않는다
 
+## 공통 지침
+
+기획 전에 `references/common-guide.md`를 읽는다. 이 문서는 수록 범위의 확장, 모든 그림에 공통인 검수 항목, 확대 검수, 수정과 전달 조건을 다룬다. 이 스킬의 검수 항목과 결함 처방은 공통 검수 항목과 함께 적용한다.
+
 ## 작업 절차
 
 각 단계는 확인 가능한 산출물을 남긴다. 단계를 건너뛰면 뒤에서 더 큰 수정이 생긴다.
@@ -103,6 +107,8 @@ python <skill>/scripts/inspect_render.py out.png face.png --crop 280,200,780,800
 - 색: 배경과 주인공이 분리되는가, 하얗게 날아가거나 탁하게 뭉친 곳이 없는가
 - 초점: 얼굴처럼 중요한 부위를 확대해서 확인했는가
 - 가장자리: 캔버스 경계에서 어색하게 잘리는 곳이 없는가
+
+`references/common-guide.md`의 검수 항목과 확대 검수를 함께 적용한다. 결함이 모두 해결된 뒤 전달한다.
 
 ### 5. 수정 반복
 
@@ -211,3 +217,4 @@ draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e
 | `references/styles.md` | 화풍별 조리법, 조명 연출, 문제 해결 표 |
 | `references/doomer.md` | 두머 무드 프리셋으로 그릴 때. 디자인 방향, 팔레트, 소재 함수, 고정 캐스트, 예제 장면 |
 | `references/primitives.md` | 리그에 없는 대상을 기본 도형으로 설계할 때 |
+| `references/common-guide.md` | 기획 전에 항상. 수록 범위의 확장, 공통 검수 항목, 확대 검수, 수정과 전달 조건 |

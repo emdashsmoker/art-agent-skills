@@ -32,6 +32,12 @@ A skill that constructs pictures in code, in the order a painter works. Forms ar
     + The trunk outline is grown by the ease and cut into a band between the neckline and the hem
     + Sleeves and trouser legs are tubes laid along the bones, so they fit every pose and view as they are
 
+## Common guide
+
+- Read `references/common-guide.md` before planning
+    + It covers extending the bundled scope for requests outside it, the review items common to every picture, the close-up review, and the conditions for revision and delivery
+    + Apply this skill's review items and defect remedies together with the common review items
+
 ## Workflow
 
 Check the output of each stage before moving on. Trying to finish in one pass makes defects hard to locate.
@@ -48,6 +54,7 @@ Check the output of each stage before moving on. Trying to finish in one pass ma
 7. (Finishing and review) Apply the style finish, open the rendered result and check it, fix defects and render again
     + Zoom into faces, hands and joints with `review.zoom`
     + Where images cannot be opened, use the numbers from `review.stats` instead
+    + Apply the review items and the close-up review in `references/common-guide.md` as well, and deliver after every defect is resolved
 
 ## Quick start
 
@@ -235,3 +242,4 @@ After rendering, check the items below in the image itself. Causes and fixes for
 - `references/api.md`: the whole engine API (Scene, Part, Line, Stroke, Ribbon, connected shapes, styles, materials, brushwork, post effects, backdrops, review tools). Read it when constructing a new subject directly
 - `references/subjects.md`: parameters, coordinate conventions and proportions of the subject modules. Read it when working with people, landscapes or cities
 - `references/craft.md`: drawing standards for composition, value, color and line, and the defect table. Read it when writing the design note and during review
+- `references/common-guide.md`: bundled scope extension, common review items, close-up review, revision and delivery conditions. Read it before planning

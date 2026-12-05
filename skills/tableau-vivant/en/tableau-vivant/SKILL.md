@@ -19,6 +19,12 @@ An engine that draws pictures with code, and the procedure for using it
     + Decide what to draw, with which composition, light and style, and record it as a spec (JSON)
     + Look at the rendered result yourself and fix it. A picture is rarely finished in one pass
 
+## Common guide
+
+- Read `references/common-guide.md` before planning
+    + It covers extending the bundled scope for requests outside it, the review items common to every picture, the close-up review, and the conditions for revision and delivery
+    + Apply this skill's review items and defect remedies together with the common review items
+
 ## Procedure
 
 Each step's output is the next step's input. Skipping ahead makes rework expensive
@@ -81,6 +87,8 @@ Open the finished image and check the items below. If there is a defect, fix the
 
 For how to fix things, see the "Problems and fixes" table in `references/styles.md`
 
+Apply the review items and the close-up review in `references/common-guide.md` as well, and deliver after every defect is resolved
+
 ### 6. Delivery
 
 - Deliver the finished image together with the spec file and the design direction document
@@ -97,6 +105,7 @@ For how to fix things, see the "Problems and fixes" table in `references/styles.
 | `references/scenes.md` | When choosing backgrounds, props (from classical still life to computers and modern furniture), camera (including low angle, dutch tilt, over the shoulder) and lighting |
 | `references/styles.md` | When choosing or tuning a style, recreating art movements, the doomer family, fixing problems |
 | `references/extending.md` | When a form or style is not in the catalogue, checking limits |
+| `references/common-guide.md` | Always, before planning (bundled scope extension, common review items, close-up review, revision and delivery conditions) |
 
 Print every option with `python scripts/catalog.py [figures|poses|hair|outfits|props|environments|light|styles|post|shapes]`
 

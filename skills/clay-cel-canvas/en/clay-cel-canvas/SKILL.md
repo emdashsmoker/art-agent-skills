@@ -53,6 +53,10 @@ from atelier import Art, STYLES, spline, ellipse, symmetric, rotate, mix
     + Coordinates, widths and radii inside the block are all transformed together
     + The light direction is not transformed, so shadows stay correct when a sub-picture is flipped or rotated
 
+## Common guide
+
+Read `references/common-guide.md` before planning. It covers extending the bundled scope for requests outside it, the review items common to every picture, the close-up review, and the conditions for revision and delivery. Apply this skill's review items and defect remedies together with the common review items.
+
 ## Workflow
 
 After each stage, render at 512 px and open the image yourself. If you see a defect, fix it before moving on.
@@ -175,6 +179,8 @@ Open the render and check each item.
 
 Crop and zoom into small areas. Defects in eyes and mouths do not show at full-picture scale.
 
+Apply the review items and the close-up review in `references/common-guide.md` as well. Deliver after every defect is resolved.
+
 ## Common defects
 
 | Symptom | Cause | Fix |
@@ -255,6 +261,7 @@ Read a document only when drawing its subject.
 
 | Document | Contents | When to read |
 |---|---|---|
+| `references/common-guide.md` | Bundled scope extension, common review items, close-up review, revision and delivery conditions | Always, before planning |
 | `references/api.md` | Full list of engine functions | Always, before writing a script |
 | `references/figure.md` | Faces, hair style, hair colour and feature templates, head props, head turning, full-body proportion, poses, hands, feet, the 3-D mannequin, figure study anatomy, clothes | When drawing people |
 | `references/wardrobe.md` | Clothes, skirts and dresses, wind, 10 pose presets, two-shots, camera framing, 9 places, combination examples, 4 doomer figures | When drawing clothed people or two people |

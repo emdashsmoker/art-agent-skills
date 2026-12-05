@@ -41,6 +41,12 @@ python scripts/check_env.py --full # 전 화풍 시험 렌더 (약 1분), 엔진
 - 엔진 위치는 `scripts/atelier/`, 장면 스크립트에서 `sys.path`에 `scripts` 폴더를 추가하여 임포트
 - 결과물 수준은 `assets/gallery.jpg`에서 확인 가능 (예제 렌더 모음)
 
+## 공통 지침
+
+- 기획 전에 `references/common-guide.md`를 읽음
+    + 수록 범위의 확장, 모든 그림에 공통인 검수 항목, 확대 검수, 수정과 전달 조건을 수록
+    + 이 스킬의 검수 항목과 결함 처방은 공통 검수 항목과 함께 적용
+
 ## 작업 흐름
 
 | 단계 | 하는 일 | 산출물 |
@@ -178,8 +184,8 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 - 렌더 이미지를 직접 열어 확인 (이미지 보기 기능이 없는 환경에서는 `image check` 수치와 `--buffers` 출력으로 대체)
 - 결함은 발생 단계에서 수정
     + `python scene.py --buffers`가 밑색, 형태(normal), 조명, 영역, 선화, 깊이를 따로 보여 주므로 원인 단계를 특정 가능
-- 점검 항목과 결함별 처방은 `references/critique.md` 참조
-- 최소 1회 검수 후 수정, 같은 결함이 2회 수정에도 남으면 접근을 바꿈 (포즈 변경, 크롭 변경, 화풍 변경)
+- 점검 항목과 결함별 처방은 `references/critique.md`, 공통 검수 항목과 확대 검수는 `references/common-guide.md` 참조
+- 결함이 모두 해결될 때까지 검수와 수정을 반복, 같은 결함의 개선이 정체되면 `references/common-guide.md`의 수정 절 순서로 방법을 전환
 - 얼굴과 손처럼 작은 부위는 `qa.zoom`으로 확대하여 확인
 
 ### 7 전달
@@ -223,3 +229,4 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 | `references/styles.md` | 화풍, 조명, 매체 파라미터, 마감 패스를 고르거나 조정할 때 |
 | `references/api.md` | `Canvas`, `geom` 등 저수준 도구로 직접 그릴 때 |
 | `references/critique.md` | 렌더 결과를 검수하고 결함을 고칠 때 |
+| `references/common-guide.md` | 기획 전에 항상 (수록 범위의 확장, 공통 검수 항목, 확대 검수, 수정과 전달 조건) |

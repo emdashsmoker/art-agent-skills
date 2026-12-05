@@ -93,6 +93,10 @@ python render.py --spec my.json --out out.png --stages stages/              # st
 - Render time (at 1024 x 1280): anime, illustration and watercolor 2-5 s, oil 6-15 s. Scenes and modern still lifes 3-8 s
 - One render peaks at about 0.4-0.9 GB of memory. When rendering several pictures in parallel, keep the number of concurrent runs at or below the available memory in GB
 
+## Common guide
+
+Read `references/common-guide.md` before planning. It covers extending the bundled scope for requests outside it, the review items common to every picture, the close-up review, and the conditions for revision and delivery. Apply this skill's review items and defect remedies together with the common review items.
+
 ## Workflow
 
 ### Step 1 (Planning) Translate the request into a spec
@@ -145,6 +149,7 @@ python render.py --spec my.json --out out.png --stages stages/              # st
 
 - Check the full image and zoomed crops of the face, hands and feet separately. Line defects do not show in small thumbnails.
 - To look at hands and feet alone, `python scripts/check_proportions.py --hands hands.png` renders gestures and foot poses from several directions.
+- Apply the review items and the close-up review in `references/common-guide.md` as well. Deliver after every defect is resolved.
 - When a defect is found, start from the adjustment point in the table below.
 
 | Symptom | Cause | Adjustment |
@@ -199,6 +204,7 @@ python render.py --spec my.json --out out.png --stages stages/              # st
 
 ## Extension
 
+- For a request the spec cannot express, draft the missing elements anew under the bundled scope extension in `references/common-guide.md`
 - Steps to add poses, anatomy marks, hand gestures, outfits, scenes, times of day, still life sets and styles are in `references/pipeline.md`
 - Sources of the body proportions, conversion formulas, form design (hands and feet included) and the review procedure are in `references/anatomy.md`. After changing the body form, `python scripts/check_proportions.py` (proportion error, outline bumps, hand and foot ratios) must pass
 - Internal parameters of the style renderers and how to tune them are in `references/styles.md`

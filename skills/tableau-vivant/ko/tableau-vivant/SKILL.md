@@ -17,6 +17,12 @@ license: GPL-3.0-or-later with an output exception. Terms in LICENSE and THIRD_P
     + 무엇을 어떤 구도와 빛과 화풍으로 그릴지 결정하여 사양(JSON)으로 기록
     + 렌더 결과를 직접 보고 고침. 한 번에 완성되는 그림은 드묾
 
+## 공통 지침
+
+- 기획 전에 `references/common-guide.md`를 읽음
+    + 수록 범위의 확장, 모든 그림에 공통인 검수 항목, 확대 검수, 수정과 전달 조건을 수록
+    + 이 스킬의 검수 항목과 결함 처방은 공통 검수 항목과 함께 적용
+
 ## 작업 절차
 
 각 단계의 산출물이 다음 단계의 입력. 순서를 건너뛰면 재작업 비용이 커짐
@@ -79,6 +85,8 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 
 수정 방향은 `references/styles.md`의 "문제와 처방" 표 참조
 
+`references/common-guide.md`의 검수 항목과 확대 검수를 함께 적용하고 결함이 모두 해결된 뒤 전달
+
 ### 6. 전달
 
 - 완성 이미지, 사양 파일, 디자인 방향 문서를 함께 전달
@@ -95,6 +103,7 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 | `references/scenes.md` | 배경, 사물(고전 정물부터 컴퓨터와 현대 가구까지), 카메라(로우 앵글, 더치 틸트, 어깨 너머 포함), 조명을 정할 때 |
 | `references/styles.md` | 화풍을 고르거나 조정할 때, 미술사조 재현, 두머 계열, 문제 처방 |
 | `references/extending.md` | 카탈로그에 없는 형태나 화풍이 필요할 때, 한계 확인 |
+| `references/common-guide.md` | 기획 전에 항상 (수록 범위의 확장, 공통 검수 항목, 확대 검수, 수정과 전달 조건) |
 
 전체 선택지는 `python scripts/catalog.py [figures|poses|hair|outfits|props|environments|light|styles|post|shapes]`로 출력
 

@@ -43,6 +43,12 @@ python scripts/check_env.py --full # test render of every style (about 1 minute)
 - The engine lives in `scripts/atelier/`; a scene script adds the `scripts` folder to `sys.path` and imports it
 - `assets/gallery.jpg` shows the expected quality (a collection of example renders)
 
+## Common guide
+
+- Read `references/common-guide.md` before planning
+    + It covers extending the bundled scope for requests outside it, the review items common to every picture, the close-up review, and the conditions for revision and delivery
+    + Apply this skill's review items and defect remedies together with the common review items
+
 ## Workflow
 
 | Stage | What happens | Output |
@@ -180,8 +186,8 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 - Open the rendered image and look at it (where images cannot be viewed, use the `image check` numbers and the `--buffers` output instead)
 - Fix a defect at the stage where it arises
     + `python scene.py --buffers` shows base colour, form (normals), lighting, regions, line and depth separately, so the stage at fault can be found
-- Checklists and remedies for each defect are in `references/critique.md`
-- Review at least once before revising; if the same defect survives two fixes, change the approach (another pose, another crop, another style)
+- Checklists and remedies for each defect are in `references/critique.md`; the common review items and the close-up review are in `references/common-guide.md`
+- Repeat review and revision until every defect is resolved; when the same defect stops improving, switch method in the order given in the revision section of `references/common-guide.md`
 - Enlarge small parts such as faces and hands with `qa.zoom`
 
 ### 7 Deliver
@@ -225,3 +231,4 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 | `references/styles.md` | When choosing or adjusting styles, lights, medium parameters and finishing passes |
 | `references/api.md` | When drawing directly with low-level tools such as `Canvas` and `geom` |
 | `references/critique.md` | When reviewing a render and fixing defects |
+| `references/common-guide.md` | Always, before planning (bundled scope extension, common review items, close-up review, revision and delivery conditions) |

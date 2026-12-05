@@ -91,6 +91,10 @@ python render.py --spec my.json --out out.png --stages stages/              # �
 - 소요 시간(1024 x 1280 기준): 애니메, 일러스트, 수채 2-5초, 유화 6-15초. 장면과 현대 정물은 3-8초
 - 렌더 1회의 최대 메모리는 약 0.4-0.9 GB다. 여러 장을 병렬로 렌더할 때는 동시 실행 수를 사용 가능한 메모리(GB) 이하로 둔다
 
+## 공통 지침
+
+기획 전에 `references/common-guide.md`를 읽는다. 이 문서는 수록 범위의 확장, 모든 그림에 공통인 검수 항목, 확대 검수, 수정과 전달 조건을 다룬다. 이 스킬의 검수 항목과 결함 처방은 공통 검수 항목과 함께 적용한다.
+
 ## 워크플로우
 
 ### 1단계 (기획) 요청을 명세로 번역
@@ -143,6 +147,7 @@ python render.py --spec my.json --out out.png --stages stages/              # �
 
 - 전체 이미지와 얼굴, 손, 발 확대 크롭을 각각 확인한다. 축소 썸네일에서는 선 결함이 보이지 않는다.
 - 손과 발만 따로 보려면 `python scripts/check_proportions.py --hands hands.png`로 제스처와 발 자세를 여러 방향에서 렌더한다.
+- `references/common-guide.md`의 검수 항목과 확대 검수를 함께 적용한다. 결함이 모두 해결된 뒤 전달한다.
 - 결함 발견 시 아래 표의 조정 지점부터 수정한다.
 
 | 증상 | 원인 | 조정 |
@@ -197,6 +202,7 @@ python render.py --spec my.json --out out.png --stages stages/              # �
 
 ## 확장
 
+- 명세로 표현할 수 없는 요청은 `references/common-guide.md`의 수록 범위 확장에 따라 필요한 요소를 새로 작도하여 진행
 - 새 포즈, 해부 표식, 손 제스처, 의상, 장면, 시간대, 정물 세트, 화풍 추가 절차는 `references/pipeline.md` 참조
 - 인체 비례의 출처, 환산식, 형태 설계(손과 발 포함), 검수 절차는 `references/anatomy.md` 참조. 인체 형태를 바꾸면 `python scripts/check_proportions.py`(비례 오차, 윤곽 혹, 손발 비율 검사)가 통과해야 한다
 - 화풍 렌더러의 내부 파라미터와 튜닝 방법은 `references/styles.md` 참조

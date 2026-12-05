@@ -30,6 +30,12 @@ license: GPL-3.0-or-later with an additional permission for generated images (se
     + 몸통은 윤곽을 여유분만큼 키워 목선과 밑단 사이 띠로 자름
     + 소매와 바짓가랑이는 뼈를 따라 놓인 통으로 작도하여 모든 자세와 시점에 그대로 맞음
 
+## 공통 지침
+
+- 기획 전에 `references/common-guide.md`를 읽음
+    + 수록 범위의 확장, 모든 그림에 공통인 검수 항목, 확대 검수, 수정과 전달 조건을 수록
+    + 이 스킬의 검수 항목과 결함 처방은 공통 검수 항목과 함께 적용
+
 ## 작업 절차
 
 각 단계의 산출물을 확인한 뒤 다음 단계로 진행한다. 한 번에 완성하려는 시도는 결함 위치를 찾기 어렵게 만든다.
@@ -46,6 +52,7 @@ license: GPL-3.0-or-later with an additional permission for generated images (se
 7. (후보정과 검수) 화풍 마감 적용 후 렌더링 결과를 직접 열어 확인, 결함 수정 후 재렌더링
     + 얼굴, 손, 관절은 `review.zoom`으로 확대 확인
     + 이미지를 열 수 없는 환경은 `review.stats` 수치로 대체
+    + `references/common-guide.md`의 검수 항목과 확대 검수를 함께 적용하고 결함이 모두 해결된 뒤 전달
 
 ## 빠른 시작
 
@@ -233,3 +240,4 @@ save(finish(build_landscape(LandscapeSpec(seed=3)), "painterly"), "lake.png")
 - `references/api.md`: 엔진 API 전체(Scene, Part, Line, Stroke, Ribbon, 이어지는 도형, 화풍, 재질, 붓질, 후보정, 배경, 검수 도구). 새 소재를 직접 작도할 때 읽기
 - `references/subjects.md`: 소재 모듈의 매개변수, 좌표 규약, 비례 수치. 인물, 풍경, 도시를 다룰 때 읽기
 - `references/craft.md`: 구도, 명암, 색, 선의 작화 기준과 결함 대응표. 디자인 문서 작성과 검수 단계에서 읽기
+- `references/common-guide.md`: 수록 범위의 확장, 공통 검수 항목, 확대 검수, 수정과 전달 조건. 기획 전에 읽기

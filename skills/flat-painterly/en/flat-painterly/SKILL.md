@@ -54,6 +54,7 @@ Each stage has one output and one pass condition. Do not move on until the pass 
 - The pass condition is one fixed focal point and a role written for every color
 - See `examples/brief_example.md` for the format
 - If the user did not set a style, pick one from the style table below and state the reason
+- Read `references/quality.md` before planning (how to extend requests that the files do not cover, shared review and revision standards)
 
 ### Stage 2 Composition Rough
 
@@ -94,8 +95,9 @@ Each stage has one output and one pass condition. Do not move on until the pass 
 ### Stage 7 Review
 
 - Look at one full image and at least one enlarged crop of the focal area
-- Find defects with the review checklist in `references/craft.md`, fix up to three in order of impact and render again
-- Repeat review and fixes up to three times and report remaining weaknesses to the user as they are
+- Find defects with the review checklist in `references/craft.md` and the defect classes in `references/quality.md`, fix them in order of impact and render again
+- Repeat review and fixes until every defect is resolved
+- When the same defect remains, change the fixing method or adjust the staging by the revision standards in `references/quality.md`
 - Render the final at `scale` 1.25 or above and deliver it with the scene code
 
 ## Scene Code Rules
@@ -167,6 +169,7 @@ python <skill>/scripts/inspect_image.py out/final.png --width 1600 --crop 800 15
 
 - `references/api.md`: every engine function and argument. Read it before writing scene code
 - `references/craft.md`: painting principles that apply to every style (composition, values, color, form) and the review checklist. Read it during the brief and review stages
+- `references/quality.md`: shared standards for scope extension, painter's judgment, zoomed review, defect classes and revision. Read it before planning and during review and revision
 - `references/style-*.md`: per-style workflow, pass argument tuning, common defects and remedies
 - `references/figure.md`: rig poses, verified pose values, body marker coordinates, lower body markers, hands, figure studies, the 3D rig and heads by angle, face and hair templates, outfits, two-shots and the stage
 - `references/subjects.md`: methods for landscapes, cities, still lifes and modern objects, with the perspective and solid tools

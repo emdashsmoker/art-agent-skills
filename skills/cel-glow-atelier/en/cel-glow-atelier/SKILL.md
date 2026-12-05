@@ -60,6 +60,8 @@ python3 -c "import numpy, cv2; print(numpy.__version__, cv2.__version__)"
 
 Pictures fail less when made in process order. Details in `references/process.md`.
 
+Read `references/quality.md` before planning. It holds how to extend requests that the files do not cover and the shared review and revision standards.
+
 1. (Plan) Fix the characters, mood, style, light direction and each character's outfit from the request
     + Pick outfits from the list matching each character's gender (gender groups of the full body `outfit` below)
     + When the user lists outfit examples, give each example to a character of the matching gender and pick the same-situation outfit of the other gender for the others (e.g. male `trunks` for a female bikini, male `open_shirt_shorts` for a female crop top and hot pants)
@@ -77,9 +79,9 @@ python3 scripts/render.py my_spec.json out.png --stages stages.png
 
 5. (Review) Open the result PNG and check it with your own eyes
     + In an environment that cannot view images, ask the user to check the result
-    + Find defects with the review checklist below, edit the spec and render again
+    + Find defects with the review checklist below and the defect classes in `references/quality.md`, edit the spec and render again
     + Zoom in on the face and check it separately (eyes, jawline, hair edges)
-6. (Deliver) Deliver the final PNG, and the process sheet (`--stages`) on request
+6. (Deliver) Deliver the final PNG once every defect is resolved, and the process sheet (`--stages`) on request
 
 ## Spec essentials
 
@@ -359,6 +361,7 @@ All keys and ranges are in `references/portrait-spec.md`. The most used keys are
 | File | When to read |
 |---|---|
 | `references/process.md` | When you need judgment criteria and fixing tips per process stage |
+| `references/quality.md` | Before planning, and while reviewing and revising (scope extension, painter's judgment, zoomed review, defect classes, revision) |
 | `references/portrait-spec.md` | When checking all spec keys, ranges, hair and face presets, skin tones, background kinds |
 | `references/figure-spec.md` | When setting full body, male body, poses, furniture, profile, back view, background people, two-shots, hand angles, full body outfits, framing |
 | `references/scenery.md` | When building city, landscape and interior scenes, doomer city operations, matching perspective of character and background |

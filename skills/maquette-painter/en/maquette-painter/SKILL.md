@@ -57,6 +57,7 @@ python scripts/check_env.py --full # test render of every style (about 1 minute)
 
 ### 1 Plan
 
+- Read `references/quality.md` before planning (how to extend requests that the files do not cover, shared review and revision standards)
 - Run `python scripts/brief_menu.py [subject]` to get the list of options and show it to the user
     + It covers subject, style, purpose, aspect ratio, composition, detail, palette, lighting, mood, background, character settings and finish
     + Every item has a default, so "use the defaults" is a valid answer
@@ -180,8 +181,9 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 - Open the rendered image and look at it (where images cannot be viewed, use the `image check` numbers and the `--buffers` output instead)
 - Fix a defect at the stage where it arises
     + `python scene.py --buffers` shows base colour, form (normals), lighting, regions, line and depth separately, so the stage at fault can be found
-- Checklists and remedies for each defect are in `references/critique.md`
-- Review at least once before revising; if the same defect survives two fixes, change the approach (another pose, another crop, another style)
+- Checklists and remedies for each defect are in `references/critique.md`, and the shared defect classes and zoomed review are in `references/quality.md`
+- Repeat review and fixes until every defect is resolved
+- When the same defect remains, change the fixing method or adjust the staging (crop, placement, pose, in that order) by the revision standards in `references/quality.md`
 - Enlarge small parts such as faces and hands with `qa.zoom`
 
 ### 7 Deliver
@@ -225,3 +227,4 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 | `references/styles.md` | When choosing or adjusting styles, lights, medium parameters and finishing passes |
 | `references/api.md` | When drawing directly with low-level tools such as `Canvas` and `geom` |
 | `references/critique.md` | When reviewing a render and fixing defects |
+| `references/quality.md` | Before planning, and while reviewing and revising (scope extension, painter's judgment, zoomed review, defect classes, revision) |

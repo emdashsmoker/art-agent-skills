@@ -68,6 +68,7 @@ python scripts/selftest.py || pip install -r scripts/requirements.txt
 ## 작업 절차
 
 ### 1. 요청 해석과 디자인 브리프
+- 기획 전에 references/quality.md를 읽음 (문서에 없는 요청의 확장 방법, 공통 검수와 수정 반복 기준)
 - 렌더 전에 브리프 5줄을 작성하고 사용자에게 공유
     + (핵심 메시지) 그림이 전달할 분위기 1문장
     + (화풍) 선택 화풍과 선택 근거
@@ -102,7 +103,8 @@ python scripts/render.py spec.json -o draft.png --quality draft
 ```
 - 렌더 결과 이미지를 직접 열어 검수 항목 확인
 - 결함은 references/process.md의 결함 진단표로 원인 확인 후 스펙 수정
-- 초안 반복은 3회 이내 권장
+- 초안 반복은 모든 결함이 해소될 때까지 진행
+- 공통 결함 분류, 확대 검수 대상, 수정 반복 기준은 references/quality.md를 따름
 
 ### 4. 최종 렌더와 전달
 ```bash
@@ -114,7 +116,8 @@ python scripts/render.py spec.json -o final.png --quality final
 
 ### 5. 스펙으로 표현할 수 없는 요청
 - 새 의상, 헤어스타일, 배경, 화풍은 references/extending.md의 레시피로 엔진 확장
-- 확장 전에 사용자에게 추가 범위와 예상 한계를 알리고 진행 여부 확인
+- 확장 전에 사용자에게 추가 범위와 예상 한계를 알린 뒤 진행
+- 공통 확장 방법은 references/quality.md의 범위 확장 절 참조
 
 ## 검수 항목
 - 얼굴: 좌우 눈 크기와 높이 균형, 홍채 하이라이트 방향이 광원과 일치
@@ -300,4 +303,5 @@ python scripts/render.py spec.json -o final.png --quality final
 - references/spec.md: 스펙 전체 필드, 허용값, 기본값, 팔레트 요령 (스펙 작성 시 항상 참조)
 - references/process.md: 공정별 원리, 비례 캐논, 화풍 알고리즘, 결함 진단표, 한계 (검수와 디버깅 시 참조)
 - references/extending.md: 레이어 모델, 좌표계, 스택 순서, 확장 레시피 (엔진 수정 시 참조)
+- references/quality.md: 범위 확장, 화가의 판단, 확대 검수, 결함 분류, 수정 반복의 공통 기준 (기획 전, 검수와 수정 시 참조)
 - assets/examples/*.json: 주제, 구도, 시점, 자세, 화풍, 성별, 의상, 배경, 투샷, 단체, 무드별 예시 스펙 66종 (duo_로 시작하는 9종이 투샷, group_으로 시작하는 4종이 단체, doomer_로 시작하는 7종이 두머 무드)

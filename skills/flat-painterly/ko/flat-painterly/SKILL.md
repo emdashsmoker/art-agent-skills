@@ -52,6 +52,7 @@ from codepaint.styles import anime, oil, watercolor, illustration
 - 통과 조건은 초점이 1곳으로 정해지고 모든 색에 역할이 적힌 상태
 - 작성 형식은 `examples/brief_example.md` 참고
 - 사용자가 화풍을 지정하지 않았으면 아래 화풍 선택 표로 1개를 골라 근거와 함께 알림
+- 기획 전에 `references/quality.md`를 읽음 (문서에 없는 요청의 확장 방법, 공통 검수와 수정 반복 기준)
 
 ### 2단계 구도 러프
 
@@ -92,8 +93,9 @@ from codepaint.styles import anime, oil, watercolor, illustration
 ### 7단계 검수
 
 - 전체 이미지 1장과 초점부 확대 이미지 1장 이상을 직접 확인
-- `references/craft.md`의 검수 목록으로 결함을 찾고 영향이 큰 순서로 3개까지 고친 뒤 다시 렌더
-- 검수와 수정은 3회까지 반복하고 남은 약점은 사용자에게 그대로 보고
+- `references/craft.md`의 검수 목록과 `references/quality.md`의 결함 분류로 결함을 찾고 영향이 큰 순서로 고친 뒤 다시 렌더
+- 검수와 수정은 모든 결함이 해소될 때까지 반복
+- 같은 결함이 남을 때의 수정 방식 변경과 연출 조정은 `references/quality.md`의 수정 반복 기준을 따름
 - 최종본은 `scale` 1.25 이상으로 렌더하고 장면 코드와 함께 전달
 
 ## 장면 코드 작성 규칙
@@ -165,6 +167,7 @@ python <skill>/scripts/inspect_image.py out/final.png --width 1600 --crop 800 15
 
 - `references/api.md`: 엔진의 모든 함수와 인자. 장면 코드를 쓰기 전에 읽음
 - `references/craft.md`: 화풍과 무관한 작화 원칙(구도, 명암, 색, 형태)과 검수 목록. 기획과 검수 단계에서 읽음
+- `references/quality.md`: 범위 확장, 화가의 판단, 확대 검수, 결함 분류, 수정 반복의 공통 기준. 기획 전과 검수, 수정 단계에서 읽음
 - `references/style-*.md`: 화풍별 작업 순서, 패스 인자 조절법, 흔한 결함과 처방
 - `references/figure.md`: 인체 리그의 자세 지정, 검증된 자세 값, 몸의 표지 좌표, 하반신 표지, 손, 인체 습작, 3차원 리그와 각도별 머리, 얼굴과 머리 템플릿, 의상, 투샷과 무대
 - `references/subjects.md`: 풍경, 도시, 정물, 현대 사물의 작업법과 투시, 입체 도구

@@ -73,6 +73,7 @@ python scripts/selftest.py || pip install -r scripts/requirements.txt
 ## Workflow
 
 ### 1. Read the request and write a design brief
+- Read references/quality.md before planning (how to extend requests that the files do not cover, shared review and revision standards)
 - Before rendering, write a 5-line brief and share it with the user
     + (Key message) one sentence on the mood the picture conveys
     + (Style) the chosen style and why
@@ -107,7 +108,8 @@ python scripts/render.py spec.json -o draft.png --quality draft
 ```
 - Open the rendered image itself and go through the review checklist
 - Find the cause of a defect in the defect table of references/process.md, then fix the spec
-- Keep draft iterations to 3 or fewer
+- Iterate drafts until every defect is resolved
+- Follow references/quality.md for the shared defect classes, the areas to zoom into and the revision standards
 
 ### 4. Final render and delivery
 ```bash
@@ -119,7 +121,8 @@ python scripts/render.py spec.json -o final.png --quality final
 
 ### 5. Requests the spec cannot express
 - Extend the engine for new outfits, hairstyles, backgrounds, or styles with the recipes in references/extending.md
-- Before extending, tell the user the added scope and the expected limits, then confirm whether to proceed
+- Before extending, tell the user the added scope and the expected limits, then proceed
+- The shared way to extend is in the scope extension section of references/quality.md
 
 ## Review checklist
 - Face: both eyes balanced in size and height, iris highlights on the side of the light source
@@ -305,4 +308,5 @@ python scripts/render.py spec.json -o final.png --quality final
 - references/spec.md: every spec field, allowed values, defaults, palette guidelines (read whenever writing a spec)
 - references/process.md: principles of each step, proportion canon, style algorithms, defect table, limits (read when reviewing and debugging)
 - references/extending.md: layer model, coordinate systems, stack order, extension recipes (read when modifying the engine)
+- references/quality.md: shared standards for scope extension, painter's judgment, zoomed review, defect classes and revision (read before planning and while reviewing and revising)
 - assets/examples/*.json: 66 example specs by subject, framing, view, posture, style, gender, outfit, background, two-shot, group, and mood (the 9 starting with duo_ are two-shots, the 4 starting with group_ are groups, the 7 starting with doomer_ use the doomer mood)

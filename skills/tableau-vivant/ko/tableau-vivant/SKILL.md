@@ -32,6 +32,7 @@ bash scripts/install.sh        # 최초 1회. PyTorch CPU, 인체 모델 등 설
 
 ### 1. 기획
 
+- 기획 전에 `references/quality.md`를 읽음 (문서에 없는 요청의 확장 방법, 공통 검수와 수정 반복 기준)
 - 사용자 요청에서 확정된 항목과 미정 항목을 구분
 - 미정 항목은 `references/planning.md`의 선택지 표를 근거로 한 번에 묶어 질의
     + 축: 목적, 주제와 장르, 화풍, 인물, 구도, 조명, 색감, 디테일, 배경
@@ -77,7 +78,7 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 - 화풍 고유의 특징(선, 붓질, 번짐)이 읽히는가
 - 사용자가 지정한 조건(인물 특징, 색, 소품)이 모두 반영되었는가
 
-수정 방향은 `references/styles.md`의 "문제와 처방" 표 참조
+수정 방향은 `references/styles.md`의 "문제와 처방" 표 참조. 공통 결함 분류, 확대 검수 대상, 수정 반복과 전달 시점은 `references/quality.md` 기준 적용
 
 ### 6. 전달
 
@@ -90,6 +91,7 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 | 문서 | 읽을 시점 |
 | --- | --- |
 | `references/planning.md` | 기획 질의를 만들 때, 디자인 방향 문서를 쓸 때 |
+| `references/quality.md` | 기획 전, 검수와 수정 시 (범위 확장, 화가의 판단, 확대 검수, 결함 분류, 수정 반복) |
 | `references/spec.md` | 사양 파일을 작성할 때 (전체 필드) |
 | `references/figures.md` | 인물이 등장할 때 (여성과 남성 체형, 얼굴 양식화, 표정, 자세, 손, 손에 든 사물, 투샷과 군상, 머리, 수염, 의상) |
 | `references/scenes.md` | 배경, 사물(고전 정물부터 컴퓨터와 현대 가구까지), 카메라(로우 앵글, 더치 틸트, 어깨 너머 포함), 조명을 정할 때 |

@@ -52,6 +52,8 @@ Each step leaves an artifact that can be checked. A skipped step turns into a bi
 
 ### 1. Plan
 
+Read `references/quality.md` before planning. It holds how to extend requests that the files do not cover and the shared review and revision standards.
+
 Settle these six items in a comment at the top of the scene script or in a short note.
 
 | Item | What to decide |
@@ -109,11 +111,13 @@ Checklist
 - Color: background and subject separate, nothing blown out to white or clumped into mud
 - Focus: important parts such as the face checked at zoom
 - Edges: nothing cut awkwardly at the canvas border
+- Shared defects: every defect class and zoom target in `references/quality.md` checked
 
 ### 5. Iterate
 
 - Note each problem with its coordinates, fix the script, render again
 - Iterate at least twice. A first render is rarely the final one
+- Iterate until every defect is resolved. If the same defect remains, follow the revision standards in `references/quality.md`
 - For fixes by symptom, see the troubleshooting table in `references/styles.md`
 
 ### 6. Deliver
@@ -210,6 +214,7 @@ draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e
 | File | When to read |
 |---|---|
 | `references/api.md` | To check the arguments and behavior of engine functions |
+| `references/quality.md` | Before planning, and while reviewing and revising. Scope extension, painter's judgment, zoomed review, defect classes, revision |
 | `references/figure.md` | When drawing figures. Face, hair, look parameters, adjusting the impression, adding props |
 | `references/fullbody.md` | When drawing full bodies, poses, body turns, seated poses, men, zoom, body shape, garments (winter outerwear included), hairstyles, face styles and expressions, figure studies, hands |
 | `references/city.md` | When using cities, streets, buildings and ground in perspective, the two-point camera |

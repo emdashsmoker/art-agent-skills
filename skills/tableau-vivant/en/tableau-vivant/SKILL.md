@@ -1,6 +1,6 @@
 ---
 name: tableau-vivant
-description: "Draws pictures with code: build a stage, pose people on it, then paint the scene. A parametric human body with correct hands and faces is posed, dressed and placed with props in 3D rooms, cities or landscapes, then painted in many media, from anime cel, manga and watercolor to ukiyo-e, oil, impressionism and charcoal. The results taste of a tableau vivant: smooth skin, crisp silhouettes, poses held as if breath were stopped, stage-like light, deliberate composition; the same spec and seed give the same picture. Use whenever asked to draw or paint people, scenes or still lifes in a style or art movement, on '/tableau-vivant' or 'draw with code', or where no image API exists. Not for charts, diagrams, UI mockups, logos or photo editing. References: references/planning.md (brief), references/spec.md (fields), references/figures.md (bodies, poses, outfits, pairs, groups), references/scenes.md (settings, props, camera, light), references/styles.md (styles, fixes), references/extending.md (extending, limits)."
+description: "Draws pictures with code: build a stage, pose people on it, then paint the scene. A parametric human body with correct hands and faces is posed, dressed and placed with props in 3D rooms, cities or landscapes, then painted in many media, from anime cel, manga and watercolor to ukiyo-e, oil, impressionism and charcoal. The results taste of a tableau vivant: smooth skin, crisp silhouettes, poses held as if breath were stopped, stage-like light, deliberate composition; the same spec and seed give the same picture. Use whenever asked to draw or paint people, scenes or still lifes in a style or art movement, on '/tableau-vivant' or 'draw with code', or where no image API exists. Not for charts, diagrams, UI mockups, logos or photo editing. References: planning.md (brief), spec.md (fields), figures.md (bodies, poses, outfits, pairs, groups), scenes.md (settings, props, camera, light), styles.md (styles, fixes), extending.md (extending, limits), inspection.md (common review)."
 license: GPL-3.0-or-later with an output exception. Terms in LICENSE and THIRD_PARTY_NOTICES.md
 ---
 
@@ -71,6 +71,8 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 
 Open the finished image and check the items below. If there is a defect, fix the spec and render again
 
+- Read `references/inspection.md` before the review and apply its common inspection items, zoomed inspection and revision steps together with the items below
+- Zoom in on the face, hands, feet, collar, joints and held objects, one area at a time
 - Is any face hidden by hair, hands or shadow?
 - Are hands and feet where they were meant to be, without passing through the body?
 - Are garment cut lines and hair ends clean?
@@ -79,10 +81,11 @@ Open the finished image and check the items below. If there is a defect, fix the
 - Can the style's own traits (line, brushwork, bleeding) be read?
 - Is every condition the user gave (figure traits, colours, props) reflected?
 
-For how to fix things, see the "Problems and fixes" table in `references/styles.md`
+For how to fix things, see the "Problems and fixes" table in `references/styles.md`. Repeat fixing and reviewing until no defect is left
 
 ### 6. Delivery
 
+- Deliver after every defect found in the review is resolved
 - Deliver the finished image together with the spec file and the design direction document
     + With the spec file the user can re-render with only the seed, style or composition changed
 - State plainly whatever was not achieved
@@ -97,6 +100,7 @@ For how to fix things, see the "Problems and fixes" table in `references/styles.
 | `references/scenes.md` | When choosing backgrounds, props (from classical still life to computers and modern furniture), camera (including low angle, dutch tilt, over the shoulder) and lighting |
 | `references/styles.md` | When choosing or tuning a style, recreating art movements, the doomer family, fixing problems |
 | `references/extending.md` | When a form or style is not in the catalogue, checking limits |
+| `references/inspection.md` | Before reviewing a render (the inspection items common to every picture, zoomed inspection, criteria for revision loops and staging adjustments) |
 
 Print every option with `python scripts/catalog.py [figures|poses|hair|outfits|props|environments|light|styles|post|shapes]`
 
@@ -119,3 +123,7 @@ Print every option with `python scripts/catalog.py [figures|poses|hair|outfits|p
     + Male figure studies look natural when composed with the classical `perizoma` or with `briefs`
 - The same spec and seed reproduce the same picture. Vary it by changing `canvas.seed`
 - Treat the limits honestly. Complex folds, realistic hair strands and photographic texture are currently out of scope. Details in `references/extending.md`
+- For a pose, outfit, object or style outside the catalogue, make a new element with the methods in `references/extending.md` and draw it
+    + The catalogue is a verified starting point; build the new element from the closest example and existing form
+    + Always run the zoomed inspection in `references/inspection.md` on newly made elements
+    + Report what was newly made and the remaining limits at delivery

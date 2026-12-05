@@ -1,6 +1,6 @@
 ---
 name: polygon-cel
-description: Draws illustrations shaped as polygons and painted as cels. Formulas build every form (head-height proportions, 3D hand skeletons, solids of revolution, perspective streets, fractal mountains) with no diffusion model, so one JSON spec always renders the same picture. The base look is bold colored line art, crisp two-tone cel shading, volume shading that rolls off the edges, and a calm muted palette; scenes can also be finished as soft illustration, oil paint, or watercolor. Draws young adult women and men (closeup to wide shot, any view, sitting, lying, holding props, two-shots, groups), still lifes, landscapes, streets, and interiors. Spec fields are in references/spec.md, process principles and the defect table in references/process.md, extension recipes in references/extending.md. Use when the user says '/polygon-cel', 'draw with code', 'anime character', 'couple illustration', 'still life', 'cityscape', 'cel shaded', 'watercolor style', or needs a reproducible picture without a GPU or an image model.
+description: Draws illustrations shaped as polygons and painted as cels. Formulas build every form (head-height proportions, 3D hand skeletons, solids of revolution, perspective streets, fractal mountains) with no diffusion model, so one JSON spec always renders the same picture. The base look is bold colored line art, crisp two-tone cel shading, volume shading that rolls off the edges, and a calm muted palette; scenes can also be finished as soft illustration, oil paint, or watercolor. Draws young adult women and men (closeup to wide shot, any view, sitting, lying, holding props, two-shots, groups), still lifes, landscapes, streets, and interiors. Spec fields are in references/spec.md, process and the defect table in process.md, extension recipes in extending.md, common review in inspection.md. Use when the user says '/polygon-cel', 'draw with code', 'anime character', 'couple illustration', 'still life', 'cityscape', 'cel shaded', 'watercolor style', or needs a reproducible picture without a GPU or an image model.
 license: GPL-3.0-or-later (full text in LICENSE, output permission and dependency notices in THIRD_PARTY_NOTICES.md)
 ---
 
@@ -105,21 +105,27 @@ python scripts/selftest.py || pip install -r scripts/requirements.txt
 ```bash
 python scripts/render.py spec.json -o draft.png --quality draft
 ```
-- Open the rendered image itself and go through the review checklist
+- Read references/inspection.md before the review
+- Open the rendered image itself and go through the common inspection items in references/inspection.md and the review checklist below
+- Zoom in on the face, hands, feet, collar, joints and held objects, one area at a time
 - Find the cause of a defect in the defect table of references/process.md, then fix the spec
-- Keep draft iterations to 3 or fewer
+- Repeat the draft render and review until no defect is left
+    + The order for widening a fix and the conditions for a staging adjustment are in the Revision section of references/inspection.md
 
 ### 4. Final render and delivery
 ```bash
 python scripts/render.py spec.json -o final.png --quality final
 ```
 - final renders at 2x resolution and downsamples, so lines are smoother (takes about 3 times as long)
+- Run the zoomed inspection once more on the final render, and deliver after every defect found in the review is resolved
 - Deliver the final PNG and the spec JSON used
 - To inspect the process, `--passes DIR` saves the color pass, the line pass, and the character masks
 
 ### 5. Requests the spec cannot express
-- Extend the engine for new outfits, hairstyles, backgrounds, or styles with the recipes in references/extending.md
-- Before extending, tell the user the added scope and the expected limits, then confirm whether to proceed
+- For a pose, outfit, hairstyle, prop, background, or style outside the allowed values of the spec, extend the engine with the recipes in references/extending.md and draw it
+    + The allowed values of the spec are a verified starting point; build the new element from the closest existing element
+- Always run the zoomed inspection in references/inspection.md on newly made elements
+- Report the extended scope and the remaining limits at delivery
 
 ## Review checklist
 - Face: both eyes balanced in size and height, iris highlights on the side of the light source
@@ -305,4 +311,5 @@ python scripts/render.py spec.json -o final.png --quality final
 - references/spec.md: every spec field, allowed values, defaults, palette guidelines (read whenever writing a spec)
 - references/process.md: principles of each step, proportion canon, style algorithms, defect table, limits (read when reviewing and debugging)
 - references/extending.md: layer model, coordinate systems, stack order, extension recipes (read when modifying the engine)
+- references/inspection.md: the inspection items common to every picture, zoomed inspection, criteria for revision loops and staging adjustments (read before reviewing a render)
 - assets/examples/*.json: 66 example specs by subject, framing, view, posture, style, gender, outfit, background, two-shot, group, and mood (the 9 starting with duo_ are two-shots, the 4 starting with group_ are groups, the 7 starting with doomer_ use the doomer mood)

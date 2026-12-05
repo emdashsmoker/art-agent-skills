@@ -1,6 +1,6 @@
 ---
 name: paper-stage
-description: "A code-only drawing skill that paints like a cut-paper stage. Curves are cut into masks and stacked back to front. Inflated height maps give each piece a soft, plump volume. Figures stand among sets, props and stage lights like quietly directed actors. Glow and film grain finish each picture as anime, illustration or painterly art. Pure Python, no image generator or 3D engine. Covers portraits, full figures, two-shots, group shots, scenes, figure studies, still life, cities, landscapes and animals. References: drawing-process.md (techniques, defects), engine-api.md (functions), figure-rig.md (faces, hair, colour), figure-body.md (bodies, poses, hands), clothing-and-scenes.md (outfits, framing, sets), subject-recipes.md (rigless subjects), style-recipes.md (styles, moods). Use for 'draw with code', 'make an illustration', 'anime-style character', 'draw a scene', 'still life', 'oil painting look', 'paper-stage' when a code-made picture is wanted. Not for charts, diagrams, UI mockups or logos."
+description: "A code-only drawing skill that paints like a cut-paper stage. Curves are cut into masks and stacked back to front. Inflated height maps give each piece a soft, plump volume. Figures stand among sets, props and stage lights like quietly directed actors. Glow and film grain finish each picture as anime, illustration or painterly art. Pure Python, no image generator or 3D engine. Covers portraits, full figures, two-shots, group shots, scenes, figure studies, still life, cities, landscapes and animals. References: drawing-process.md (techniques, defects), engine-api.md (functions), figure-rig.md (faces, hair, colour), figure-body.md (bodies, poses), clothing-and-scenes.md (outfits, sets), subject-recipes.md (rigless subjects), style-recipes.md (styles, moods), inspection.md (common review). Use for 'draw with code', 'make an illustration', 'anime-style character', 'draw a scene', 'still life', 'oil painting look', 'paper-stage' when a code-made picture is wanted. Not for charts, diagrams, UI mockups or logos."
 license: GPL-3.0-or-later with an output exception. Terms in LICENSE and NOTICE
 ---
 
@@ -87,8 +87,11 @@ Keep each step's output as a file. Detailed techniques are in `references/drawin
 
 ### Step 6 (checking)
 
+- Read `references/inspection.md` before checking and apply its common inspection items, zoomed inspection and revision steps as well
 - Open the rendered PNG, look at it, then fix the defects
-    + At least two rounds, with extra zoomed crops of key areas such as the face
+    + At least two rounds, continuing until no defect is left
+    + Extra zoomed crops of the face, hands, feet, collar, joints and held objects, one area at a time
+    + Deliver after every defect found in checking is resolved
 - Check the silhouette, proportions, part stacking order, consistent light direction, the three value bands, line weight variation and cropping at the picture edges
 - If images cannot be viewed in the environment, tell the user so and hand over the `fx.stage_sheet` result as well
 
@@ -217,6 +220,7 @@ painting.fill(painting.mask(screen(geo.rounded_rect(0.1, 0.1, 0.9, 0.9, 0.05))),
 | `references/clothing-and-scenes.md` | layered clothes and sleeves, sitting and lying, furniture, framing presets, reaching, two-shots, scene backgrounds | for outfit combinations, poses and several figures |
 | `references/subject-recipes.md` | how to build still life, modern objects, cities, landscapes and animals, with the example list | for subjects without a rig |
 | `references/style-recipes.md` | meaning of the style values, tuning, defining new styles, the doomer mood | for style tuning and the doomer mood |
+| `references/inspection.md` | the inspection items common to every picture, zoomed inspection, criteria for revision loops and staging adjustments | before checking a render |
 
 ## Scope
 
@@ -227,6 +231,10 @@ painting.fill(painting.mask(screen(geo.rounded_rect(0.1, 0.1, 0.9, 0.9, 0.05))),
     + A man seen unclothed from the front reads as a smooth mannequin, so short trunks (`wardrobe.trunks`) look more natural
 - The target quality is a tidy illustration
     + Photographic realism is out of scope
+- For a pose, outfit, prop or subject outside the rigs and presets, build new parts and draw it
+    + The rigs and presets are a verified starting point; build the new parts from the closest example and the primitives in `references/engine-api.md`
+    + Always run the zoomed inspection in `references/inspection.md` on newly built parts
+    + Report what was newly built and the remaining limits at delivery
 
 ## Not allowed
 

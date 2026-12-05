@@ -1,6 +1,6 @@
 ---
 name: flat-painterly
-description: A code painting skill that builds each scene as a stage of jointed mannequins and perspective boxes, then paints it with anime, oil, watercolor or illustration brushwork. It uses only Python, numpy and OpenCV, with no diffusion model. A 3D joint rig poses figures at any angle, and faces, hair and outfits come from templates. One light source, rim light and bloom give a quiet still-frame look. Subjects include figures, character turnarounds, two-shots, landscapes, cityscapes, still lifes and establishing shots. See references/api.md for the engine API, craft.md for composition and review, style-*.md for each style, figure.md for figures and two-shots, subjects.md for landscapes, cities and objects, and mood-doomer.md for mood presets. Use it for requests like "draw a picture with code", "anime-style picture without a diffusion model" or "code-based illustration". Also use it for illustrations where image generation models are unavailable. Do not use it for charts, diagrams, UI mockups or photo retouching.
+description: A code painting skill that builds each scene as a stage of jointed mannequins and perspective boxes, then paints it with anime, oil, watercolor or illustration brushwork. It uses only Python, numpy and OpenCV, with no diffusion model. A 3D joint rig poses figures at any angle, and faces, hair and outfits come from templates. One light source, rim light and bloom give a quiet still-frame look. Subjects include figures, character turnarounds, two-shots, landscapes, cityscapes, still lifes and establishing shots. See references/api.md for the engine API, craft.md for composition, inspection.md for common review, style-*.md for each style, figure.md for figures, subjects.md for scenery and objects, and mood-doomer.md for mood presets. Use it for requests like "draw a picture with code", "anime-style picture without a diffusion model" or "code-based illustration". Also use it for illustrations where image generation models are unavailable. Do not use it for charts, diagrams, UI mockups or photo retouching.
 license: GPL-3.0-or-later with an output exception. See NOTICE.md and LICENSE.
 ---
 
@@ -93,10 +93,12 @@ Each stage has one output and one pass condition. Do not move on until the pass 
 
 ### Stage 7 Review
 
-- Look at one full image and at least one enlarged crop of the focal area
-- Find defects with the review checklist in `references/craft.md`, fix up to three in order of impact and render again
-- Repeat review and fixes up to three times and report remaining weaknesses to the user as they are
-- Render the final at `scale` 1.25 or above and deliver it with the scene code
+- Read `references/inspection.md` before the review
+- Look at one full image, then at enlarged crops of the focal area and of each defect-prone area (face, hands, feet, collar, joints, held objects), one area at a time
+- Find defects with the common inspection items in `references/inspection.md` and the review checklist in `references/craft.md`, fix the defects with the largest impact first and render again
+- Repeat review and fixes until no defect is left, widening the scope of a fix in the order of the Revision section of `references/inspection.md`
+- Render the final at `scale` 1.25 or above, run the zoomed inspection on it once more and deliver it with the scene code
+- The pass condition is that every defect found in the review is resolved; report any unresolved defect to the user as it is, with its location
 
 ## Scene Code Rules
 
@@ -167,6 +169,7 @@ python <skill>/scripts/inspect_image.py out/final.png --width 1600 --crop 800 15
 
 - `references/api.md`: every engine function and argument. Read it before writing scene code
 - `references/craft.md`: painting principles that apply to every style (composition, values, color, form) and the review checklist. Read it during the brief and review stages
+- `references/inspection.md`: the inspection items common to every picture, zoomed inspection, criteria for revision loops and staging adjustments. Read it before reviewing a render
 - `references/style-*.md`: per-style workflow, pass argument tuning, common defects and remedies
 - `references/figure.md`: rig poses, verified pose values, body marker coordinates, lower body markers, hands, figure studies, the 3D rig and heads by angle, face and hair templates, outfits, two-shots and the stage
 - `references/subjects.md`: methods for landscapes, cities, still lifes and modern objects, with the perspective and solid tools
@@ -196,3 +199,11 @@ python <skill>/scripts/inspect_image.py out/final.png --width 1600 --crop 800 15
 - The solid tools handle only combinations of boxes, round slabs and prisms
     + Objects with many free-form surfaces, such as game pads and cars, need 2D outlines as a supplement
 - No portraits of real people, characters from existing works or copies of specific artists' pictures. Only the general techniques of each style are used
+
+## Requests outside the supported range
+
+- For a pose, outfit, prop or subject outside the templates and examples, make a new part and draw it
+    + The templates and examples are a verified starting point
+    + Build the new part from the part design of the closest example and the tools in `references/api.md`
+- Always run the zoomed inspection in `references/inspection.md` on newly made parts
+- Report what was newly made and the remaining limits at delivery

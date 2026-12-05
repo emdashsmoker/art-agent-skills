@@ -18,6 +18,7 @@
 - Colour: does the scheme match the plan, and is the accent colour at the focal point?
 - Details: enlarge faces, hands and edges (`qa.zoom`) and check them
 - Medium: does the texture help the picture? (texture that buries the forms is too much)
+- The inspection items common to every picture, zoomed inspection and revision steps are in `references/inspection.md`
 
 ## Checks by stage
 

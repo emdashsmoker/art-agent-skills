@@ -1,6 +1,6 @@
 ---
 name: geometric-illustration
-description: "구와 원뿔로 세운 마네킹, 1점 투시 핀홀 카메라, 평면 다면체 소품을 numpy와 OpenCV로 계산해 그리는 일러스트 스킬. 확산모델과 이미지 생성 API 없이 구조선, 선화, 밑색, 음영, 후보정의 작화 공정을 코드로 밟는다. 결과물의 맛은 고요한 기하학이다. 또렷한 잉크 실루엣, 남색과 회청색의 차분한 바탕, 창문과 가로등의 호박색 불빛 몇 점, 키 라이트 하나, 자세를 잡고 멈춰 선 인물. 남녀 인물(바스트업부터 넓은 설정샷까지, 2-3인 투샷), 소실점으로 빨려 드는 거리, 층층이 겹친 풍경, 탁자 위 정물을 애니메 셀, 소프트 일러스트, 유화, 수채와 색보정 룩으로 JSON 명세 1개에서 같은 결과로 재현한다. 명세 필드는 references/spec-reference.md, 모듈 구조와 확장 절차는 references/pipeline.md, 인체 비례와 형태 검수는 references/anatomy.md, 화풍 렌더러와 색보정은 references/styles.md를 읽는다. '코드로 그림 그려줘', '확산모델 없이 일러스트', '애니메풍 캐릭터를 코드로', '절차적 배경', '코드로 야경', '코드로 정물화', '투샷 일러스트', 'draw with code', 'procedural illustration' 요청과 이미지 생성 도구가 없는 환경의 인물화, 배경화 요청에 반드시 이 스킬을 사용할 것."
+description: "구와 원뿔로 세운 마네킹, 1점 투시 핀홀 카메라, 평면 다면체 소품을 numpy와 OpenCV로 계산해 그리는 일러스트 스킬. 확산모델과 이미지 생성 API 없이 구조선, 선화, 밑색, 음영, 후보정의 작화 공정을 코드로 밟는다. 결과물의 맛은 고요한 기하학이다. 또렷한 잉크 실루엣, 남색과 회청색의 차분한 바탕, 창문과 가로등의 호박색 불빛 몇 점, 키 라이트 하나, 자세를 잡고 멈춰 선 인물. 남녀 인물(바스트업부터 넓은 설정샷까지, 2-3인 투샷), 소실점으로 빨려 드는 거리, 층층이 겹친 풍경, 탁자 위 정물을 애니메 셀, 소프트 일러스트, 유화, 수채와 색보정 룩으로 JSON 명세 1개에서 같은 결과로 재현한다. 명세 필드는 references/spec-reference.md, 모듈 구조와 확장 절차는 references/pipeline.md, 인체 비례와 형태 검수는 references/anatomy.md, 화풍 렌더러와 색보정은 references/styles.md, 공통 검수와 수정 기준은 references/inspection.md를 읽는다. '코드로 그림 그려줘', '확산모델 없이 일러스트', '애니메풍 캐릭터를 코드로', '절차적 배경', '코드로 야경', '코드로 정물화', '투샷 일러스트', 'draw with code', 'procedural illustration' 요청과 이미지 생성 도구가 없는 환경의 인물화, 배경화 요청에 반드시 이 스킬을 사용할 것."
 license: GPL-3.0-or-later. Rendered images are not covered by the GPL (additional permission in THIRD_PARTY_NOTICES.md). Complete terms in LICENSE
 ---
 
@@ -141,9 +141,10 @@ python render.py --spec my.json --out out.png --stages stages/              # �
 
 ### 4단계 (검수) 렌더 이미지를 직접 열어 확인
 
-- 전체 이미지와 얼굴, 손, 발 확대 크롭을 각각 확인한다. 축소 썸네일에서는 선 결함이 보이지 않는다.
+- 검수 전에 `references/inspection.md`를 읽고 공통 검수 항목, 확대 검수, 수정 절차를 적용한다.
+- 전체 이미지와 얼굴, 손, 발 확대 크롭을 각각 확인한다. 축소 썸네일에서는 선 결함이 보이지 않는다. 옷깃, 관절, 쥔 사물도 부위마다 확대한다.
 - 손과 발만 따로 보려면 `python scripts/check_proportions.py --hands hands.png`로 제스처와 발 자세를 여러 방향에서 렌더한다.
-- 결함 발견 시 아래 표의 조정 지점부터 수정한다.
+- 결함 발견 시 아래 표의 조정 지점부터 수정한다. 수정과 검수는 결함이 남지 않을 때까지 반복한다.
 
 | 증상 | 원인 | 조정 |
 |---|---|---|
@@ -192,11 +193,16 @@ python render.py --spec my.json --out out.png --stages stages/              # �
 
 ### 5단계 (전달) 결과 전달
 
+- 검수에서 찾은 결함이 모두 해결된 뒤 전달
 - 최종 PNG와 사용한 명세 JSON을 함께 전달하여 재현 가능성을 확보
 - 같은 명세와 같은 `canvas.seed`, `hair.seed`는 항상 같은 이미지를 산출한다.
 
 ## 확장
 
+- 명세의 선택지에 없는 포즈, 의상, 소품, 장면 요청은 엔진을 확장하여 그린다. 명세의 선택지는 검증을 마친 출발점이다
+    + 새 요소는 가장 가까운 기존 요소와 `references/pipeline.md`의 확장 절차를 바탕으로 만든다
+    + 새로 만든 요소는 `references/inspection.md`의 확대 검수를 반드시 거친다
+    + 새로 만든 내용과 남은 한계는 전달할 때 함께 알린다
 - 새 포즈, 해부 표식, 손 제스처, 의상, 장면, 시간대, 정물 세트, 화풍 추가 절차는 `references/pipeline.md` 참조
 - 인체 비례의 출처, 환산식, 형태 설계(손과 발 포함), 검수 절차는 `references/anatomy.md` 참조. 인체 형태를 바꾸면 `python scripts/check_proportions.py`(비례 오차, 윤곽 혹, 손발 비율 검사)가 통과해야 한다
 - 화풍 렌더러의 내부 파라미터와 튜닝 방법은 `references/styles.md` 참조

@@ -1,6 +1,6 @@
 ---
 name: geometric-illustration
-description: "Draws illustrations with numpy and OpenCV alone: sphere-and-cone mannequins, a one-point pinhole camera and flat-faced props, staged like hand drawing (construction, line art, flats, shading, finish) with no diffusion model. The flavor is quiet geometry: crisp ink silhouettes, calm navy and blue-gray grounds, a few amber window lights, one key light, figures holding a pose. Renders men and women (bust to wide shot, groups of 2-3), streets drawn into a vanishing point, layered landscapes and tabletop still lifes in anime cel, soft illustration, oil or watercolor with color-grade looks, reproducibly from one JSON spec. Spec fields: references/spec-reference.md. Modules and extension: references/pipeline.md. Body proportions and form checks: references/anatomy.md. Styles and color grading: references/styles.md. Use for 'draw with code', 'procedural anime character', 'night city in code', 'still life in code', and any portrait or background request with no image generation tool."
+description: "Draws illustrations with numpy and OpenCV alone: sphere-and-cone mannequins, a one-point pinhole camera and flat-faced props, staged like hand drawing (construction, line art, flats, shading, finish) with no diffusion model. The flavor is quiet geometry: crisp ink silhouettes, calm navy and blue-gray grounds, a few amber window lights, one key light, figures holding a pose. Renders men and women (bust to wide shot, groups of 2-3), streets drawn into a vanishing point, layered landscapes and tabletop still lifes in anime cel, soft illustration, oil or watercolor with color-grade looks, reproducibly from one JSON spec. Spec fields: references/spec-reference.md. Modules and extension: references/pipeline.md. Body proportions: references/anatomy.md. Styles and color grading: references/styles.md. Common review: references/inspection.md. Use for 'draw with code', 'procedural anime character', 'night city in code', 'still life in code', and any portrait or background request with no image generation tool."
 license: GPL-3.0-or-later. Rendered images are not covered by the GPL (additional permission in THIRD_PARTY_NOTICES.md). Complete terms in LICENSE
 ---
 
@@ -143,9 +143,10 @@ python render.py --spec my.json --out out.png --stages stages/              # st
 
 ### Step 4 (Review) Open the rendered images and check them
 
-- Check the full image and zoomed crops of the face, hands and feet separately. Line defects do not show in small thumbnails.
+- Read `references/inspection.md` before the review and apply its common inspection items, zoomed inspection and revision steps.
+- Check the full image and zoomed crops of the face, hands and feet separately. Line defects do not show in small thumbnails. Also zoom in on collars, joints and held objects, one area at a time.
 - To look at hands and feet alone, `python scripts/check_proportions.py --hands hands.png` renders gestures and foot poses from several directions.
-- When a defect is found, start from the adjustment point in the table below.
+- When a defect is found, start from the adjustment point in the table below. Repeat fixing and reviewing until no defect is left.
 
 | Symptom | Cause | Adjustment |
 |---|---|---|
@@ -194,11 +195,16 @@ python render.py --spec my.json --out out.png --stages stages/              # st
 
 ### Step 5 (Delivery) Deliver the result
 
+- Deliver after every defect found in the review is resolved
 - Deliver the final PNG with the spec JSON used, so the result can be reproduced
 - The same spec with the same `canvas.seed` and `hair.seed` always produces the same image.
 
 ## Extension
 
+- For a pose, outfit, prop or scene outside the choices of the spec, extend the engine and draw it. The choices of the spec are a verified starting point
+    + Build the new element from the closest existing element and the extension steps in `references/pipeline.md`
+    + Always run the zoomed inspection in `references/inspection.md` on newly made elements
+    + Report what was newly made and the remaining limits at delivery
 - Steps to add poses, anatomy marks, hand gestures, outfits, scenes, times of day, still life sets and styles are in `references/pipeline.md`
 - Sources of the body proportions, conversion formulas, form design (hands and feet included) and the review procedure are in `references/anatomy.md`. After changing the body form, `python scripts/check_proportions.py` (proportion error, outline bumps, hand and foot ratios) must pass
 - Internal parameters of the style renderers and how to tune them are in `references/styles.md`

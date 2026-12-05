@@ -1,6 +1,6 @@
 ---
 name: maquette-painter
-description: "Paints like an artist working from a lit maquette: builds figures and objects as 3D models, lights them with cast shadows, then paints them in 34 styles, from anime cel and watercolour to oil, ink, ukiyo-e and doomer. Pure Python, no diffusion models. Jointed mannequin figures keep hands and faces intact, and a seed repeats the picture. Results show clear form and shading, tidy and quiet. Model and paint are separate, so any scene can be repainted in another style. Outputs PNG figures, duos, folk dress, landscapes, streets, interiors, still lifes, weather and stock art. Use it whenever the user asks to draw, paint or illustrate (portrait, character, landscape, still life, wallpaper, poster, cover) or mentions 'maquette-painter'. Not for charts, diagrams, UI mock-ups or photo editing. References: figure.md (figures, poses, clothing), scenery-objects.md (landscape, city, interiors, objects), styles.md (styles, lights, media), workflow.md (planning), api.md (low-level drawing), critique.md (review and fixes)."
+description: "Paints like an artist working from a lit maquette: builds figures and objects as 3D models, lights them with cast shadows, then paints them in 34 styles, from anime cel and watercolour to oil, ink, ukiyo-e and doomer. Pure Python, no diffusion models. Jointed mannequin figures keep hands and faces intact, and a seed repeats the picture. Results show clear form and shading, tidy and quiet. Model and paint are separate, so any scene can be repainted in another style. Outputs PNG figures, duos, folk dress, landscapes, streets, interiors, still lifes, weather and stock art. Use it whenever the user asks to draw, paint or illustrate (portrait, character, landscape, still life, wallpaper, poster, cover) or mentions 'maquette-painter'. Not for charts, diagrams, UI mock-ups or photo editing. References: figure.md (figures, poses, clothing), scenery-objects.md (scenery, objects), styles.md (styles, lights, media), workflow.md (planning), api.md (drawing API), critique.md (fixes), inspection.md (common review)."
 license: GPL-3.0-or-later. Generated images are free to use under the additional permission in NOTICE.md
 ---
 
@@ -180,12 +180,17 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 - Open the rendered image and look at it (where images cannot be viewed, use the `image check` numbers and the `--buffers` output instead)
 - Fix a defect at the stage where it arises
     + `python scene.py --buffers` shows base colour, form (normals), lighting, regions, line and depth separately, so the stage at fault can be found
-- Checklists and remedies for each defect are in `references/critique.md`
-- Review at least once before revising; if the same defect survives two fixes, change the approach (another pose, another crop, another style)
-- Enlarge small parts such as faces and hands with `qa.zoom`
+- Read `references/inspection.md` and `references/critique.md` before the review
+    + The inspection items common to every picture, zoomed inspection and revision steps are in `references/inspection.md`
+    + The checklists of this skill and the remedies for each defect are in `references/critique.md`
+- Review at least once before revising, and repeat fixing and reviewing until no defect is left
+    + When value changes do not reduce a defect, change how that part is built
+    + Choose another pose, crop or style only when the conditions for a staging adjustment in `references/inspection.md` are met
+- Enlarge defect-prone parts such as faces, hands, feet, collars, joints and held objects with `qa.zoom`, one area at a time
 
 ### 7 Deliver
 
+- Deliver after every defect found in the review is resolved
 - Deliver the final PNG with the choices applied (marking user choices and defaults) and the command that reproduces it
 - When the user asks for changes, edit only the `Brief` values or the `build` contents and render again (the same seed reproduces the result)
 
@@ -215,6 +220,14 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 
 - Tell the user in advance what kind of result to expect for requests at the Limited level
 
+## Requests outside the supported range
+
+- For a pose, outfit, prop or subject outside the library and presets, make a new element and draw it
+    + The library and presets are a verified starting point
+    + Build the new element from the closest example (such as `custom_subject_cat.py`) and `Sculpture`, `geom` and `Canvas` in `references/api.md`
+- Always run the zoomed inspection in `references/inspection.md` on newly made elements
+- Report what was newly made and the remaining limits at delivery
+
 ## Reference documents
 
 | Document | When to read |
@@ -225,3 +238,4 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 | `references/styles.md` | When choosing or adjusting styles, lights, medium parameters and finishing passes |
 | `references/api.md` | When drawing directly with low-level tools such as `Canvas` and `geom` |
 | `references/critique.md` | When reviewing a render and fixing defects |
+| `references/inspection.md` | Before reviewing a render (common inspection items, zoomed inspection, criteria for revision loops and staging adjustments) |

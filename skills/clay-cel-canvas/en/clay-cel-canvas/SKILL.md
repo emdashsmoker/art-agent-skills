@@ -1,6 +1,6 @@
 ---
 name: clay-cel-canvas
-description: "Code-sculpted, cel-painted pictures, no image model. A 3-D clay mannequin sets proportion, pose and shadow; 2-D anime faces sit on it. Layers follow a painter's order and every render is checked by eye. Three flavours: anime (cel shading, bloom), illustration (paper tooth, print grain), painterly (brush strokes, impasto), plus an optional mood grade. Draws sharp-jawed characters, clothes and wind-blown skirts, two-shots, hair and face templates, props, still life, landscapes and perspective cities. References: api.md (engine), figure.md (faces, hair, anatomy, mannequin), wardrobe.md (clothes, poses, places), styles.md (styles, mood), scenery.md (nature), city.md (streets), still-life.md (objects). Use whenever the user asks for a picture: '/clay-cel-canvas', 'draw with code', 'anime-style picture', 'illustration', 'draw a character', 'full body', 'figure drawing', 'two people', 'still life', 'landscape', 'cityscape'. Also when no image API exists. Not for charts, diagrams, UI mockups, icons or logos."
+description: "Code-sculpted, cel-painted pictures, no image model. A 3-D clay mannequin sets proportion, pose and shadow; 2-D anime faces sit on it. Layers follow a painter's order and every render is checked by eye. Three flavours: anime (cel shading, bloom), illustration (paper tooth, print grain), painterly (brush strokes, impasto), plus an optional mood grade. Draws sharp-jawed characters, clothes and wind-blown skirts, two-shots, hair and face templates, props, still life, landscapes and perspective cities. References: api.md (engine), figure.md (faces, hair, anatomy), wardrobe.md (clothes, poses), styles.md (styles, mood), scenery.md (nature), city.md (city), still-life.md (objects), inspection.md (common review). Use whenever the user asks for a picture: '/clay-cel-canvas', 'draw with code', 'anime-style picture', 'illustration', 'draw a character', 'full body', 'figure drawing', 'two people', 'still life', 'landscape', 'cityscape'. Also when no image API exists. Not for charts, diagrams, UI mockups, icons or logos."
 license: GPL-3.0-or-later with an output exception. Terms in LICENSE and THIRD_PARTY_NOTICES.md
 ---
 
@@ -163,7 +163,7 @@ art.save("out.png")
 
 ## Inspection checklist
 
-Open the render and check each item.
+Open the render and check each item. Read `references/inspection.md` before inspecting. Apply its common inspection items, zoomed inspection and revision steps together with the items below.
 
 - Form: does the subject read from its silhouette alone?
 - Proportion: are the person's eyes, nose, mouth and jaw within the ranges in `references/figure.md`?
@@ -173,7 +173,7 @@ Open the render and check each item.
 - Focus: does the most worked area match where the eye goes?
 - Style: do lines, shadow edges and texture follow the chosen style's rules?
 
-Crop and zoom into small areas. Defects in eyes and mouths do not show at full-picture scale.
+Crop and zoom into small areas. Defects in eyes and mouths do not show at full-picture scale. Also zoom in on hands, feet, collars, joints and held objects, one area at a time. Deliver after every defect found in inspection is resolved.
 
 ## Common defects
 
@@ -262,6 +262,7 @@ Read a document only when drawing its subject.
 | `references/city.md` | Perspective projection, buildings, windows, reflections on a wet road | When drawing streets and buildings |
 | `references/still-life.md` | Still-life arrangement, textures of vessels and fruit, cloth, modern objects drawn with camera projection | When drawing objects |
 | `references/styles.md` | Rules per style, making a new style, the mood layer | When choosing or changing a style or mood |
+| `references/inspection.md` | Common inspection items, zoomed inspection, criteria for revision loops and staging adjustments | Always, before inspecting a render |
 
 The examples are finished scene scripts. Copying the closest one and editing it is faster than starting from an empty file.
 
@@ -319,3 +320,11 @@ The examples are finished scene scripts. Copying the closest one and editing it 
     + The 3 figure study examples use classical figure-study compositions
 - Finishing one picture takes 5-15 rounds of rendering and inspection
     + Cutting the rounds lowers quality first
+
+## Requests outside the supported range
+
+- For a pose, garment, prop or subject outside the examples and presets, make a new part and draw it
+    + The examples and presets are a verified starting point
+    + Build the new part from the closest example and the engine functions in `references/api.md`
+- Always run the zoomed inspection in `references/inspection.md` on newly made parts
+- Report what was newly made and the remaining limits at delivery

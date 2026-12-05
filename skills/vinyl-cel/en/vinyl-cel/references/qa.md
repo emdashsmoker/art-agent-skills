@@ -9,6 +9,8 @@
 5. When there is no defect, render at final size and repeat steps 2-3 once
     + Thin lines and grain that the preview hides show at final size
 
+- The inspection items common to every picture, zoomed inspection and revision steps follow `references/inspection.md`
+
 ## Checklist
 
 | Area | What to check |

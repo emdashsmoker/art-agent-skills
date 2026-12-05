@@ -54,6 +54,17 @@ python3 -c "import numpy, cv2; print(numpy.__version__, cv2.__version__)"
 - 경로 C2 예시 : `assets/examples/still_life_example.py` (화병 정물), `assets/examples/landscape_example.py` (저수준 풍경), `assets/examples/doomer_still_life_example.py` (밤 부엌 창가, 창밖 장면 연산과 담배 연기 재사용)
 - 경로 C 작업 전 `references/paintkit-api.md` 필독
 
+## 공통 작업 기준
+
+- 기획 전에 `references/common.md` 전체를 읽고 그 기준을 모든 그림에 적용
+- (표현 범위 확장) 수록되지 않은 대상, 자세, 의상, 소품, 구도는 수록된 리그, 예제, 참조 문서를 재료로 새로 구성
+- (작화 전 설계) 자세, 겹침 순서, 착용 범위, 시점을 그리기 전에 문장으로 확정
+- (검수) 전체 화면 검수 뒤 얼굴, 손, 발, 관절, 맞닿은 부위, 옷의 가장자리, 쥔 사물을 부위마다 확대하여 확인
+- (수정) 결함이 남아 있는 동안 횟수 상한 없이 수정과 렌더를 지속
+- (접근 변경) 개선이 멈추면 그리는 방법, 자세와 배치, 카메라와 구도 순으로 접근을 변경
+- (판단) 작화 규칙을 따른 결과보다 규칙에서 벗어난 결과가 더 보기 좋으면 보기 좋은 쪽을 선택
+- (전달) 모든 결함이 해결된 상태를 확인한 뒤 전달
+
 ## 작업 순서
 
 그림은 공정 순서대로 만들 때 실패가 줄어듦. 상세는 `references/process.md` 참조.
@@ -75,7 +86,7 @@ python3 scripts/render.py my_spec.json out.png --stages stages.png
 
 5. (검수) 결과 PNG를 직접 열어 눈으로 확인
     + 이미지를 볼 수 없는 환경이면 사용자에게 결과 확인을 요청
-    + 아래 검수 항목으로 결함을 찾고 spec을 수정하여 재렌더
+    + 아래 검수 항목과 `references/common.md`의 검수 절로 결함을 찾고 spec을 수정하여 재렌더
     + 얼굴은 확대하여 별도 확인 (눈, 턱선, 머리카락 경계)
 6. (전달) 최종 PNG 전달, 요청 시 공정 시트(`--stages`)도 함께 전달
 
@@ -350,12 +361,13 @@ python3 scripts/render.py my_spec.json out.png --stages stages.png
 - 손은 7개 제스처를 회전(`roll`)과 기울임(`pitch`)으로 돌려 그리며, 손을 아래에서 올려다보는 시점은 지원하지 않음
 - 리그와 빌더 밖 요소는 경로 B 또는 C2로 직접 그려야 하며 난도가 높음
 - 품질 수준은 깔끔한 2D 일러스트이며 확산모델의 사실 묘사와는 다른 영역
-- 못 그리는 요청은 가능한 범위를 사용자에게 먼저 알림
+- 위 한계 중 대상, 자세, 의상, 소품, 구도에 해당하는 요청은 `references/common.md`의 표현 범위 확장 절에 따라 경로 B 또는 C2로 직접 구성하고 확장한 요소를 전달할 때 알림
 
 ## 참조 파일
 
 | 파일 | 읽는 시점 |
 |---|---|
+| `references/common.md` | 기획 전과 검수를 시작할 때 (표현 범위 확장, 작화 전 설계, 검수, 수정, 전달의 공통 기준) |
 | `references/process.md` | 공정별 판단 기준과 수정 요령이 필요할 때 |
 | `references/portrait-spec.md` | spec의 전체 키, 범위, 머리와 얼굴 프리셋, 피부톤, 배경 종류를 확인할 때 |
 | `references/figure-spec.md` | 전신, 남성 체형, 포즈, 가구, 옆모습, 뒷모습, 배경 인물, 투샷, 손 각도, 전신 의상, 구도 설정 시 |

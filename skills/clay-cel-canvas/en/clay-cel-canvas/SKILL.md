@@ -53,6 +53,17 @@ from atelier import Art, STYLES, spline, ellipse, symmetric, rotate, mix
     + Coordinates, widths and radii inside the block are all transformed together
     + The light direction is not transformed, so shadows stay correct when a sub-picture is flipped or rotated
 
+## Common working standards
+
+- Read all of `references/common.md` before planning and apply its standards to every picture
+- (Extending the range) Build subjects, poses, outfits, props and compositions that the skill does not include from the rigs, examples and reference files it does include
+- (Design before drawing) Decide the pose, overlap order, clothing coverage and viewpoint in sentences before drawing
+- (Review) After the full-view review, zoom into the face, hands, feet, joints, touching areas, clothing edges and held objects one area at a time
+- (Fixing) Keep fixing and rendering while a defect remains, with no upper limit on the number of fixes
+- (Changing the approach) When improvement stops, change the approach in this order: how the area is drawn, pose and placement, camera and composition
+- (Judgment) When a result that departs from a drawing rule looks better than the result that follows it, choose the better-looking one
+- (Delivery) Deliver after confirming that every defect is resolved
+
 ## Workflow
 
 After each stage, render at 512 px and open the image yourself. If you see a defect, fix it before moving on.
@@ -163,7 +174,7 @@ art.save("out.png")
 
 ## Inspection checklist
 
-Open the render and check each item.
+Open the render and check each item below and the Review section of `references/common.md`.
 
 - Form: does the subject read from its silhouette alone?
 - Proportion: are the person's eyes, nose, mouth and jaw within the ranges in `references/figure.md`?
@@ -255,6 +266,7 @@ Read a document only when drawing its subject.
 
 | Document | Contents | When to read |
 |---|---|---|
+| `references/common.md` | Common standards for extending the range, design before drawing, review, fixing and delivery | Always, before planning and when review starts |
 | `references/api.md` | Full list of engine functions | Always, before writing a script |
 | `references/figure.md` | Faces, hair style, hair colour and feature templates, head props, head turning, full-body proportion, poses, hands, feet, the 3-D mannequin, figure study anatomy, clothes | When drawing people |
 | `references/wardrobe.md` | Clothes, skirts and dresses, wind, 10 pose presets, two-shots, camera framing, 9 places, combination examples, 4 doomer figures | When drawing clothed people or two people |

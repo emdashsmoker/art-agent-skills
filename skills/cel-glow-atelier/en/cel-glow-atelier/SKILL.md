@@ -56,6 +56,17 @@ python3 -c "import numpy, cv2; print(numpy.__version__, cv2.__version__)"
 - Path C2 examples : `assets/examples/still_life_example.py` (vase still life), `assets/examples/landscape_example.py` (low-level landscape), `assets/examples/doomer_still_life_example.py` (kitchen window at night, reusing the scene operations for the view and the cigarette smoke)
 - Read `references/paintkit-api.md` before working on path C
 
+## Common working standards
+
+- Read all of `references/common.md` before planning and apply its standards to every picture
+- (Extending the range) Build subjects, poses, outfits, props and compositions that the skill does not include from the rigs, examples and reference files it does include
+- (Design before drawing) Decide the pose, overlap order, clothing coverage and viewpoint in sentences before drawing
+- (Review) After the full-view review, zoom into the face, hands, feet, joints, touching areas, clothing edges and held objects one area at a time
+- (Fixing) Keep fixing and rendering while a defect remains, with no upper limit on the number of fixes
+- (Changing the approach) When improvement stops, change the approach in this order: how the area is drawn, pose and placement, camera and composition
+- (Judgment) When a result that departs from a drawing rule looks better than the result that follows it, choose the better-looking one
+- (Delivery) Deliver after confirming that every defect is resolved
+
 ## Work order
 
 Pictures fail less when made in process order. Details in `references/process.md`.
@@ -77,7 +88,7 @@ python3 scripts/render.py my_spec.json out.png --stages stages.png
 
 5. (Review) Open the result PNG and check it with your own eyes
     + In an environment that cannot view images, ask the user to check the result
-    + Find defects with the review checklist below, edit the spec and render again
+    + Find defects with the review checklist below and the Review section of `references/common.md`, edit the spec and render again
     + Zoom in on the face and check it separately (eyes, jawline, hair edges)
 6. (Deliver) Deliver the final PNG, and the process sheet (`--stages`) on request
 
@@ -352,12 +363,13 @@ All keys and ranges are in `references/portrait-spec.md`. The most used keys are
 - Hands are 7 gestures turned by rotation (`roll`) and tilt (`pitch`); views looking up at a hand from below are not supported
 - Elements outside the rigs and builders must be drawn directly with path B or C2, which is harder
 - The quality level is clean 2D illustration, a different field from the realism of diffusion models
-- For requests it cannot draw, tell the user the possible range first
+- For a request that falls under a limit above on subject, pose, outfit, prop or composition, draw it directly with path B or C2 following the Extending the range section of `references/common.md`, and name the extended elements on delivery
 
 ## Reference files
 
 | File | When to read |
 |---|---|
+| `references/common.md` | Before planning and when review starts (common standards for extending the range, design before drawing, review, fixing and delivery) |
 | `references/process.md` | When you need judgment criteria and fixing tips per process stage |
 | `references/portrait-spec.md` | When checking all spec keys, ranges, hair and face presets, skin tones, background kinds |
 | `references/figure-spec.md` | When setting full body, male body, poses, furniture, profile, back view, background people, two-shots, hand angles, full body outfits, framing |

@@ -46,6 +46,17 @@ python <skill>/scripts/selftest.py                 # check for "all passed"
 - Install the dependencies and pass the selftest before anything else. If it fails, fix that cause first
 - Do not use diffusion models, image-generation APIs or downloaded external images
 
+## Common working standards
+
+- Read all of `references/common.md` before planning and apply its standards to every picture
+- (Extending the range) Build subjects, poses, outfits, props and compositions that the skill does not include from the rigs, examples and reference files it does include
+- (Design before drawing) Decide the pose, overlap order, clothing coverage and viewpoint in sentences before drawing
+- (Review) After the full-view review, zoom into the face, hands, feet, joints, touching areas, clothing edges and held objects one area at a time
+- (Fixing) Keep fixing and rendering while a defect remains, with no upper limit on the number of fixes
+- (Changing the approach) When improvement stops, change the approach in this order: how the area is drawn, pose and placement, camera and composition
+- (Judgment) When a result that departs from a drawing rule looks better than the result that follows it, choose the better-looking one
+- (Delivery) Deliver after confirming that every defect is resolved
+
 ## Workflow
 
 Each step leaves an artifact that can be checked. A skipped step turns into a bigger fix later.
@@ -101,7 +112,7 @@ python <skill>/scripts/inspect_render.py out.png grid.png --grid 100          # 
 python <skill>/scripts/inspect_render.py out.png face.png --crop 280,200,780,800 --zoom 2   # zoom in
 ```
 
-Checklist
+Checklist (apply together with the Review section of `references/common.md`)
 
 - Form: face proportions, left-right balance, a silhouette that reads at a glance
 - Occlusion: front objects properly cover the ones behind, with no floating lines or gaps
@@ -209,6 +220,7 @@ draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e
 
 | File | When to read |
 |---|---|
+| `references/common.md` | Before planning and when review starts. Common standards for extending the range, design before drawing, review, fixing and delivery |
 | `references/api.md` | To check the arguments and behavior of engine functions |
 | `references/figure.md` | When drawing figures. Face, hair, look parameters, adjusting the impression, adding props |
 | `references/fullbody.md` | When drawing full bodies, poses, body turns, seated poses, men, zoom, body shape, garments (winter outerwear included), hairstyles, face styles and expressions, figure studies, hands |

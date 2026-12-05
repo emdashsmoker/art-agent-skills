@@ -29,6 +29,17 @@ python -c "import numpy, PIL, scipy; print(PIL.__version__)"   # 실패 시 pip 
     + 작업 스크립트 첫머리에 `sys.path.insert(0, "<스킬 폴더>/scripts")` 삽입
 - 동작 확인은 `python scripts/examples/portrait.py --style anime --out test.png`
 
+## 공통 작업 기준
+
+- 기획 전에 `references/common.md` 전체를 읽고 그 기준을 모든 그림에 적용
+- (표현 범위 확장) 수록되지 않은 대상, 자세, 의상, 소품, 구도는 수록된 리그, 예제, 참조 문서를 재료로 새로 구성
+- (작화 전 설계) 자세, 겹침 순서, 착용 범위, 시점을 그리기 전에 문장으로 확정
+- (검수) 전체 화면 검수 뒤 얼굴, 손, 발, 관절, 맞닿은 부위, 옷의 가장자리, 쥔 사물을 부위마다 확대하여 확인
+- (수정) 결함이 남아 있는 동안 횟수 상한 없이 수정과 렌더를 지속
+- (접근 변경) 개선이 멈추면 그리는 방법, 자세와 배치, 카메라와 구도 순으로 접근을 변경
+- (판단) 작화 규칙을 따른 결과보다 규칙에서 벗어난 결과가 더 보기 좋으면 보기 좋은 쪽을 선택
+- (전달) 모든 결함이 해결된 상태를 확인한 뒤 전달
+
 ## 작업 절차
 
 각 단계의 산출물을 파일로 남긴다. 상세 기법은 `references/drawing-process.md` 참조.
@@ -87,6 +98,7 @@ python -c "import numpy, PIL, scipy; print(PIL.__version__)"   # 실패 시 pip 
 
 - 렌더링한 PNG를 직접 열어 확인 후 결함을 수정
     + 최소 2회 반복, 얼굴 등 핵심부는 확대 크롭으로 추가 확인
+    + 검수 기준은 아래 점검 항목과 `references/common.md`의 검수 절을 함께 적용
 - 점검 항목은 실루엣, 비례, 조각 겹침 순서, 빛 방향 일관성, 명도 3단 분리, 선 굵기 변화, 화면 가장자리 잘림
 - 이미지를 볼 수 없는 환경이면 그 사실을 사용자에게 알리고 `fx.stage_sheet` 결과를 함께 전달
 
@@ -208,6 +220,7 @@ painting.fill(painting.mask(screen(geo.rounded_rect(0.1, 0.1, 0.9, 0.9, 0.05))),
 
 | 파일 | 내용 | 읽는 시점 |
 |---|---|---|
+| `references/common.md` | 표현 범위 확장, 작화 전 설계, 검수, 수정, 전달의 공통 기준 | 기획 전과 검증을 시작할 때 |
 | `references/drawing-process.md` | 단계별 기법, 결함과 수정법 | 모든 작업 시작 전 |
 | `references/engine-api.md` | 엔진 함수 전체 목록 | 자유 주제 구성 시 |
 | `references/figure-rig.md` | 흉상 리그 매개변수, 인상 프리셋, 표정, 헤어 8종, 색 팔레트, 소품(안경, 귀걸이, 수염, 비니) | 얼굴, 머리, 색 작업 시 |

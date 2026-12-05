@@ -41,6 +41,17 @@ from codepaint import geometry as g
 from codepaint.styles import anime, oil, watercolor, illustration
 ```
 
+## Common working standards
+
+- Read all of `references/common.md` before planning and apply its standards to every picture
+- (Extending the range) Build subjects, poses, outfits, props and compositions that the skill does not include from the rigs, examples and reference files it does include
+- (Design before drawing) Decide the pose, overlap order, clothing coverage and viewpoint in sentences before drawing
+- (Review) After the full-view review, zoom into the face, hands, feet, joints, touching areas, clothing edges and held objects one area at a time
+- (Fixing) Keep fixing and rendering while a defect remains, with no upper limit on the number of fixes
+- (Changing the approach) When improvement stops, change the approach in this order: how the area is drawn, pose and placement, camera and composition
+- (Judgment) When a result that departs from a drawing rule looks better than the result that follows it, choose the better-looking one
+- (Delivery) Deliver after confirming that every defect is resolved
+
 ## Painting Workflow
 
 Each stage has one output and one pass condition. Do not move on until the pass condition is met.
@@ -94,8 +105,8 @@ Each stage has one output and one pass condition. Do not move on until the pass 
 ### Stage 7 Review
 
 - Look at one full image and at least one enlarged crop of the focal area
-- Find defects with the review checklist in `references/craft.md`, fix up to three in order of impact and render again
-- Repeat review and fixes up to three times and report remaining weaknesses to the user as they are
+- Find defects with the review checklist in `references/craft.md` and the Review section of `references/common.md`, fix them in order of impact and render again
+- Repeat review and fixes until every defect is resolved
 - Render the final at `scale` 1.25 or above and deliver it with the scene code
 
 ## Scene Code Rules
@@ -165,6 +176,7 @@ python <skill>/scripts/inspect_image.py out/final.png --width 1600 --crop 800 15
 
 ## References
 
+- `references/common.md`: common standards for extending the range, design before drawing, review, fixing and delivery. Read it before planning and when review starts
 - `references/api.md`: every engine function and argument. Read it before writing scene code
 - `references/craft.md`: painting principles that apply to every style (composition, values, color, form) and the review checklist. Read it during the brief and review stages
 - `references/style-*.md`: per-style workflow, pass argument tuning, common defects and remedies

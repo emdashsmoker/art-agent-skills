@@ -93,6 +93,17 @@ python render.py --spec my.json --out out.png --stages stages/              # st
 - Render time (at 1024 x 1280): anime, illustration and watercolor 2-5 s, oil 6-15 s. Scenes and modern still lifes 3-8 s
 - One render peaks at about 0.4-0.9 GB of memory. When rendering several pictures in parallel, keep the number of concurrent runs at or below the available memory in GB
 
+## Common working standards
+
+- Read all of `references/common.md` before planning and apply its standards to every picture
+- (Extending the range) Build subjects, poses, outfits, props and compositions that the skill does not include from the rigs, examples and reference files it does include
+- (Design before drawing) Decide the pose, overlap order, clothing coverage and viewpoint in sentences before drawing
+- (Review) After the full-view review, zoom into the face, hands, feet, joints, touching areas, clothing edges and held objects one area at a time
+- (Fixing) Keep fixing and rendering while a defect remains, with no upper limit on the number of fixes
+- (Changing the approach) When improvement stops, change the approach in this order: how the area is drawn, pose and placement, camera and composition
+- (Judgment) When a result that departs from a drawing rule looks better than the result that follows it, choose the better-looking one
+- (Delivery) Deliver after confirming that every defect is resolved
+
 ## Workflow
 
 ### Step 1 (Planning) Translate the request into a spec
@@ -145,6 +156,7 @@ python render.py --spec my.json --out out.png --stages stages/              # st
 
 - Check the full image and zoomed crops of the face, hands and feet separately. Line defects do not show in small thumbnails.
 - To look at hands and feet alone, `python scripts/check_proportions.py --hands hands.png` renders gestures and foot poses from several directions.
+- Apply the Review section of `references/common.md` as well.
 - When a defect is found, start from the adjustment point in the table below.
 
 | Symptom | Cause | Adjustment |

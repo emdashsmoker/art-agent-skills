@@ -19,6 +19,17 @@ An engine that draws pictures with code, and the procedure for using it
     + Decide what to draw, with which composition, light and style, and record it as a spec (JSON)
     + Look at the rendered result yourself and fix it. A picture is rarely finished in one pass
 
+## Common working standards
+
+- Read all of `references/common.md` before planning and apply its standards to every picture
+- (Extending the range) Build subjects, poses, outfits, props and compositions that the skill does not include from the rigs, examples and reference files it does include
+- (Design before drawing) Decide the pose, overlap order, clothing coverage and viewpoint in sentences before drawing
+- (Review) After the full-view review, zoom into the face, hands, feet, joints, touching areas, clothing edges and held objects one area at a time
+- (Fixing) Keep fixing and rendering while a defect remains, with no upper limit on the number of fixes
+- (Changing the approach) When improvement stops, change the approach in this order: how the area is drawn, pose and placement, camera and composition
+- (Judgment) When a result that departs from a drawing rule looks better than the result that follows it, choose the better-looking one
+- (Delivery) Deliver after confirming that every defect is resolved
+
 ## Procedure
 
 Each step's output is the next step's input. Skipping ahead makes rework expensive
@@ -69,7 +80,7 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 
 ### 5. Review and fix
 
-Open the finished image and check the items below. If there is a defect, fix the spec and render again
+Open the finished image and check the items below and the Review section of `references/common.md`. If there is a defect, fix the spec and render again
 
 - Is any face hidden by hair, hands or shadow?
 - Are hands and feet where they were meant to be, without passing through the body?
@@ -91,6 +102,7 @@ For how to fix things, see the "Problems and fixes" table in `references/styles.
 
 | Document | When to read |
 | --- | --- |
+| `references/common.md` | Before planning and when review starts (common standards for extending the range, design before drawing, review, fixing and delivery) |
 | `references/planning.md` | When preparing planning questions, when writing the design direction document |
 | `references/spec.md` | When writing a spec file (all fields) |
 | `references/figures.md` | When people appear (female and male builds, face stylisation, expressions, poses, hands, held props, pairs and groups, hair, beards, outfits) |

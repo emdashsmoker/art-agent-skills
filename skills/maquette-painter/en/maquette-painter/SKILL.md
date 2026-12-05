@@ -43,6 +43,17 @@ python scripts/check_env.py --full # test render of every style (about 1 minute)
 - The engine lives in `scripts/atelier/`; a scene script adds the `scripts` folder to `sys.path` and imports it
 - `assets/gallery.jpg` shows the expected quality (a collection of example renders)
 
+## Common working standards
+
+- Read all of `references/common.md` before planning and apply its standards to every picture
+- (Extending the range) Build subjects, poses, outfits, props and compositions that the skill does not include from the rigs, examples and reference files it does include
+- (Design before drawing) Decide the pose, overlap order, clothing coverage and viewpoint in sentences before drawing
+- (Review) After the full-view review, zoom into the face, hands, feet, joints, touching areas, clothing edges and held objects one area at a time
+- (Fixing) Keep fixing and rendering while a defect remains, with no upper limit on the number of fixes
+- (Changing the approach) When improvement stops, change the approach in this order: how the area is drawn, pose and placement, camera and composition
+- (Judgment) When a result that departs from a drawing rule looks better than the result that follows it, choose the better-looking one
+- (Delivery) Deliver after confirming that every defect is resolved
+
 ## Workflow
 
 | Stage | What happens | Output |
@@ -180,8 +191,8 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 - Open the rendered image and look at it (where images cannot be viewed, use the `image check` numbers and the `--buffers` output instead)
 - Fix a defect at the stage where it arises
     + `python scene.py --buffers` shows base colour, form (normals), lighting, regions, line and depth separately, so the stage at fault can be found
-- Checklists and remedies for each defect are in `references/critique.md`
-- Review at least once before revising; if the same defect survives two fixes, change the approach (another pose, another crop, another style)
+- Checklists and remedies for each defect are in `references/critique.md`, and the common review standards are in the Review section of `references/common.md`
+- Repeat review and fixes until every defect is resolved; when improvement stops, change the approach in the order given in the Changing the approach section of `references/common.md`
 - Enlarge small parts such as faces and hands with `qa.zoom`
 
 ### 7 Deliver
@@ -213,12 +224,13 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 | Good | Full figures and clothing, build and muscle tone of classical figure studies (female and male), semi-realistic faces, male faces and short hair, two-person contact poses and hand-holding from behind, figures in perspective scenes, three-point perspective, oil figures, weather scenes and wet ground, interiors and seated figures, figures holding umbrellas, kimono and hanbok, doomer figures (beanie, hoodie, cigarette) | Needs pose and lighting adjustment |
 | Limited | Tendon- and vein-level anatomy, complex clothing folds, curly and braided hair, poses with two people's arms wrapped round each other such as a hug, resting the chin on a hand, lying poses, crowds, kimono patterns that bend with the folds | Offer a stylised result |
 
-- Tell the user in advance what kind of result to expect for requests at the Limited level
+- For requests at the Limited level, proceed following the Extending the range section of `references/common.md` and state what kind of result it is on delivery
 
 ## Reference documents
 
 | Document | When to read |
 |---|---|
+| `references/common.md` | Before planning and when review starts (common standards for extending the range, design before drawing, review, fixing and delivery) |
 | `references/workflow.md` | When you need the details of planning questions, the art-direction note and the iteration procedure |
 | `references/figure.md` | When drawing figures (pose conventions, hands, hair, clothing, faces, crops) |
 | `references/scenery-objects.md` | When drawing landscapes, perspective backgrounds, still lifes and custom subjects |

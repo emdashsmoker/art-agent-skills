@@ -32,6 +32,17 @@ A skill that constructs pictures in code, in the order a painter works. Forms ar
     + The trunk outline is grown by the ease and cut into a band between the neckline and the hem
     + Sleeves and trouser legs are tubes laid along the bones, so they fit every pose and view as they are
 
+## Common working standards
+
+- Read all of `references/common.md` before planning and apply its standards to every picture
+- (Extending the range) Build subjects, poses, outfits, props and compositions that the skill does not include from the rigs, examples and reference files it does include
+- (Design before drawing) Decide the pose, overlap order, clothing coverage and viewpoint in sentences before drawing
+- (Review) After the full-view review, zoom into the face, hands, feet, joints, touching areas, clothing edges and held objects one area at a time
+- (Fixing) Keep fixing and rendering while a defect remains, with no upper limit on the number of fixes
+- (Changing the approach) When improvement stops, change the approach in this order: how the area is drawn, pose and placement, camera and composition
+- (Judgment) When a result that departs from a drawing rule looks better than the result that follows it, choose the better-looking one
+- (Delivery) Deliver after confirming that every defect is resolved
+
 ## Workflow
 
 Check the output of each stage before moving on. Trying to finish in one pass makes defects hard to locate.
@@ -178,7 +189,7 @@ The full parameter lists are in `references/subjects.md` and the engine API is i
 
 ## Review
 
-After rendering, check the items below in the image itself. Causes and fixes for each defect are in the defect table of `references/craft.md`.
+After rendering, check the items below and the Review section of `references/common.md` in the image itself. Causes and fixes for each defect are in the defect table of `references/craft.md`.
 
 - Can the subject be read from the silhouette alone?
 - Is the strongest value contrast at the focal point?
@@ -232,6 +243,7 @@ After rendering, check the items below in the image itself. Causes and fixes for
 
 ## Reference documents
 
+- `references/common.md`: common standards for extending the range, design before drawing, review, fixing and delivery. Read it before planning and when review starts
 - `references/api.md`: the whole engine API (Scene, Part, Line, Stroke, Ribbon, connected shapes, styles, materials, brushwork, post effects, backdrops, review tools). Read it when constructing a new subject directly
 - `references/subjects.md`: parameters, coordinate conventions and proportions of the subject modules. Read it when working with people, landscapes or cities
 - `references/craft.md`: drawing standards for composition, value, color and line, and the defect table. Read it when writing the design note and during review

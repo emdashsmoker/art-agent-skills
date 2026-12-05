@@ -65,6 +65,16 @@ python scripts/selftest.py || pip install -r scripts/requirements.txt
 ```
 - 실행 환경 정책상 필요하면 pip 옵션(가상환경, `--break-system-packages` 등)을 환경에 맞게 선택
 
+## 공통 작업 기준
+- 기획 전에 `references/common.md` 전체를 읽고 그 기준을 모든 그림에 적용
+- (표현 범위 확장) 수록되지 않은 대상, 자세, 의상, 소품, 구도는 수록된 리그, 예제, 참조 문서를 재료로 새로 구성
+- (작화 전 설계) 자세, 겹침 순서, 착용 범위, 시점을 그리기 전에 문장으로 확정
+- (검수) 전체 화면 검수 뒤 얼굴, 손, 발, 관절, 맞닿은 부위, 옷의 가장자리, 쥔 사물을 부위마다 확대하여 확인
+- (수정) 결함이 남아 있는 동안 횟수 상한 없이 수정과 렌더를 지속
+- (접근 변경) 개선이 멈추면 그리는 방법, 자세와 배치, 카메라와 구도 순으로 접근을 변경
+- (판단) 작화 규칙을 따른 결과보다 규칙에서 벗어난 결과가 더 보기 좋으면 보기 좋은 쪽을 선택
+- (전달) 모든 결함이 해결된 상태를 확인한 뒤 전달
+
 ## 작업 절차
 
 ### 1. 요청 해석과 디자인 브리프
@@ -100,9 +110,9 @@ python scripts/selftest.py || pip install -r scripts/requirements.txt
 ```bash
 python scripts/render.py spec.json -o draft.png --quality draft
 ```
-- 렌더 결과 이미지를 직접 열어 검수 항목 확인
+- 렌더 결과 이미지를 직접 열어 아래 검수 항목과 references/common.md의 검수 절 확인
 - 결함은 references/process.md의 결함 진단표로 원인 확인 후 스펙 수정
-- 초안 반복은 3회 이내 권장
+- 초안 검수와 수정은 결함이 모두 해결될 때까지 반복
 
 ### 4. 최종 렌더와 전달
 ```bash
@@ -114,7 +124,7 @@ python scripts/render.py spec.json -o final.png --quality final
 
 ### 5. 스펙으로 표현할 수 없는 요청
 - 새 의상, 헤어스타일, 배경, 화풍은 references/extending.md의 레시피로 엔진 확장
-- 확장 전에 사용자에게 추가 범위와 예상 한계를 알리고 진행 여부 확인
+- 확장은 references/common.md의 표현 범위 확장 절에 따라 진행하고 확장한 요소와 완성도를 전달할 때 알림
 
 ## 검수 항목
 - 얼굴: 좌우 눈 크기와 높이 균형, 홍채 하이라이트 방향이 광원과 일치
@@ -297,6 +307,7 @@ python scripts/render.py spec.json -o final.png --quality final
 ```
 
 ## 참조 파일
+- references/common.md: 표현 범위 확장, 작화 전 설계, 검수, 수정, 전달의 공통 기준 (기획 전과 검수를 시작할 때 참조)
 - references/spec.md: 스펙 전체 필드, 허용값, 기본값, 팔레트 요령 (스펙 작성 시 항상 참조)
 - references/process.md: 공정별 원리, 비례 캐논, 화풍 알고리즘, 결함 진단표, 한계 (검수와 디버깅 시 참조)
 - references/extending.md: 레이어 모델, 좌표계, 스택 순서, 확장 레시피 (엔진 수정 시 참조)

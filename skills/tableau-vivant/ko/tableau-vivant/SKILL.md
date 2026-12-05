@@ -37,6 +37,7 @@ bash scripts/install.sh        # 최초 1회. PyTorch CPU, 인체 모델 등 설
     + 축: 목적, 주제와 장르, 화풍, 인물, 구도, 조명, 색감, 디테일, 배경
     + 각 축에 추천 기본값을 표시. 사용자가 "알아서"라고 하면 기본값으로 진행하고 적용값을 명시
 - 사용자가 이미 충분히 지정했다면 질의를 생략하고 진행
+- `references/inspection.md`를 읽고 결함이 잦은 대상(사물을 쥔 손, 맞닿은 신체, 가늘고 긴 소품 등)의 접촉 지점과 앞뒤 순서를 먼저 확정
 
 ### 2. 디자인
 
@@ -67,7 +68,7 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 
 ### 5. 검수와 수정
 
-완성 이미지를 직접 열어 아래 항목을 확인. 결함이 있으면 사양을 고쳐 다시 렌더
+완성 이미지를 직접 열어 아래 항목을 확인. 결함이 있으면 사양을 고쳐 다시 렌더. 결함 기준, 확대 검수, 공통 결함 항목은 `references/inspection.md`를 따름
 
 - 얼굴이 머리카락, 손, 그림자에 가려지지 않았는가
 - 손과 발이 의도한 위치에 있고 몸을 뚫지 않는가
@@ -78,6 +79,10 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 - 사용자가 지정한 조건(인물 특징, 색, 소품)이 모두 반영되었는가
 
 수정 방향은 `references/styles.md`의 "문제와 처방" 표 참조
+
+- 얼굴, 손, 발, 관절, 옷 가장자리는 하나씩 확대하여 확인
+- 결함이 모두 해결될 때까지 수정과 렌더를 반복
+- 수정을 거듭해도 개선 폭이 작으면 `references/inspection.md`의 연출 조정 절에 따라 연출을 조정
 
 ### 6. 전달
 
@@ -95,8 +100,18 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 | `references/scenes.md` | 배경, 사물(고전 정물부터 컴퓨터와 현대 가구까지), 카메라(로우 앵글, 더치 틸트, 어깨 너머 포함), 조명을 정할 때 |
 | `references/styles.md` | 화풍을 고르거나 조정할 때, 미술사조 재현, 두머 계열, 문제 처방 |
 | `references/extending.md` | 카탈로그에 없는 형태나 화풍이 필요할 때, 한계 확인 |
+| `references/inspection.md` | 사양 파일을 작성하기 전, 검수와 수정 단계 (결함 기준, 확대 검수, 결함 항목, 결함 수정, 연출 조정) |
 
 전체 선택지는 `python scripts/catalog.py [figures|poses|hair|outfits|props|environments|light|styles|post|shapes]`로 출력
+
+## 수록 범위 밖 요청
+
+- 카탈로그와 예제에 없는 대상, 자세, 의상, 소품, 장면은 같은 엔진과 공정으로 새로 구성하여 그림
+    + 가장 가까운 예제와 참조 문서에서 형태, 겹침 순서, 명암, 선을 만드는 방식을 확인하고 같은 방식으로 코드를 작성
+    + 카탈로그에 없는 형태와 화풍은 `references/extending.md`의 Python API로 작성
+- `references/extending.md`의 현재 한계 표에 기재한 항목은 카탈로그가 바로 제공하지 않는 항목이므로 같은 방법으로 직접 구성
+- 새로 구성한 요소는 기존 요소와 같은 기준으로 검수
+- 전달할 때 새로 구성한 요소의 목록을 함께 알림
 
 ## 의존성과 라이선스
 

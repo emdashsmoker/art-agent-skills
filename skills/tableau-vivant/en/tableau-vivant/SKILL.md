@@ -39,6 +39,7 @@ bash scripts/install.sh        # once. Installs PyTorch CPU, the body model and 
     + Axes: purpose, subject and genre, style, figures, composition, lighting, colour, detail, background
     + Mark a recommended default on each axis. If the user says "you decide", go ahead with the defaults and state the values applied
 - If the user has already specified enough, skip the questions and proceed
+- Read `references/inspection.md` and fix first the contact points and the front-to-back order of defect-prone subjects (a hand gripping an object, body parts in contact, thin and long props)
 
 ### 2. Design
 
@@ -69,7 +70,7 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 
 ### 5. Review and fix
 
-Open the finished image and check the items below. If there is a defect, fix the spec and render again
+Open the finished image and check the items below. If there is a defect, fix the spec and render again. Follow `references/inspection.md` for the defect criteria, the zoomed inspection and the shared defect items
 
 - Is any face hidden by hair, hands or shadow?
 - Are hands and feet where they were meant to be, without passing through the body?
@@ -80,6 +81,10 @@ Open the finished image and check the items below. If there is a defect, fix the
 - Is every condition the user gave (figure traits, colours, props) reflected?
 
 For how to fix things, see the "Problems and fixes" table in `references/styles.md`
+
+- Zoom in on the face, hands, feet, joints and garment edges one at a time and check each
+- Repeat fixing and rendering until every defect is resolved
+- For a defect that improves little after repeated fixes, follow the Adjusting the staging section of `references/inspection.md`
 
 ### 6. Delivery
 
@@ -97,8 +102,18 @@ For how to fix things, see the "Problems and fixes" table in `references/styles.
 | `references/scenes.md` | When choosing backgrounds, props (from classical still life to computers and modern furniture), camera (including low angle, dutch tilt, over the shoulder) and lighting |
 | `references/styles.md` | When choosing or tuning a style, recreating art movements, the doomer family, fixing problems |
 | `references/extending.md` | When a form or style is not in the catalogue, checking limits |
+| `references/inspection.md` | Before writing the spec file, and during review and fixing (defect criteria, zoomed inspection, defect items, fixing defects, adjusting the staging) |
 
 Print every option with `python scripts/catalog.py [figures|poses|hair|outfits|props|environments|light|styles|post|shapes]`
+
+## Requests outside the bundled range
+
+- Draw subjects, poses, outfits, props and scenes that the catalogue and the examples do not include by building them anew with the same engine and process
+    + Check how the nearest example and the reference documents build form, overlap order, shading and line, and write the code the same way
+    + Write a form or style that is not in the catalogue with the Python API in `references/extending.md`
+- An item listed in the Current limits table of `references/extending.md` is one the catalogue does not provide directly, so build it yourself in the same way
+- Review newly built elements against the same criteria as the existing ones
+- List the newly built elements at delivery
 
 ## Dependencies and licences
 

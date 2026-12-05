@@ -55,7 +55,7 @@ from atelier import Art, STYLES, spline, ellipse, symmetric, rotate, mix
 
 ## Workflow
 
-After each stage, render at 512 px and open the image yourself. If you see a defect, fix it before moving on.
+After each stage, render at 512 px and open the image yourself. If you see a defect, fix it before moving on. Before writing the script, read `references/inspection.md` and decide first the contact points and the front-to-back order of defect-prone subjects (a hand gripping an object, body parts in contact, thin and long props).
 
 ### Stage 1: plan
 
@@ -163,7 +163,7 @@ art.save("out.png")
 
 ## Inspection checklist
 
-Open the render and check each item.
+Open the render and check each item. The defect criteria, the zoomed inspection and the shared defect items are in `references/inspection.md`. The items below are specific to this skill.
 
 - Form: does the subject read from its silhouette alone?
 - Proportion: are the person's eyes, nose, mouth and jaw within the ranges in `references/figure.md`?
@@ -173,7 +173,7 @@ Open the render and check each item.
 - Focus: does the most worked area match where the eye goes?
 - Style: do lines, shadow edges and texture follow the chosen style's rules?
 
-Crop and zoom into small areas. Defects in eyes and mouths do not show at full-picture scale.
+Crop and zoom into the face, hands, feet, joints and clothing edges one at a time. Defects in small areas do not show at full-picture scale. Repeat fixing and rendering until every defect is resolved.
 
 ## Common defects
 
@@ -256,6 +256,7 @@ Read a document only when drawing its subject.
 | Document | Contents | When to read |
 |---|---|---|
 | `references/api.md` | Full list of engine functions | Always, before writing a script |
+| `references/inspection.md` | Defect criteria, zoomed inspection, defect items, fixing defects, adjusting the staging | Always, before writing a script and when inspecting |
 | `references/figure.md` | Faces, hair style, hair colour and feature templates, head props, head turning, full-body proportion, poses, hands, feet, the 3-D mannequin, figure study anatomy, clothes | When drawing people |
 | `references/wardrobe.md` | Clothes, skirts and dresses, wind, 10 pose presets, two-shots, camera framing, 9 places, combination examples, 4 doomer figures | When drawing clothed people or two people |
 | `references/scenery.md` | Sky, clouds, mountains, water, trees, grass | When drawing nature |
@@ -319,3 +320,12 @@ The examples are finished scene scripts. Copying the closest one and editing it 
     + The 3 figure study examples use classical figure-study compositions
 - Finishing one picture takes 5-15 rounds of rendering and inspection
     + Cutting the rounds lowers quality first
+
+## Requests outside the bundled range
+
+- Draw subjects, poses, clothes, props and scenes that the templates, presets and examples do not include by building them anew with the same engine and process
+    + Check how the nearest example and the reference files build form, overlap order, shading and line, and write the code the same way
+    + Write a new element in the scene script by combining the engine functions in `references/api.md` with the functions of the examples
+- An item that the Limits section describes as not covered is one the templates and presets do not provide directly, so build it yourself in the same way
+- Inspect newly built elements against the same criteria as the existing ones
+- List the newly built elements at delivery

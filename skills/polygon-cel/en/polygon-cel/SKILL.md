@@ -95,6 +95,7 @@ python scripts/selftest.py || pip install -r scripts/requirements.txt
     + Without a requested style use anime_cel for characters, painterly or watercolor for still lifes and landscapes, anime_cel for cities
     + For color apply the palette guidelines in references/spec.md
 - If an ambiguous key element (style, framing) would change the result a lot, ask once before rendering
+- Read references/inspection.md and fix first the contact points and the front-to-back order of defect-prone subjects (a hand gripping an object, body parts in contact, thin and long props)
 
 ### 2. Write the spec
 - Check fields and allowed values in references/spec.md
@@ -106,8 +107,10 @@ python scripts/selftest.py || pip install -r scripts/requirements.txt
 python scripts/render.py spec.json -o draft.png --quality draft
 ```
 - Open the rendered image itself and go through the review checklist
+- Follow references/inspection.md for the defect criteria, the zoomed inspection, and the shared defect items
 - Find the cause of a defect in the defect table of references/process.md, then fix the spec
-- Keep draft iterations to 3 or fewer
+- Continue draft iterations until every defect is resolved
+- For a defect that improves little after repeated fixes, follow the Adjusting the staging section of references/inspection.md
 
 ### 4. Final render and delivery
 ```bash
@@ -118,10 +121,14 @@ python scripts/render.py spec.json -o final.png --quality final
 - To inspect the process, `--passes DIR` saves the color pass, the line pass, and the character masks
 
 ### 5. Requests the spec cannot express
-- Extend the engine for new outfits, hairstyles, backgrounds, or styles with the recipes in references/extending.md
-- Before extending, tell the user the added scope and the expected limits, then confirm whether to proceed
+- Draw subjects, poses, outfits, props, and scenes that the spec values do not include by extending the engine with the recipes in references/extending.md
+    + Check how the nearest module and the example specs build form, overlap order, shading, and line, and write the code the same way
+    + An item absent from the Scope section is one the spec does not provide directly, so build it yourself in the same way
+- Review newly built elements against the same criteria as the existing ones
+- List the newly built elements at delivery
 
 ## Review checklist
+- Shared: follow references/inspection.md for the defect criteria, the zoomed inspection, and the shared defect items (the items below are specific to this skill)
 - Face: both eyes balanced in size and height, iris highlights on the side of the light source
 - Hair: bang tips do not cut the face outline awkwardly, back hair does not look like a flat board
 - Body: shoulder to neck connection, sleeve to bodice seams, fingers not tangled
@@ -305,4 +312,5 @@ python scripts/render.py spec.json -o final.png --quality final
 - references/spec.md: every spec field, allowed values, defaults, palette guidelines (read whenever writing a spec)
 - references/process.md: principles of each step, proportion canon, style algorithms, defect table, limits (read when reviewing and debugging)
 - references/extending.md: layer model, coordinate systems, stack order, extension recipes (read when modifying the engine)
+- references/inspection.md: defect criteria, zoomed inspection, defect items, fixing defects, adjusting the staging (read before writing a spec and when reviewing)
 - assets/examples/*.json: 66 example specs by subject, framing, view, posture, style, gender, outfit, background, two-shot, group, and mood (the 9 starting with duo_ are two-shots, the 4 starting with group_ are groups, the 7 starting with doomer_ use the doomer mood)

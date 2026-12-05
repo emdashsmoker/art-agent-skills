@@ -65,6 +65,7 @@ Pictures fail less when made in process order. Details in `references/process.md
     + When the user lists outfit examples, give each example to a character of the matching gender and pick the same-situation outfit of the other gender for the others (e.g. male `trunks` for a female bikini, male `open_shirt_shorts` for a female crop top and hot pants)
     + Dress a character in the other gender's outfit only when the user states that combination
     + With 2 or more characters, give each a different hair style, eye shape and skin tone (so the people in one picture do not share one face)
+    + Read `references/inspection.md` and decide first the contact points and the front-to-back order of defect-prone subjects (a hand gripping an object, body parts in contact, thin and long props)
 2. (Design) Write the palette and composition first as a 5-10 line note
     + Colors improvised while coding break the harmony
     + Palette rules in `references/style-guide.md`
@@ -77,9 +78,10 @@ python3 scripts/render.py my_spec.json out.png --stages stages.png
 
 5. (Review) Open the result PNG and check it with your own eyes
     + In an environment that cannot view images, ask the user to check the result
-    + Find defects with the review checklist below, edit the spec and render again
-    + Zoom in on the face and check it separately (eyes, jawline, hair edges)
-6. (Deliver) Deliver the final PNG, and the process sheet (`--stages`) on request
+    + Find defects with the shared criteria in `references/inspection.md` and the review checklist below, edit the spec and render again
+    + Zoom in on the face, hands, feet, joints and clothing edges one at a time and check each separately
+    + Repeat fixing and rendering until every defect is resolved
+6. (Deliver) Deliver the final PNG that passed the review, and the process sheet (`--stages`) on request
 
 ## Spec essentials
 
@@ -245,6 +247,8 @@ All keys and ranges are in `references/portrait-spec.md`. The most used keys are
 
 ## Review checklist
 
+The defect criteria, the zoomed inspection and the shared defect items are in `references/inspection.md`. The items below are specific to this skill's rigs.
+
 - (Face) Do both eyes match the intended size and height
 - (Face) Is the jawline smooth, with no kinks or bumps
 - (Face) Are the hair, eye shape and skin tone of the people in one picture distinct from each other
@@ -350,15 +354,23 @@ All keys and ranges are in `references/portrait-spec.md`. The most used keys are
 - The object builder combines boxes and cylinders, so objects with many curved surfaces get simplified
 - Cars and passers-by on the street are simple shapes for distance
 - Hands are 7 gestures turned by rotation (`roll`) and tilt (`pitch`); views looking up at a hand from below are not supported
-- Elements outside the rigs and builders must be drawn directly with path B or C2, which is harder
 - The quality level is clean 2D illustration, a different field from the realism of diffusion models
-- For requests it cannot draw, tell the user the possible range first
+
+## Requests outside the bundled range
+
+- Draw subjects, poses, outfits, props and scenes that the rigs, builders and examples do not include by building them anew with the same engine and process
+    + Check how the nearest example and the reference files build form, overlap order, shading and line, and write the code the same way
+    + Write elements added to a character with path B, and new objects and scenes with path C (`references/paintkit-api.md`)
+- An item that the Limits section describes as unsupported is one the rigs and builders do not provide directly, so build it yourself in the same way
+- Review newly built elements against the same criteria as the existing ones
+- List the newly built elements at delivery
 
 ## Reference files
 
 | File | When to read |
 |---|---|
 | `references/process.md` | When you need judgment criteria and fixing tips per process stage |
+| `references/inspection.md` | Before writing the spec, and during review and fixing (defect criteria, zoomed inspection, defect items, fixing defects, adjusting the staging) |
 | `references/portrait-spec.md` | When checking all spec keys, ranges, hair and face presets, skin tones, background kinds |
 | `references/figure-spec.md` | When setting full body, male body, poses, furniture, profile, back view, background people, two-shots, hand angles, full body outfits, framing |
 | `references/scenery.md` | When building city, landscape and interior scenes, doomer city operations, matching perspective of character and background |

@@ -19,7 +19,7 @@ license: GPL-3.0-or-later, Copyright (C) 2026 Em Dash Smoker. Images rendered wi
     + 3D 인물은 모든 각도(정면, 3/4, 측면, 뒷모습)와 서기, 걷기, 달리기, 앉기, 무릎 꿇기, 눕기를 지원하며 남녀 성인 4체형에 의상을 갈아입히는 구조
     + 3D 장면은 현대 사물 22종(유리컵, 케이블, 재떨이, 카세트 포함), 가구 15종(침대, 라디에이터 포함), 실내 4종(거실, 사무실, 카페, 침실)을 인물과 하나의 원근 카메라로 묶음
     + 야외 3D 장면은 패널 아파트, 땅(눈밭, 도로), 하늘, 거리 소품 5종, 날씨(안개, 눈)를 같은 카메라로 묶고 가로등 빛이 땅과 인물을 함께 비춤
-    + 동물, 곡예 자세(물구나무, 공중회전), 두 인물이 맞닿는 자세(포옹, 업기)는 리그에 없으므로 요청받으면 한계를 먼저 알리고 확장 여부를 질의
+    + 동물, 곡예 자세(물구나무, 공중회전), 두 인물이 맞닿는 자세(포옹, 업기)는 리그에 없으므로 아래 수록 범위 밖 요청 절에 따라 직접 구성
 
 ## 작동 원리
 
@@ -52,6 +52,7 @@ license: GPL-3.0-or-later, Copyright (C) 2026 Em Dash Smoker. Images rendered wi
 
 1. (기획) 디자인 방향 문서를 먼저 작성
     + 핵심 메시지 1개, 구도, 팔레트, 광원 방향, 화풍을 확정, 양식은 `references/pipeline.md`
+    + `references/inspection.md`를 읽고 결함이 잦은 대상(사물을 쥔 손, 맞닿은 신체, 가늘고 긴 소품 등)의 접촉 지점과 앞뒤 순서를 먼저 확정
 2. (점검) `python scripts/selftest.py` 실행
     + 전 항목 PASS 확인 후 진행
 3. (작도) 소재에 맞는 예제 장면을 작업 폴더로 복사하여 수정
@@ -60,7 +61,8 @@ license: GPL-3.0-or-later, Copyright (C) 2026 Em Dash Smoker. Images rendered wi
     + 복사한 스크립트는 환경변수 `CODEILLUST_HOME`(본 스킬의 `scripts` 폴더 경로)으로 툴킷을 찾음
 4. (미리보기) `CODEILLUST_HOME=<스킬>/scripts python <scene>.py --style <화풍> --preview --out out/`
     + 2-10초 소요, `_overview.png`가 함께 생성되고 얼굴이 있으면 `_face.png`도 생성
-5. (검수) 생성된 검수용 이미지를 직접 열어 `references/qa.md` 기준으로 점검
+5. (검수) 생성된 검수용 이미지를 직접 열어 `references/inspection.md`의 공통 기준과 `references/qa.md` 기준으로 점검
+    + 얼굴, 손, 발, 관절, 옷 가장자리는 하나씩 확대하여 확인
     + 결함 발견 시 데이터나 상수를 고친 뒤 4단계 반복, 결함이 없을 때까지 지속
 6. (최종) `--preview` 없이 렌더하여 긴 변 2133픽셀 PNG 산출
     + 화풍당 5-50초 소요(도시 장면이 가장 김)
@@ -275,6 +277,15 @@ def compose(painter):
 - 내리는 눈은 마감 뒤에 그리는 덧그림(`canvas.overlays`)이므로 회화풍 붓질이 눈송이를 뭉개지 않음
 - 화풍별 조정 상수와 새 화풍 추가 절차는 `references/styles.md`
 
+## 수록 범위 밖 요청
+
+- 리그, 프리셋, 예제에 없는 대상, 자세, 의상, 소품, 장면은 같은 엔진과 공정으로 새로 구성하여 그림
+    + 가장 가까운 예제와 참조 문서에서 형태, 겹침 순서, 명암, 선을 만드는 방식을 확인하고 같은 방식으로 코드를 작성
+    + 소품은 아래 새 부품 절과 입체 부품 절, 리그는 `references/pipeline.md`의 리그 확장 절차를 따름
+- `references/subjects.md`에서 미지원으로 기재한 항목은 리그가 바로 제공하지 않는 항목이므로 같은 방법으로 직접 구성
+- 새로 구성한 요소는 기존 요소와 같은 기준으로 검수
+- 전달할 때 새로 구성한 요소의 목록을 함께 알림
+
 ## 새 부품
 
 리그에 없는 소품은 `compose()` 안에서 같은 레시피로 추가한다. `scripts/codeillust/props.py`의 `bow()`가 견본이다.
@@ -322,6 +333,7 @@ relief.render(painter)                                      # 화풍에 맞춰 �
     + v6 항목은 전 자세의 바닥 침투 없음, 누운 자세의 다점 접지, 물체 겹침 검출과 실내 4종의 무관통, 케이블 접지, 유리 투과, 비키니 끈의 피부 위 유지, 앉은 치마의 허벅지 덮음, 주머니 속 손가락, 회화풍 작은 얼굴의 붓 세밀도
 - 매력과 완성도는 렌더 이미지를 직접 보고 판단
     + 증상별 처방은 `references/qa.md`
+    + 결함 기준, 확대 검수, 공통 결함 항목은 `references/inspection.md`
 
 ## 전달
 
@@ -343,3 +355,4 @@ relief.render(painter)                                      # 화풍에 맞춰 �
 - `references/api.md`: 좌표계, `Character` 필드, 모듈별 함수
 - `references/styles.md`: 화풍별 레시피와 조정 상수
 - `references/qa.md`: 검수 항목과 증상별 처방
+- `references/inspection.md`: 결함 기준, 확대 검수, 결함 항목, 결함 수정, 연출 조정

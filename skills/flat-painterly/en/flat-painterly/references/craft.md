@@ -114,7 +114,7 @@ Values verified in `examples/anime_figure_base_male.py`. The skull radius is 1 a
 
 ## Review Checklist
 
-Check from top to bottom while looking at the whole image and a close-up of the focal area.
+Check from top to bottom while looking at the whole image and a close-up of the focal area. Follow `inspection.md` for the defect criteria, the zoomed inspection and the shared defect items.
 
 | Area | What to check |
 |---|---|

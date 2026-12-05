@@ -115,8 +115,8 @@ How to make one picture in six steps: planning, form, line, colour, finishing an
 
 ## Checking
 
-- Open the rendered image and check it against the table below
-    + Once whole, once as a zoomed crop of the key area
+- Open the rendered image and check it against the shared criteria in `inspection.md` and the table below
+    + Check the whole picture, then zoomed crops of the face, hands, feet, joints and clothing edges, one area per crop
 
 ```python
 from PIL import Image
@@ -179,5 +179,7 @@ Image.open("out.png").crop((300, 340, 740, 780)).resize((880, 880)).save("crop.p
 
 - A process sheet is made by recording `painting.snapshot("step name")` and calling `fx.stage_sheet(painting.stages, "sheet.png")`
     + Sheet labels are in English because of the default font
-- If the same defect remains after two fixes, change how that part is built
+- Repeat fixing and rendering until every defect is resolved
+- For a defect that improves little after repeated fixes, change how that part is built
     + Example : split a complex form drawn as one curve into 2-3 parts
+    + For a defect that remains after the change, follow the Adjusting the staging section of `inspection.md` and adjust in the order of pose, camera and composition

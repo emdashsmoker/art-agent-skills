@@ -65,6 +65,7 @@ Settle these six items in a comment at the top of the scene script or in a short
 
 - When the user gives no age or clothing for a figure, default to an adult in everyday clothes
 - Follow every element the user specifies. Decide only the elements left open
+- Read `references/inspection.md` and decide first the contact points and the front-to-back order of defect-prone subjects (a hand gripping an object, body parts in contact, thin and long props)
 
 ### 2. Write the scene script
 
@@ -103,17 +104,20 @@ python <skill>/scripts/inspect_render.py out.png face.png --crop 280,200,780,800
 
 Checklist
 
+The defect criteria, the zoomed inspection and the shared defect items are in `references/inspection.md`. The items below are specific to this skill.
+
 - Form: face proportions, left-right balance, a silhouette that reads at a glance
 - Occlusion: front objects properly cover the ones behind, with no floating lines or gaps
 - Value: every shadow follows the same light direction
 - Color: background and subject separate, nothing blown out to white or clumped into mud
-- Focus: important parts such as the face checked at zoom
+- Focus: the face, hands, feet, joints and clothing edges checked at zoom, one area at a time
 - Edges: nothing cut awkwardly at the canvas border
 
 ### 5. Iterate
 
 - Note each problem with its coordinates, fix the script, render again
-- Iterate at least twice. A first render is rarely the final one
+- Iterate until every defect is resolved. A first render is rarely the final one
+- For a defect that improves little after repeated fixes, follow the Adjusting the staging section of `references/inspection.md`
 - For fixes by symptom, see the troubleshooting table in `references/styles.md`
 
 ### 6. Deliver
@@ -185,7 +189,7 @@ cv.paint_form(vase, '#7fb0c4', light=(-0.7, -0.7), shadow=0.22, line_width=2.4, 
 - For hanging hands in a turned figure, use `HandSpec('relaxed', 'rest')`. The hand turns obliquely with the body
 - For hands in pockets, use `HandSpec('pocket')` (front trouser pocket) or `HandSpec('pouch')` (hoodie kangaroo pocket). The rig computes the arm angles by inverse kinematics. The wrist reaches the pocket whatever the build and the body turn
 - Not supported: strongly foreshortened poses, bending forward or backward at the waist
-    + Draw unsupported elements directly with basic shapes. Tell the user that this takes more iterations
+    + Draw unsupported elements directly with basic shapes as the Requests outside the bundled range section below describes
 - Glasses, earrings, hair pins and cloth patterns are added with `head.at()` and the returned masks (`references/figure.md`)
 - Lay out group portraits and two-shot close-ups with `group(..., shot='waist')`. In an overlapping row, paint the middle figure last (`references/fullbody.md` section 15)
 - Pick a different hairstyle for each figure. Several figures with the same hairstyle in one scene repeat the same silhouette (`hairstyle()`, `references/fullbody.md` section 16)
@@ -205,6 +209,15 @@ man = Figure(**framing(cv.size, 'waist'), sex='male', pose=Pose(turn=-30, head_y
 draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e3', sleeve=1.25, scoop=0.25)])
 ```
 
+## Requests outside the bundled range
+
+- Draw subjects, poses, garments, props and scenes that the rigs, presets and examples do not include by building them anew with the same engine and process
+    + Check how the nearest example and the reference documents build form, overlap order, shading and line, and write the code the same way
+    + Write a subject the rigs do not cover in the scene script, following the design order in `references/primitives.md`
+- An item described as not supported is one the rigs and presets do not provide directly, so build it yourself in the same way
+- Review newly built elements against the same criteria as the existing ones
+- List the newly built elements at delivery
+
 ## Reference documents
 
 | File | When to read |
@@ -217,3 +230,4 @@ draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e
 | `references/styles.md` | Recipes per style, lighting, troubleshooting table |
 | `references/doomer.md` | When drawing with the winter-night city mood preset. Design direction, palette, material functions, fixed cast, example scenes |
 | `references/primitives.md` | When designing a subject the rigs do not cover from basic shapes |
+| `references/inspection.md` | Before writing the scene script, and during review and fixing. Covers defect criteria, zoomed inspection, defect items, fixing defects, adjusting the staging |

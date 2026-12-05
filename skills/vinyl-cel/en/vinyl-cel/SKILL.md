@@ -21,7 +21,7 @@ A skill that draws people, landscapes, cities and still lifes with code alone. T
     + 3D figures support every angle (front, 3/4, side, back) and standing, walking, running, sitting, kneeling and lying, with outfits changed on 4 adult male and female builds
     + 3D scenes put 22 modern objects (including a drinking glass, a cable, an ashtray and a cassette), 15 pieces of furniture (including a bed and a radiator) and 4 interiors (living room, office, cafe, bedroom) under one perspective camera with the figures
     + Outdoor 3D scenes put panel apartment blocks, the ground (snowfield, road), the sky, 5 kinds of street furniture and weather (fog, snow) under the same camera, and street lamps light the ground and the figures alike
-    + Animals, acrobatic poses (handstands, flips) and poses where two figures touch (hugging, piggyback) are not in the rig, so when asked for them, first explain the limit and ask whether to extend the rig
+    + Animals, acrobatic poses (handstands, flips) and poses where two figures touch (hugging, piggyback) are not in the rig, so build them yourself as the Requests outside the bundled range section below describes
 
 ## How it works
 
@@ -54,6 +54,7 @@ A skill that draws people, landscapes, cities and still lifes with code alone. T
 
 1. (Planning) Write a design brief first
     + Settle one key message, the composition, the palette, the light direction and the style; the template is in `references/pipeline.md`
+    + Read `references/inspection.md` and settle first the contact points and the front-to-back order of defect-prone subjects (a hand gripping an object, body parts in contact, thin and long props)
 2. (Check) Run `python scripts/selftest.py`
     + Continue after confirming every item is PASS
 3. (Layout) Copy the example scene for the subject into a work folder and edit it
@@ -62,7 +63,8 @@ A skill that draws people, landscapes, cities and still lifes with code alone. T
     + A copied script finds the toolkit through the environment variable `CODEILLUST_HOME` (the path of this skill's `scripts` folder)
 4. (Preview) `CODEILLUST_HOME=<skill>/scripts python <scene>.py --style <style> --preview --out out/`
     + Takes 2-10 seconds; an `_overview.png` is written alongside, and a `_face.png` too when there is a face
-5. (Review) Open the review images and check them against `references/qa.md`
+5. (Review) Open the review images and check them against the shared criteria in `references/inspection.md` and against `references/qa.md`
+    + Zoom in on the face, hands, feet, joints and clothing edges one at a time and check each
     + When a defect is found, fix the data or constants and repeat step 4 until no defect is left
 6. (Final) Render without `--preview` to get a PNG whose long side is 2133 pixels
     + Takes 5-50 seconds per style (city scenes take longest)
@@ -277,6 +279,15 @@ def compose(painter):
 - Falling snow is an overlay drawn after the finish (`canvas.overlays`), so painterly brushwork does not smear the snowflakes
 - Tuning constants for each style and the steps to add a new style are in `references/styles.md`
 
+## Requests outside the bundled range
+
+- Draw subjects, poses, outfits, props and scenes that the rigs, presets and examples do not include by building them anew with the same engine and process
+    + Check how the nearest example and the reference documents build form, overlap order, shading and line, and write the code the same way
+    + For props follow the New parts and Relief parts sections below, and for rigs follow the Extending the rigs section of `references/pipeline.md`
+- An item that `references/subjects.md` describes as unsupported is one the rigs do not provide directly, so build it yourself in the same way
+- Review newly built elements against the same criteria as the existing ones
+- List the newly built elements at delivery
+
 ## New parts
 
 Props that are not in the rig are added inside `compose()` with the same recipe. `bow()` in `scripts/codeillust/props.py` is the model.
@@ -324,6 +335,7 @@ relief.render(painter)                                      # cel or soft shadin
     + v6 items: no pose sinks into the floor, lying poses rest on several points, object overlaps are detected and the 4 interiors have none, cables lie on surfaces, glass lets light through, bikini strings stay on the skin, seated skirts cover the thighs, fingers stay inside pockets, and small painterly faces get fine brushes
 - Appeal and finish are judged by looking at the rendered image
     + Fixes by symptom are in `references/qa.md`
+    + The defect criteria, the zoomed inspection and the shared defect items are in `references/inspection.md`
 
 ## Delivery
 
@@ -345,3 +357,4 @@ relief.render(painter)                                      # cel or soft shadin
 - `references/api.md`: coordinate systems, `Character` fields and functions by module
 - `references/styles.md`: recipes and tuning constants for each style
 - `references/qa.md`: review checklist and fixes by symptom
+- `references/inspection.md`: defect criteria, zoomed inspection, defect items, fixing defects, adjusting the staging

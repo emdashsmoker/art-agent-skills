@@ -52,6 +52,7 @@ from codepaint.styles import anime, oil, watercolor, illustration
 - 통과 조건은 초점이 1곳으로 정해지고 모든 색에 역할이 적힌 상태
 - 작성 형식은 `examples/brief_example.md` 참고
 - 사용자가 화풍을 지정하지 않았으면 아래 화풍 선택 표로 1개를 골라 근거와 함께 알림
+- `references/inspection.md`를 읽고 결함이 잦은 대상(사물을 쥔 손, 맞닿은 신체, 가늘고 긴 소품 등)의 접촉 지점과 앞뒤 순서를 `brief.md`에 기록
 
 ### 2단계 구도 러프
 
@@ -91,9 +92,10 @@ from codepaint.styles import anime, oil, watercolor, illustration
 
 ### 7단계 검수
 
-- 전체 이미지 1장과 초점부 확대 이미지 1장 이상을 직접 확인
-- `references/craft.md`의 검수 목록으로 결함을 찾고 영향이 큰 순서로 3개까지 고친 뒤 다시 렌더
-- 검수와 수정은 3회까지 반복하고 남은 약점은 사용자에게 그대로 보고
+- 전체 이미지 1장과 얼굴, 손, 발, 관절, 옷 가장자리를 하나씩 확대한 이미지를 직접 확인
+- `references/inspection.md`의 공통 기준과 `references/craft.md`의 검수 목록으로 결함을 찾고 영향이 큰 결함부터 고친 뒤 다시 렌더
+- 검수와 수정은 결함이 모두 해결될 때까지 반복
+- 수정을 거듭해도 개선 폭이 작으면 `references/inspection.md`의 연출 조정 절에 따라 연출을 조정
 - 최종본은 `scale` 1.25 이상으로 렌더하고 장면 코드와 함께 전달
 
 ## 장면 코드 작성 규칙
@@ -165,6 +167,7 @@ python <skill>/scripts/inspect_image.py out/final.png --width 1600 --crop 800 15
 
 - `references/api.md`: 엔진의 모든 함수와 인자. 장면 코드를 쓰기 전에 읽음
 - `references/craft.md`: 화풍과 무관한 작화 원칙(구도, 명암, 색, 형태)과 검수 목록. 기획과 검수 단계에서 읽음
+- `references/inspection.md`: 결함 기준, 확대 검수, 결함 항목, 결함 수정, 연출 조정. 기획과 검수 단계에서 읽음
 - `references/style-*.md`: 화풍별 작업 순서, 패스 인자 조절법, 흔한 결함과 처방
 - `references/figure.md`: 인체 리그의 자세 지정, 검증된 자세 값, 몸의 표지 좌표, 하반신 표지, 손, 인체 습작, 3차원 리그와 각도별 머리, 얼굴과 머리 템플릿, 의상, 투샷과 무대
 - `references/subjects.md`: 풍경, 도시, 정물, 현대 사물의 작업법과 투시, 입체 도구
@@ -194,3 +197,12 @@ python <skill>/scripts/inspect_image.py out/final.png --width 1600 --crop 800 15
 - 입체 도구는 상자, 둥근 판, 기둥의 조합만 다룸
     + 게임 패드, 자동차처럼 자유 곡면이 많은 사물은 2D 윤곽으로 보완해야 함
 - 실존 인물의 초상, 기존 작품의 캐릭터, 특정 작가 그림의 모사는 하지 않고 화풍의 일반 기법만 사용
+
+## 수록 범위 밖 요청
+
+- 리그, 템플릿, 예제에 없는 대상, 자세, 의상, 소품, 장면은 같은 엔진과 공정으로 새로 구성하여 그림
+    + 가장 가까운 예제와 참조 문서에서 형태, 겹침 순서, 명암, 선을 만드는 방식을 확인하고 같은 방식으로 코드를 작성
+    + 새 요소는 `g.Frame` 단위 좌표, `solids`, `Perspective`로 장면 코드에 작성 (`references/api.md`, `references/subjects.md`)
+- 한계 절에서 다루지 않거나 검증하지 않았다고 기재한 자세와 대상은 리그와 템플릿이 바로 제공하지 않는 항목이므로 같은 방법으로 직접 구성
+- 새로 구성한 요소는 기존 요소와 같은 기준으로 검수
+- 전달할 때 새로 구성한 요소의 목록을 함께 알림

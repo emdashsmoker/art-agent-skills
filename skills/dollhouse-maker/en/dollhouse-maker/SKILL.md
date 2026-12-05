@@ -39,6 +39,7 @@ Check the output of each stage before moving on. Trying to finish in one pass ma
 1. (Dependencies) Install the three packages in `scripts/requirements.txt` following the package rules of the working environment, then run `python scripts/selftest.py out_dir` once to confirm the engine works
 2. (Planning) Fix the subject, aspect ratio, style, light direction and a single focal point in sentences
     + Apply defaults to anything the user did not specify and report that defaults were applied
+    + Read `references/inspection.md` and fix first the contact points and the front-to-back order of defect-prone subjects (a hand gripping an object, body parts in contact, thin and long props)
 3. (Design note) Record the composition, a palette of 3-5 colors and the value structure (where the lightest and the darkest areas are) in a short `.md`
     + Write it against the composition, color and value items of `references/craft.md`
 4. (Underdrawing) Place `Part`s from the large shapes down, back to front, and render once without lines or details
@@ -46,7 +47,8 @@ Check the output of each stage before moving on. Trying to finish in one pass ma
 5. (Lines and details) Add `Line` and `Stroke`: outline weights, facial features, folds, strands of hair
 6. (Color and shading) Adjust materials, light, cast shadow distance and auxiliary shading shapes
 7. (Finishing and review) Apply the style finish, open the rendered result and check it, fix defects and render again
-    + Zoom into faces, hands and joints with `review.zoom`
+    + Zoom into faces, hands, feet, joints and clothing edges one at a time with `review.zoom`
+    + Repeat fixing and rendering until every defect is resolved
     + Where images cannot be opened, use the numbers from `review.stats` instead
 
 ## Quick start
@@ -178,7 +180,7 @@ The full parameter lists are in `references/subjects.md` and the engine API is i
 
 ## Review
 
-After rendering, check the items below in the image itself. Causes and fixes for each defect are in the defect table of `references/craft.md`.
+After rendering, check the items below in the image itself. Causes and fixes for each defect are in the defect table of `references/craft.md`. The defect criteria, the zoomed inspection and the shared defect items are in `references/inspection.md`.
 
 - Can the subject be read from the silhouette alone?
 - Is the strongest value contrast at the focal point?
@@ -230,8 +232,18 @@ After rendering, check the items below in the image itself. Causes and fixes for
 - Subjects without a dedicated module, such as animals, need direct construction
 - One render at 1024x1280 takes about 2-9 seconds, a painterly city about 13 seconds, a 2000x1300 pencil picture about 20 seconds
 
+## Requests outside the bundled range
+
+- Draw subjects, poses, clothing, props and scenes that the dedicated modules, templates and examples do not include by constructing them anew with the same engine and process
+    + Check how the nearest example and the reference documents build form, overlap order, shading and line, and write the code the same way
+    + Follow the Rules for constructing a new subject section and `scripts/examples/custom_scene.py` for the construction method
+- An item that the Limits section describes as unsupported is one the modules and templates do not provide directly, so construct it yourself in the same way
+- Review newly constructed elements against the same criteria as the existing ones
+- List the newly constructed elements at delivery
+
 ## Reference documents
 
 - `references/api.md`: the whole engine API (Scene, Part, Line, Stroke, Ribbon, connected shapes, styles, materials, brushwork, post effects, backdrops, review tools). Read it when constructing a new subject directly
 - `references/subjects.md`: parameters, coordinate conventions and proportions of the subject modules. Read it when working with people, landscapes or cities
 - `references/craft.md`: drawing standards for composition, value, color and line, and the defect table. Read it when writing the design note and during review
+- `references/inspection.md`: defect criteria, zoomed inspection, defect items, fixing defects and adjusting the staging. Read it during planning and review

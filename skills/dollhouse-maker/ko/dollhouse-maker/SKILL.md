@@ -37,6 +37,7 @@ license: GPL-3.0-or-later with an additional permission for generated images (se
 1. (의존성) `scripts/requirements.txt`의 패키지 3종을 작업 환경의 패키지 관리 규칙에 맞춰 설치한 뒤 `python scripts/selftest.py 출력폴더` 1회 실행으로 엔진 정상 여부 확인
 2. (기획) 소재, 화면 비율, 화풍, 광원 방향, 초점 1곳을 문장으로 확정
     + 사용자가 지정하지 않은 항목은 기본값을 적용하고 적용 사실을 보고
+    + `references/inspection.md`를 읽고 결함이 잦은 대상(사물을 쥔 손, 맞닿은 신체, 가늘고 긴 소품 등)의 접촉 지점과 앞뒤 순서를 먼저 확정
 3. (디자인 문서) 구도, 색 팔레트 3-5색, 명암 구조(가장 밝은 곳과 가장 어두운 곳의 위치)를 짧은 `.md`로 기록
     + 작성 기준은 `references/craft.md`의 구도, 색, 명암 항목
 4. (밑그림) 큰 도형부터 뒤에서 앞 순서로 `Part` 배치, 선과 세부 없이 1차 렌더링
@@ -44,7 +45,8 @@ license: GPL-3.0-or-later with an additional permission for generated images (se
 5. (선과 세부) 외곽선 굵기, 이목구비, 주름, 머리카락 가닥 등 `Line`과 `Stroke` 추가
 6. (채색과 명암) 재질, 광원, 그림자 거리, 보조 음영 도형 조정
 7. (후보정과 검수) 화풍 마감 적용 후 렌더링 결과를 직접 열어 확인, 결함 수정 후 재렌더링
-    + 얼굴, 손, 관절은 `review.zoom`으로 확대 확인
+    + 얼굴, 손, 발, 관절, 옷 가장자리는 `review.zoom`으로 하나씩 확대 확인
+    + 결함이 모두 해결될 때까지 수정과 재렌더링을 반복
     + 이미지를 열 수 없는 환경은 `review.stats` 수치로 대체
 
 ## 빠른 시작
@@ -176,7 +178,7 @@ save(finish(build_landscape(LandscapeSpec(seed=3)), "painterly"), "lake.png")
 
 ## 검수
 
-렌더링 후 아래 항목을 이미지에서 직접 확인한다. 결함별 원인과 조치는 `references/craft.md`의 결함 대응표에 있다.
+렌더링 후 아래 항목을 이미지에서 직접 확인한다. 결함별 원인과 조치는 `references/craft.md`의 결함 대응표에 있다. 결함 기준, 확대 검수, 공통 결함 항목은 `references/inspection.md`에 있다.
 
 - 실루엣만으로 소재가 읽히는가
 - 초점에 가장 강한 명암 대비가 놓였는가
@@ -228,8 +230,18 @@ save(finish(build_landscape(LandscapeSpec(seed=3)), "painterly"), "lake.png")
 - 동물 등 전용 모듈이 없는 소재는 직접 작도 필요
 - 1024x1280 기준 렌더링 1회 소요는 약 2-9초, 도시 회화풍은 약 13초, 2000x1300 연필풍은 약 20초
 
+## 수록 범위 밖 요청
+
+- 전용 모듈, 템플릿, 예제에 없는 대상, 자세, 의상, 소품, 장면은 같은 엔진과 공정으로 새로 작도
+    + 가장 가까운 예제와 참조 문서에서 형태, 겹침 순서, 명암, 선을 만드는 방식을 확인하고 같은 방식으로 코드를 작성
+    + 작도 방법은 새 소재 작도 규칙 절과 `scripts/examples/custom_scene.py`를 따름
+- 한계 절에서 미지원으로 기재한 항목은 모듈과 템플릿이 바로 제공하지 않는 항목이므로 같은 방법으로 직접 작도
+- 새로 구성한 요소는 기존 요소와 같은 기준으로 검수
+- 전달할 때 새로 구성한 요소의 목록을 함께 보고
+
 ## 참조 문서
 
 - `references/api.md`: 엔진 API 전체(Scene, Part, Line, Stroke, Ribbon, 이어지는 도형, 화풍, 재질, 붓질, 후보정, 배경, 검수 도구). 새 소재를 직접 작도할 때 읽기
 - `references/subjects.md`: 소재 모듈의 매개변수, 좌표 규약, 비례 수치. 인물, 풍경, 도시를 다룰 때 읽기
 - `references/craft.md`: 구도, 명암, 색, 선의 작화 기준과 결함 대응표. 디자인 문서 작성과 검수 단계에서 읽기
+- `references/inspection.md`: 결함 기준, 확대 검수, 결함 항목, 결함 수정, 연출 조정. 기획 단계와 검수 단계에서 읽기

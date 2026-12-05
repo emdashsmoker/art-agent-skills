@@ -54,6 +54,7 @@ Each stage has one output and one pass condition. Do not move on until the pass 
 - The pass condition is one fixed focal point and a role written for every color
 - See `examples/brief_example.md` for the format
 - If the user did not set a style, pick one from the style table below and state the reason
+- Read `references/inspection.md` and record in `brief.md` the contact points and the front-to-back order of defect-prone subjects (a hand gripping an object, body parts in contact, thin and long props)
 
 ### Stage 2 Composition Rough
 
@@ -93,9 +94,10 @@ Each stage has one output and one pass condition. Do not move on until the pass 
 
 ### Stage 7 Review
 
-- Look at one full image and at least one enlarged crop of the focal area
-- Find defects with the review checklist in `references/craft.md`, fix up to three in order of impact and render again
-- Repeat review and fixes up to three times and report remaining weaknesses to the user as they are
+- Look at one full image and at enlarged crops of the face, hands, feet, joints and clothing edges, one area per crop
+- Find defects with the shared criteria in `references/inspection.md` and the review checklist in `references/craft.md`, fix them starting with the one of greatest impact and render again
+- Repeat review and fixes until every defect is resolved
+- For a defect that improves little after repeated fixes, follow the Adjusting the staging section of `references/inspection.md`
 - Render the final at `scale` 1.25 or above and deliver it with the scene code
 
 ## Scene Code Rules
@@ -167,6 +169,7 @@ python <skill>/scripts/inspect_image.py out/final.png --width 1600 --crop 800 15
 
 - `references/api.md`: every engine function and argument. Read it before writing scene code
 - `references/craft.md`: painting principles that apply to every style (composition, values, color, form) and the review checklist. Read it during the brief and review stages
+- `references/inspection.md`: defect criteria, zoomed inspection, defect items, fixing defects and adjusting the staging. Read it during the brief and review stages
 - `references/style-*.md`: per-style workflow, pass argument tuning, common defects and remedies
 - `references/figure.md`: rig poses, verified pose values, body marker coordinates, lower body markers, hands, figure studies, the 3D rig and heads by angle, face and hair templates, outfits, two-shots and the stage
 - `references/subjects.md`: methods for landscapes, cities, still lifes and modern objects, with the perspective and solid tools
@@ -196,3 +199,12 @@ python <skill>/scripts/inspect_image.py out/final.png --width 1600 --crop 800 15
 - The solid tools handle only combinations of boxes, round slabs and prisms
     + Objects with many free-form surfaces, such as game pads and cars, need 2D outlines as a supplement
 - No portraits of real people, characters from existing works or copies of specific artists' pictures. Only the general techniques of each style are used
+
+## Requests outside the bundled range
+
+- Draw subjects, poses, outfits, props and scenes that the rigs, templates and examples do not include by building them anew with the same engine and process
+    + Check how the nearest example and the references build form, overlap order, shading and line, and write the code the same way
+    + Write a new element in the scene code with `g.Frame` unit coordinates, `solids` and `Perspective` (`references/api.md`, `references/subjects.md`)
+- A pose or subject that the Limits section describes as not handled or not verified is one the rigs and templates do not provide directly, so build it yourself in the same way
+- Review newly built elements against the same criteria as the existing ones
+- List the newly built elements at delivery

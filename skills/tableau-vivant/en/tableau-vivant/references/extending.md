@@ -134,7 +134,8 @@ styles.STYLES["poster"] = dict(fn=poster, params={}, post={}, about="four-colour
 | Landscape | No individual grass blades or leaves. Buildings are box forms with eaves and balconies | Make up for it with painterly styles and aerial perspective |
 | Resolution | 2048px on the long side is the recommended maximum | The oil family takes longer at `fine` and above |
 
-- For requests that run into a limit, offer the closest approximation and tell the user plainly how it differs
+- Build requests that run into a limit yourself with the workarounds in the table and the Python API above
+- At delivery, tell the user plainly where the self-built result differs from the original request
 
 ## Where it is heading
 

@@ -98,6 +98,7 @@ python render.py --spec my.json --out out.png --stages stages/              # st
 ### Step 1 (Planning) Translate the request into a spec
 
 - Extract subject, style, framing or pose, impression and colors from the request
+- Read `references/inspection.md` and decide first the contact points and the front-to-back order of defect-prone subjects (a hand gripping an object, body parts in contact, thin and long props)
 - Write only the fields that differ from the defaults into the JSON
     + All fields and ranges are in `references/spec-reference.md`
 - Use the table below as the starting point for impression keywords of a figure
@@ -143,8 +144,11 @@ python render.py --spec my.json --out out.png --stages stages/              # st
 
 ### Step 4 (Review) Open the rendered images and check them
 
-- Check the full image and zoomed crops of the face, hands and feet separately. Line defects do not show in small thumbnails.
+- Check the full image and zoomed crops of the face, hands, feet, joints and clothing edges separately. Line defects do not show in small thumbnails.
+- Follow `references/inspection.md` for the defect criteria, the zoomed inspection and the shared defect items.
 - To look at hands and feet alone, `python scripts/check_proportions.py --hands hands.png` renders gestures and foot poses from several directions.
+- Repeat fixing and rendering until every defect is resolved.
+- For a defect that improves little after repeated fixes, follow the Adjusting the staging section of `references/inspection.md`.
 - When a defect is found, start from the adjustment point in the table below.
 
 | Symptom | Cause | Adjustment |
@@ -199,6 +203,11 @@ python render.py --spec my.json --out out.png --stages stages/              # st
 
 ## Extension
 
+- Draw subjects, poses, outfits, props and scenes that the spec presets do not include by building them anew with the same engine and process
+    + Check how the nearest module and the reference files build form, overlap order, shading and line, and write the code the same way
+    + An item that the Limits section describes as absent is one the presets do not provide directly, so build it yourself in the same way
+- Review newly built elements against the same criteria as the existing ones
+- List the newly built elements at delivery
 - Steps to add poses, anatomy marks, hand gestures, outfits, scenes, times of day, still life sets and styles are in `references/pipeline.md`
 - Sources of the body proportions, conversion formulas, form design (hands and feet included) and the review procedure are in `references/anatomy.md`. After changing the body form, `python scripts/check_proportions.py` (proportion error, outline bumps, hand and foot ratios) must pass
 - Internal parameters of the style renderers and how to tune them are in `references/styles.md`

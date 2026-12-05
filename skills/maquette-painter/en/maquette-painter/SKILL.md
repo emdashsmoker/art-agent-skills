@@ -64,6 +64,7 @@ python scripts/check_env.py --full # test render of every style (about 1 minute)
 - When the request is specific enough, or the user leaves it to you, skip the questions and state the defaults you applied in the report
 - Record the choices with `Brief.from_answers(...)` and check for typos with `brief.validate()`
 - The meaning of each option and how to ask about it are in `references/workflow.md`
+- Read `references/inspection.md` and fix first the contact points and the front-to-back order of defect-prone subjects (a hand gripping an object, body parts in contact, thin and long props)
 
 ### 2 Design
 
@@ -180,9 +181,11 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 - Open the rendered image and look at it (where images cannot be viewed, use the `image check` numbers and the `--buffers` output instead)
 - Fix a defect at the stage where it arises
     + `python scene.py --buffers` shows base colour, form (normals), lighting, regions, line and depth separately, so the stage at fault can be found
-- Checklists and remedies for each defect are in `references/critique.md`
-- Review at least once before revising; if the same defect survives two fixes, change the approach (another pose, another crop, another style)
-- Enlarge small parts such as faces and hands with `qa.zoom`
+- The defect criteria and the shared defect items are in `references/inspection.md`
+- This skill's checklists and the remedies for each defect are in `references/critique.md`
+- Repeat review and revision until every defect is resolved
+- For a defect that improves little after repeated fixes, follow the Adjusting the staging section of `references/inspection.md`
+- Enlarge the face, hands, feet, joints and clothing edges one at a time with `qa.zoom`
 
 ### 7 Deliver
 
@@ -213,7 +216,16 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 | Good | Full figures and clothing, build and muscle tone of classical figure studies (female and male), semi-realistic faces, male faces and short hair, two-person contact poses and hand-holding from behind, figures in perspective scenes, three-point perspective, oil figures, weather scenes and wet ground, interiors and seated figures, figures holding umbrellas, kimono and hanbok, doomer figures (beanie, hoodie, cigarette) | Needs pose and lighting adjustment |
 | Limited | Tendon- and vein-level anatomy, complex clothing folds, curly and braided hair, poses with two people's arms wrapped round each other such as a hug, resting the chin on a hand, lying poses, crowds, kimono patterns that bend with the folds | Offer a stylised result |
 
-- Tell the user in advance what kind of result to expect for requests at the Limited level
+- Build requests at the Limited level yourself as the Requests outside the bundled range section below describes
+
+## Requests outside the bundled range
+
+- Draw subjects, poses, clothing, props and scenes that the presets, modules and examples do not include by building them anew with the same engine and process
+    + Check how the nearest example and the reference documents build form, overlap order, shading and line, and write the code the same way
+    + Write a new subject in the scene script with the Custom subjects section of `references/scenery-objects.md` and the low-level tools in `references/api.md`
+- An item listed as a known limit is one the presets and modules do not provide directly, so build it yourself in the same way
+- Review newly built elements against the same criteria as the existing ones
+- List the newly built elements at delivery
 
 ## Reference documents
 
@@ -225,3 +237,4 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 | `references/styles.md` | When choosing or adjusting styles, lights, medium parameters and finishing passes |
 | `references/api.md` | When drawing directly with low-level tools such as `Canvas` and `geom` |
 | `references/critique.md` | When reviewing a render and fixing defects |
+| `references/inspection.md` | Before writing the scene script, and when reviewing a render and fixing defects (defect criteria, zoomed inspection, defect items, fixing defects, adjusting the staging) |

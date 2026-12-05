@@ -41,6 +41,7 @@ Keep each step's output as a file. Detailed techniques are in `references/drawin
     + Record the core impression in one sentence, the composition, 3-5 colours, the light direction and the style
 - Spread the values over three bands: dark, middle and light
     + The subject must sit on a different value from the background for its silhouette to read
+- Read `references/inspection.md` and record in the design direction note the contact points and the front-to-back order of defect-prone subjects (a hand gripping an object, body parts in contact, thin and long props)
 - Choose the style with the table below
 
 | Style | Character | Suits requests for |
@@ -88,7 +89,9 @@ Keep each step's output as a file. Detailed techniques are in `references/drawin
 ### Step 6 (checking)
 
 - Open the rendered PNG, look at it, then fix the defects
-    + At least two rounds, with extra zoomed crops of key areas such as the face
+    + Repeat fixing and rendering until every defect is resolved
+    + Add zoomed crops of the face, hands, feet, joints and clothing edges, one area per crop
+- Follow `references/inspection.md` for the defect criteria, the zoomed inspection and the shared defect items
 - Check the silhouette, proportions, part stacking order, consistent light direction, the three value bands, line weight variation and cropping at the picture edges
 - If images cannot be viewed in the environment, tell the user so and hand over the `fx.stage_sheet` result as well
 
@@ -211,6 +214,7 @@ painting.fill(painting.mask(screen(geo.rounded_rect(0.1, 0.1, 0.9, 0.9, 0.05))),
 | File | Contents | When to read |
 |---|---|---|
 | `references/drawing-process.md` | techniques per step, defects and fixes | before any work |
+| `references/inspection.md` | defect criteria, zoomed inspection, defect items, fixing defects, adjusting the staging | before any work, and at the checking step |
 | `references/engine-api.md` | full list of engine functions | when building a free subject |
 | `references/figure-rig.md` | bust rig parameters, face presets, expressions, 8 hairstyles, colour palette, accessories (glasses, earrings, stubble, beanie) | for faces, hair and colour |
 | `references/figure-body.md` | pose presets, three-quarter and profile, female and male builds, outfits, figure studies, back views, hands | for full figures and hands |
@@ -227,6 +231,15 @@ painting.fill(painting.mask(screen(geo.rounded_rect(0.1, 0.1, 0.9, 0.9, 0.05))),
     + A man seen unclothed from the front reads as a smooth mannequin, so short trunks (`wardrobe.trunks`) look more natural
 - The target quality is a tidy illustration
     + Photographic realism is out of scope
+
+## Requests outside the bundled range
+
+- Draw subjects, poses, clothing, props and scenes that the rigs, presets and examples do not include by building them anew with the same engine and process
+    + Check how the nearest example and the references build form, overlap order, shading and line, and write the code the same way
+    + Build a form without a rig from the basic shapes in `references/engine-api.md` and the methods in `references/subject-recipes.md`
+- An item that the Scope section or a reference describes as unsupported is one the rigs and presets do not provide directly, so build it yourself in the same way
+- Check newly built elements against the same criteria as the existing ones
+- List the newly built elements at delivery
 
 ## Not allowed
 

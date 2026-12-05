@@ -58,12 +58,20 @@ A skill that draws pictures with code alone, without neural networks. It provide
 
 - (Supported) The 18 subjects above, 8 styles, 8 expressions, looks (face shape, eye shape, hair style and colour, skin tone, freckles, identity seed), 5 built-in accessories (cigarette included), 6 held objects, 3 cloth patterns, 3 kinds of weather, composition changes through the spec, composed scenes (any number of figures), hand and arm contact (holding hands, arm over the shoulder, leaning, joined hands), hug and kiss in profile, shared props (bench, table, umbrella), props added through hook modules
 - (Unsupported) 3/4 rotation of back views and seated poses, a lying pose seen from the front, skirt folds that drape over the thighs of seated or kneeling figures in profile (trousers recommended), photographic detail
-    + For an unsupported request, tell the user the limit first and propose what is possible
+    + Apart from photographic detail, an unsupported item is one the spec does not provide directly, so build it yourself as the Requests outside the bundled range section below describes
 - The built-in body tables use adult proportions (adult body and face proportions)
 - Rule on minors
     + No unclothed or sexual depiction of anyone under 18
     + Judge only by explicit signals: an age under 18 set in the request, a minor student status set in the request, a depiction of a pre-pubescent child's body
     + A youthful face, small stature or an anime drawing style are common in adults as well, so they alone are not treated as signs of a minor
+
+## Requests outside the bundled range
+
+- Draw subjects, poses, outfits, props and scenes that the spec, presets and examples do not include by building them anew with the same engine and process
+    + Check how the nearest module and the references build form, overlap order, shading and line, and write the code the same way
+    + Follow `references/extending.md` for the building method and for where to put the code
+- Review newly built elements against the same criteria as the existing ones
+- List the newly built elements at delivery
 
 ## Dependencies
 
@@ -78,6 +86,7 @@ A skill that draws pictures with code alone, without neural networks. It provide
 - Pull the subject, style, elements and mood out of the request into a short design memo
     + (Figure) hair, eyes, facial impression, outfit, pose, background
     + (Scene) composition, light direction, key colours, main objects
+- Read `references/inspection.md` and record in the design memo the contact points and the front-to-back order of defect-prone subjects (a hand gripping an object, body parts in contact, thin and long props)
 - How to choose a style
 
 | Style | `--style` | Character | Suits |
@@ -193,8 +202,8 @@ python render.py --subject portrait --style anime --spec <spec>.json --out <outp
 
 ### 4. Review
 
-- Open the result PNG as an image and look at it. Zoom into the key parts and look again
-    + At least one full view and one crop of a focal part such as the face or hands
+- Open the result PNG as an image and look at it. Zoom into the face, hands, feet, joints and clothing edges one at a time and look again
+    + Follow `references/inspection.md` for the defect criteria, the zoomed inspection and the shared defect items
 - What to check
     + (Proportion) spacing of the features, head-to-body ratio, limb lengths
     + (Overlap) fringe and eyes, arms and torso, front-to-back order of objects
@@ -206,7 +215,8 @@ python render.py --subject portrait --style anime --spec <spec>.json --out <outp
 
 ### 5. Iterate and deliver
 
-- Change the spec and render again until the review passes
+- Change the spec and render again until every defect is resolved
+- For a defect that improves little after repeated fixes, follow the Adjusting the staging section of `references/inspection.md`
 - Deliver the final PNG with the spec JSON used
     + The same spec and `seed` reproduce the same picture
 - If the user is curious about the process, deliver the stage images too
@@ -277,4 +287,5 @@ python render.py --subject portrait --style anime --spec <spec>.json --out <outp
 - `references/spec.md`: every setting of the portrait and the figure's face, hair, expressions, looks, accessories, palette and patterns
 - `references/subjects.md`: setting keys of full figures (with outfits), scene composition (with several people), hands, still life, desk, landscape, city, park and cherry-blossom avenue, rooftop and fireworks, panel blocks and outskirts, cafe and rooms, weather
 - `references/pipeline.md`: how each stage is implemented and how the styles differ (other media finishes included). Read it to trace a defect or to build a new style
+- `references/inspection.md`: defect criteria, zoomed inspection, defect items, fixing defects and adjusting the staging. Read it before writing the spec and during review
 - `references/extending.md`: how to add hook props, new expression and look presets, new hair styles, new outfits, new built-in accessories, new interior items, new styles, new held objects, new poses and new subjects

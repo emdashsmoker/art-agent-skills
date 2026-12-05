@@ -93,7 +93,7 @@ from codepaint.styles import anime, oil, watercolor, illustration
 
 - 전체 이미지 1장과 초점부 확대 이미지 1장 이상을 직접 확인
 - `references/craft.md`의 검수 목록으로 결함을 찾고 영향이 큰 순서로 3개까지 고친 뒤 다시 렌더
-- 검수와 수정은 3회까지 반복하고 남은 약점은 사용자에게 그대로 보고
+- 검수와 수정은 결함이 모두 해결될 때까지 반복 (공통 검수 절차, 결함 유형, 수정 지속 기준은 `references/quality-guide.md`)
 - 최종본은 `scale` 1.25 이상으로 렌더하고 장면 코드와 함께 전달
 
 ## 장면 코드 작성 규칙
@@ -165,6 +165,7 @@ python <skill>/scripts/inspect_image.py out/final.png --width 1600 --crop 800 15
 
 - `references/api.md`: 엔진의 모든 함수와 인자. 장면 코드를 쓰기 전에 읽음
 - `references/craft.md`: 화풍과 무관한 작화 원칙(구도, 명암, 색, 형태)과 검수 목록. 기획과 검수 단계에서 읽음
+- `references/quality-guide.md`: 범위 밖 소재의 확장, 공통 검수 절차, 결함 유형, 수정 지속 기준. 범위 밖 소재를 구성할 때와 첫 검수 전에 읽음
 - `references/style-*.md`: 화풍별 작업 순서, 패스 인자 조절법, 흔한 결함과 처방
 - `references/figure.md`: 인체 리그의 자세 지정, 검증된 자세 값, 몸의 표지 좌표, 하반신 표지, 손, 인체 습작, 3차원 리그와 각도별 머리, 얼굴과 머리 템플릿, 의상, 투샷과 무대
 - `references/subjects.md`: 풍경, 도시, 정물, 현대 사물의 작업법과 투시, 입체 도구

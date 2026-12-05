@@ -181,7 +181,9 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 - Fix a defect at the stage where it arises
     + `python scene.py --buffers` shows base colour, form (normals), lighting, regions, line and depth separately, so the stage at fault can be found
 - Checklists and remedies for each defect are in `references/critique.md`
-- Review at least once before revising; if the same defect survives two fixes, change the approach (another pose, another crop, another style)
+- The common review procedure, defect types and persistent revision standards are in `references/quality-guide.md`
+- Repeat review and revision until every defect is resolved
+- When the improvement on the same defect keeps shrinking, change the expression strategy conservatively
 - Enlarge small parts such as faces and hands with `qa.zoom`
 
 ### 7 Deliver
@@ -225,3 +227,4 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 | `references/styles.md` | When choosing or adjusting styles, lights, medium parameters and finishing passes |
 | `references/api.md` | When drawing directly with low-level tools such as `Canvas` and `geom` |
 | `references/critique.md` | When reviewing a render and fixing defects |
+| `references/quality-guide.md` | When building a subject outside the scope, and before the first review (common review procedure, defect types, persistent revision standards) |

@@ -88,6 +88,7 @@ python -c "import numpy, PIL, scipy; print(PIL.__version__)"   # 실패 시 pip 
 - 렌더링한 PNG를 직접 열어 확인 후 결함을 수정
     + 최소 2회 반복, 얼굴 등 핵심부는 확대 크롭으로 추가 확인
 - 점검 항목은 실루엣, 비례, 조각 겹침 순서, 빛 방향 일관성, 명도 3단 분리, 선 굵기 변화, 화면 가장자리 잘림
+- 공통 검수 절차, 결함 유형, 수정 기준은 `references/quality-guide.md` 참조
 - 이미지를 볼 수 없는 환경이면 그 사실을 사용자에게 알리고 `fx.stage_sheet` 결과를 함께 전달
 
 ## 빠른 시작
@@ -215,6 +216,7 @@ painting.fill(painting.mask(screen(geo.rounded_rect(0.1, 0.1, 0.9, 0.9, 0.05))),
 | `references/clothing-and-scenes.md` | 겹옷과 소매, 앉기와 눕기, 가구, 구도 프리셋, 손 뻗기, 투샷, 장면 배경 | 의상 조합, 자세, 여러 인물 작업 시 |
 | `references/subject-recipes.md` | 정물, 현대 사물, 도시, 풍경, 동물 구성법과 예제 목록 | 리그 없는 주제 작업 시 |
 | `references/style-recipes.md` | 화풍 수치 의미, 조정법, 신규 화풍 정의, 두머 무드 | 화풍 조정, 두머 무드 작업 시 |
+| `references/quality-guide.md` | 범위 밖 소재의 확장, 공통 검수 절차, 결함 유형, 수정 기준 | 리그 없는 주제 작업 시, 첫 검증 전 |
 
 ## 범위
 

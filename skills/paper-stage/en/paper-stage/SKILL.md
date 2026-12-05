@@ -90,6 +90,7 @@ Keep each step's output as a file. Detailed techniques are in `references/drawin
 - Open the rendered PNG, look at it, then fix the defects
     + At least two rounds, with extra zoomed crops of key areas such as the face
 - Check the silhouette, proportions, part stacking order, consistent light direction, the three value bands, line weight variation and cropping at the picture edges
+- The common review procedure, defect types and revision standards are in `references/quality-guide.md`
 - If images cannot be viewed in the environment, tell the user so and hand over the `fx.stage_sheet` result as well
 
 ## Quick start
@@ -217,6 +218,7 @@ painting.fill(painting.mask(screen(geo.rounded_rect(0.1, 0.1, 0.9, 0.9, 0.05))),
 | `references/clothing-and-scenes.md` | layered clothes and sleeves, sitting and lying, furniture, framing presets, reaching, two-shots, scene backgrounds | for outfit combinations, poses and several figures |
 | `references/subject-recipes.md` | how to build still life, modern objects, cities, landscapes and animals, with the example list | for subjects without a rig |
 | `references/style-recipes.md` | meaning of the style values, tuning, defining new styles, the doomer mood | for style tuning and the doomer mood |
+| `references/quality-guide.md` | scope extension, the common review procedure, defect types, revision standards | for subjects without a rig, before the first check |
 
 ## Scope
 

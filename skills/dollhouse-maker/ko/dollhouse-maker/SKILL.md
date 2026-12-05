@@ -46,6 +46,7 @@ license: GPL-3.0-or-later with an additional permission for generated images (se
 7. (후보정과 검수) 화풍 마감 적용 후 렌더링 결과를 직접 열어 확인, 결함 수정 후 재렌더링
     + 얼굴, 손, 관절은 `review.zoom`으로 확대 확인
     + 이미지를 열 수 없는 환경은 `review.stats` 수치로 대체
+    + 공통 검수 절차, 결함 유형, 수정 기준은 `references/quality-guide.md` 참조
 
 ## 빠른 시작
 
@@ -233,3 +234,4 @@ save(finish(build_landscape(LandscapeSpec(seed=3)), "painterly"), "lake.png")
 - `references/api.md`: 엔진 API 전체(Scene, Part, Line, Stroke, Ribbon, 이어지는 도형, 화풍, 재질, 붓질, 후보정, 배경, 검수 도구). 새 소재를 직접 작도할 때 읽기
 - `references/subjects.md`: 소재 모듈의 매개변수, 좌표 규약, 비례 수치. 인물, 풍경, 도시를 다룰 때 읽기
 - `references/craft.md`: 구도, 명암, 색, 선의 작화 기준과 결함 대응표. 디자인 문서 작성과 검수 단계에서 읽기
+- `references/quality-guide.md`: 범위 밖 소재의 확장, 공통 검수 절차, 결함 유형, 수정 기준. 새 소재를 구성할 때와 첫 검수 전에 읽기

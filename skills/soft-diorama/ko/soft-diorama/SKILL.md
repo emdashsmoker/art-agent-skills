@@ -104,6 +104,8 @@ python <skill>/scripts/inspect_render.py out.png face.png --crop 280,200,780,800
 - 초점: 얼굴처럼 중요한 부위를 확대해서 확인했는가
 - 가장자리: 캔버스 경계에서 어색하게 잘리는 곳이 없는가
 
+공통 검수 절차, 결함 유형, 수정 기준은 `references/quality-guide.md`를 따른다.
+
 ### 5. 수정 반복
 
 - 발견한 문제를 좌표와 함께 적고 스크립트를 고친 뒤 다시 렌더한다
@@ -211,3 +213,4 @@ draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e
 | `references/styles.md` | 화풍별 조리법, 조명 연출, 문제 해결 표 |
 | `references/doomer.md` | 두머 무드 프리셋으로 그릴 때. 디자인 방향, 팔레트, 소재 함수, 고정 캐스트, 예제 장면 |
 | `references/primitives.md` | 리그에 없는 대상을 기본 도형으로 설계할 때 |
+| `references/quality-guide.md` | 리그에 없는 대상을 확장할 때, 첫 검수 전. 공통 검수 절차, 결함 유형, 수정 기준 |

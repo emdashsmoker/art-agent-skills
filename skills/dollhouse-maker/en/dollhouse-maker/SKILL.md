@@ -47,6 +47,7 @@ Check the output of each stage before moving on. Trying to finish in one pass ma
 6. (Color and shading) Adjust materials, light, cast shadow distance and auxiliary shading shapes
 7. (Finishing and review) Apply the style finish, open the rendered result and check it, fix defects and render again
     + Zoom into faces, hands and joints with `review.zoom`
+    + The common review procedure, defect types and revision standards are in `references/quality-guide.md`
     + Where images cannot be opened, use the numbers from `review.stats` instead
 
 ## Quick start
@@ -235,3 +236,4 @@ After rendering, check the items below in the image itself. Causes and fixes for
 - `references/api.md`: the whole engine API (Scene, Part, Line, Stroke, Ribbon, connected shapes, styles, materials, brushwork, post effects, backdrops, review tools). Read it when constructing a new subject directly
 - `references/subjects.md`: parameters, coordinate conventions and proportions of the subject modules. Read it when working with people, landscapes or cities
 - `references/craft.md`: drawing standards for composition, value, color and line, and the defect table. Read it when writing the design note and during review
+- `references/quality-guide.md`: scope extension, the common review procedure, defect types and revision standards. Read it when building a new subject and before the first review

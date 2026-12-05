@@ -179,5 +179,5 @@ Image.open("out.png").crop((300, 340, 740, 780)).resize((880, 880)).save("crop.p
 
 - A process sheet is made by recording `painting.snapshot("step name")` and calling `fx.stage_sheet(painting.stages, "sheet.png")`
     + Sheet labels are in English because of the default font
-- If the same defect remains after two fixes, change how that part is built
+- When the improvement on the same defect keeps shrinking, change how that part is built first (the later order of changes is in the persistent revision section of `references/quality-guide.md`)
     + Example : split a complex form drawn as one curve into 2-3 parts

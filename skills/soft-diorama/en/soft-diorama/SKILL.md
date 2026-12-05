@@ -110,6 +110,8 @@ Checklist
 - Focus: important parts such as the face checked at zoom
 - Edges: nothing cut awkwardly at the canvas border
 
+The common review procedure, defect types and revision standards follow `references/quality-guide.md`.
+
 ### 5. Iterate
 
 - Note each problem with its coordinates, fix the script, render again
@@ -217,3 +219,4 @@ draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e
 | `references/styles.md` | Recipes per style, lighting, troubleshooting table |
 | `references/doomer.md` | When drawing with the winter-night city mood preset. Design direction, palette, material functions, fixed cast, example scenes |
 | `references/primitives.md` | When designing a subject the rigs do not cover from basic shapes |
+| `references/quality-guide.md` | When extending to a subject the rigs do not cover, and before the first review. Common review procedure, defect types, revision standards |

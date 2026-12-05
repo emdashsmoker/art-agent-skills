@@ -153,4 +153,4 @@ The `image check` items printed by the final render of `studio.run`.
 - Distant pedestrians are simple silhouettes; draw near figures with `Character`
 - Cars are bodies joined from flat pieces, so curved reflections and small parts (wipers, aerials) are left out
 - Modern objects are assembled from plates, so small parts such as cables, ports and logos must be added by hand
-- For requests at a limit, offer what is possible instead (another crop, a simpler pose, a stylised style)
+- For requests at a limit, try extension and adjustment following the sections on extending the expressive range and on fixing in `references/common-standard.md`, and report the remaining limits at delivery

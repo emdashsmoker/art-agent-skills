@@ -72,6 +72,8 @@ python scripts/selftest.py || pip install -r scripts/requirements.txt
 
 ## Workflow
 
+- Read references/common-standard.md when the work starts (extending the expressive range, design before drawing, the zoom check, defect types, fixing and delivery)
+
 ### 1. Read the request and write a design brief
 - Before rendering, write a 5-line brief and share it with the user
     + (Key message) one sentence on the mood the picture conveys
@@ -105,21 +107,23 @@ python scripts/selftest.py || pip install -r scripts/requirements.txt
 ```bash
 python scripts/render.py spec.json -o draft.png --quality draft
 ```
-- Open the rendered image itself and go through the review checklist
+- Open the rendered image itself and go through the review checklist and the defect types in references/common-standard.md
+- Zoom in on the face, hands, feet, joints, contact areas, and garment edges one part at a time, following the zoom check section of references/common-standard.md
 - Find the cause of a defect in the defect table of references/process.md, then fix the spec
-- Keep draft iterations to 3 or fewer
+- Continue draft iterations until no defect remains
 
 ### 4. Final render and delivery
 ```bash
 python scripts/render.py spec.json -o final.png --quality final
 ```
 - final renders at 2x resolution and downsamples, so lines are smoother (takes about 3 times as long)
+- Review the full frame and the zoomed views of the final render again
 - Deliver the final PNG and the spec JSON used
 - To inspect the process, `--passes DIR` saves the color pass, the line pass, and the character masks
 
 ### 5. Requests the spec cannot express
 - Extend the engine for new outfits, hairstyles, backgrounds, or styles with the recipes in references/extending.md
-- Before extending, tell the user the added scope and the expected limits, then confirm whether to proceed
+- Extend without asking, following the section on extending the expressive range in references/common-standard.md, and report the extended elements and the remaining limits at delivery
 
 ## Review checklist
 - Face: both eyes balanced in size and height, iris highlights on the side of the light source
@@ -305,4 +309,5 @@ python scripts/render.py spec.json -o final.png --quality final
 - references/spec.md: every spec field, allowed values, defaults, palette guidelines (read whenever writing a spec)
 - references/process.md: principles of each step, proportion canon, style algorithms, defect table, limits (read when reviewing and debugging)
 - references/extending.md: layer model, coordinate systems, stack order, extension recipes (read when modifying the engine)
+- references/common-standard.md: the common quality standard that applies to every style (read when the work starts and when reviewing)
 - assets/examples/*.json: 66 example specs by subject, framing, view, posture, style, gender, outfit, background, two-shot, group, and mood (the 9 starting with duo_ are two-shots, the 4 starting with group_ are groups, the 7 starting with doomer_ use the doomer mood)

@@ -58,7 +58,7 @@ python3 -c "import numpy, cv2; print(numpy.__version__, cv2.__version__)"
 
 ## Work order
 
-Pictures fail less when made in process order. Details in `references/process.md`.
+Pictures fail less when made in process order. Details in `references/process.md`. Read `references/common-standard.md` as well when the work starts (extending the expressive range, design before drawing, the zoom check, defect types, fixing and delivery).
 
 1. (Plan) Fix the characters, mood, style, light direction and each character's outfit from the request
     + Pick outfits from the list matching each character's gender (gender groups of the full body `outfit` below)
@@ -77,8 +77,10 @@ python3 scripts/render.py my_spec.json out.png --stages stages.png
 
 5. (Review) Open the result PNG and check it with your own eyes
     + In an environment that cannot view images, ask the user to check the result
-    + Find defects with the review checklist below, edit the spec and render again
+    + Find defects with the review checklist below and the defect types in `references/common-standard.md`, edit the spec and render again
     + Zoom in on the face and check it separately (eyes, jawline, hair edges)
+    + Zoom in on hands, feet, joints, contact areas and garment edges one part at a time, following the zoom check section of `references/common-standard.md`
+    + Repeat fixing and review until no defect remains
 6. (Deliver) Deliver the final PNG, and the process sheet (`--stages`) on request
 
 ## Spec essentials
@@ -352,12 +354,13 @@ All keys and ranges are in `references/portrait-spec.md`. The most used keys are
 - Hands are 7 gestures turned by rotation (`roll`) and tilt (`pitch`); views looking up at a hand from below are not supported
 - Elements outside the rigs and builders must be drawn directly with path B or C2, which is harder
 - The quality level is clean 2D illustration, a different field from the realism of diffusion models
-- For requests it cannot draw, tell the user the possible range first
+- Draw a request outside the lists by extending with path B or C2, following the section on extending the expressive range in `references/common-standard.md`, and report the extended elements and the remaining limits at delivery
 
 ## Reference files
 
 | File | When to read |
 |---|---|
+| `references/common-standard.md` | When the work starts and at review (extending the expressive range, design before drawing, the zoom check, defect types, fixing and delivery) |
 | `references/process.md` | When you need judgment criteria and fixing tips per process stage |
 | `references/portrait-spec.md` | When checking all spec keys, ranges, hair and face presets, skin tones, background kinds |
 | `references/figure-spec.md` | When setting full body, male body, poses, furniture, profile, back view, background people, two-shots, hand angles, full body outfits, framing |

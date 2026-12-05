@@ -44,6 +44,8 @@ python <skill>/scripts/selftest.py                 # "all passed" 확인
 
 각 단계는 확인 가능한 산출물을 남긴다. 단계를 건너뛰면 뒤에서 더 큰 수정이 생긴다.
 
+작업을 시작할 때 `references/common-standard.md`를 읽는다. 표현 범위 확장, 작도 전 설계, 확대 확인, 결함 유형, 수정 기준, 전달 조건이 이 문서에 있다.
+
 ### 1. 기획
 
 장면 스크립트 상단 주석 또는 짧은 메모로 아래 6개를 확정한다.
@@ -104,10 +106,13 @@ python <skill>/scripts/inspect_render.py out.png face.png --crop 280,200,780,800
 - 초점: 얼굴처럼 중요한 부위를 확대해서 확인했는가
 - 가장자리: 캔버스 경계에서 어색하게 잘리는 곳이 없는가
 
+`references/common-standard.md`의 결함 유형을 위 항목과 함께 적용한다. 확대할 부위는 같은 문서의 확대 확인 절을 따른다.
+
 ### 5. 수정 반복
 
 - 발견한 문제를 좌표와 함께 적고 스크립트를 고친 뒤 다시 렌더한다
 - 최소 2회 반복한다. 첫 렌더가 그대로 완성인 경우는 드물다
+- 결함이 남지 않을 때까지 수정과 검수를 계속한다. 수정 수단은 `references/common-standard.md`의 수정 절에 따라 넓힌다
 - 증상별 처방은 `references/styles.md`의 문제 해결 표를 본다
 
 ### 6. 전달
@@ -179,7 +184,7 @@ cv.paint_form(vase, '#7fb0c4', light=(-0.7, -0.7), shadow=0.22, line_width=2.4, 
 - 몸을 돌리는 그림의 늘어뜨린 손은 `HandSpec('relaxed', 'rest')`를 쓴다. 손이 몸 방향을 따라 비스듬히 돈다
 - 주머니에 넣은 손은 `HandSpec('pocket')`(바지 앞주머니)이나 `HandSpec('pouch')`(후드티 캥거루 주머니)를 쓴다. 팔 각도는 리그가 역운동학으로 계산한다. 체형과 몸 각도가 달라도 손목이 주머니에 닿는다
 - 미지원: 원근이 강한 단축 포즈, 허리를 앞뒤로 굽힌 자세
-    + 미지원 요소는 기본 도형으로 직접 그린다. 반복 횟수가 늘어난다는 점을 사용자에게 알린다
+    + 미지원 요소는 `references/common-standard.md`의 표현 범위 확장 절에 따라 기본 도형으로 직접 그린다. 확장한 요소와 남은 한계는 전달할 때 알린다
 - 안경, 귀걸이, 머리핀, 옷 무늬는 `head.at()`과 돌려받은 마스크로 덧그린다 (`references/figure.md`)
 - 단체 초상과 투샷 클로즈업은 `group(..., shot='waist')`로 배치한다. 겹친 줄은 가운데 인물을 마지막에 그린다 (`references/fullbody.md` 15절)
 - 인물마다 헤어를 다르게 고른다. 같은 장면의 여러 인물이 같은 머리 모양이면 실루엣이 반복된다 (`hairstyle()`, `references/fullbody.md` 16절)
@@ -203,6 +208,7 @@ draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e
 
 | 파일 | 읽는 시점 |
 |---|---|
+| `references/common-standard.md` | 작업을 시작할 때와 검수할 때. 표현 범위 확장, 작도 전 설계, 확대 확인, 결함 유형, 수정 기준, 전달 조건 |
 | `references/api.md` | 엔진 함수의 인자와 동작을 확인할 때 |
 | `references/figure.md` | 인물을 그릴 때. 얼굴, 머리카락, look 매개변수, 인상 조절, 소품 추가 |
 | `references/fullbody.md` | 전신, 포즈, 몸 돌리기, 앉은 자세, 남성, 줌, 체형, 의상(겨울 외투 포함), 헤어스타일, 얼굴 스타일과 표정, 인체화, 손을 그릴 때 |

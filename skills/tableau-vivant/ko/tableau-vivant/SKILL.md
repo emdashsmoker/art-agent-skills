@@ -21,6 +21,8 @@ license: GPL-3.0-or-later with an output exception. Terms in LICENSE and THIRD_P
 
 각 단계의 산출물이 다음 단계의 입력. 순서를 건너뛰면 재작업 비용이 커짐
 
+작업을 시작할 때 `references/common-standard.md`를 읽음. 이 문서는 표현 범위 확장, 작도 전 설계, 확대 확인, 결함 유형, 수정 기준, 전달 조건을 수록함
+
 ### 0. 설치 (최우선)
 
 ```bash
@@ -77,7 +79,9 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 - 화풍 고유의 특징(선, 붓질, 번짐)이 읽히는가
 - 사용자가 지정한 조건(인물 특징, 색, 소품)이 모두 반영되었는가
 
-수정 방향은 `references/styles.md`의 "문제와 처방" 표 참조
+`references/common-standard.md`의 결함 유형을 위 항목과 함께 적용. 확대할 부위는 같은 문서의 확대 확인 절 참조. 결함이 남지 않을 때까지 수정과 검수를 반복
+
+수정 방향은 `references/styles.md`의 "문제와 처방" 표, 수정 수단을 넓히는 순서는 `references/common-standard.md`의 수정 절 참조
 
 ### 6. 전달
 
@@ -95,6 +99,7 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 | `references/scenes.md` | 배경, 사물(고전 정물부터 컴퓨터와 현대 가구까지), 카메라(로우 앵글, 더치 틸트, 어깨 너머 포함), 조명을 정할 때 |
 | `references/styles.md` | 화풍을 고르거나 조정할 때, 미술사조 재현, 두머 계열, 문제 처방 |
 | `references/extending.md` | 카탈로그에 없는 형태나 화풍이 필요할 때, 한계 확인 |
+| `references/common-standard.md` | 작업을 시작할 때, 검수할 때 (표현 범위 확장, 작도 전 설계, 확대 확인, 결함 유형, 수정 기준, 전달 조건) |
 
 전체 선택지는 `python scripts/catalog.py [figures|poses|hair|outfits|props|environments|light|styles|post|shapes]`로 출력
 

@@ -34,6 +34,8 @@ license: GPL-3.0-or-later with an additional permission for generated images (se
 
 각 단계의 산출물을 확인한 뒤 다음 단계로 진행한다. 한 번에 완성하려는 시도는 결함 위치를 찾기 어렵게 만든다.
 
+작업을 시작할 때 `references/common-standard.md`를 읽는다. 표현 범위 확장, 작도 전 설계, 확대 확인, 결함 유형, 수정 기준, 전달 조건이 이 문서에 있다.
+
 1. (의존성) `scripts/requirements.txt`의 패키지 3종을 작업 환경의 패키지 관리 규칙에 맞춰 설치한 뒤 `python scripts/selftest.py 출력폴더` 1회 실행으로 엔진 정상 여부 확인
 2. (기획) 소재, 화면 비율, 화풍, 광원 방향, 초점 1곳을 문장으로 확정
     + 사용자가 지정하지 않은 항목은 기본값을 적용하고 적용 사실을 보고
@@ -44,7 +46,8 @@ license: GPL-3.0-or-later with an additional permission for generated images (se
 5. (선과 세부) 외곽선 굵기, 이목구비, 주름, 머리카락 가닥 등 `Line`과 `Stroke` 추가
 6. (채색과 명암) 재질, 광원, 그림자 거리, 보조 음영 도형 조정
 7. (후보정과 검수) 화풍 마감 적용 후 렌더링 결과를 직접 열어 확인, 결함 수정 후 재렌더링
-    + 얼굴, 손, 관절은 `review.zoom`으로 확대 확인
+    + 얼굴, 손, 관절은 `review.zoom`으로 확대 확인, 그 밖의 확대 대상은 `references/common-standard.md`의 확대 확인 절 적용
+    + 결함이 남지 않을 때까지 수정과 검수를 반복
     + 이미지를 열 수 없는 환경은 `review.stats` 수치로 대체
 
 ## 빠른 시작
@@ -176,7 +179,7 @@ save(finish(build_landscape(LandscapeSpec(seed=3)), "painterly"), "lake.png")
 
 ## 검수
 
-렌더링 후 아래 항목을 이미지에서 직접 확인한다. 결함별 원인과 조치는 `references/craft.md`의 결함 대응표에 있다.
+렌더링 후 아래 항목을 이미지에서 직접 확인한다. 결함별 원인과 조치는 `references/craft.md`의 결함 대응표에 있다. `references/common-standard.md`의 결함 유형을 아래 항목과 함께 적용한다.
 
 - 실루엣만으로 소재가 읽히는가
 - 초점에 가장 강한 명암 대비가 놓였는가
@@ -233,3 +236,4 @@ save(finish(build_landscape(LandscapeSpec(seed=3)), "painterly"), "lake.png")
 - `references/api.md`: 엔진 API 전체(Scene, Part, Line, Stroke, Ribbon, 이어지는 도형, 화풍, 재질, 붓질, 후보정, 배경, 검수 도구). 새 소재를 직접 작도할 때 읽기
 - `references/subjects.md`: 소재 모듈의 매개변수, 좌표 규약, 비례 수치. 인물, 풍경, 도시를 다룰 때 읽기
 - `references/craft.md`: 구도, 명암, 색, 선의 작화 기준과 결함 대응표. 디자인 문서 작성과 검수 단계에서 읽기
+- `references/common-standard.md`: 화풍과 무관한 공통 품질 기준(표현 범위 확장, 작도 전 설계, 확대 확인, 결함 유형, 수정 기준, 전달 조건). 작업을 시작할 때와 검수 단계에서 읽기

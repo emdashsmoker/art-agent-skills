@@ -57,6 +57,8 @@ from atelier import Art, STYLES, spline, ellipse, symmetric, rotate, mix
 
 After each stage, render at 512 px and open the image yourself. If you see a defect, fix it before moving on.
 
+Read `references/common-standard.md` when the work starts. It holds the rules for extending the expressive range, design before drawing, the zoom check, defect types, fixing and delivery.
+
 ### Stage 1: plan
 
 Write constants at the top of the script.
@@ -173,7 +175,7 @@ Open the render and check each item.
 - Focus: does the most worked area match where the eye goes?
 - Style: do lines, shadow edges and texture follow the chosen style's rules?
 
-Crop and zoom into small areas. Defects in eyes and mouths do not show at full-picture scale.
+Crop and zoom into small areas. Defects in eyes and mouths do not show at full-picture scale. Follow the review procedure in `references/common-standard.md` for the parts to zoom into and the defect types. Continue fixing and inspecting until no defect remains.
 
 ## Common defects
 
@@ -256,6 +258,7 @@ Read a document only when drawing its subject.
 | Document | Contents | When to read |
 |---|---|---|
 | `references/api.md` | Full list of engine functions | Always, before writing a script |
+| `references/common-standard.md` | Rules for extending the expressive range, design before drawing, the zoom check, defect types, fixing and delivery | Always, when the work starts and at inspection |
 | `references/figure.md` | Faces, hair style, hair colour and feature templates, head props, head turning, full-body proportion, poses, hands, feet, the 3-D mannequin, figure study anatomy, clothes | When drawing people |
 | `references/wardrobe.md` | Clothes, skirts and dresses, wind, 10 pose presets, two-shots, camera framing, 9 places, combination examples, 4 doomer figures | When drawing clothed people or two people |
 | `references/scenery.md` | Sky, clouds, mountains, water, trees, grass | When drawing nature |

@@ -23,6 +23,8 @@ An engine that draws pictures with code, and the procedure for using it
 
 Each step's output is the next step's input. Skipping ahead makes rework expensive
 
+Read `references/common-standard.md` when the work starts. It holds the rules for extending the expressive range, design before drawing, the zoom check, defect types, fixing and delivery
+
 ### 0. Install (first)
 
 ```bash
@@ -79,7 +81,9 @@ Open the finished image and check the items below. If there is a defect, fix the
 - Can the style's own traits (line, brushwork, bleeding) be read?
 - Is every condition the user gave (figure traits, colours, props) reflected?
 
-For how to fix things, see the "Problems and fixes" table in `references/styles.md`
+Apply the defect types in `references/common-standard.md` together with the items above. For the parts to zoom into, see the zoom check section of the same document. Repeat fixing and review until no defect remains
+
+For how to fix things, see the "Problems and fixes" table in `references/styles.md`. For the order in which to widen the means of fixing, see the fixing section of `references/common-standard.md`
 
 ### 6. Delivery
 
@@ -97,6 +101,7 @@ For how to fix things, see the "Problems and fixes" table in `references/styles.
 | `references/scenes.md` | When choosing backgrounds, props (from classical still life to computers and modern furniture), camera (including low angle, dutch tilt, over the shoulder) and lighting |
 | `references/styles.md` | When choosing or tuning a style, recreating art movements, the doomer family, fixing problems |
 | `references/extending.md` | When a form or style is not in the catalogue, checking limits |
+| `references/common-standard.md` | When the work starts, when reviewing (extending the expressive range, design before drawing, the zoom check, defect types, fixing and delivery) |
 
 Print every option with `python scripts/catalog.py [figures|poses|hair|outfits|props|environments|light|styles|post|shapes]`
 

@@ -55,6 +55,8 @@ python scripts/check_env.py --full # test render of every style (about 1 minute)
 | 6 Review and fix | Inspect the result, return to the stage where a defect arose | revised `scene.py` |
 | 7 Deliver | Report the final image and the choices made | image, summary |
 
+- Read `references/common-standard.md` when the work starts (extending the expressive range, design before drawing, the zoom check, defect types, fixing and delivery)
+
 ### 1 Plan
 
 - Run `python scripts/brief_menu.py [subject]` to get the list of options and show it to the user
@@ -181,8 +183,8 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 - Fix a defect at the stage where it arises
     + `python scene.py --buffers` shows base colour, form (normals), lighting, regions, line and depth separately, so the stage at fault can be found
 - Checklists and remedies for each defect are in `references/critique.md`
-- Review at least once before revising; if the same defect survives two fixes, change the approach (another pose, another crop, another style)
-- Enlarge small parts such as faces and hands with `qa.zoom`
+- Repeat fixing and review until no defect remains; for a defect that does not decrease after repeated fixes, widen the means in the order of the fixing section of `references/common-standard.md`
+- Enlarge small parts such as faces and hands with `qa.zoom`; follow `references/common-standard.md` for the zoom targets and the defect types
 
 ### 7 Deliver
 
@@ -213,7 +215,7 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 | Good | Full figures and clothing, build and muscle tone of classical figure studies (female and male), semi-realistic faces, male faces and short hair, two-person contact poses and hand-holding from behind, figures in perspective scenes, three-point perspective, oil figures, weather scenes and wet ground, interiors and seated figures, figures holding umbrellas, kimono and hanbok, doomer figures (beanie, hoodie, cigarette) | Needs pose and lighting adjustment |
 | Limited | Tendon- and vein-level anatomy, complex clothing folds, curly and braided hair, poses with two people's arms wrapped round each other such as a hug, resting the chin on a hand, lying poses, crowds, kimono patterns that bend with the folds | Offer a stylised result |
 
-- Tell the user in advance what kind of result to expect for requests at the Limited level
+- Draw a request at the Limited level by extending, following the section on extending the expressive range in `references/common-standard.md`, and report what kind of result it is at delivery
 
 ## Reference documents
 
@@ -225,3 +227,4 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 | `references/styles.md` | When choosing or adjusting styles, lights, medium parameters and finishing passes |
 | `references/api.md` | When drawing directly with low-level tools such as `Canvas` and `geom` |
 | `references/critique.md` | When reviewing a render and fixing defects |
+| `references/common-standard.md` | When the work starts and at review (extending the expressive range, design before drawing, the zoom check, defect types, fixing and delivery) |

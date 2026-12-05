@@ -50,6 +50,8 @@ python <skill>/scripts/selftest.py                 # check for "all passed"
 
 Each step leaves an artifact that can be checked. A skipped step turns into a bigger fix later.
 
+Read `references/common-standard.md` when the work starts. It holds the rules for extending the expressive range, design before drawing, the zoom check, defect types, fixing and delivery.
+
 ### 1. Plan
 
 Settle these six items in a comment at the top of the scene script or in a short note.
@@ -110,10 +112,13 @@ Checklist
 - Focus: important parts such as the face checked at zoom
 - Edges: nothing cut awkwardly at the canvas border
 
+Apply the defect types in `references/common-standard.md` together with the items above. Follow the zoom check section of the same document for the parts to zoom into.
+
 ### 5. Iterate
 
 - Note each problem with its coordinates, fix the script, render again
 - Iterate at least twice. A first render is rarely the final one
+- Continue fixing and reviewing until no defect remains. Widen the means of fixing following the fixing section of `references/common-standard.md`
 - For fixes by symptom, see the troubleshooting table in `references/styles.md`
 
 ### 6. Deliver
@@ -185,7 +190,7 @@ cv.paint_form(vase, '#7fb0c4', light=(-0.7, -0.7), shadow=0.22, line_width=2.4, 
 - For hanging hands in a turned figure, use `HandSpec('relaxed', 'rest')`. The hand turns obliquely with the body
 - For hands in pockets, use `HandSpec('pocket')` (front trouser pocket) or `HandSpec('pouch')` (hoodie kangaroo pocket). The rig computes the arm angles by inverse kinematics. The wrist reaches the pocket whatever the build and the body turn
 - Not supported: strongly foreshortened poses, bending forward or backward at the waist
-    + Draw unsupported elements directly with basic shapes. Tell the user that this takes more iterations
+    + Draw unsupported elements directly with basic shapes, following the section on extending the expressive range in `references/common-standard.md`. Report the extended elements and the remaining limits at delivery
 - Glasses, earrings, hair pins and cloth patterns are added with `head.at()` and the returned masks (`references/figure.md`)
 - Lay out group portraits and two-shot close-ups with `group(..., shot='waist')`. In an overlapping row, paint the middle figure last (`references/fullbody.md` section 15)
 - Pick a different hairstyle for each figure. Several figures with the same hairstyle in one scene repeat the same silhouette (`hairstyle()`, `references/fullbody.md` section 16)
@@ -209,6 +214,7 @@ draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e
 
 | File | When to read |
 |---|---|
+| `references/common-standard.md` | When the work starts and at review. Rules for extending the expressive range, design before drawing, the zoom check, defect types, fixing and delivery |
 | `references/api.md` | To check the arguments and behavior of engine functions |
 | `references/figure.md` | When drawing figures. Face, hair, look parameters, adjusting the impression, adding props |
 | `references/fullbody.md` | When drawing full bodies, poses, body turns, seated poses, men, zoom, body shape, garments (winter outerwear included), hairstyles, face styles and expressions, figure studies, hands |

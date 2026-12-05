@@ -33,7 +33,7 @@ python -c "import numpy, PIL, scipy; print(PIL.__version__)"   # on failure: pip
 
 ## Workflow
 
-Keep each step's output as a file. Detailed techniques are in `references/drawing-process.md`.
+Keep each step's output as a file. Detailed techniques are in `references/drawing-process.md`. Read `references/common-standard.md` as well when the work starts.
 
 ### Step 1 (planning)
 
@@ -88,7 +88,8 @@ Keep each step's output as a file. Detailed techniques are in `references/drawin
 ### Step 6 (checking)
 
 - Open the rendered PNG, look at it, then fix the defects
-    + At least two rounds, with extra zoomed crops of key areas such as the face
+    + At least two rounds, continuing to fix and check until no defect remains
+    + Extra zoomed crops of key areas such as the face, with the zoom targets and defect types of `references/common-standard.md`
 - Check the silhouette, proportions, part stacking order, consistent light direction, the three value bands, line weight variation and cropping at the picture edges
 - If images cannot be viewed in the environment, tell the user so and hand over the `fx.stage_sheet` result as well
 
@@ -211,6 +212,7 @@ painting.fill(painting.mask(screen(geo.rounded_rect(0.1, 0.1, 0.9, 0.9, 0.05))),
 | File | Contents | When to read |
 |---|---|---|
 | `references/drawing-process.md` | techniques per step, defects and fixes | before any work |
+| `references/common-standard.md` | extending the expressive range, design before drawing, the zoom check, defect types, fixing and delivery | before any work and at the checking step |
 | `references/engine-api.md` | full list of engine functions | when building a free subject |
 | `references/figure-rig.md` | bust rig parameters, face presets, expressions, 8 hairstyles, colour palette, accessories (glasses, earrings, stubble, beanie) | for faces, hair and colour |
 | `references/figure-body.md` | pose presets, three-quarter and profile, female and male builds, outfits, figure studies, back views, hands | for full figures and hands |

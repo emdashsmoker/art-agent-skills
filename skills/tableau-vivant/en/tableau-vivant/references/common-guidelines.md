@@ -11,7 +11,6 @@ The rigs, presets and examples of the skill are starting points for the people, 
 - Model a new element on the closest existing implementation. Following its proportion units, drawing order, and treatment of shading and line makes the new element match the style of the skill.
 - Settle the proportion and position of the large masses first, then add detail.
 - Review a newly drawn element by the same standard as the existing elements.
-- The items that the skill body rules out of drawing and its standard for protecting minors apply to newly drawn elements in the same way.
 - At delivery, tell the user which elements were newly drawn.
 
 ## What counts as a defect

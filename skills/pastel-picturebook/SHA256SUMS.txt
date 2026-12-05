@@ -1,2 +1,2 @@
-d0c4c488dc13ce891093a87ed9cac8660bd24c5d53a7da40e6c9f7383eb7a9a5  pastel-picturebook-en.skill
-30c7aa06b0fa1ccb3909ed5d6b112238aa8b9166cdc464bc51647d41f4b0997b  pastel-picturebook-ko.skill
+63fc692a45223c1ab99569a3c219685dc7d12d23c44da61b126f538e19b5c49d  pastel-picturebook-en.skill
+04f73bbf87e04ae1c5afb2ff08480b4fdc72194a19956c905c0c524da184634b  pastel-picturebook-ko.skill

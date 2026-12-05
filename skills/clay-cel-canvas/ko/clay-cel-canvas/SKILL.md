@@ -57,6 +57,8 @@ from atelier import Art, STYLES, spline, ellipse, symmetric, rotate, mix
 
 ### 1단계 기획
 
+기획 전에 `references/common-guide.md`를 읽는다. 범위 밖 요청의 확장, 공통 검수 항목, 수정 반복과 전달 기준이 이 문서에 있다.
+
 스크립트 상단에 상수로 적는다.
 
 - 대상과 구도: 화면 비율 `ASPECT`, 카메라 `VIEW = (중심 x, 중심 y, 확대율)`
@@ -161,7 +163,7 @@ art.save("out.png")
 
 ## 검수 기준
 
-렌더링을 열어 아래 항목을 하나씩 확인한다.
+렌더링을 열어 아래 항목을 하나씩 확인한다. `references/common-guide.md`의 검수 항목과 확대 검수도 함께 적용한다.
 
 - 형태: 실루엣만으로 대상이 읽히는가
 - 비례: 인물의 눈, 코, 입, 턱이 `references/figure.md`의 범위 안에 있는가
@@ -253,6 +255,7 @@ art.save("out.png")
 
 | 문서 | 내용 | 읽는 때 |
 |---|---|---|
+| `references/common-guide.md` | 범위 밖 요청의 확장, 공통 검수 항목, 확대 검수, 수정 반복과 전달 기준 | 기획 전과 검수할 때 |
 | `references/api.md` | 엔진 함수 전체 목록 | 스크립트를 쓰기 전 항상 |
 | `references/figure.md` | 얼굴, 머리 모양과 머리색과 이목구비 템플릿, 머리 소품, 머리 돌리기, 전신 비례, 자세, 손, 발, 3차원 마네킹, 인체 습작, 옷 | 사람을 그릴 때 |
 | `references/wardrobe.md` | 옷, 치마와 드레스, 바람, 포즈 프리셋 10종, 투샷, 카메라 프레이밍, 장면 9종, 조합 예제, 두머 인물 4종 | 옷 입은 인물이나 2명을 그릴 때 |

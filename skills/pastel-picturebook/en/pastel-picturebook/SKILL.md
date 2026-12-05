@@ -58,7 +58,7 @@ A skill that draws pictures with code alone, without neural networks. It provide
 
 - (Supported) The 18 subjects above, 8 styles, 8 expressions, looks (face shape, eye shape, hair style and colour, skin tone, freckles, identity seed), 5 built-in accessories (cigarette included), 6 held objects, 3 cloth patterns, 3 kinds of weather, composition changes through the spec, composed scenes (any number of figures), hand and arm contact (holding hands, arm over the shoulder, leaning, joined hands), hug and kiss in profile, shared props (bench, table, umbrella), props added through hook modules
 - (Unsupported) 3/4 rotation of back views and seated poses, a lying pose seen from the front, skirt folds that drape over the thighs of seated or kneeling figures in profile (trousers recommended), photographic detail
-    + For an unsupported request, tell the user the limit first and propose what is possible
+    + For an unsupported request, tell the user the limit first, then extend what can be extended with the methods in `references/extending.md` and proceed
 - The built-in body tables use adult proportions (adult body and face proportions)
 - Rule on minors
     + No unclothed or sexual depiction of anyone under 18
@@ -75,6 +75,7 @@ A skill that draws pictures with code alone, without neural networks. It provide
 
 ### 1. Plan
 
+- Read `references/common-guide.md` before planning (extending beyond the built-in range, review, revision and delivery criteria)
 - Pull the subject, style, elements and mood out of the request into a short design memo
     + (Figure) hair, eyes, facial impression, outfit, pose, background
     + (Scene) composition, light direction, key colours, main objects
@@ -201,6 +202,7 @@ python render.py --subject portrait --style anime --spec <spec>.json --out <outp
     + (Volume) light direction matching shadow direction, sense of mass
     + (Colour) whether the main elements stand apart from each other
     + (Defects) broken lines, floating pieces, seam lines, unintended stains
+- Apply the review items and zoomed review of `references/common-guide.md` as well
 - When a defect shows, narrow down the stage that causes it with the `--stages` images, then change only the setting involved
     + Form problems in `1_sketch`, colour problems in `2_flat`, shading problems in `3_shaded`
 
@@ -274,6 +276,7 @@ python render.py --subject portrait --style anime --spec <spec>.json --out <outp
 
 ## References
 
+- `references/common-guide.md`: extending beyond the built-in range, common review items, zoomed review, revision and delivery criteria. Read it before planning and during review
 - `references/spec.md`: every setting of the portrait and the figure's face, hair, expressions, looks, accessories, palette and patterns
 - `references/subjects.md`: setting keys of full figures (with outfits), scene composition (with several people), hands, still life, desk, landscape, city, park and cherry-blossom avenue, rooftop and fireworks, panel blocks and outskirts, cafe and rooms, weather
 - `references/pipeline.md`: how each stage is implemented and how the styles differ (other media finishes included). Read it to trace a defect or to build a new style

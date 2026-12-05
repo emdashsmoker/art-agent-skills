@@ -1,6 +1,6 @@
 ---
 name: tableau-vivant
-description: "코드로 무대를 짓고 인물을 세워 그림으로 옮기는 스킬. 손가락과 이목구비까지 구조가 정확한 파라메트릭 인체에 포즈를 잡고 머리카락, 옷, 소품, 실내, 도시, 풍경을 3D로 배치한 다음 같은 장면을 여러 화풍으로 칠한다. 화풍은 애니메 셀, 극장판 셀, 웹툰, 만화 먹선, 플랫 일러스트, 수채, 수묵, 우키요에, 구아슈, 유화, 고전 회화, 바로크, 인상주의, 점묘, 표현주의, 파스텔, 디지털 페인팅, 연필, 목탄, 펜화까지 아우른다. 결과물은 활인화(tableau vivant)의 맛을 낸다. 매끈한 피부와 또렷한 실루엣, 숨을 멈춘 듯 고요한 포즈, 무대 조명 같은 빛, 의도가 보이는 구도가 특징. 같은 사양과 시드는 늘 같은 그림을 낸다. 초상, 전신, 투샷, 군상, 실내, 도시, 풍경, 정물, 스톡 일러스트에 쓴다. 사용자가 그림, 일러스트, 초상, 캐릭터, 풍경화, 정물화, 특정 화풍이나 미술사조의 그림을 '그려줘', '만들어줘', '이미지로 뽑아줘'라고 하거나 '/tableau-vivant', '코드로 그림', '확산모델 없이 그림', '이미지 생성 모델 없이'를 언급하면 반드시 사용. 이미지 생성 API가 없는 환경에서도 사용. 차트, 다이어그램, UI 목업, 로고, 사진 편집에는 쓰지 않는다. 참조 문서는 references/planning.md(기획 질의와 디자인 방향), references/spec.md(사양 필드), references/figures.md(인체, 자세, 의상, 투샷과 군상), references/scenes.md(배경, 사물, 카메라, 조명), references/styles.md(화풍 선택과 처방), references/extending.md(확장과 한계)."
+description: "코드로 무대를 짓고 인물을 세워 그림으로 옮기는 스킬. 손가락과 이목구비까지 구조가 정확한 파라메트릭 인체에 포즈를 잡고 머리카락, 옷, 소품, 실내, 도시, 풍경을 3D로 배치한 다음 같은 장면을 여러 화풍으로 칠한다. 화풍은 애니메 셀, 극장판 셀, 웹툰, 만화 먹선, 플랫 일러스트, 수채, 수묵, 우키요에, 구아슈, 유화, 고전 회화, 바로크, 인상주의, 점묘, 표현주의, 파스텔, 디지털 페인팅, 연필, 목탄, 펜화까지 아우른다. 결과물은 활인화(tableau vivant)의 맛을 낸다. 매끈한 피부와 또렷한 실루엣, 숨을 멈춘 듯 고요한 포즈, 무대 조명 같은 빛, 의도가 보이는 구도가 특징. 같은 사양과 시드는 늘 같은 그림을 낸다. 초상, 전신, 투샷, 군상, 실내, 도시, 풍경, 정물, 스톡 일러스트에 쓴다. 사용자가 그림, 일러스트, 초상, 캐릭터, 풍경화, 정물화, 특정 화풍이나 미술사조의 그림을 '그려줘', '만들어줘', '이미지로 뽑아줘'라고 하거나 '/tableau-vivant', '코드로 그림', '확산모델 없이 그림', '이미지 생성 모델 없이'를 언급하면 반드시 사용. 이미지 생성 API가 없는 환경에서도 사용. 차트, 다이어그램, UI 목업, 로고, 사진 편집에는 쓰지 않는다. 참조 문서는 references/planning.md(기획 질의와 디자인 방향), references/spec.md(사양 필드), references/figures.md(인체, 자세, 의상, 투샷과 군상), references/scenes.md(배경, 사물, 카메라, 조명), references/styles.md(화풍 선택과 처방), references/extending.md(확장과 한계), references/common-guide.md(범위 밖 요청의 확장과 공통 검수 기준)."
 license: GPL-3.0-or-later with an output exception. Terms in LICENSE and THIRD_PARTY_NOTICES.md
 ---
 
@@ -32,6 +32,7 @@ bash scripts/install.sh        # 최초 1회. PyTorch CPU, 인체 모델 등 설
 
 ### 1. 기획
 
+- 기획 전에 `references/common-guide.md`를 읽음 (범위 밖 요청의 확장, 검수, 수정 반복, 전달 기준)
 - 사용자 요청에서 확정된 항목과 미정 항목을 구분
 - 미정 항목은 `references/planning.md`의 선택지 표를 근거로 한 번에 묶어 질의
     + 축: 목적, 주제와 장르, 화풍, 인물, 구도, 조명, 색감, 디테일, 배경
@@ -79,6 +80,8 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 
 수정 방향은 `references/styles.md`의 "문제와 처방" 표 참조
 
+공통 검수 항목, 확대 검수, 수정 반복 기준은 `references/common-guide.md` 참조
+
 ### 6. 전달
 
 - 완성 이미지, 사양 파일, 디자인 방향 문서를 함께 전달
@@ -89,6 +92,7 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 
 | 문서 | 읽을 시점 |
 | --- | --- |
+| `references/common-guide.md` | 기획 전과 검수할 때 (범위 밖 요청의 확장, 공통 검수 항목, 확대 검수, 수정 반복과 전달 기준) |
 | `references/planning.md` | 기획 질의를 만들 때, 디자인 방향 문서를 쓸 때 |
 | `references/spec.md` | 사양 파일을 작성할 때 (전체 필드) |
 | `references/figures.md` | 인물이 등장할 때 (여성과 남성 체형, 얼굴 양식화, 표정, 자세, 손, 손에 든 사물, 투샷과 군상, 머리, 수염, 의상) |

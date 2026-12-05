@@ -1,6 +1,6 @@
 ---
 name: tableau-vivant
-description: "Draws pictures with code: build a stage, pose people on it, then paint the scene. A parametric human body with correct hands and faces is posed, dressed and placed with props in 3D rooms, cities or landscapes, then painted in many media, from anime cel, manga and watercolor to ukiyo-e, oil, impressionism and charcoal. The results taste of a tableau vivant: smooth skin, crisp silhouettes, poses held as if breath were stopped, stage-like light, deliberate composition; the same spec and seed give the same picture. Use whenever asked to draw or paint people, scenes or still lifes in a style or art movement, on '/tableau-vivant' or 'draw with code', or where no image API exists. Not for charts, diagrams, UI mockups, logos or photo editing. References: references/planning.md (brief), references/spec.md (fields), references/figures.md (bodies, poses, outfits, pairs, groups), references/scenes.md (settings, props, camera, light), references/styles.md (styles, fixes), references/extending.md (extending, limits)."
+description: "Draws pictures with code: build a stage, pose people on it, then paint the scene. A parametric human body with correct hands and faces is posed, dressed and placed with props in 3D rooms, cities or landscapes, then painted in many media, from anime cel, manga and watercolor to ukiyo-e, oil, impressionism and charcoal. The results taste of a tableau vivant: smooth skin, crisp silhouettes, poses held as if breath were stopped, stage-like light, deliberate composition; the same spec and seed give the same picture. Use whenever asked to draw or paint people, scenes or still lifes in a style or art movement, on '/tableau-vivant' or 'draw with code', or where no image API exists. Not for charts, diagrams, UI mockups, logos or photo editing. References: references/planning.md (brief), references/spec.md (fields), references/figures.md (bodies, poses, outfits, pairs, groups), references/scenes.md (settings, props, camera, light), references/styles.md (styles, fixes), references/extending.md (extending, limits), references/common-guide.md (extending beyond the built-in range, common review criteria)."
 license: GPL-3.0-or-later with an output exception. Terms in LICENSE and THIRD_PARTY_NOTICES.md
 ---
 
@@ -34,6 +34,7 @@ bash scripts/install.sh        # once. Installs PyTorch CPU, the body model and 
 
 ### 1. Planning
 
+- Read `references/common-guide.md` before planning (extending beyond the built-in range, review, revision and delivery criteria)
 - Separate what the request already fixes from what it leaves open
 - Ask about the open items in one batch, using the option tables in `references/planning.md`
     + Axes: purpose, subject and genre, style, figures, composition, lighting, colour, detail, background
@@ -81,6 +82,8 @@ Open the finished image and check the items below. If there is a defect, fix the
 
 For how to fix things, see the "Problems and fixes" table in `references/styles.md`
 
+The common review items, zoomed review and revision criteria are in `references/common-guide.md`
+
 ### 6. Delivery
 
 - Deliver the finished image together with the spec file and the design direction document
@@ -91,6 +94,7 @@ For how to fix things, see the "Problems and fixes" table in `references/styles.
 
 | Document | When to read |
 | --- | --- |
+| `references/common-guide.md` | Before planning and during review (extending beyond the built-in range, common review items, zoomed review, revision and delivery criteria) |
 | `references/planning.md` | When preparing planning questions, when writing the design direction document |
 | `references/spec.md` | When writing a spec file (all fields) |
 | `references/figures.md` | When people appear (female and male builds, face stylisation, expressions, poses, hands, held props, pairs and groups, hair, beards, outfits) |

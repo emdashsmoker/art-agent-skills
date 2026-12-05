@@ -1,6 +1,6 @@
 ---
 name: vinyl-cel
-description: 비닐 피규어처럼 둥글고 매끈한 인물과 사물을 셀 음영과 색 선화로 칠하는 코드 작화 스킬. 구, 타원체, 부호 거리 함수로 형태를 빚고 깊이 지도로 조명하여 정면이 열린 무대 세트 같은 디오라마 장면을 PNG로 그린다. 마감은 애니메(2단 셀 음영과 림라이트), 일러스트(연속 음영과 종이 입자), 회화(다층 붓질과 물감 요철) 가운데 고른다. 필름 같은 색보정 프리셋을 어느 마감 위에나 덧입힐 수 있다. 생성 모델 없이 numpy와 opencv만 쓰므로 같은 시드는 같은 그림을 만든다. 초상, 모든 각도의 3D 인물(남녀 4체형, 27개 자세, 13벌 의상), 현대 사물과 가구, 거실, 사무실, 카페, 침실, 가로등과 전선이 있는 눈 내린 밤거리, 풍경, 도시, 정물을 지원한다. 참조 문서는 references/subjects.md(소재별 구성과 한계), references/pipeline.md(공정 원리와 디자인 방향 문서 양식), references/api.md(좌표계와 모듈 함수), references/styles.md(화풍과 색보정 상수), references/qa.md(검수 항목과 증상별 처방)이다. 사용자가 "코드로 그림 그려줘", "확산모델 없이 캐릭터 그려줘", "피규어 같은 셀화", "디오라마 일러스트", "캐릭터 턴어라운드", "포즈 시트", "의상 시트", "카페 장면", "침실 장면", "눈 내리는 밤거리 그림", "애니메풍 이미지를 코드로", "procedural illustration", "/vinyl-cel" 등을 요청하거나 이미지 생성 모델을 쓸 수 없는 환경에서 그림이 필요하면 반드시 이 스킬을 사용할 것. 차트, 도식, 아이콘, 로고 제작에는 사용하지 않는다.
+description: 비닐 피규어처럼 둥글고 매끈한 인물과 사물을 셀 음영과 색 선화로 칠하는 코드 작화 스킬. 구, 타원체, 부호 거리 함수로 형태를 빚고 깊이 지도로 조명하여 정면이 열린 무대 세트 같은 디오라마 장면을 PNG로 그린다. 마감은 애니메(2단 셀 음영과 림라이트), 일러스트(연속 음영과 종이 입자), 회화(다층 붓질과 물감 요철) 가운데 고른다. 필름 같은 색보정 프리셋을 어느 마감 위에나 덧입힐 수 있다. 생성 모델 없이 numpy와 opencv만 쓰므로 같은 시드는 같은 그림을 만든다. 초상, 모든 각도의 3D 인물(남녀 4체형, 27개 자세, 13벌 의상), 현대 사물과 가구, 거실, 사무실, 카페, 침실, 가로등과 전선이 있는 눈 내린 밤거리, 풍경, 도시, 정물을 지원한다. 참조 문서는 references/subjects.md(소재별 구성과 한계), references/pipeline.md(공정 원리와 디자인 방향 문서 양식), references/api.md(좌표계와 모듈 함수), references/styles.md(화풍과 색보정 상수), references/qa.md(검수 항목과 증상별 처방), references/common-guide.md(범위 밖 요청의 확장과 공통 검수 기준)이다. 사용자가 "코드로 그림 그려줘", "확산모델 없이 캐릭터 그려줘", "피규어 같은 셀화", "디오라마 일러스트", "캐릭터 턴어라운드", "포즈 시트", "의상 시트", "카페 장면", "침실 장면", "눈 내리는 밤거리 그림", "애니메풍 이미지를 코드로", "procedural illustration", "/vinyl-cel" 등을 요청하거나 이미지 생성 모델을 쓸 수 없는 환경에서 그림이 필요하면 반드시 이 스킬을 사용할 것. 차트, 도식, 아이콘, 로고 제작에는 사용하지 않는다.
 license: GPL-3.0-or-later, Copyright (C) 2026 Em Dash Smoker. Images rendered with the skill are free of GPL conditions (output exception). Terms in LICENSE and THIRD_PARTY_NOTICES.md
 ---
 
@@ -19,7 +19,7 @@ license: GPL-3.0-or-later, Copyright (C) 2026 Em Dash Smoker. Images rendered wi
     + 3D 인물은 모든 각도(정면, 3/4, 측면, 뒷모습)와 서기, 걷기, 달리기, 앉기, 무릎 꿇기, 눕기를 지원하며 남녀 성인 4체형에 의상을 갈아입히는 구조
     + 3D 장면은 현대 사물 22종(유리컵, 케이블, 재떨이, 카세트 포함), 가구 15종(침대, 라디에이터 포함), 실내 4종(거실, 사무실, 카페, 침실)을 인물과 하나의 원근 카메라로 묶음
     + 야외 3D 장면은 패널 아파트, 땅(눈밭, 도로), 하늘, 거리 소품 5종, 날씨(안개, 눈)를 같은 카메라로 묶고 가로등 빛이 땅과 인물을 함께 비춤
-    + 동물, 곡예 자세(물구나무, 공중회전), 두 인물이 맞닿는 자세(포옹, 업기)는 리그에 없으므로 요청받으면 한계를 먼저 알리고 확장 여부를 질의
+    + 동물, 곡예 자세(물구나무, 공중회전), 두 인물이 맞닿는 자세(포옹, 업기)는 리그에 없으므로 요청받으면 한계를 먼저 알리고 `references/pipeline.md`의 리그 확장 절차로 확장하여 진행
 
 ## 작동 원리
 
@@ -51,6 +51,7 @@ license: GPL-3.0-or-later, Copyright (C) 2026 Em Dash Smoker. Images rendered wi
 ## 공정
 
 1. (기획) 디자인 방향 문서를 먼저 작성
+    + 기획 전에 `references/common-guide.md`를 읽음 (범위 밖 요청의 확장, 검수, 수정 반복, 전달 기준)
     + 핵심 메시지 1개, 구도, 팔레트, 광원 방향, 화풍을 확정, 양식은 `references/pipeline.md`
 2. (점검) `python scripts/selftest.py` 실행
     + 전 항목 PASS 확인 후 진행
@@ -60,7 +61,7 @@ license: GPL-3.0-or-later, Copyright (C) 2026 Em Dash Smoker. Images rendered wi
     + 복사한 스크립트는 환경변수 `CODEILLUST_HOME`(본 스킬의 `scripts` 폴더 경로)으로 툴킷을 찾음
 4. (미리보기) `CODEILLUST_HOME=<스킬>/scripts python <scene>.py --style <화풍> --preview --out out/`
     + 2-10초 소요, `_overview.png`가 함께 생성되고 얼굴이 있으면 `_face.png`도 생성
-5. (검수) 생성된 검수용 이미지를 직접 열어 `references/qa.md` 기준으로 점검
+5. (검수) 생성된 검수용 이미지를 직접 열어 `references/qa.md`와 `references/common-guide.md` 기준으로 점검
     + 결함 발견 시 데이터나 상수를 고친 뒤 4단계 반복, 결함이 없을 때까지 지속
 6. (최종) `--preview` 없이 렌더하여 긴 변 2133픽셀 PNG 산출
     + 화풍당 5-50초 소요(도시 장면이 가장 김)
@@ -343,3 +344,4 @@ relief.render(painter)                                      # 화풍에 맞춰 �
 - `references/api.md`: 좌표계, `Character` 필드, 모듈별 함수
 - `references/styles.md`: 화풍별 레시피와 조정 상수
 - `references/qa.md`: 검수 항목과 증상별 처방
+- `references/common-guide.md`: 범위 밖 요청의 확장, 공통 검수 항목, 확대 검수, 수정 반복과 전달 기준

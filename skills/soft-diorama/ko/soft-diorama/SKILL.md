@@ -88,7 +88,7 @@ python my_scene.py out.png
 
 ### 4. 검수
 
-렌더한 PNG를 반드시 직접 열어 본다. 코드만 읽고 완료로 판단하지 않는다.
+렌더한 PNG를 반드시 직접 열어 본다. 코드만 읽고 완료로 판단하지 않는다. 검수 전에 `references/inspection.md`를 읽는다. 그 문서의 공통 검수 항목, 확대 검수, 수정 절차를 아래 점검 항목과 함께 적용한다.
 
 ```bash
 python <skill>/scripts/inspect_render.py out.png grid.png --grid 100          # 좌표 확인
@@ -101,17 +101,19 @@ python <skill>/scripts/inspect_render.py out.png face.png --crop 280,200,780,800
 - 가림: 앞 물체가 뒤 물체를 제대로 덮는가, 떠 있는 선이나 빈틈이 없는가
 - 명암: 모든 그림자가 같은 광원 방향을 따르는가
 - 색: 배경과 주인공이 분리되는가, 하얗게 날아가거나 탁하게 뭉친 곳이 없는가
-- 초점: 얼굴처럼 중요한 부위를 확대해서 확인했는가
+- 초점: 얼굴처럼 중요한 부위를 확대해서 확인했는가. 손, 발, 옷깃, 관절, 쥔 사물도 부위마다 확대했는가
 - 가장자리: 캔버스 경계에서 어색하게 잘리는 곳이 없는가
 
 ### 5. 수정 반복
 
 - 발견한 문제를 좌표와 함께 적고 스크립트를 고친 뒤 다시 렌더한다
 - 최소 2회 반복한다. 첫 렌더가 그대로 완성인 경우는 드물다
+- 결함이 남지 않을 때까지 반복한다. 수정 범위를 넓히는 순서와 연출을 조정하는 조건은 `references/inspection.md`의 수정 절을 따른다
 - 증상별 처방은 `references/styles.md`의 문제 해결 표를 본다
 
 ### 6. 전달
 
+- 검수에서 찾은 결함이 모두 해결된 뒤 전달한다
 - 최종 PNG와 장면 스크립트를 함께 전달한다 (스크립트가 있으면 사용자가 수정을 요청하기 쉽다)
 - 과정 시트가 필요하면 `scripts/examples/process_sheet.py` 방식으로 선화-밑색-명암-완성 4컷을 만든다
 
@@ -180,6 +182,10 @@ cv.paint_form(vase, '#7fb0c4', light=(-0.7, -0.7), shadow=0.22, line_width=2.4, 
 - 주머니에 넣은 손은 `HandSpec('pocket')`(바지 앞주머니)이나 `HandSpec('pouch')`(후드티 캥거루 주머니)를 쓴다. 팔 각도는 리그가 역운동학으로 계산한다. 체형과 몸 각도가 달라도 손목이 주머니에 닿는다
 - 미지원: 원근이 강한 단축 포즈, 허리를 앞뒤로 굽힌 자세
     + 미지원 요소는 기본 도형으로 직접 그린다. 반복 횟수가 늘어난다는 점을 사용자에게 알린다
+- 리그와 예제에 없는 포즈, 의상, 소품, 대상도 새 요소를 만들어 그린다. 리그와 예제는 검증을 마친 출발점이다
+    + 새 요소는 가장 가까운 예제와 `references/primitives.md`의 기본 도형을 바탕으로 만든다
+    + 새로 만든 요소는 `references/inspection.md`의 확대 검수를 반드시 거친다
+    + 새로 만든 내용과 남은 한계는 전달할 때 함께 알린다
 - 안경, 귀걸이, 머리핀, 옷 무늬는 `head.at()`과 돌려받은 마스크로 덧그린다 (`references/figure.md`)
 - 단체 초상과 투샷 클로즈업은 `group(..., shot='waist')`로 배치한다. 겹친 줄은 가운데 인물을 마지막에 그린다 (`references/fullbody.md` 15절)
 - 인물마다 헤어를 다르게 고른다. 같은 장면의 여러 인물이 같은 머리 모양이면 실루엣이 반복된다 (`hairstyle()`, `references/fullbody.md` 16절)
@@ -211,3 +217,4 @@ draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e
 | `references/styles.md` | 화풍별 조리법, 조명 연출, 문제 해결 표 |
 | `references/doomer.md` | 두머 무드 프리셋으로 그릴 때. 디자인 방향, 팔레트, 소재 함수, 고정 캐스트, 예제 장면 |
 | `references/primitives.md` | 리그에 없는 대상을 기본 도형으로 설계할 때 |
+| `references/inspection.md` | 렌더 결과를 검수하기 전. 모든 그림에 공통인 검수 항목, 확대 검수, 수정 반복과 연출 조정 기준 |

@@ -75,9 +75,11 @@ python3 scripts/render.py my_spec.json out.png --stages stages.png
 
 5. (검수) 결과 PNG를 직접 열어 눈으로 확인
     + 이미지를 볼 수 없는 환경이면 사용자에게 결과 확인을 요청
-    + 아래 검수 항목으로 결함을 찾고 spec을 수정하여 재렌더
+    + 검수 전에 `references/inspection.md`를 읽고 공통 검수 항목과 아래 검수 항목으로 결함을 탐색
     + 얼굴은 확대하여 별도 확인 (눈, 턱선, 머리카락 경계)
-6. (전달) 최종 PNG 전달, 요청 시 공정 시트(`--stages`)도 함께 전달
+    + 손, 발, 옷깃, 관절, 쥔 사물도 부위마다 확대하여 확인
+    + 결함은 spec을 수정하여 재렌더하고 결함이 남지 않을 때까지 반복
+6. (전달) 검수에서 찾은 결함이 모두 해결된 뒤 최종 PNG 전달, 요청 시 공정 시트(`--stages`)도 함께 전달
 
 ## spec 핵심
 
@@ -350,7 +352,14 @@ python3 scripts/render.py my_spec.json out.png --stages stages.png
 - 손은 7개 제스처를 회전(`roll`)과 기울임(`pitch`)으로 돌려 그리며, 손을 아래에서 올려다보는 시점은 지원하지 않음
 - 리그와 빌더 밖 요소는 경로 B 또는 C2로 직접 그려야 하며 난도가 높음
 - 품질 수준은 깔끔한 2D 일러스트이며 확산모델의 사실 묘사와는 다른 영역
-- 못 그리는 요청은 가능한 범위를 사용자에게 먼저 알림
+
+## 범위 밖 요청
+
+- 지원 목록에 없는 포즈, 의상, 소품, 피사체는 경로 B 또는 C2로 새 요소를 만들어 그림
+    + 지원 목록은 검증을 마친 출발점
+    + 새 요소는 가장 가까운 예제와 `references/paintkit-api.md`의 도구를 바탕으로 작성
+- 새로 만든 요소는 `references/inspection.md`의 확대 검수를 반드시 거침
+- 새로 만든 내용과 남은 한계는 전달할 때 함께 알림
 
 ## 참조 파일
 
@@ -362,5 +371,6 @@ python3 scripts/render.py my_spec.json out.png --stages stages.png
 | `references/scenery.md` | 도시, 풍경, 실내 장면, 두머 도시 연산, 인물과 배경의 원근을 맞출 때 |
 | `references/style-guide.md` | 팔레트 설계, 장면별 광원 레시피, 두머 색 레시피, 화풍 미세 조정 시 |
 | `references/paintkit-api.md` | 경로 B, C로 직접 그릴 때 (사물 빌더 `objects` 포함) |
+| `references/inspection.md` | 렌더 결과를 검수하기 전 (공통 검수 항목, 확대 검수, 수정 반복과 연출 조정 기준) |
 | `assets/examples/*.json` | 시작 spec (여성 흉상 5종, 남성 흉상 4종, 전신 35종, 투샷 6종, 장면 7종) |
 | `assets/examples/*.py` | 혼합 모드와 자유 장면 예시 코드 |

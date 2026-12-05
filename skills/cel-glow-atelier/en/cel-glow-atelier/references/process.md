@@ -109,6 +109,7 @@ A document mapping a human artist's process onto code work. It defines the outpu
 ## Stage 8 Review
 
 - Open the final PNG to check it, then zoom in on the face to check again
+- The inspection items common to every picture and the areas to zoom in on are in `references/inspection.md`
 - Check from large to small
     + Silhouette and composition
     + Color harmony and shading direction
@@ -125,4 +126,6 @@ A document mapping a human artist's process onto code work. It defines the outpu
 - Move values by 10-20% within the allowed range
 - For a quick check, shrink `canvas` to [800, 1000] and render (about 3 seconds)
 - To change only the hair shape, change `hair_seed`
-- A defect not solved after 3 revisions is likely a limit of the rig, so tell the user and offer alternatives
+- There is no cap on the number of revisions; keep revising as long as the defects decrease
+    + A defect that value changes do not reduce is likely a limit of the rig, so rebuild that part by drawing it directly with path B
+    + The order for widening a fix and the conditions for a staging adjustment are in the Revision section of `references/inspection.md`

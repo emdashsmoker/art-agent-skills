@@ -69,6 +69,8 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 
 완성 이미지를 직접 열어 아래 항목을 확인. 결함이 있으면 사양을 고쳐 다시 렌더
 
+- 검수 전에 `references/inspection.md`를 읽고 공통 검수 항목, 확대 검수, 수정 절차를 아래 항목과 함께 적용
+- 얼굴, 손, 발, 옷깃, 관절, 쥔 사물은 부위마다 확대하여 확인
 - 얼굴이 머리카락, 손, 그림자에 가려지지 않았는가
 - 손과 발이 의도한 위치에 있고 몸을 뚫지 않는가
 - 의상 재단선과 머리카락 끝이 깨끗한가
@@ -77,10 +79,11 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 - 화풍 고유의 특징(선, 붓질, 번짐)이 읽히는가
 - 사용자가 지정한 조건(인물 특징, 색, 소품)이 모두 반영되었는가
 
-수정 방향은 `references/styles.md`의 "문제와 처방" 표 참조
+수정 방향은 `references/styles.md`의 "문제와 처방" 표 참조. 수정과 검수는 결함이 남지 않을 때까지 반복
 
 ### 6. 전달
 
+- 검수에서 찾은 결함이 모두 해결된 뒤 전달
 - 완성 이미지, 사양 파일, 디자인 방향 문서를 함께 전달
     + 사양 파일이 있으면 사용자가 시드, 화풍, 구도만 바꿔 다시 뽑을 수 있음
 - 달성하지 못한 부분은 숨기지 않고 명시
@@ -95,6 +98,7 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 | `references/scenes.md` | 배경, 사물(고전 정물부터 컴퓨터와 현대 가구까지), 카메라(로우 앵글, 더치 틸트, 어깨 너머 포함), 조명을 정할 때 |
 | `references/styles.md` | 화풍을 고르거나 조정할 때, 미술사조 재현, 두머 계열, 문제 처방 |
 | `references/extending.md` | 카탈로그에 없는 형태나 화풍이 필요할 때, 한계 확인 |
+| `references/inspection.md` | 렌더 결과를 검수하기 전 (모든 그림에 공통인 검수 항목, 확대 검수, 수정 반복과 연출 조정 기준) |
 
 전체 선택지는 `python scripts/catalog.py [figures|poses|hair|outfits|props|environments|light|styles|post|shapes]`로 출력
 
@@ -117,3 +121,7 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
     + 남성 인체 습작은 고전풍 `perizoma`나 `briefs`와 함께 구성하면 자연스러움
 - 같은 사양과 시드는 같은 그림을 재현. 변주는 `canvas.seed` 변경
 - 한계를 정직하게 다룸. 복잡한 주름, 사실적 머리카락 가닥, 사진 수준 질감은 현재 범위 밖. 상세는 `references/extending.md`
+- 카탈로그에 없는 자세, 의상, 사물, 화풍은 `references/extending.md`의 방법으로 새 요소를 만들어 그림
+    + 카탈로그는 검증을 마친 출발점이며 새 요소는 가장 가까운 예제와 기존 형태를 바탕으로 작성
+    + 새로 만든 요소는 `references/inspection.md`의 확대 검수를 반드시 거침
+    + 새로 만든 내용과 남은 한계는 전달할 때 함께 알림

@@ -46,7 +46,9 @@ Check the output of each stage before moving on. Trying to finish in one pass ma
 5. (Lines and details) Add `Line` and `Stroke`: outline weights, facial features, folds, strands of hair
 6. (Color and shading) Adjust materials, light, cast shadow distance and auxiliary shading shapes
 7. (Finishing and review) Apply the style finish, open the rendered result and check it, fix defects and render again
-    + Zoom into faces, hands and joints with `review.zoom`
+    + Read `references/inspection.md` before the review and apply its common inspection items, zoomed inspection and revision steps
+    + Zoom into faces, hands, feet, joints, collars and held objects with `review.zoom`, one area at a time
+    + Repeat fixing and reviewing until no defect is left, and deliver after every defect is resolved
     + Where images cannot be opened, use the numbers from `review.stats` instead
 
 ## Quick start
@@ -164,6 +166,10 @@ The full parameter lists are in `references/subjects.md` and the engine API is i
 
 ## Rules for constructing a new subject
 
+- For a subject, pose, outfit or prop outside the dedicated modules and presets, construct it anew with the rules below and draw it
+    + The modules and presets are a verified starting point; construct the new element from the closest module and example
+    + Always run the zoomed inspection in `references/inspection.md` on newly constructed elements
+    + Report what was newly constructed and the remaining limits at delivery
 - Break the subject into 3-7 large masses first and add small details after the masses are right
     + A picture with wrong mass proportions cannot be rescued with details
 - Draw round masses as `polys` (polygons) and elongated forms as a `Ribbon` (an axis with widths on each side)
@@ -178,7 +184,7 @@ The full parameter lists are in `references/subjects.md` and the engine API is i
 
 ## Review
 
-After rendering, check the items below in the image itself. Causes and fixes for each defect are in the defect table of `references/craft.md`.
+After rendering, check the items below in the image itself. Causes and fixes for each defect are in the defect table of `references/craft.md`. The inspection items and revision steps common to every picture are in `references/inspection.md`.
 
 - Can the subject be read from the silhouette alone?
 - Is the strongest value contrast at the focal point?
@@ -235,3 +241,4 @@ After rendering, check the items below in the image itself. Causes and fixes for
 - `references/api.md`: the whole engine API (Scene, Part, Line, Stroke, Ribbon, connected shapes, styles, materials, brushwork, post effects, backdrops, review tools). Read it when constructing a new subject directly
 - `references/subjects.md`: parameters, coordinate conventions and proportions of the subject modules. Read it when working with people, landscapes or cities
 - `references/craft.md`: drawing standards for composition, value, color and line, and the defect table. Read it when writing the design note and during review
+- `references/inspection.md`: the inspection items common to every picture, zoomed inspection, criteria for revision loops and staging adjustments. Read it before reviewing a render

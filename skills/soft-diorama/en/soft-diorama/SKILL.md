@@ -94,7 +94,7 @@ python my_scene.py out.png
 
 ### 4. Review
 
-Always open the rendered PNG. Reading the code alone is no grounds for calling it done.
+Always open the rendered PNG. Reading the code alone is no grounds for calling it done. Read `references/inspection.md` before the review. Apply its common inspection items, zoomed inspection and revision steps together with the checklist below.
 
 ```bash
 python <skill>/scripts/inspect_render.py out.png grid.png --grid 100          # check coordinates
@@ -107,17 +107,19 @@ Checklist
 - Occlusion: front objects properly cover the ones behind, with no floating lines or gaps
 - Value: every shadow follows the same light direction
 - Color: background and subject separate, nothing blown out to white or clumped into mud
-- Focus: important parts such as the face checked at zoom
+- Focus: important parts such as the face checked at zoom. Hands, feet, collars, joints and held objects also zoomed, one area at a time
 - Edges: nothing cut awkwardly at the canvas border
 
 ### 5. Iterate
 
 - Note each problem with its coordinates, fix the script, render again
 - Iterate at least twice. A first render is rarely the final one
+- Iterate until no defect is left. The order for widening a fix and the conditions for a staging adjustment follow the Revision section of `references/inspection.md`
 - For fixes by symptom, see the troubleshooting table in `references/styles.md`
 
 ### 6. Deliver
 
+- Deliver after every defect found in the review is resolved
 - Deliver the final PNG together with the scene script (with the script, the user can easily ask for changes)
 - When a process sheet is needed, make four panels (line art, flat color, shading, finished) the way `scripts/examples/process_sheet.py` does
 
@@ -186,6 +188,10 @@ cv.paint_form(vase, '#7fb0c4', light=(-0.7, -0.7), shadow=0.22, line_width=2.4, 
 - For hands in pockets, use `HandSpec('pocket')` (front trouser pocket) or `HandSpec('pouch')` (hoodie kangaroo pocket). The rig computes the arm angles by inverse kinematics. The wrist reaches the pocket whatever the build and the body turn
 - Not supported: strongly foreshortened poses, bending forward or backward at the waist
     + Draw unsupported elements directly with basic shapes. Tell the user that this takes more iterations
+- For a pose, outfit, prop or subject outside the rigs and examples, also make a new element and draw it. The rigs and examples are a verified starting point
+    + Build the new element from the closest example and the basic shapes in `references/primitives.md`
+    + Always run the zoomed inspection in `references/inspection.md` on newly made elements
+    + Report what was newly made and the remaining limits at delivery
 - Glasses, earrings, hair pins and cloth patterns are added with `head.at()` and the returned masks (`references/figure.md`)
 - Lay out group portraits and two-shot close-ups with `group(..., shot='waist')`. In an overlapping row, paint the middle figure last (`references/fullbody.md` section 15)
 - Pick a different hairstyle for each figure. Several figures with the same hairstyle in one scene repeat the same silhouette (`hairstyle()`, `references/fullbody.md` section 16)
@@ -217,3 +223,4 @@ draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e
 | `references/styles.md` | Recipes per style, lighting, troubleshooting table |
 | `references/doomer.md` | When drawing with the winter-night city mood preset. Design direction, palette, material functions, fixed cast, example scenes |
 | `references/primitives.md` | When designing a subject the rigs do not cover from basic shapes |
+| `references/inspection.md` | Before reviewing a render. The inspection items common to every picture, zoomed inspection, criteria for revision loops and staging adjustments |

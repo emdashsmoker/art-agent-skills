@@ -44,7 +44,9 @@ license: GPL-3.0-or-later with an additional permission for generated images (se
 5. (선과 세부) 외곽선 굵기, 이목구비, 주름, 머리카락 가닥 등 `Line`과 `Stroke` 추가
 6. (채색과 명암) 재질, 광원, 그림자 거리, 보조 음영 도형 조정
 7. (후보정과 검수) 화풍 마감 적용 후 렌더링 결과를 직접 열어 확인, 결함 수정 후 재렌더링
-    + 얼굴, 손, 관절은 `review.zoom`으로 확대 확인
+    + 검수 전에 `references/inspection.md`를 읽고 공통 검수 항목, 확대 검수, 수정 절차를 적용
+    + 얼굴, 손, 발, 관절, 옷깃, 쥔 사물은 `review.zoom`으로 부위마다 확대 확인
+    + 수정과 검수는 결함이 남지 않을 때까지 반복하고 결함이 모두 해결된 뒤 전달
     + 이미지를 열 수 없는 환경은 `review.stats` 수치로 대체
 
 ## 빠른 시작
@@ -162,6 +164,10 @@ save(finish(build_landscape(LandscapeSpec(seed=3)), "painterly"), "lake.png")
 
 ## 새 소재 작도 규칙
 
+- 전용 모듈과 프리셋에 없는 소재, 자세, 의상, 소품은 아래 규칙으로 새로 작도하여 그림
+    + 모듈과 프리셋은 검증을 마친 출발점이며 새 요소는 가장 가까운 모듈과 예제를 바탕으로 작도
+    + 새로 작도한 요소는 `references/inspection.md`의 확대 검수를 반드시 거침
+    + 새로 작도한 내용과 남은 한계는 전달할 때 함께 알림
 - 큰 덩어리 3-7개로 먼저 분해하고 작은 세부는 덩어리가 맞은 뒤에 추가
     + 덩어리 비례가 틀린 그림은 세부로 회복되지 않음
 - 둥근 덩어리는 `polys`(다각형), 길쭉한 형태는 `Ribbon`(축과 좌우 폭)으로 작도
@@ -176,7 +182,7 @@ save(finish(build_landscape(LandscapeSpec(seed=3)), "painterly"), "lake.png")
 
 ## 검수
 
-렌더링 후 아래 항목을 이미지에서 직접 확인한다. 결함별 원인과 조치는 `references/craft.md`의 결함 대응표에 있다.
+렌더링 후 아래 항목을 이미지에서 직접 확인한다. 결함별 원인과 조치는 `references/craft.md`의 결함 대응표에 있다. 모든 그림에 공통인 검수 항목과 수정 절차는 `references/inspection.md`에 있다.
 
 - 실루엣만으로 소재가 읽히는가
 - 초점에 가장 강한 명암 대비가 놓였는가
@@ -233,3 +239,4 @@ save(finish(build_landscape(LandscapeSpec(seed=3)), "painterly"), "lake.png")
 - `references/api.md`: 엔진 API 전체(Scene, Part, Line, Stroke, Ribbon, 이어지는 도형, 화풍, 재질, 붓질, 후보정, 배경, 검수 도구). 새 소재를 직접 작도할 때 읽기
 - `references/subjects.md`: 소재 모듈의 매개변수, 좌표 규약, 비례 수치. 인물, 풍경, 도시를 다룰 때 읽기
 - `references/craft.md`: 구도, 명암, 색, 선의 작화 기준과 결함 대응표. 디자인 문서 작성과 검수 단계에서 읽기
+- `references/inspection.md`: 모든 그림에 공통인 검수 항목, 확대 검수, 수정 반복과 연출 조정 기준. 렌더링 결과를 검수하기 전에 읽기

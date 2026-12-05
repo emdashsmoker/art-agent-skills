@@ -100,21 +100,27 @@ python scripts/selftest.py || pip install -r scripts/requirements.txt
 ```bash
 python scripts/render.py spec.json -o draft.png --quality draft
 ```
-- 렌더 결과 이미지를 직접 열어 검수 항목 확인
+- 검수 전에 references/inspection.md를 읽음
+- 렌더 결과 이미지를 직접 열어 references/inspection.md의 공통 검수 항목과 아래 검수 항목 확인
+- 얼굴, 손, 발, 옷깃, 관절, 쥔 사물은 부위마다 확대하여 확인
 - 결함은 references/process.md의 결함 진단표로 원인 확인 후 스펙 수정
-- 초안 반복은 3회 이내 권장
+- 초안 렌더와 검수는 결함이 남지 않을 때까지 반복
+    + 수정 범위를 넓히는 순서와 연출 조정 조건은 references/inspection.md의 수정 절 참조
 
 ### 4. 최종 렌더와 전달
 ```bash
 python scripts/render.py spec.json -o final.png --quality final
 ```
 - final은 2배 해상도 렌더 후 축소하므로 선이 더 매끄러움 (소요 시간 약 3배)
+- 최종 렌더에 확대 검수를 한 번 더 적용하고 검수에서 찾은 결함이 모두 해결된 뒤 전달
 - 전달물은 최종 PNG와 사용한 스펙 JSON
 - 공정 확인이 필요하면 `--passes DIR`로 채색 패스, 선화 패스, 인물 마스크 저장
 
 ### 5. 스펙으로 표현할 수 없는 요청
-- 새 의상, 헤어스타일, 배경, 화풍은 references/extending.md의 레시피로 엔진 확장
-- 확장 전에 사용자에게 추가 범위와 예상 한계를 알리고 진행 여부 확인
+- 스펙의 허용값에 없는 포즈, 의상, 헤어스타일, 소품, 배경, 화풍은 references/extending.md의 레시피로 엔진을 확장하여 그림
+    + 스펙의 허용값은 검증을 마친 출발점이며 새 요소는 가장 가까운 기존 요소를 바탕으로 작성
+- 새로 만든 요소는 references/inspection.md의 확대 검수를 반드시 거침
+- 확장한 범위와 남은 한계는 전달할 때 함께 알림
 
 ## 검수 항목
 - 얼굴: 좌우 눈 크기와 높이 균형, 홍채 하이라이트 방향이 광원과 일치
@@ -300,4 +306,5 @@ python scripts/render.py spec.json -o final.png --quality final
 - references/spec.md: 스펙 전체 필드, 허용값, 기본값, 팔레트 요령 (스펙 작성 시 항상 참조)
 - references/process.md: 공정별 원리, 비례 캐논, 화풍 알고리즘, 결함 진단표, 한계 (검수와 디버깅 시 참조)
 - references/extending.md: 레이어 모델, 좌표계, 스택 순서, 확장 레시피 (엔진 수정 시 참조)
+- references/inspection.md: 모든 그림에 공통인 검수 항목, 확대 검수, 수정 반복과 연출 조정 기준 (렌더 결과를 검수하기 전에 참조)
 - assets/examples/*.json: 주제, 구도, 시점, 자세, 화풍, 성별, 의상, 배경, 투샷, 단체, 무드별 예시 스펙 66종 (duo_로 시작하는 9종이 투샷, group_으로 시작하는 4종이 단체, doomer_로 시작하는 7종이 두머 무드)

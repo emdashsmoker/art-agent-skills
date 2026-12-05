@@ -77,9 +77,11 @@ python3 scripts/render.py my_spec.json out.png --stages stages.png
 
 5. (Review) Open the result PNG and check it with your own eyes
     + In an environment that cannot view images, ask the user to check the result
-    + Find defects with the review checklist below, edit the spec and render again
+    + Read `references/inspection.md` before the review and look for defects with its common inspection items and the review checklist below
     + Zoom in on the face and check it separately (eyes, jawline, hair edges)
-6. (Deliver) Deliver the final PNG, and the process sheet (`--stages`) on request
+    + Also zoom in on hands, feet, collars, joints and held objects, one area at a time
+    + Fix defects by editing the spec and rendering again, and repeat until no defect is left
+6. (Deliver) After every defect found in the review is resolved, deliver the final PNG, and the process sheet (`--stages`) on request
 
 ## Spec essentials
 
@@ -352,7 +354,14 @@ All keys and ranges are in `references/portrait-spec.md`. The most used keys are
 - Hands are 7 gestures turned by rotation (`roll`) and tilt (`pitch`); views looking up at a hand from below are not supported
 - Elements outside the rigs and builders must be drawn directly with path B or C2, which is harder
 - The quality level is clean 2D illustration, a different field from the realism of diffusion models
-- For requests it cannot draw, tell the user the possible range first
+
+## Requests outside the supported range
+
+- For a pose, outfit, prop or subject outside the supported lists, make a new element with path B or C2 and draw it
+    + The supported lists are a verified starting point
+    + Build the new element from the closest example and the tools in `references/paintkit-api.md`
+- Always run the zoomed inspection in `references/inspection.md` on newly made elements
+- Report what was newly made and the remaining limits at delivery
 
 ## Reference files
 
@@ -364,5 +373,6 @@ All keys and ranges are in `references/portrait-spec.md`. The most used keys are
 | `references/scenery.md` | When building city, landscape and interior scenes, doomer city operations, matching perspective of character and background |
 | `references/style-guide.md` | When designing palettes, scene lighting recipes, the doomer color recipe, fine-tuning styles |
 | `references/paintkit-api.md` | When drawing directly with path B or C (including the object builder `objects`) |
+| `references/inspection.md` | Before reviewing a render (common inspection items, zoomed inspection, criteria for revision loops and staging adjustments) |
 | `assets/examples/*.json` | Starting specs (5 female busts, 4 male busts, 35 full bodies, 6 two-shots, 7 scenes) |
 | `assets/examples/*.py` | Example code for the mixed mode and free scenes |

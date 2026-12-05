@@ -117,6 +117,7 @@
 
 - 렌더링한 이미지를 직접 열어 아래 표로 점검
     + 전체 1회, 핵심부 확대 크롭 1회
+    + 모든 그림에 공통인 검수 항목과 확대 검수 대상은 `references/inspection.md` 참조
 
 ```python
 from PIL import Image
@@ -179,5 +180,6 @@ Image.open("out.png").crop((300, 340, 740, 780)).resize((880, 880)).save("crop.p
 
 - 과정 확인용 시트는 `painting.snapshot("단계명")` 기록 후 `fx.stage_sheet(painting.stages, "sheet.png")`로 생성
     + 시트 라벨은 기본 글꼴 제약으로 영문 사용
-- 같은 결함이 2회 수정 후에도 남으면 해당 조각의 구성 방식을 변경
+- 값 조정으로 같은 결함이 줄지 않으면 해당 조각의 구성 방식을 변경
     + 예시 : 1개 곡선으로 그린 복잡한 형태를 2-3개 조각으로 분할
+- 수정 횟수에는 상한을 두지 않으며 수정 범위를 넓히는 순서와 연출 조정 조건은 `references/inspection.md`의 수정 절 참조

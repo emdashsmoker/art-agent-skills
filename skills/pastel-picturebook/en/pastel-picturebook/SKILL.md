@@ -58,7 +58,10 @@ A skill that draws pictures with code alone, without neural networks. It provide
 
 - (Supported) The 18 subjects above, 8 styles, 8 expressions, looks (face shape, eye shape, hair style and colour, skin tone, freckles, identity seed), 5 built-in accessories (cigarette included), 6 held objects, 3 cloth patterns, 3 kinds of weather, composition changes through the spec, composed scenes (any number of figures), hand and arm contact (holding hands, arm over the shoulder, leaning, joined hands), hug and kiss in profile, shared props (bench, table, umbrella), props added through hook modules
 - (Unsupported) 3/4 rotation of back views and seated poses, a lying pose seen from the front, skirt folds that drape over the thighs of seated or kneeling figures in profile (trousers recommended), photographic detail
-    + For an unsupported request, tell the user the limit first and propose what is possible
+    + For an unsupported request, or a pose, outfit or prop outside the lists, make a new element with the methods in `references/extending.md` and draw it
+    + The built-in lists are a verified starting point; build the new element from the closest existing module
+    + Always run the zoomed inspection in `references/inspection.md` on newly made elements
+    + Report what was newly made and the remaining limits at delivery
 - The built-in body tables use adult proportions (adult body and face proportions)
 - Rule on minors
     + No unclothed or sexual depiction of anyone under 18
@@ -193,8 +196,9 @@ python render.py --subject portrait --style anime --spec <spec>.json --out <outp
 
 ### 4. Review
 
+- Read `references/inspection.md` before the review and apply its common inspection items, zoomed inspection and revision steps together with the items below
 - Open the result PNG as an image and look at it. Zoom into the key parts and look again
-    + At least one full view and one crop of a focal part such as the face or hands
+    + At least one full view and one crop for each defect-prone part (face, hands, feet, collar, joints, held objects)
 - What to check
     + (Proportion) spacing of the features, head-to-body ratio, limb lengths
     + (Overlap) fringe and eyes, arms and torso, front-to-back order of objects
@@ -207,7 +211,8 @@ python render.py --subject portrait --style anime --spec <spec>.json --out <outp
 ### 5. Iterate and deliver
 
 - Change the spec and render again until the review passes
-- Deliver the final PNG with the spec JSON used
+    + The order for widening a fix and the conditions for a staging adjustment are in the Revision section of `references/inspection.md`
+- After every defect found in the review is resolved, deliver the final PNG with the spec JSON used
     + The same spec and `seed` reproduce the same picture
 - If the user is curious about the process, deliver the stage images too
 
@@ -277,4 +282,5 @@ python render.py --subject portrait --style anime --spec <spec>.json --out <outp
 - `references/spec.md`: every setting of the portrait and the figure's face, hair, expressions, looks, accessories, palette and patterns
 - `references/subjects.md`: setting keys of full figures (with outfits), scene composition (with several people), hands, still life, desk, landscape, city, park and cherry-blossom avenue, rooftop and fireworks, panel blocks and outskirts, cafe and rooms, weather
 - `references/pipeline.md`: how each stage is implemented and how the styles differ (other media finishes included). Read it to trace a defect or to build a new style
+- `references/inspection.md`: the inspection items common to every picture, zoomed inspection, criteria for revision loops and staging adjustments. Read it before reviewing a render
 - `references/extending.md`: how to add hook props, new expression and look presets, new hair styles, new outfits, new built-in accessories, new interior items, new styles, new held objects, new poses and new subjects

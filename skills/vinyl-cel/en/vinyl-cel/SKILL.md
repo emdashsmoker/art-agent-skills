@@ -21,7 +21,7 @@ A skill that draws people, landscapes, cities and still lifes with code alone. T
     + 3D figures support every angle (front, 3/4, side, back) and standing, walking, running, sitting, kneeling and lying, with outfits changed on 4 adult male and female builds
     + 3D scenes put 22 modern objects (including a drinking glass, a cable, an ashtray and a cassette), 15 pieces of furniture (including a bed and a radiator) and 4 interiors (living room, office, cafe, bedroom) under one perspective camera with the figures
     + Outdoor 3D scenes put panel apartment blocks, the ground (snowfield, road), the sky, 5 kinds of street furniture and weather (fog, snow) under the same camera, and street lamps light the ground and the figures alike
-    + Animals, acrobatic poses (handstands, flips) and poses where two figures touch (hugging, piggyback) are not in the rig, so when asked for them, first explain the limit and ask whether to extend the rig
+    + Animals, acrobatic poses (handstands, flips) and poses where two figures touch (hugging, piggyback) are not in the rig, so build them anew by the scope extension in the shared drawing standards section
 
 ## How it works
 
@@ -49,6 +49,63 @@ A skill that draws people, landscapes, cities and still lifes with code alone. T
     + Interior walls and floors are flat pictures projected by the same camera, so their vanishing directions match the furniture
 - Quality grows with the number of times a render is looked at
     + Appeal cannot be judged from coordinates, so render a preview after every change and open it to check
+
+## Shared drawing standards
+
+This section applies to every request, whatever the subject and style. Conditions the user specified and the content restrictions of this skill (protection of minors and the like) take precedence over the extension, discretion and approach changes in this section.
+
+### Scope extension
+
+The rigs, catalogs and examples of this skill are starting points for drawing ordinary people, still lifes, objects and landscapes. When a request asks for a subject, pose, garment, prop or background that they do not cover, build it anew in the same way, with the existing implementation closest in form or structure as the model.
+
+- Pick the model from the reference documents, examples and scripts (for example, the limb joint structure of the figure rig for a four-legged animal, or an existing object built from circles and bars for a bicycle).
+- Proceed with the extension without asking first.
+- Apply the style rules of this skill and the defect review below to new implementations by the same standard.
+- Subjects, poses and garments recorded as unsupported in this skill's documents mark the range of the existing implementations. Extend those requests by this section as well.
+
+### Defect review
+
+The standard for form is the style of this skill. Judge the human body by the deformation this skill defines (head-to-body ratio, size of the features, degree of simplification). Among forms that differ from the style, a form that nothing visible in the frame explains is a defect. Visible causes are occlusion (something visibly covering the part), the frame edge, the angle and pose, and omissions and exaggerations the style intends. If uncertain, treat it as a defect.
+
+After viewing the full frame, enlarge the face, hands and feet, body parts that touch each other, borders between clothing and skin, and joints between object parts, one part at a time, and inspect them again. Count fingers and toes one by one on the enlarged view, for each hand and foot. An enlarged view that holds several parts has a low zoom, so small defects stay hidden.
+
+Check the items below one by one. The items in parentheses are examples.
+
+- (Body) Does the number of body parts match the count of the style (5 fingers per hand, 5 toes per foot, 2 arms, 2 legs, 2 eyes)?
+- (Body) Do the body parts connect without breaks (neck and shoulders, arms and torso, waist and pelvis, ankles and feet, a limb that vanishes midway with nothing covering it)?
+- (Body) Are body parts that touch each other separated by a contour or shading (two legs held together merged into one mass, an arm sunk into the torso, fingers stuck together beyond counting)?
+- (Body) Do joints and proportions follow the style (the bending direction of elbows and knees, the facing of palm and back of the hand, the position and spacing of the features)?
+- (Clothing) Is the border between clothing and body clear (skin and clothing melted into one contour, skin poking through clothing, clothing floating off the body)?
+- (Clothing) Is the clothing worn along the body (sleeves that follow the arms, sleeves and trouser hems that end at wrists and ankles, inner layers that stay inside outer layers, straps that run unbroken over the body)?
+- (Objects) Do the parts have the right count and connections (a bicycle frame joining both wheel axles to the saddle and the handlebar, chair legs that reach the floor, unbroken glasses frames)?
+- (Staging) Does each subject touch the surface it should (feet planted on the floor, hips on the seat, fingers wrapped around a held object, an elbow that stays outside the body)?
+- (Staging) Do occlusion and size match the spatial layout (front objects covering those behind, figure size matching the horizon height, lines converging on the vanishing point)?
+- (Staging) Do all shading and shadows follow one light source (shadows on the side away from the light, floor shadows attached to their objects)?
+- (Staging) Does the frame show what was requested (number of people and objects, action, expression, gaze, mood)?
+- (Composition) Is the subject large enough to draw the eye (the most finished part matching where the eye goes, a background with lower contrast than the subject)?
+- (Composition) Do the frame edges crop naturally (joints such as wrists, ankles and knees, or fingertips, toes and the crown, clipped by a hair)?
+- (Composition) Are margins and contours balanced (headroom and room in the direction of the gaze, left and right visual weight, contours that barely touch each other)?
+- (Finish) Is the surface clean (seams and gaps between shapes, floating pieces, broken lines, stripes and dots at the edges, unintended blotches and stair steps)?
+- (Finish) Do the traits of the chosen style read evenly across the frame (lines, shading edges, brushwork, texture)?
+
+Record the result of each render on one line. Write the enlarged parts, the body part counts for each part, and each defect found with its position. For items without defects, briefly write the grounds.
+
+- Example: `draft-2: enlarged (face, left hand, right hand, knees), fingers (left hand 5, right hand 3 in front of the cup and 2 behind it), legs 2 (separated by the shading line between the closed knees), defects (right sleeve end blends into the wrist skin, white stripe at the top-left edge)`
+
+### Drawing discretion
+
+- The review items are examples of defects that occur often. Judge any other area that looks awkward to a painter's eye as a defect as well, and fix it.
+- When a result that departs from a drawing rule such as proportion, numeric defaults, color or placement looks better than the result that follows the rule, adopt the departing result.
+- Compare both results side by side before adopting one.
+- Treat a rule departure adopted by discretion as a variation the style intends.
+
+### Delivery condition
+
+- Repeat review and fixes, however many times it takes, until every defect is resolved. Deliver only a render that passes the defect review.
+- Fix a defect at its cause. The cause is the coordinate, value, drawing order or part implementation that produced the defect. Most defects in code drawing are resolved by a fix at the cause.
+- Apply the whole defect review again to every revised render. A fix in one area can create a new defect in another.
+- If the same defect survives repeated fixes at its cause, consider an approach change that alters the pose, crop or composition. Before changing the approach, identify the cause again and try another fix. An approach change alters the requested scene, so decide on it conservatively.
+- On delivery, state the newly built elements, the rules departed from by discretion with the reasons, and any approach change.
 
 ## Process
 
@@ -322,6 +379,7 @@ relief.render(painter)                                      # cel or soft shadin
     + v6.2 items: narrow gaps are closed while holes in rigid objects stay open, hoodie sleeves go into the pocket, floor shadows fall away from the light
     + v6.1 items: mirrored poses are symmetric, shoulder straps lie on the shoulder
     + v6 items: no pose sinks into the floor, lying poses rest on several points, object overlaps are detected and the 4 interiors have none, cables lie on surfaces, glass lets light through, bikini strings stay on the skin, seated skirts cover the thighs, fingers stay inside pockets, and small painterly faces get fine brushes
+- Check the rendered image itself with the defect review of the shared drawing standards section
 - Appeal and finish are judged by looking at the rendered image
     + Fixes by symptom are in `references/qa.md`
 

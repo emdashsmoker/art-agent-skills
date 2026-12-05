@@ -181,13 +181,70 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 - Fix a defect at the stage where it arises
     + `python scene.py --buffers` shows base colour, form (normals), lighting, regions, line and depth separately, so the stage at fault can be found
 - Checklists and remedies for each defect are in `references/critique.md`
-- Review at least once before revising; if the same defect survives two fixes, change the approach (another pose, another crop, another style)
+- Repeat review and revision until every defect is resolved, following the review method section
 - Enlarge small parts such as faces and hands with `qa.zoom`
 
 ### 7 Deliver
 
 - Deliver the final PNG with the choices applied (marking user choices and defaults) and the command that reproduces it
 - When the user asks for changes, edit only the `Brief` values or the `build` contents and render again (the same seed reproduces the result)
+
+## Review method
+
+### Check categories
+
+- (Picture) Does the whole picture convey the request and the intent?
+    + Are the requested subjects, counts, style, colour and staging all present?
+    + Do the composition, crop, poses, expressions and gazes show the subject and the intended mood clearly?
+    + Are objects, furniture and clothing drawn at the angle and extent that the camera view and crop would actually show?
+    + Do the light direction and the shadows agree across the whole picture?
+- (Form) Is each person, animal and object drawn the way this skill's style shapes it?
+    + Do proportions, joint bending directions, the placement of eyes, nose and mouth, and part counts (five fingers and five toes on each human hand and foot, the species' own count for animals) match this skill's standard?
+    + Do the torso, limbs, hands and feet join smoothly into one form at the joints?
+    + Where parts touch or are held together (legs together, interlaced fingers, an arm against the body, and so on), does each part read on its own with a visible boundary?
+    + Do objects made of connected parts (a bicycle, glasses, a chair, and so on) connect the way real ones do?
+- (Fit) Do elements meet each other naturally?
+    + Does clothing wrap the body along its shape (a collar around the neck, shoes around the feet, straps that stay on the body and continue, and so on)?
+    + Is the front-to-back order of body, clothing and props right, so that each element shows in its place?
+    + Do the fingers wrap a held object, so that the hand and the object read as one action?
+    + Do feet and floor, hips and seat, and any two nearby elements meet at their contact line?
+- (Finish) Is the render clean?
+    + Do lines, straps and outlines start and end where intended?
+    + Are part boundaries painted without render traces such as gaps, seam lines and floating slivers?
+    + Do colour and texture stay inside their own areas?
+
+### Defect criteria
+
+- A form anomaly is a shape that differs from what this skill's proportions and style define and that no visible cause explains (occlusion, the frame edge, the viewpoint, or omission and exaggeration the style intends)
+    + Exaggeration and omission that stay consistent within this skill's style count as intended form, even where proportions differ from a real body
+    + When it is unclear whether a shape is an anomaly, treat it as a defect
+- The review lists and skill rules are where judgment starts
+    + Treat any area that looks awkward to a painter's eye as a defect, even when no list names it
+    + When a result that departs from a rule or default about form, composition, colour or staging looks better, adopt that result
+    + Leave the reason for a departure from a rule in a scene code comment or the planning document
+
+### Zoomed check
+
+- After checking the full picture, zoom in on each defect-prone area one at a time and check it again
+    + Code drawing computes parts separately and combines them, so defects gather at part boundaries and where elements meet
+    + Defect-prone areas include the face, hands, feet, joints, clothing edges and straps, held objects, and where the body touches the floor or a seat
+    + Zoom each area separately so that it nearly fills the zoomed view (putting several areas in one view lowers the magnification and hides small defects)
+    + Zoom with the skill's zoom tool or by cropping the image
+- Check counts and outlines at separate magnifications
+    + Check the number of limbs and the large outlines of the body on the full picture
+    + Count fingers and toes on the zoomed view, one hand or foot at a time
+- For each render, record the zoomed areas, the counts and the remaining defects in one line
+
+### Revising to completion
+
+- Fix each defect by narrowing down its cause, within the composition and staging set in planning
+    + The same code and settings produce the same picture, so each fix carries over to the next render
+    + Keep revising, however many rounds it takes, until every defect is resolved
+- When repeated fixes leave a defect as it is or bring new defects with them, adjust so that the defect area shows less
+    + Adjust from small changes close to the defect (the pose of a hand or arm, the camera angle) to larger ones (the crop, the composition)
+    + Keep the requested subject, style and mood throughout the adjustment
+- Deliver after the review confirms that every defect is resolved
+- Report any defect that no adjustment can resolve, with its location and reason, at delivery
 
 ## Style families
 
@@ -214,6 +271,13 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 | Limited | Tendon- and vein-level anatomy, complex clothing folds, curly and braided hair, poses with two people's arms wrapped round each other such as a hug, resting the chin on a hand, lying poses, crowds, kimono patterns that bend with the folds | Offer a stylised result |
 
 - Tell the user in advance what kind of result to expect for requests at the Limited level
+
+## Range extension
+
+- The subjects, poses, outfits, props and scenes bundled with this skill are starting points
+    + For a request outside the bundled range, build the needed elements anew with the methods of the closest example and reference document
+    + Apply this skill's proportion, light and style rules and the review method section to the new elements as well
+    + Keep the extension code and settings with the scene file so that the same picture can be reproduced
 
 ## Reference documents
 

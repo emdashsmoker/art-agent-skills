@@ -21,7 +21,7 @@ A skill that draws people, landscapes, cities and still lifes with code alone. T
     + 3D figures support every angle (front, 3/4, side, back) and standing, walking, running, sitting, kneeling and lying, with outfits changed on 4 adult male and female builds
     + 3D scenes put 22 modern objects (including a drinking glass, a cable, an ashtray and a cassette), 15 pieces of furniture (including a bed and a radiator) and 4 interiors (living room, office, cafe, bedroom) under one perspective camera with the figures
     + Outdoor 3D scenes put panel apartment blocks, the ground (snowfield, road), the sky, 5 kinds of street furniture and weather (fog, snow) under the same camera, and street lamps light the ground and the figures alike
-    + Animals, acrobatic poses (handstands, flips) and poses where two figures touch (hugging, piggyback) are not in the rig, so when asked for them, first explain the limit and ask whether to extend the rig
+    + Animals, acrobatic poses (handstands, flips) and poses where two figures touch (hugging, piggyback) are not in the rig, so when asked for them, extend the rig following the range extension section
 
 ## How it works
 
@@ -62,7 +62,7 @@ A skill that draws people, landscapes, cities and still lifes with code alone. T
     + A copied script finds the toolkit through the environment variable `CODEILLUST_HOME` (the path of this skill's `scripts` folder)
 4. (Preview) `CODEILLUST_HOME=<skill>/scripts python <scene>.py --style <style> --preview --out out/`
     + Takes 2-10 seconds; an `_overview.png` is written alongside, and a `_face.png` too when there is a face
-5. (Review) Open the review images and check them against `references/qa.md`
+5. (Review) Open the review images and check them against the review method section and `references/qa.md`
     + When a defect is found, fix the data or constants and repeat step 4 until no defect is left
 6. (Final) Render without `--preview` to get a PNG whose long side is 2133 pixels
     + Takes 5-50 seconds per style (city scenes take longest)
@@ -277,6 +277,13 @@ def compose(painter):
 - Falling snow is an overlay drawn after the finish (`canvas.overlays`), so painterly brushwork does not smear the snowflakes
 - Tuning constants for each style and the steps to add a new style are in `references/styles.md`
 
+## Range extension
+
+- The subjects, poses, outfits, props and scenes bundled with this skill are starting points
+    + For a request outside the bundled range, build the needed elements anew with the methods of the closest example and reference document
+    + Apply this skill's proportion, light and style rules and the review method section to the new elements as well
+    + Keep the extension code and settings with the scene file so that the same picture can be reproduced
+
 ## New parts
 
 Props that are not in the rig are added inside `compose()` with the same recipe. `bow()` in `scripts/codeillust/props.py` is the model.
@@ -310,6 +317,63 @@ relief.render(painter)                                      # cel or soft shadin
 
 - A swell without a rim is `swell()`, a swell with a rim is `bump()`, and a dent is `groove()`
 - Cloth and labels lying on a surface use `add(..., drape=True)`
+
+## Review method
+
+### Check categories
+
+- (Picture) Does the whole picture convey the request and the intent?
+    + Are the requested subjects, counts, style, colour and staging all present?
+    + Do the composition, crop, poses, expressions and gazes show the subject and the intended mood clearly?
+    + Are objects, furniture and clothing drawn at the angle and extent that the camera view and crop would actually show?
+    + Do the light direction and the shadows agree across the whole picture?
+- (Form) Is each person, animal and object drawn the way this skill's style shapes it?
+    + Do proportions, joint bending directions, the placement of eyes, nose and mouth, and part counts (five fingers and five toes on each human hand and foot, the species' own count for animals) match this skill's standard?
+    + Do the torso, limbs, hands and feet join smoothly into one form at the joints?
+    + Where parts touch or are held together (legs together, interlaced fingers, an arm against the body, and so on), does each part read on its own with a visible boundary?
+    + Do objects made of connected parts (a bicycle, glasses, a chair, and so on) connect the way real ones do?
+- (Fit) Do elements meet each other naturally?
+    + Does clothing wrap the body along its shape (a collar around the neck, shoes around the feet, straps that stay on the body and continue, and so on)?
+    + Is the front-to-back order of body, clothing and props right, so that each element shows in its place?
+    + Do the fingers wrap a held object, so that the hand and the object read as one action?
+    + Do feet and floor, hips and seat, and any two nearby elements meet at their contact line?
+- (Finish) Is the render clean?
+    + Do lines, straps and outlines start and end where intended?
+    + Are part boundaries painted without render traces such as gaps, seam lines and floating slivers?
+    + Do colour and texture stay inside their own areas?
+
+### Defect criteria
+
+- A form anomaly is a shape that differs from what this skill's proportions and style define and that no visible cause explains (occlusion, the frame edge, the viewpoint, or omission and exaggeration the style intends)
+    + Exaggeration and omission that stay consistent within this skill's style count as intended form, even where proportions differ from a real body
+    + When it is unclear whether a shape is an anomaly, treat it as a defect
+- The review lists and skill rules are where judgment starts
+    + Treat any area that looks awkward to a painter's eye as a defect, even when no list names it
+    + When a result that departs from a rule or default about form, composition, colour or staging looks better, adopt that result
+    + Leave the reason for a departure from a rule in a scene code comment or the planning document
+
+### Zoomed check
+
+- After checking the full picture, zoom in on each defect-prone area one at a time and check it again
+    + Code drawing computes parts separately and combines them, so defects gather at part boundaries and where elements meet
+    + Defect-prone areas include the face, hands, feet, joints, clothing edges and straps, held objects, and where the body touches the floor or a seat
+    + Zoom each area separately so that it nearly fills the zoomed view (putting several areas in one view lowers the magnification and hides small defects)
+    + Zoom with the skill's zoom tool or by cropping the image
+- Check counts and outlines at separate magnifications
+    + Check the number of limbs and the large outlines of the body on the full picture
+    + Count fingers and toes on the zoomed view, one hand or foot at a time
+- For each render, record the zoomed areas, the counts and the remaining defects in one line
+
+### Revising to completion
+
+- Fix each defect by narrowing down its cause, within the composition and staging set in planning
+    + The same code and settings produce the same picture, so each fix carries over to the next render
+    + Keep revising, however many rounds it takes, until every defect is resolved
+- When repeated fixes leave a defect as it is or bring new defects with them, adjust so that the defect area shows less
+    + Adjust from small changes close to the defect (the pose of a hand or arm, the camera angle) to larger ones (the crop, the composition)
+    + Keep the requested subject, style and mood throughout the adjustment
+- Deliver after the review confirms that every defect is resolved
+- Report any defect that no adjustment can resolve, with its location and reason, at delivery
 
 ## Review
 

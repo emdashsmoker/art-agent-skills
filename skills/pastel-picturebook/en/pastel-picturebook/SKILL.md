@@ -58,12 +58,19 @@ A skill that draws pictures with code alone, without neural networks. It provide
 
 - (Supported) The 18 subjects above, 8 styles, 8 expressions, looks (face shape, eye shape, hair style and colour, skin tone, freckles, identity seed), 5 built-in accessories (cigarette included), 6 held objects, 3 cloth patterns, 3 kinds of weather, composition changes through the spec, composed scenes (any number of figures), hand and arm contact (holding hands, arm over the shoulder, leaning, joined hands), hug and kiss in profile, shared props (bench, table, umbrella), props added through hook modules
 - (Unsupported) 3/4 rotation of back views and seated poses, a lying pose seen from the front, skirt folds that drape over the thighs of seated or kneeling figures in profile (trousers recommended), photographic detail
-    + For an unsupported request, tell the user the limit first and propose what is possible
+    + For an unsupported request, extend with the methods in `references/extending.md`, following the range extension section
 - The built-in body tables use adult proportions (adult body and face proportions)
 - Rule on minors
     + No unclothed or sexual depiction of anyone under 18
     + Judge only by explicit signals: an age under 18 set in the request, a minor student status set in the request, a depiction of a pre-pubescent child's body
     + A youthful face, small stature or an anime drawing style are common in adults as well, so they alone are not treated as signs of a minor
+
+## Range extension
+
+- The subjects, poses, outfits, props and scenes bundled with this skill are starting points
+    + For a request outside the bundled range, build the needed elements anew with the methods of the closest example and reference document
+    + Apply this skill's proportion, light and style rules and the review method section to the new elements as well
+    + Keep the extension code and settings with the scene file so that the same picture can be reproduced
 
 ## Dependencies
 
@@ -201,6 +208,7 @@ python render.py --subject portrait --style anime --spec <spec>.json --out <outp
     + (Volume) light direction matching shadow direction, sense of mass
     + (Colour) whether the main elements stand apart from each other
     + (Defects) broken lines, floating pieces, seam lines, unintended stains
+- The check categories, defect criteria and zoomed check follow the review method section
 - When a defect shows, narrow down the stage that causes it with the `--stages` images, then change only the setting involved
     + Form problems in `1_sketch`, colour problems in `2_flat`, shading problems in `3_shaded`
 
@@ -210,6 +218,63 @@ python render.py --subject portrait --style anime --spec <spec>.json --out <outp
 - Deliver the final PNG with the spec JSON used
     + The same spec and `seed` reproduce the same picture
 - If the user is curious about the process, deliver the stage images too
+
+## Review method
+
+### Check categories
+
+- (Picture) Does the whole picture convey the request and the intent?
+    + Are the requested subjects, counts, style, colour and staging all present?
+    + Do the composition, crop, poses, expressions and gazes show the subject and the intended mood clearly?
+    + Are objects, furniture and clothing drawn at the angle and extent that the camera view and crop would actually show?
+    + Do the light direction and the shadows agree across the whole picture?
+- (Form) Is each person, animal and object drawn the way this skill's style shapes it?
+    + Do proportions, joint bending directions, the placement of eyes, nose and mouth, and part counts (five fingers and five toes on each human hand and foot, the species' own count for animals) match this skill's standard?
+    + Do the torso, limbs, hands and feet join smoothly into one form at the joints?
+    + Where parts touch or are held together (legs together, interlaced fingers, an arm against the body, and so on), does each part read on its own with a visible boundary?
+    + Do objects made of connected parts (a bicycle, glasses, a chair, and so on) connect the way real ones do?
+- (Fit) Do elements meet each other naturally?
+    + Does clothing wrap the body along its shape (a collar around the neck, shoes around the feet, straps that stay on the body and continue, and so on)?
+    + Is the front-to-back order of body, clothing and props right, so that each element shows in its place?
+    + Do the fingers wrap a held object, so that the hand and the object read as one action?
+    + Do feet and floor, hips and seat, and any two nearby elements meet at their contact line?
+- (Finish) Is the render clean?
+    + Do lines, straps and outlines start and end where intended?
+    + Are part boundaries painted without render traces such as gaps, seam lines and floating slivers?
+    + Do colour and texture stay inside their own areas?
+
+### Defect criteria
+
+- A form anomaly is a shape that differs from what this skill's proportions and style define and that no visible cause explains (occlusion, the frame edge, the viewpoint, or omission and exaggeration the style intends)
+    + Exaggeration and omission that stay consistent within this skill's style count as intended form, even where proportions differ from a real body
+    + When it is unclear whether a shape is an anomaly, treat it as a defect
+- The review lists and skill rules are where judgment starts
+    + Treat any area that looks awkward to a painter's eye as a defect, even when no list names it
+    + When a result that departs from a rule or default about form, composition, colour or staging looks better, adopt that result
+    + Leave the reason for a departure from a rule in a scene code comment or the planning document
+
+### Zoomed check
+
+- After checking the full picture, zoom in on each defect-prone area one at a time and check it again
+    + Code drawing computes parts separately and combines them, so defects gather at part boundaries and where elements meet
+    + Defect-prone areas include the face, hands, feet, joints, clothing edges and straps, held objects, and where the body touches the floor or a seat
+    + Zoom each area separately so that it nearly fills the zoomed view (putting several areas in one view lowers the magnification and hides small defects)
+    + Zoom with the skill's zoom tool or by cropping the image
+- Check counts and outlines at separate magnifications
+    + Check the number of limbs and the large outlines of the body on the full picture
+    + Count fingers and toes on the zoomed view, one hand or foot at a time
+- For each render, record the zoomed areas, the counts and the remaining defects in one line
+
+### Revising to completion
+
+- Fix each defect by narrowing down its cause, within the composition and staging set in planning
+    + The same code and settings produce the same picture, so each fix carries over to the next render
+    + Keep revising, however many rounds it takes, until every defect is resolved
+- When repeated fixes leave a defect as it is or bring new defects with them, adjust so that the defect area shows less
+    + Adjust from small changes close to the defect (the pose of a hand or arm, the camera angle) to larger ones (the crop, the composition)
+    + Keep the requested subject, style and mood throughout the adjustment
+- Deliver after the review confirms that every defect is resolved
+- Report any defect that no adjustment can resolve, with its location and reason, at delivery
 
 ## Common adjustments
 

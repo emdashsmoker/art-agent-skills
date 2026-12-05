@@ -67,6 +67,9 @@ python scripts/selftest.py || pip install -r scripts/requirements.txt
 
 ## 작업 절차
 
+- 작업을 시작하기 전에 references/quality.md를 읽음
+    + 표현 범위의 확장, 검수, 결함 수정, 전달 조건을 정한 지침이며 모든 주제와 화풍에 적용
+
 ### 1. 요청 해석과 디자인 브리프
 - 렌더 전에 브리프 5줄을 작성하고 사용자에게 공유
     + (핵심 메시지) 그림이 전달할 분위기 1문장
@@ -102,7 +105,7 @@ python scripts/render.py spec.json -o draft.png --quality draft
 ```
 - 렌더 결과 이미지를 직접 열어 검수 항목 확인
 - 결함은 references/process.md의 결함 진단표로 원인 확인 후 스펙 수정
-- 초안 반복은 3회 이내 권장
+- 초안의 검수와 수정은 결함이 남지 않을 때까지 반복 (references/quality.md의 결함 수정 절)
 
 ### 4. 최종 렌더와 전달
 ```bash
@@ -114,9 +117,10 @@ python scripts/render.py spec.json -o final.png --quality final
 
 ### 5. 스펙으로 표현할 수 없는 요청
 - 새 의상, 헤어스타일, 배경, 화풍은 references/extending.md의 레시피로 엔진 확장
-- 확장 전에 사용자에게 추가 범위와 예상 한계를 알리고 진행 여부 확인
+- 확장할 범위와 예상 한계를 사용자에게 알리고 references/quality.md의 표현 범위의 확장 절에 따라 진행
 
 ## 검수 항목
+- 공통: references/quality.md의 검수 절을 아래 항목과 함께 적용, 얼굴, 손, 발, 접촉 지점은 확대하여 확인
 - 얼굴: 좌우 눈 크기와 높이 균형, 홍채 하이라이트 방향이 광원과 일치
 - 헤어: 앞머리 끝이 얼굴 윤곽을 어색하게 가르지 않음, 뒷머리가 판자처럼 보이지 않음
 - 신체: 어깨와 목 연결, 소매와 몸판 경계선, 손가락이 엉키지 않음
@@ -297,6 +301,7 @@ python scripts/render.py spec.json -o final.png --quality final
 ```
 
 ## 참조 파일
+- references/quality.md: 표현 범위의 확장, 검수 항목, 확대 검수, 결함 수정, 전달 조건 (모든 작업의 기획 전에 참조)
 - references/spec.md: 스펙 전체 필드, 허용값, 기본값, 팔레트 요령 (스펙 작성 시 항상 참조)
 - references/process.md: 공정별 원리, 비례 캐논, 화풍 알고리즘, 결함 진단표, 한계 (검수와 디버깅 시 참조)
 - references/extending.md: 레이어 모델, 좌표계, 스택 순서, 확장 레시피 (엔진 수정 시 참조)

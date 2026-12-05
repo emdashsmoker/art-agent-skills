@@ -57,6 +57,8 @@ from atelier import Art, STYLES, spline, ellipse, symmetric, rotate, mix
 
 After each stage, render at 512 px and open the image yourself. If you see a defect, fix it before moving on.
 
+Read `references/quality.md` before starting work. It sets the guidelines for extending the range of expression, the review, fixing defects and the delivery condition, and it applies to every subject and style.
+
 ### Stage 1: plan
 
 Write constants at the top of the script.
@@ -163,7 +165,7 @@ art.save("out.png")
 
 ## Inspection checklist
 
-Open the render and check each item.
+Open the render and check the review items in `references/quality.md` and each item below. Repeat fixing and inspection until no defect remains.
 
 - Form: does the subject read from its silhouette alone?
 - Proportion: are the person's eyes, nose, mouth and jaw within the ranges in `references/figure.md`?
@@ -255,6 +257,7 @@ Read a document only when drawing its subject.
 
 | Document | Contents | When to read |
 |---|---|---|
+| `references/quality.md` | Extending the range of expression, review items, zoomed review, fixing defects, delivery condition | Always, before planning |
 | `references/api.md` | Full list of engine functions | Always, before writing a script |
 | `references/figure.md` | Faces, hair style, hair colour and feature templates, head props, head turning, full-body proportion, poses, hands, feet, the 3-D mannequin, figure study anatomy, clothes | When drawing people |
 | `references/wardrobe.md` | Clothes, skirts and dresses, wind, 10 pose presets, two-shots, camera framing, 9 places, combination examples, 4 doomer figures | When drawing clothed people or two people |
@@ -317,5 +320,7 @@ The examples are finished scene scripts. Copying the closest one and editing it 
     + Proportion, centre of gravity and large curves are right; individual muscles are not modelled in detail
 - The mannequin has no pelvic forms
     + The 3 figure study examples use classical figure-study compositions
-- Finishing one picture takes 5-15 rounds of rendering and inspection
+- Finishing one picture usually takes 5-15 rounds of rendering and inspection
     + Cutting the rounds lowers quality first
+    + Go past this number of rounds while a defect remains
+- For a request that falls under the limits in this section, extend with direct drawing as the Extending the range of expression section of `references/quality.md` describes

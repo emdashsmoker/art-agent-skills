@@ -342,3 +342,4 @@
 - Shadows cast between figures and depth tests for hands hidden by another figure are not supported
 - Scene elements come from fixed lists (18 still life objects, 1 landscape composition, 1 city street composition, 5 interior compositions)
 - Realistic depiction (photorealism) is out of scope
+- For requests that fall under the other limits, extend with the recipes in references/extending.md as the Extending the range of expression section of references/quality.md describes

@@ -19,7 +19,7 @@ license: GPL-3.0-or-later, Copyright (C) 2026 Em Dash Smoker. Images rendered wi
     + 3D 인물은 모든 각도(정면, 3/4, 측면, 뒷모습)와 서기, 걷기, 달리기, 앉기, 무릎 꿇기, 눕기를 지원하며 남녀 성인 4체형에 의상을 갈아입히는 구조
     + 3D 장면은 현대 사물 22종(유리컵, 케이블, 재떨이, 카세트 포함), 가구 15종(침대, 라디에이터 포함), 실내 4종(거실, 사무실, 카페, 침실)을 인물과 하나의 원근 카메라로 묶음
     + 야외 3D 장면은 패널 아파트, 땅(눈밭, 도로), 하늘, 거리 소품 5종, 날씨(안개, 눈)를 같은 카메라로 묶고 가로등 빛이 땅과 인물을 함께 비춤
-    + 동물, 곡예 자세(물구나무, 공중회전), 두 인물이 맞닿는 자세(포옹, 업기)는 리그에 없으므로 요청받으면 한계를 먼저 알리고 확장 여부를 질의
+    + 동물, 곡예 자세(물구나무, 공중회전), 두 인물이 맞닿는 자세(포옹, 업기)는 리그에 없으므로 요청받으면 `references/quality.md`의 표현 범위의 확장 절에 따라 새 부품과 리그 확장 절차로 확장하여 진행
 
 ## 작동 원리
 
@@ -51,6 +51,7 @@ license: GPL-3.0-or-later, Copyright (C) 2026 Em Dash Smoker. Images rendered wi
 ## 공정
 
 1. (기획) 디자인 방향 문서를 먼저 작성
+    + 기획 전에 `references/quality.md`를 읽음(표현 범위의 확장, 검수, 결함 수정, 전달 조건을 정한 지침)
     + 핵심 메시지 1개, 구도, 팔레트, 광원 방향, 화풍을 확정, 양식은 `references/pipeline.md`
 2. (점검) `python scripts/selftest.py` 실행
     + 전 항목 PASS 확인 후 진행
@@ -60,7 +61,7 @@ license: GPL-3.0-or-later, Copyright (C) 2026 Em Dash Smoker. Images rendered wi
     + 복사한 스크립트는 환경변수 `CODEILLUST_HOME`(본 스킬의 `scripts` 폴더 경로)으로 툴킷을 찾음
 4. (미리보기) `CODEILLUST_HOME=<스킬>/scripts python <scene>.py --style <화풍> --preview --out out/`
     + 2-10초 소요, `_overview.png`가 함께 생성되고 얼굴이 있으면 `_face.png`도 생성
-5. (검수) 생성된 검수용 이미지를 직접 열어 `references/qa.md` 기준으로 점검
+5. (검수) 생성된 검수용 이미지를 직접 열어 `references/quality.md`의 검수 절과 `references/qa.md` 기준으로 점검
     + 결함 발견 시 데이터나 상수를 고친 뒤 4단계 반복, 결함이 없을 때까지 지속
 6. (최종) `--preview` 없이 렌더하여 긴 변 2133픽셀 PNG 산출
     + 화풍당 5-50초 소요(도시 장면이 가장 김)
@@ -321,6 +322,7 @@ relief.render(painter)                                      # 화풍에 맞춰 �
     + v6.1 항목은 좌우 반전 자세의 대칭, 어깨끈의 어깨 밀착
     + v6 항목은 전 자세의 바닥 침투 없음, 누운 자세의 다점 접지, 물체 겹침 검출과 실내 4종의 무관통, 케이블 접지, 유리 투과, 비키니 끈의 피부 위 유지, 앉은 치마의 허벅지 덮음, 주머니 속 손가락, 회화풍 작은 얼굴의 붓 세밀도
 - 매력과 완성도는 렌더 이미지를 직접 보고 판단
+    + 공통 검수 항목과 확대 대상은 `references/quality.md`
     + 증상별 처방은 `references/qa.md`
 
 ## 전달
@@ -338,6 +340,7 @@ relief.render(painter)                                      # 화풍에 맞춰 �
 - `assets/reference_modern.jpg`: 현대 사물 시트, 책상 정물, 사무실, 거실, 카페, 침실 장면의 결과
 - `assets/reference_doomer.jpg`: 두머 세트 7장면(남성, 여성, 투샷, 설정샷, 도시화, 풍경화, 사물화)과 화풍 변형의 결과
 - `assets/reference_light.jpg`: 광원 장면 예제(밤의 책상, 오후의 창가, 노을 벤치, 해변 노을)의 결과
+- `references/quality.md`: 표현 범위의 확장, 검수 항목, 확대 검수, 결함 수정, 전달 조건
 - `references/subjects.md`: 소재별 구성 요소, 조정 요령, 한계
 - `references/pipeline.md`: 공정별 원리, 디자인 방향 문서 양식, 리그 확장 절차
 - `references/api.md`: 좌표계, `Character` 필드, 모듈별 함수

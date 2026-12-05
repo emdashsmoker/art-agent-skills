@@ -21,6 +21,8 @@ license: GPL-3.0-or-later with an output exception. Terms in LICENSE and THIRD_P
 
 각 단계의 산출물이 다음 단계의 입력. 순서를 건너뛰면 재작업 비용이 커짐
 
+작업을 시작하기 전에 `references/quality.md`를 읽음. 표현 범위의 확장, 검수, 결함 수정, 전달 조건을 정한 지침이며 모든 소재와 화풍에 적용
+
 ### 0. 설치 (최우선)
 
 ```bash
@@ -67,7 +69,7 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 
 ### 5. 검수와 수정
 
-완성 이미지를 직접 열어 아래 항목을 확인. 결함이 있으면 사양을 고쳐 다시 렌더
+완성 이미지를 직접 열어 `references/quality.md`의 검수 항목과 아래 항목을 확인. 결함이 있으면 사양을 고쳐 다시 렌더하고 결함이 남지 않을 때까지 반복
 
 - 얼굴이 머리카락, 손, 그림자에 가려지지 않았는가
 - 손과 발이 의도한 위치에 있고 몸을 뚫지 않는가
@@ -89,6 +91,7 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 
 | 문서 | 읽을 시점 |
 | --- | --- |
+| `references/quality.md` | 모든 작업의 기획 전 (표현 범위의 확장, 검수 항목, 확대 검수, 결함 수정, 전달 조건) |
 | `references/planning.md` | 기획 질의를 만들 때, 디자인 방향 문서를 쓸 때 |
 | `references/spec.md` | 사양 파일을 작성할 때 (전체 필드) |
 | `references/figures.md` | 인물이 등장할 때 (여성과 남성 체형, 얼굴 양식화, 표정, 자세, 손, 손에 든 사물, 투샷과 군상, 머리, 수염, 의상) |

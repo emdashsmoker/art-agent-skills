@@ -18,6 +18,7 @@
 - Colour: does the scheme match the plan, and is the accent colour at the focal point?
 - Details: enlarge faces, hands and edges (`qa.zoom`) and check them
 - Medium: does the texture help the picture? (texture that buries the forms is too much)
+- Common: apply the Review section of `references/quality.md` together with the checklists below
 
 ## Checks by stage
 
@@ -153,4 +154,5 @@ The `image check` items printed by the final render of `studio.run`.
 - Distant pedestrians are simple silhouettes; draw near figures with `Character`
 - Cars are bodies joined from flat pieces, so curved reflections and small parts (wipers, aerials) are left out
 - Modern objects are assembled from plates, so small parts such as cables, ports and logos must be added by hand
-- For requests at a limit, offer what is possible instead (another crop, a simpler pose, a stylised style)
+- For requests at a limit, extend with the low-level tools (`references/api.md`) as the Extending the range of expression section of `references/quality.md` describes
+    + Tell the user that the result is a stylised rendering

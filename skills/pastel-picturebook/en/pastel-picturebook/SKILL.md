@@ -58,7 +58,7 @@ A skill that draws pictures with code alone, without neural networks. It provide
 
 - (Supported) The 18 subjects above, 8 styles, 8 expressions, looks (face shape, eye shape, hair style and colour, skin tone, freckles, identity seed), 5 built-in accessories (cigarette included), 6 held objects, 3 cloth patterns, 3 kinds of weather, composition changes through the spec, composed scenes (any number of figures), hand and arm contact (holding hands, arm over the shoulder, leaning, joined hands), hug and kiss in profile, shared props (bench, table, umbrella), props added through hook modules
 - (Unsupported) 3/4 rotation of back views and seated poses, a lying pose seen from the front, skirt folds that drape over the thighs of seated or kneeling figures in profile (trousers recommended), photographic detail
-    + For an unsupported request, tell the user the limit first and propose what is possible
+    + For an unsupported request, extend with the methods in `references/extending.md` as the Extending the range of expression section of `references/quality.md` describes
 - The built-in body tables use adult proportions (adult body and face proportions)
 - Rule on minors
     + No unclothed or sexual depiction of anyone under 18
@@ -72,6 +72,8 @@ A skill that draws pictures with code alone, without neural networks. It provide
 - No other packages and no external API calls
 
 ## Procedure
+
+Read `references/quality.md` before starting work. It sets the guidelines for extending the range of expression, the review, fixing defects and the delivery condition, and it applies to every subject and style.
 
 ### 1. Plan
 
@@ -195,6 +197,7 @@ python render.py --subject portrait --style anime --spec <spec>.json --out <outp
 
 - Open the result PNG as an image and look at it. Zoom into the key parts and look again
     + At least one full view and one crop of a focal part such as the face or hands
+    + Apply the Review section of `references/quality.md` for the common review items and zoom targets
 - What to check
     + (Proportion) spacing of the features, head-to-body ratio, limb lengths
     + (Overlap) fringe and eyes, arms and torso, front-to-back order of objects
@@ -274,6 +277,7 @@ python render.py --subject portrait --style anime --spec <spec>.json --out <outp
 
 ## References
 
+- `references/quality.md`: extending the range of expression, review items, zoomed review, fixing defects, delivery condition. Read it before planning any job
 - `references/spec.md`: every setting of the portrait and the figure's face, hair, expressions, looks, accessories, palette and patterns
 - `references/subjects.md`: setting keys of full figures (with outfits), scene composition (with several people), hands, still life, desk, landscape, city, park and cherry-blossom avenue, rooftop and fireworks, panel blocks and outskirts, cafe and rooms, weather
 - `references/pipeline.md`: how each stage is implemented and how the styles differ (other media finishes included). Read it to trace a defect or to build a new style

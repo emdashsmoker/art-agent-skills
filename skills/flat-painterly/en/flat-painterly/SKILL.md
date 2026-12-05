@@ -45,6 +45,8 @@ from codepaint.styles import anime, oil, watercolor, illustration
 
 Each stage has one output and one pass condition. Do not move on until the pass condition is met.
 
+Read `references/quality.md` before starting work. It sets the guidelines for extending the range of expression, the review, fixing defects and the delivery condition, and it applies to every subject and style.
+
 ### Stage 1 Brief
 
 - The output is `brief.md` in the output folder
@@ -94,9 +96,9 @@ Each stage has one output and one pass condition. Do not move on until the pass 
 ### Stage 7 Review
 
 - Look at one full image and at least one enlarged crop of the focal area
-- Find defects with the review checklist in `references/craft.md`, fix up to three in order of impact and render again
-- Repeat review and fixes up to three times and report remaining weaknesses to the user as they are
-- Render the final at `scale` 1.25 or above and deliver it with the scene code
+- Find defects with the Review section of `references/quality.md` and the review checklist in `references/craft.md`, fix the defects with the largest impact first and render again
+- Repeat review and fixes until no defect remains
+- Render the final at `scale` 1.25 or above, apply the same review again and deliver it with the scene code
 
 ## Scene Code Rules
 
@@ -165,6 +167,7 @@ python <skill>/scripts/inspect_image.py out/final.png --width 1600 --crop 800 15
 
 ## References
 
+- `references/quality.md`: extending the range of expression, review items, zoomed review, fixing defects, delivery condition. Read it before planning
 - `references/api.md`: every engine function and argument. Read it before writing scene code
 - `references/craft.md`: painting principles that apply to every style (composition, values, color, form) and the review checklist. Read it during the brief and review stages
 - `references/style-*.md`: per-style workflow, pass argument tuning, common defects and remedies
@@ -174,6 +177,7 @@ python <skill>/scripts/inspect_image.py out/final.png --width 1600 --crop 800 15
 
 ## Limits
 
+- For poses, cloth and objects that the rig and tools do not handle, extend as the Extending the range of expression section of `references/quality.md` describes
 - The 3D rig handles whole-body turns, forward bends of the upper body, forward-back limb swings and head-only turns
     + The projection is orthographic without perspective. Perspective exaggeration, where hands and feet reaching toward the screen look larger, is not expressed
     + Strongly twisted waists (pelvis and chest facing different directions), reclining and handstands are not verified

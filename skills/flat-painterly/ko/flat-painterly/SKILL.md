@@ -43,6 +43,8 @@ from codepaint.styles import anime, oil, watercolor, illustration
 
 각 단계는 산출물 1개와 통과 조건 1개를 가짐. 통과 조건을 만족하지 못하면 다음 단계로 넘어가지 않음.
 
+작업을 시작하기 전에 `references/quality.md`를 읽음. 표현 범위의 확장, 검수, 결함 수정, 전달 조건을 정한 지침이며 모든 소재와 화풍에 적용함.
+
 ### 1단계 기획
 
 - 산출물은 출력 폴더의 `brief.md`
@@ -92,9 +94,9 @@ from codepaint.styles import anime, oil, watercolor, illustration
 ### 7단계 검수
 
 - 전체 이미지 1장과 초점부 확대 이미지 1장 이상을 직접 확인
-- `references/craft.md`의 검수 목록으로 결함을 찾고 영향이 큰 순서로 3개까지 고친 뒤 다시 렌더
-- 검수와 수정은 3회까지 반복하고 남은 약점은 사용자에게 그대로 보고
-- 최종본은 `scale` 1.25 이상으로 렌더하고 장면 코드와 함께 전달
+- `references/quality.md`의 검수 절과 `references/craft.md`의 검수 목록으로 결함을 찾고 영향이 큰 결함부터 고친 뒤 다시 렌더
+- 검수와 수정은 결함이 남지 않을 때까지 반복
+- 최종본은 `scale` 1.25 이상으로 렌더하여 같은 검수를 다시 적용한 뒤 장면 코드와 함께 전달
 
 ## 장면 코드 작성 규칙
 
@@ -163,6 +165,7 @@ python <skill>/scripts/inspect_image.py out/final.png --width 1600 --crop 800 15
 
 ## 참조 문서
 
+- `references/quality.md`: 표현 범위의 확장, 검수 항목, 확대 검수, 결함 수정, 전달 조건. 기획 전에 읽음
 - `references/api.md`: 엔진의 모든 함수와 인자. 장면 코드를 쓰기 전에 읽음
 - `references/craft.md`: 화풍과 무관한 작화 원칙(구도, 명암, 색, 형태)과 검수 목록. 기획과 검수 단계에서 읽음
 - `references/style-*.md`: 화풍별 작업 순서, 패스 인자 조절법, 흔한 결함과 처방
@@ -172,6 +175,7 @@ python <skill>/scripts/inspect_image.py out/final.png --width 1600 --crop 800 15
 
 ## 한계
 
+- 리그와 도구가 다루지 않는 자세, 천, 사물의 표현은 `references/quality.md`의 표현 범위의 확장 절에 따라 확장하여 진행
 - 3차원 리그는 몸 전체의 회전, 상체 숙임, 팔다리의 앞뒤 흔들기, 머리만 돌리기를 다룸
     + 투영은 원근이 없는 정사영. 화면 쪽으로 크게 뻗은 손발이 커 보이는 원근 과장은 표현하지 않음
     + 허리를 크게 비튼 자세(골반과 가슴이 서로 다른 방향을 보는 자세), 눕기, 물구나무는 검증하지 않음

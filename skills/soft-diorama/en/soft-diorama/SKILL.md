@@ -50,6 +50,8 @@ python <skill>/scripts/selftest.py                 # check for "all passed"
 
 Each step leaves an artifact that can be checked. A skipped step turns into a bigger fix later.
 
+Read `references/quality.md` before starting work. It sets the guidelines for extending the range of expression, the review, fixing defects and the delivery condition, and it applies to every subject and style.
+
 ### 1. Plan
 
 Settle these six items in a comment at the top of the scene script or in a short note.
@@ -101,7 +103,7 @@ python <skill>/scripts/inspect_render.py out.png grid.png --grid 100          # 
 python <skill>/scripts/inspect_render.py out.png face.png --crop 280,200,780,800 --zoom 2   # zoom in
 ```
 
-Checklist
+Apply the Review section of `references/quality.md` together with the checklist below.
 
 - Form: face proportions, left-right balance, a silhouette that reads at a glance
 - Occlusion: front objects properly cover the ones behind, with no floating lines or gaps
@@ -114,6 +116,7 @@ Checklist
 
 - Note each problem with its coordinates, fix the script, render again
 - Iterate at least twice. A first render is rarely the final one
+- Iterate until no defect remains. The fixing method and the criteria for adjusting the composition follow the Fixing defects section of `references/quality.md`
 - For fixes by symptom, see the troubleshooting table in `references/styles.md`
 
 ### 6. Deliver
@@ -185,7 +188,7 @@ cv.paint_form(vase, '#7fb0c4', light=(-0.7, -0.7), shadow=0.22, line_width=2.4, 
 - For hanging hands in a turned figure, use `HandSpec('relaxed', 'rest')`. The hand turns obliquely with the body
 - For hands in pockets, use `HandSpec('pocket')` (front trouser pocket) or `HandSpec('pouch')` (hoodie kangaroo pocket). The rig computes the arm angles by inverse kinematics. The wrist reaches the pocket whatever the build and the body turn
 - Not supported: strongly foreshortened poses, bending forward or backward at the waist
-    + Draw unsupported elements directly with basic shapes. Tell the user that this takes more iterations
+    + Draw unsupported elements directly with basic shapes as the Extending the range of expression section of `references/quality.md` describes. Tell the user that this takes more iterations
 - Glasses, earrings, hair pins and cloth patterns are added with `head.at()` and the returned masks (`references/figure.md`)
 - Lay out group portraits and two-shot close-ups with `group(..., shot='waist')`. In an overlapping row, paint the middle figure last (`references/fullbody.md` section 15)
 - Pick a different hairstyle for each figure. Several figures with the same hairstyle in one scene repeat the same silhouette (`hairstyle()`, `references/fullbody.md` section 16)
@@ -209,6 +212,7 @@ draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e
 
 | File | When to read |
 |---|---|
+| `references/quality.md` | Before planning any job (extending the range of expression, review items, zoomed review, fixing defects, delivery condition) |
 | `references/api.md` | To check the arguments and behavior of engine functions |
 | `references/figure.md` | When drawing figures. Face, hair, look parameters, adjusting the impression, adding props |
 | `references/fullbody.md` | When drawing full bodies, poses, body turns, seated poses, men, zoom, body shape, garments (winter outerwear included), hairstyles, face styles and expressions, figure studies, hands |

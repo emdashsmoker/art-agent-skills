@@ -23,6 +23,8 @@ An engine that draws pictures with code, and the procedure for using it
 
 Each step's output is the next step's input. Skipping ahead makes rework expensive
 
+Read `references/quality.md` before starting work. It sets the guidelines for extending the range of expression, the review, fixing defects and the delivery condition, and it applies to every subject and style
+
 ### 0. Install (first)
 
 ```bash
@@ -69,7 +71,7 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 
 ### 5. Review and fix
 
-Open the finished image and check the items below. If there is a defect, fix the spec and render again
+Open the finished image and check the review items in `references/quality.md` and the items below. If there is a defect, fix the spec, render again and repeat until no defect remains
 
 - Is any face hidden by hair, hands or shadow?
 - Are hands and feet where they were meant to be, without passing through the body?
@@ -91,6 +93,7 @@ For how to fix things, see the "Problems and fixes" table in `references/styles.
 
 | Document | When to read |
 | --- | --- |
+| `references/quality.md` | Before planning any job (extending the range of expression, review items, zoomed review, fixing defects, delivery condition) |
 | `references/planning.md` | When preparing planning questions, when writing the design direction document |
 | `references/spec.md` | When writing a spec file (all fields) |
 | `references/figures.md` | When people appear (female and male builds, face stylisation, expressions, poses, hands, held props, pairs and groups, hair, beards, outfits) |

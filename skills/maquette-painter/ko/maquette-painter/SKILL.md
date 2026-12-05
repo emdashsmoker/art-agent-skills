@@ -53,6 +53,9 @@ python scripts/check_env.py --full # 전 화풍 시험 렌더 (약 1분), 엔진
 | 6 검수와 수정 | 결과 확인, 결함 원인 단계로 돌아가 수정 | 수정된 `scene.py` |
 | 7 전달 | 최종 이미지와 선택 내역 보고 | 이미지, 요약 |
 
+- 작업을 시작하기 전에 `references/quality.md`를 읽음
+    + 표현 범위의 확장, 검수, 결함 수정, 전달 조건을 정한 지침이며 모든 소재와 화풍에 적용
+
 ### 1 기획
 
 - `python scripts/brief_menu.py [subject]`로 선택지 목록을 얻어 사용자에게 제시
@@ -178,8 +181,10 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 - 렌더 이미지를 직접 열어 확인 (이미지 보기 기능이 없는 환경에서는 `image check` 수치와 `--buffers` 출력으로 대체)
 - 결함은 발생 단계에서 수정
     + `python scene.py --buffers`가 밑색, 형태(normal), 조명, 영역, 선화, 깊이를 따로 보여 주므로 원인 단계를 특정 가능
-- 점검 항목과 결함별 처방은 `references/critique.md` 참조
-- 최소 1회 검수 후 수정, 같은 결함이 2회 수정에도 남으면 접근을 바꿈 (포즈 변경, 크롭 변경, 화풍 변경)
+- 점검 항목은 `references/quality.md`의 검수 절과 `references/critique.md`, 결함별 처방은 `references/critique.md` 참조
+- 결함이 남지 않을 때까지 검수와 수정을 반복
+    + 같은 결함이 수정 뒤에도 남으면 구성 방식을 먼저 바꿈
+    + 포즈와 크롭의 변경은 `references/quality.md`의 구도와 연출의 조정 순서에 따라 검토
 - 얼굴과 손처럼 작은 부위는 `qa.zoom`으로 확대하여 확인
 
 ### 7 전달
@@ -211,12 +216,13 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 | 양호 | 전신 인물과 의상, 고전 인체 습작(여성, 남성)의 체형과 근육 결, 세미실사 얼굴, 남성 얼굴과 짧은 머리, 투샷 접촉 동작과 뒷모습 손잡기, 인물이 있는 원근 장면, 3점 투시 장면, 유화 인물, 날씨 장면과 젖은 바닥, 실내와 앉은 인물, 우산을 든 인물, 기모노와 한복, 두머 인물 (비니, 후드티, 담배) | 포즈와 조명 조정 필요 |
 | 한계 | 힘줄과 혈관 수준의 해부, 복잡한 의상 주름, 곱슬머리와 땋은 머리, 포옹처럼 두 팔이 서로 감기는 동작, 손으로 턱을 괴는 동작, 누운 자세, 군중, 기모노 무늬가 옷 주름을 따라 휘는 표현 | 양식화된 결과로 안내 |
 
-- 한계 수준의 요청은 결과의 성격을 사용자에게 미리 알림
+- 한계 수준의 요청은 결과의 성격을 사용자에게 미리 알리고 `references/quality.md`의 표현 범위의 확장 절에 따라 진행
 
 ## 참조 문서
 
 | 문서 | 읽는 시점 |
 |---|---|
+| `references/quality.md` | 모든 작업의 기획 전 (표현 범위의 확장, 검수 항목, 확대 검수, 결함 수정, 전달 조건) |
 | `references/workflow.md` | 기획 질의, 아트 디렉션 문서, 반복 절차의 세부가 필요할 때 |
 | `references/figure.md` | 인물을 그릴 때 (포즈 규약, 손, 머리, 의상, 얼굴, 크롭) |
 | `references/scenery-objects.md` | 풍경, 원근 배경, 정물, 커스텀 대상을 그릴 때 |

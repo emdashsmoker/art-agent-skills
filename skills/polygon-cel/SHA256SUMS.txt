@@ -1,2 +1,2 @@
-15f4f6316f6725ea1dc57926f9ecf6ddfac9f181fc2458153618aafc48e01447  polygon-cel-en.skill
-727f151722a0eb4b2a8bf419bf125a3cf217d8bf5c29e2f59251d7d3454e3708  polygon-cel-ko.skill
+86f9ff5e3ec4807d8c8eba0b596699b4011fd032579dea4b42f5b62e820cb779  polygon-cel-en.skill
+41deffdab7fb96032f2a8e7c2369847792c67ef3923b75f882f3bcfad7a7fb6e  polygon-cel-ko.skill

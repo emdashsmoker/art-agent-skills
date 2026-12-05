@@ -44,6 +44,8 @@ python <skill>/scripts/selftest.py                 # "all passed" 확인
 
 각 단계는 확인 가능한 산출물을 남긴다. 단계를 건너뛰면 뒤에서 더 큰 수정이 생긴다.
 
+작업을 시작하기 전에 `references/common-guide.md`를 읽는다. 범위 밖 소재의 확장, 결함 범주, 확대 검수, 수정 반복의 공통 기준이 이 문서에 있다.
+
 ### 1. 기획
 
 장면 스크립트 상단 주석 또는 짧은 메모로 아래 6개를 확정한다.
@@ -103,6 +105,8 @@ python <skill>/scripts/inspect_render.py out.png face.png --crop 280,200,780,800
 - 색: 배경과 주인공이 분리되는가, 하얗게 날아가거나 탁하게 뭉친 곳이 없는가
 - 초점: 얼굴처럼 중요한 부위를 확대해서 확인했는가
 - 가장자리: 캔버스 경계에서 어색하게 잘리는 곳이 없는가
+
+`references/common-guide.md`의 결함 범주와 검수 절차를 함께 적용한다.
 
 ### 5. 수정 반복
 
@@ -203,6 +207,7 @@ draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e
 
 | 파일 | 읽는 시점 |
 |---|---|
+| `references/common-guide.md` | 작업을 시작하기 전. 범위 밖 소재의 확장, 결함 범주, 확대 검수, 수정 반복 |
 | `references/api.md` | 엔진 함수의 인자와 동작을 확인할 때 |
 | `references/figure.md` | 인물을 그릴 때. 얼굴, 머리카락, look 매개변수, 인상 조절, 소품 추가 |
 | `references/fullbody.md` | 전신, 포즈, 몸 돌리기, 앉은 자세, 남성, 줌, 체형, 의상(겨울 외투 포함), 헤어스타일, 얼굴 스타일과 표정, 인체화, 손을 그릴 때 |

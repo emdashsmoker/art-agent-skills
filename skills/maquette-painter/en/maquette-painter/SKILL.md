@@ -55,6 +55,8 @@ python scripts/check_env.py --full # test render of every style (about 1 minute)
 | 6 Review and fix | Inspect the result, return to the stage where a defect arose | revised `scene.py` |
 | 7 Deliver | Report the final image and the choices made | image, summary |
 
+Read `references/common-guide.md` before starting work. It holds the common standards for extending beyond the skill's range, defect categories, zoomed review and revision loops.
+
 ### 1 Plan
 
 - Run `python scripts/brief_menu.py [subject]` to get the list of options and show it to the user
@@ -181,7 +183,9 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 - Fix a defect at the stage where it arises
     + `python scene.py --buffers` shows base colour, form (normals), lighting, regions, line and depth separately, so the stage at fault can be found
 - Checklists and remedies for each defect are in `references/critique.md`
-- Review at least once before revising; if the same defect survives two fixes, change the approach (another pose, another crop, another style)
+- Apply the defect categories and review procedure of `references/common-guide.md` as well
+- Review at least once before revising, and repeat until every defect is fixed
+- For a defect that does not shrink over repeated fixes, adjust the approach in the order of drafting method, fine adjustment and composition change, following the revision loop section of `references/common-guide.md`
 - Enlarge small parts such as faces and hands with `qa.zoom`
 
 ### 7 Deliver
@@ -219,6 +223,7 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 
 | Document | When to read |
 |---|---|
+| `references/common-guide.md` | Before starting work (extending beyond the skill's range, defect categories, zoomed review, revision loops) |
 | `references/workflow.md` | When you need the details of planning questions, the art-direction note and the iteration procedure |
 | `references/figure.md` | When drawing figures (pose conventions, hands, hair, clothing, faces, crops) |
 | `references/scenery-objects.md` | When drawing landscapes, perspective backgrounds, still lifes and custom subjects |

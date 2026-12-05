@@ -35,6 +35,8 @@ python -c "import numpy, PIL, scipy; print(PIL.__version__)"   # on failure: pip
 
 Keep each step's output as a file. Detailed techniques are in `references/drawing-process.md`.
 
+Read `references/common-guide.md` before starting work. It holds the common standards for extending beyond the skill's range, defect categories, zoomed review and revision loops.
+
 ### Step 1 (planning)
 
 - Write a design direction note (.md) first
@@ -90,6 +92,7 @@ Keep each step's output as a file. Detailed techniques are in `references/drawin
 - Open the rendered PNG, look at it, then fix the defects
     + At least two rounds, with extra zoomed crops of key areas such as the face
 - Check the silhouette, proportions, part stacking order, consistent light direction, the three value bands, line weight variation and cropping at the picture edges
+- Apply the defect categories and review procedure of `references/common-guide.md` as well
 - If images cannot be viewed in the environment, tell the user so and hand over the `fx.stage_sheet` result as well
 
 ## Quick start
@@ -210,6 +213,7 @@ painting.fill(painting.mask(screen(geo.rounded_rect(0.1, 0.1, 0.9, 0.9, 0.05))),
 
 | File | Contents | When to read |
 |---|---|---|
+| `references/common-guide.md` | Common standards for extending beyond the skill's range, defect categories, zoomed review and revision loops | Before any work |
 | `references/drawing-process.md` | techniques per step, defects and fixes | before any work |
 | `references/engine-api.md` | full list of engine functions | when building a free subject |
 | `references/figure-rig.md` | bust rig parameters, face presets, expressions, 8 hairstyles, colour palette, accessories (glasses, earrings, stubble, beanie) | for faces, hair and colour |

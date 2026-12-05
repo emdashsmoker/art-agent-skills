@@ -72,6 +72,8 @@ python scripts/selftest.py || pip install -r scripts/requirements.txt
 
 ## Workflow
 
+Read references/common-guide.md before starting work. It holds the common standards for extending beyond the skill's range, defect categories, zoomed review and revision loops.
+
 ### 1. Read the request and write a design brief
 - Before rendering, write a 5-line brief and share it with the user
     + (Key message) one sentence on the mood the picture conveys
@@ -107,7 +109,8 @@ python scripts/render.py spec.json -o draft.png --quality draft
 ```
 - Open the rendered image itself and go through the review checklist
 - Find the cause of a defect in the defect table of references/process.md, then fix the spec
-- Keep draft iterations to 3 or fewer
+- Apply the defect categories and review procedure of references/common-guide.md as well
+- Repeat draft renders and fixes until every defect is fixed
 
 ### 4. Final render and delivery
 ```bash
@@ -119,7 +122,8 @@ python scripts/render.py spec.json -o final.png --quality final
 
 ### 5. Requests the spec cannot express
 - Extend the engine for new outfits, hairstyles, backgrounds, or styles with the recipes in references/extending.md
-- Before extending, tell the user the added scope and the expected limits, then confirm whether to proceed
+- Extend following the section on subjects beyond the skill's range in references/common-guide.md
+- Report the extended scope and the remaining limits when delivering the result
 
 ## Review checklist
 - Face: both eyes balanced in size and height, iris highlights on the side of the light source
@@ -302,6 +306,7 @@ python scripts/render.py spec.json -o final.png --quality final
 ```
 
 ## Reference files
+- references/common-guide.md: common standards for extending beyond the skill's range, defect categories, zoomed review and revision loops (read before starting work)
 - references/spec.md: every spec field, allowed values, defaults, palette guidelines (read whenever writing a spec)
 - references/process.md: principles of each step, proportion canon, style algorithms, defect table, limits (read when reviewing and debugging)
 - references/extending.md: layer model, coordinate systems, stack order, extension recipes (read when modifying the engine)

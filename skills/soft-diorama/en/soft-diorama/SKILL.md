@@ -50,6 +50,8 @@ python <skill>/scripts/selftest.py                 # check for "all passed"
 
 Each step leaves an artifact that can be checked. A skipped step turns into a bigger fix later.
 
+Read `references/common-guide.md` before starting work. It holds the common standards for extending beyond the skill's range, defect categories, zoomed review and revision loops.
+
 ### 1. Plan
 
 Settle these six items in a comment at the top of the scene script or in a short note.
@@ -109,6 +111,8 @@ Checklist
 - Color: background and subject separate, nothing blown out to white or clumped into mud
 - Focus: important parts such as the face checked at zoom
 - Edges: nothing cut awkwardly at the canvas border
+
+Apply the defect categories and review procedure of `references/common-guide.md` as well.
 
 ### 5. Iterate
 
@@ -209,6 +213,7 @@ draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e
 
 | File | When to read |
 |---|---|
+| `references/common-guide.md` | Before starting work. Extending beyond the skill's range, defect categories, zoomed review, revision loops |
 | `references/api.md` | To check the arguments and behavior of engine functions |
 | `references/figure.md` | When drawing figures. Face, hair, look parameters, adjusting the impression, adding props |
 | `references/fullbody.md` | When drawing full bodies, poses, body turns, seated poses, men, zoom, body shape, garments (winter outerwear included), hairstyles, face styles and expressions, figure studies, hands |

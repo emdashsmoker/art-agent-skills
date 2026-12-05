@@ -53,6 +53,8 @@ python scripts/check_env.py --full # 전 화풍 시험 렌더 (약 1분), 엔진
 | 6 검수와 수정 | 결과 확인, 결함 원인 단계로 돌아가 수정 | 수정된 `scene.py` |
 | 7 전달 | 최종 이미지와 선택 내역 보고 | 이미지, 요약 |
 
+작업을 시작하기 전에 `references/common-guide.md`를 읽음. 범위 밖 소재의 확장, 결함 범주, 확대 검수, 수정 반복의 공통 기준이 이 문서에 있음.
+
 ### 1 기획
 
 - `python scripts/brief_menu.py [subject]`로 선택지 목록을 얻어 사용자에게 제시
@@ -179,7 +181,9 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 - 결함은 발생 단계에서 수정
     + `python scene.py --buffers`가 밑색, 형태(normal), 조명, 영역, 선화, 깊이를 따로 보여 주므로 원인 단계를 특정 가능
 - 점검 항목과 결함별 처방은 `references/critique.md` 참조
-- 최소 1회 검수 후 수정, 같은 결함이 2회 수정에도 남으면 접근을 바꿈 (포즈 변경, 크롭 변경, 화풍 변경)
+- `references/common-guide.md`의 결함 범주와 검수 절차를 함께 적용
+- 최소 1회 검수 후 수정하고 결함이 모두 해결될 때까지 반복
+- 수정을 거듭해도 줄어들지 않는 결함은 `references/common-guide.md`의 수정 반복 절에 따라 작도 방식, 미세 조정, 구도 변경 순으로 접근을 조정
 - 얼굴과 손처럼 작은 부위는 `qa.zoom`으로 확대하여 확인
 
 ### 7 전달
@@ -217,6 +221,7 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 
 | 문서 | 읽는 시점 |
 |---|---|
+| `references/common-guide.md` | 작업을 시작하기 전 (범위 밖 소재의 확장, 결함 범주, 확대 검수, 수정 반복) |
 | `references/workflow.md` | 기획 질의, 아트 디렉션 문서, 반복 절차의 세부가 필요할 때 |
 | `references/figure.md` | 인물을 그릴 때 (포즈 규약, 손, 머리, 의상, 얼굴, 크롭) |
 | `references/scenery-objects.md` | 풍경, 원근 배경, 정물, 커스텀 대상을 그릴 때 |

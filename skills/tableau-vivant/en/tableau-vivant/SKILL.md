@@ -23,6 +23,8 @@ An engine that draws pictures with code, and the procedure for using it
 
 Each step's output is the next step's input. Skipping ahead makes rework expensive
 
+Read `references/common-guide.md` before starting work. It holds the common standards for extending beyond the skill's range, defect categories, zoomed review and revision loops
+
 ### 0. Install (first)
 
 ```bash
@@ -81,6 +83,8 @@ Open the finished image and check the items below. If there is a defect, fix the
 
 For how to fix things, see the "Problems and fixes" table in `references/styles.md`
 
+Apply the defect categories and review procedure of `references/common-guide.md` as well
+
 ### 6. Delivery
 
 - Deliver the finished image together with the spec file and the design direction document
@@ -91,6 +95,7 @@ For how to fix things, see the "Problems and fixes" table in `references/styles.
 
 | Document | When to read |
 | --- | --- |
+| `references/common-guide.md` | Before starting work (extending beyond the skill's range, defect categories, zoomed review, revision loops) |
 | `references/planning.md` | When preparing planning questions, when writing the design direction document |
 | `references/spec.md` | When writing a spec file (all fields) |
 | `references/figures.md` | When people appear (female and male builds, face stylisation, expressions, poses, hands, held props, pairs and groups, hair, beards, outfits) |

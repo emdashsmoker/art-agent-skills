@@ -45,6 +45,8 @@ python scripts/check_env.py --full # test render of every style (about 1 minute)
 
 ## Workflow
 
+Read `references/common-guidelines.md` when the work begins. It holds the standards for extending the range of expression, the common review items, the zoomed review, and revision and delivery.
+
 | Stage | What happens | Output |
 |---|---|---|
 | 1 Plan | Present the options and collect the user's choices | `Brief` |
@@ -181,7 +183,8 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 - Fix a defect at the stage where it arises
     + `python scene.py --buffers` shows base colour, form (normals), lighting, regions, line and depth separately, so the stage at fault can be found
 - Checklists and remedies for each defect are in `references/critique.md`
-- Review at least once before revising; if the same defect survives two fixes, change the approach (another pose, another crop, another style)
+- Apply the common review items and the zoomed review in `references/common-guidelines.md` as well
+- Keep reviewing and revising until every defect is resolved; when the same defect does not diminish over repeated revisions, adjust the way of drawing first and the composition and staging next
 - Enlarge small parts such as faces and hands with `qa.zoom`
 
 ### 7 Deliver
@@ -213,12 +216,13 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 | Good | Full figures and clothing, build and muscle tone of classical figure studies (female and male), semi-realistic faces, male faces and short hair, two-person contact poses and hand-holding from behind, figures in perspective scenes, three-point perspective, oil figures, weather scenes and wet ground, interiors and seated figures, figures holding umbrellas, kimono and hanbok, doomer figures (beanie, hoodie, cigarette) | Needs pose and lighting adjustment |
 | Limited | Tendon- and vein-level anatomy, complex clothing folds, curly and braided hair, poses with two people's arms wrapped round each other such as a hug, resting the chin on a hand, lying poses, crowds, kimono patterns that bend with the folds | Offer a stylised result |
 
-- Tell the user in advance what kind of result to expect for requests at the Limited level
+- Carry out requests at the Limited level as well, following the range extension in `references/common-guidelines.md`, and tell the user at delivery what kind of result it is
 
 ## Reference documents
 
 | Document | When to read |
 |---|---|
+| `references/common-guidelines.md` | When the work begins (extending the range of expression, common review items, zoomed review, revision and delivery) |
 | `references/workflow.md` | When you need the details of planning questions, the art-direction note and the iteration procedure |
 | `references/figure.md` | When drawing figures (pose conventions, hands, hair, clothing, faces, crops) |
 | `references/scenery-objects.md` | When drawing landscapes, perspective backgrounds, still lifes and custom subjects |

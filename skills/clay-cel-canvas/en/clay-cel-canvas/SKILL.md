@@ -57,6 +57,8 @@ from atelier import Art, STYLES, spline, ellipse, symmetric, rotate, mix
 
 After each stage, render at 512 px and open the image yourself. If you see a defect, fix it before moving on.
 
+Read `references/common-guidelines.md` when the work begins. It holds the standards for extending the range of expression, the common review items, the zoomed review, and revision and delivery.
+
 ### Stage 1: plan
 
 Write constants at the top of the script.
@@ -175,6 +177,8 @@ Open the render and check each item.
 
 Crop and zoom into small areas. Defects in eyes and mouths do not show at full-picture scale.
 
+Apply the common review items and the zoomed review in `references/common-guidelines.md` as well. Keep revising and rendering until every defect is resolved.
+
 ## Common defects
 
 | Symptom | Cause | Fix |
@@ -255,6 +259,7 @@ Read a document only when drawing its subject.
 
 | Document | Contents | When to read |
 |---|---|---|
+| `references/common-guidelines.md` | Extending the range of expression, common review items, zoomed review, revision and delivery | Always, when the work begins |
 | `references/api.md` | Full list of engine functions | Always, before writing a script |
 | `references/figure.md` | Faces, hair style, hair colour and feature templates, head props, head turning, full-body proportion, poses, hands, feet, the 3-D mannequin, figure study anatomy, clothes | When drawing people |
 | `references/wardrobe.md` | Clothes, skirts and dresses, wind, 10 pose presets, two-shots, camera framing, 9 places, combination examples, 4 doomer figures | When drawing clothed people or two people |

@@ -44,6 +44,8 @@ python <skill>/scripts/selftest.py                 # "all passed" 확인
 
 각 단계는 확인 가능한 산출물을 남긴다. 단계를 건너뛰면 뒤에서 더 큰 수정이 생긴다.
 
+작업을 시작할 때 `references/common-guidelines.md`를 읽는다. 표현 범위 확장, 공통 검수 항목, 확대 검수, 수정과 전달의 기준이 이 문서에 있다.
+
 ### 1. 기획
 
 장면 스크립트 상단 주석 또는 짧은 메모로 아래 6개를 확정한다.
@@ -104,10 +106,13 @@ python <skill>/scripts/inspect_render.py out.png face.png --crop 280,200,780,800
 - 초점: 얼굴처럼 중요한 부위를 확대해서 확인했는가
 - 가장자리: 캔버스 경계에서 어색하게 잘리는 곳이 없는가
 
+`references/common-guidelines.md`의 공통 검수 항목과 확대 검수를 함께 적용한다.
+
 ### 5. 수정 반복
 
 - 발견한 문제를 좌표와 함께 적고 스크립트를 고친 뒤 다시 렌더한다
 - 최소 2회 반복한다. 첫 렌더가 그대로 완성인 경우는 드물다
+- 결함이 모두 해결될 때까지 수정과 렌더를 이어 간다
 - 증상별 처방은 `references/styles.md`의 문제 해결 표를 본다
 
 ### 6. 전달
@@ -203,6 +208,7 @@ draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e
 
 | 파일 | 읽는 시점 |
 |---|---|
+| `references/common-guidelines.md` | 작업을 시작할 때. 표현 범위 확장, 공통 검수 항목, 확대 검수, 수정과 전달 |
 | `references/api.md` | 엔진 함수의 인자와 동작을 확인할 때 |
 | `references/figure.md` | 인물을 그릴 때. 얼굴, 머리카락, look 매개변수, 인상 조절, 소품 추가 |
 | `references/fullbody.md` | 전신, 포즈, 몸 돌리기, 앉은 자세, 남성, 줌, 체형, 의상(겨울 외투 포함), 헤어스타일, 얼굴 스타일과 표정, 인체화, 손을 그릴 때 |

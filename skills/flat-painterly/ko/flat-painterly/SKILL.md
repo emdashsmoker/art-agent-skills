@@ -43,6 +43,8 @@ from codepaint.styles import anime, oil, watercolor, illustration
 
 각 단계는 산출물 1개와 통과 조건 1개를 가짐. 통과 조건을 만족하지 못하면 다음 단계로 넘어가지 않음.
 
+작업을 시작할 때 `references/common-guidelines.md`를 읽음. 표현 범위 확장, 공통 검수 항목, 확대 검수, 수정과 전달의 기준이 이 문서에 있음.
+
 ### 1단계 기획
 
 - 산출물은 출력 폴더의 `brief.md`
@@ -92,8 +94,8 @@ from codepaint.styles import anime, oil, watercolor, illustration
 ### 7단계 검수
 
 - 전체 이미지 1장과 초점부 확대 이미지 1장 이상을 직접 확인
-- `references/craft.md`의 검수 목록으로 결함을 찾고 영향이 큰 순서로 3개까지 고친 뒤 다시 렌더
-- 검수와 수정은 3회까지 반복하고 남은 약점은 사용자에게 그대로 보고
+- `references/craft.md`의 검수 목록과 `references/common-guidelines.md`의 공통 검수 항목, 확대 검수로 결함을 찾고 영향이 큰 순서로 고친 뒤 다시 렌더
+- 결함이 모두 해결될 때까지 검수와 수정을 이어 가고 조정한 구도와 연출, 남은 한계는 사용자에게 그대로 보고
 - 최종본은 `scale` 1.25 이상으로 렌더하고 장면 코드와 함께 전달
 
 ## 장면 코드 작성 규칙
@@ -163,6 +165,7 @@ python <skill>/scripts/inspect_image.py out/final.png --width 1600 --crop 800 15
 
 ## 참조 문서
 
+- `references/common-guidelines.md`: 표현 범위 확장, 공통 검수 항목, 확대 검수, 수정과 전달의 기준. 작업을 시작할 때 읽음
 - `references/api.md`: 엔진의 모든 함수와 인자. 장면 코드를 쓰기 전에 읽음
 - `references/craft.md`: 화풍과 무관한 작화 원칙(구도, 명암, 색, 형태)과 검수 목록. 기획과 검수 단계에서 읽음
 - `references/style-*.md`: 화풍별 작업 순서, 패스 인자 조절법, 흔한 결함과 처방

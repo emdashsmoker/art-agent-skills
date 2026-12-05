@@ -36,6 +36,8 @@ A skill that constructs pictures in code, in the order a painter works. Forms ar
 
 Check the output of each stage before moving on. Trying to finish in one pass makes defects hard to locate.
 
+Read `references/common-guidelines.md` when the work begins. It holds the standards for extending the range of expression, the common review items, the zoomed review, and revision and delivery.
+
 1. (Dependencies) Install the three packages in `scripts/requirements.txt` following the package rules of the working environment, then run `python scripts/selftest.py out_dir` once to confirm the engine works
 2. (Planning) Fix the subject, aspect ratio, style, light direction and a single focal point in sentences
     + Apply defaults to anything the user did not specify and report that defaults were applied
@@ -178,7 +180,7 @@ The full parameter lists are in `references/subjects.md` and the engine API is i
 
 ## Review
 
-After rendering, check the items below in the image itself. Causes and fixes for each defect are in the defect table of `references/craft.md`.
+After rendering, check the items below in the image itself. Causes and fixes for each defect are in the defect table of `references/craft.md`. Apply the common review items and the zoomed review in `references/common-guidelines.md` as well. Keep revising and rendering until every defect is resolved.
 
 - Can the subject be read from the silhouette alone?
 - Is the strongest value contrast at the focal point?
@@ -232,6 +234,7 @@ After rendering, check the items below in the image itself. Causes and fixes for
 
 ## Reference documents
 
+- `references/common-guidelines.md`: the standards for extending the range of expression, the common review items, the zoomed review, and revision and delivery. Read it when the work begins
 - `references/api.md`: the whole engine API (Scene, Part, Line, Stroke, Ribbon, connected shapes, styles, materials, brushwork, post effects, backdrops, review tools). Read it when constructing a new subject directly
 - `references/subjects.md`: parameters, coordinate conventions and proportions of the subject modules. Read it when working with people, landscapes or cities
 - `references/craft.md`: drawing standards for composition, value, color and line, and the defect table. Read it when writing the design note and during review

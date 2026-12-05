@@ -71,6 +71,7 @@ python scripts/selftest.py || pip install -r scripts/requirements.txt
 - If the environment policy requires it, choose pip options (virtual environment, `--break-system-packages`, and so on) to suit the environment
 
 ## Workflow
+- Read references/common-guidelines.md when the work begins (the standards for extending the range of expression, the common review items, the zoomed review, and revision and delivery)
 
 ### 1. Read the request and write a design brief
 - Before rendering, write a 5-line brief and share it with the user
@@ -106,8 +107,9 @@ python scripts/selftest.py || pip install -r scripts/requirements.txt
 python scripts/render.py spec.json -o draft.png --quality draft
 ```
 - Open the rendered image itself and go through the review checklist
+- Apply the common review items and the zoomed review in references/common-guidelines.md as well
 - Find the cause of a defect in the defect table of references/process.md, then fix the spec
-- Keep draft iterations to 3 or fewer
+- Keep fixing the spec and rendering drafts until every defect is resolved
 
 ### 4. Final render and delivery
 ```bash
@@ -119,7 +121,7 @@ python scripts/render.py spec.json -o final.png --quality final
 
 ### 5. Requests the spec cannot express
 - Extend the engine for new outfits, hairstyles, backgrounds, or styles with the recipes in references/extending.md
-- Before extending, tell the user the added scope and the expected limits, then confirm whether to proceed
+- Extend following the range extension in references/common-guidelines.md, and at delivery tell the user the newly drawn elements and the remaining limits
 
 ## Review checklist
 - Face: both eyes balanced in size and height, iris highlights on the side of the light source
@@ -302,6 +304,7 @@ python scripts/render.py spec.json -o final.png --quality final
 ```
 
 ## Reference files
+- references/common-guidelines.md: the standards for extending the range of expression, the common review items, the zoomed review, and revision and delivery (read when the work begins)
 - references/spec.md: every spec field, allowed values, defaults, palette guidelines (read whenever writing a spec)
 - references/process.md: principles of each step, proportion canon, style algorithms, defect table, limits (read when reviewing and debugging)
 - references/extending.md: layer model, coordinate systems, stack order, extension recipes (read when modifying the engine)

@@ -23,6 +23,8 @@ An engine that draws pictures with code, and the procedure for using it
 
 Each step's output is the next step's input. Skipping ahead makes rework expensive
 
+Read `references/common-guidelines.md` when the work begins. It holds the standards for extending the range of expression, the common review items, the zoomed review, and revision and delivery
+
 ### 0. Install (first)
 
 ```bash
@@ -81,6 +83,8 @@ Open the finished image and check the items below. If there is a defect, fix the
 
 For how to fix things, see the "Problems and fixes" table in `references/styles.md`
 
+Apply the common review items and the zoomed review in `references/common-guidelines.md` as well. Keep fixing and rendering until every defect is resolved
+
 ### 6. Delivery
 
 - Deliver the finished image together with the spec file and the design direction document
@@ -91,6 +95,7 @@ For how to fix things, see the "Problems and fixes" table in `references/styles.
 
 | Document | When to read |
 | --- | --- |
+| `references/common-guidelines.md` | When the work begins (extending the range of expression, common review items, zoomed review, revision and delivery) |
 | `references/planning.md` | When preparing planning questions, when writing the design direction document |
 | `references/spec.md` | When writing a spec file (all fields) |
 | `references/figures.md` | When people appear (female and male builds, face stylisation, expressions, poses, hands, held props, pairs and groups, hair, beards, outfits) |

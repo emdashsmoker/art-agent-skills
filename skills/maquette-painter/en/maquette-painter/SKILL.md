@@ -180,8 +180,9 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 - Open the rendered image and look at it (where images cannot be viewed, use the `image check` numbers and the `--buffers` output instead)
 - Fix a defect at the stage where it arises
     + `python scene.py --buffers` shows base colour, form (normals), lighting, regions, line and depth separately, so the stage at fault can be found
-- Checklists and remedies for each defect are in `references/critique.md`
-- Review at least once before revising; if the same defect survives two fixes, change the approach (another pose, another crop, another style)
+- Before reviewing, read `references/review.md` and apply its checklist, zoomed review and judgement criteria together with the checklists in `references/critique.md`
+- Remedies for each defect are in `references/critique.md`
+- Repeat review and fixes until every defect is resolved (fixes have no upper limit; for a defect that stops improving, follow the order in the Fix loop section of `references/review.md`)
 - Enlarge small parts such as faces and hands with `qa.zoom`
 
 ### 7 Deliver
@@ -215,6 +216,17 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 
 - Tell the user in advance what kind of result to expect for requests at the Limited level
 
+## Requests outside the expressive range
+
+- The tools and examples of this skill cover the figures, still lifes, objects and landscapes that are requested often
+- The lists of limits and the items marked unsupported describe the range the built-in tools cover
+- For a requested subject, pose, outfit or composition that the tools and examples lack, construct the new element from the existing material and carry on
+    + Construct it on the basis of the closest example, the structure of the existing tools and `Sculpture`, `geom` and `Canvas` (`references/api.md`)
+    + Before constructing, set out the structure of the subject (number of parts, how they connect, proportions)
+    + Make the new element follow the same coordinate system, light and style process as the existing elements
+    + Write extension code in the work folder, and when a skill script needs changing, change a copy made in the work folder
+- Include newly constructed elements in the zoomed review of `references/review.md`
+
 ## Reference documents
 
 | Document | When to read |
@@ -225,3 +237,4 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 | `references/styles.md` | When choosing or adjusting styles, lights, medium parameters and finishing passes |
 | `references/api.md` | When drawing directly with low-level tools such as `Canvas` and `geom` |
 | `references/critique.md` | When reviewing a render and fixing defects |
+| `references/review.md` | Before reviewing a render (checklist common to every picture, zoomed review, judgement criteria, fix loop, delivery conditions) |

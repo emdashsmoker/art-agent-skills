@@ -58,12 +58,24 @@ A skill that draws pictures with code alone, without neural networks. It provide
 
 - (Supported) The 18 subjects above, 8 styles, 8 expressions, looks (face shape, eye shape, hair style and colour, skin tone, freckles, identity seed), 5 built-in accessories (cigarette included), 6 held objects, 3 cloth patterns, 3 kinds of weather, composition changes through the spec, composed scenes (any number of figures), hand and arm contact (holding hands, arm over the shoulder, leaning, joined hands), hug and kiss in profile, shared props (bench, table, umbrella), props added through hook modules
 - (Unsupported) 3/4 rotation of back views and seated poses, a lying pose seen from the front, skirt folds that drape over the thighs of seated or kneeling figures in profile (trousers recommended), photographic detail
-    + For an unsupported request, tell the user the limit first and propose what is possible
+    + For a request for an unsupported pose or composition, construct the new element and carry on, following the Requests outside the expressive range section below
+    + For a request for photographic detail, tell the user first that the result will be a stylised picture
 - The built-in body tables use adult proportions (adult body and face proportions)
 - Rule on minors
     + No unclothed or sexual depiction of anyone under 18
     + Judge only by explicit signals: an age under 18 set in the request, a minor student status set in the request, a depiction of a pre-pubescent child's body
     + A youthful face, small stature or an anime drawing style are common in adults as well, so they alone are not treated as signs of a minor
+
+## Requests outside the expressive range
+
+- The tools and examples of this skill cover the figures, still lifes, objects and landscapes that are requested often
+- The lists of limits and the items marked unsupported describe the range the built-in tools cover
+- For a requested subject, pose, outfit or composition that the tools and examples lack, construct the new element from the existing material and carry on
+    + Construct it on the basis of the closest example, the structure of the existing tools and the methods in `references/extending.md`
+    + Before constructing, set out the structure of the subject (number of parts, how they connect, proportions)
+    + Make the new element follow the same coordinate system, light and style process as the existing elements
+    + Write extension code in the work folder, and when a skill script needs changing, change a copy made in the work folder
+- Include newly constructed elements in the zoomed review of `references/review.md`
 
 ## Dependencies
 
@@ -195,6 +207,7 @@ python render.py --subject portrait --style anime --spec <spec>.json --out <outp
 
 - Open the result PNG as an image and look at it. Zoom into the key parts and look again
     + At least one full view and one crop of a focal part such as the face or hands
+- Before reviewing, read `references/review.md` and apply its checklist, zoomed review and judgement criteria together with the items below
 - What to check
     + (Proportion) spacing of the features, head-to-body ratio, limb lengths
     + (Overlap) fringe and eyes, arms and torso, front-to-back order of objects
@@ -206,7 +219,7 @@ python render.py --subject portrait --style anime --spec <spec>.json --out <outp
 
 ### 5. Iterate and deliver
 
-- Change the spec and render again until the review passes
+- Change the spec and render again until every defect is resolved (fixes have no upper limit; for a defect that stops improving, follow the order in the Fix loop section of `references/review.md`)
 - Deliver the final PNG with the spec JSON used
     + The same spec and `seed` reproduce the same picture
 - If the user is curious about the process, deliver the stage images too
@@ -277,4 +290,5 @@ python render.py --subject portrait --style anime --spec <spec>.json --out <outp
 - `references/spec.md`: every setting of the portrait and the figure's face, hair, expressions, looks, accessories, palette and patterns
 - `references/subjects.md`: setting keys of full figures (with outfits), scene composition (with several people), hands, still life, desk, landscape, city, park and cherry-blossom avenue, rooftop and fireworks, panel blocks and outskirts, cafe and rooms, weather
 - `references/pipeline.md`: how each stage is implemented and how the styles differ (other media finishes included). Read it to trace a defect or to build a new style
+- `references/review.md`: the checklist common to every picture, zoomed review, judgement criteria, fix loop and delivery conditions. Read it before reviewing a render
 - `references/extending.md`: how to add hook props, new expression and look presets, new hair styles, new outfits, new built-in accessories, new interior items, new styles, new held objects, new poses and new subjects

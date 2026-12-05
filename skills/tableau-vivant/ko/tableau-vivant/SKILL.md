@@ -67,7 +67,7 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 
 ### 5. 검수와 수정
 
-완성 이미지를 직접 열어 아래 항목을 확인. 결함이 있으면 사양을 고쳐 다시 렌더
+완성 이미지를 직접 열어 아래 항목을 확인. 결함이 있으면 사양을 고쳐 다시 렌더. 검수 전에 `references/review.md`를 읽고 그 문서의 점검 항목, 확대 점검, 판단 기준을 아래 항목과 함께 적용
 
 - 얼굴이 머리카락, 손, 그림자에 가려지지 않았는가
 - 손과 발이 의도한 위치에 있고 몸을 뚫지 않는가
@@ -77,13 +77,24 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 - 화풍 고유의 특징(선, 붓질, 번짐)이 읽히는가
 - 사용자가 지정한 조건(인물 특징, 색, 소품)이 모두 반영되었는가
 
-수정 방향은 `references/styles.md`의 "문제와 처방" 표 참조
+수정 방향은 `references/styles.md`의 "문제와 처방" 표 참조. 수정 횟수에 상한을 두지 않고 결함이 모두 해결된 결과를 전달. 개선이 멈춘 결함은 `references/review.md`의 수정 반복 절에 따라 대응
 
 ### 6. 전달
 
 - 완성 이미지, 사양 파일, 디자인 방향 문서를 함께 전달
     + 사양 파일이 있으면 사용자가 시드, 화풍, 구도만 바꿔 다시 뽑을 수 있음
 - 달성하지 못한 부분은 숨기지 않고 명시
+
+## 표현 범위 밖 요청
+
+- 이 스킬의 도구와 예제는 자주 요청되는 인물, 정물, 사물, 풍경을 다룸
+- 한계 목록과 미지원 표기는 내장 도구가 지원하는 범위를 나타냄
+- 도구와 예제에 없는 소재, 자세, 의상, 구도의 요청은 기존 자료를 출발점으로 새 요소를 작도하여 진행
+    + 가장 가까운 예제, 기존 도구의 구조, `references/extending.md`의 Python API를 근거로 작도
+    + 작도 전에 대상의 구조(부품의 개수, 연결 관계, 비례)를 정리
+    + 새 요소는 기존 요소와 같은 좌표계, 광원, 화풍 공정을 따르도록 구성
+    + 확장 코드는 작업 폴더에 작성하고 스킬 스크립트의 수정이 필요하면 작업 폴더로 복사한 사본을 수정
+- 새로 작도한 요소는 `references/review.md`의 확대 점검 대상에 포함
 
 ## 참조 문서
 
@@ -95,6 +106,7 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 | `references/scenes.md` | 배경, 사물(고전 정물부터 컴퓨터와 현대 가구까지), 카메라(로우 앵글, 더치 틸트, 어깨 너머 포함), 조명을 정할 때 |
 | `references/styles.md` | 화풍을 고르거나 조정할 때, 미술사조 재현, 두머 계열, 문제 처방 |
 | `references/extending.md` | 카탈로그에 없는 형태나 화풍이 필요할 때, 한계 확인 |
+| `references/review.md` | 완성 이미지를 검수하기 전 (모든 그림에 공통인 점검 항목, 확대 점검, 판단 기준, 수정 반복, 전달 조건) |
 
 전체 선택지는 `python scripts/catalog.py [figures|poses|hair|outfits|props|environments|light|styles|post|shapes]`로 출력
 

@@ -163,7 +163,7 @@ art.save("out.png")
 
 ## Inspection checklist
 
-Open the render and check each item.
+Open the render and check each item. Before inspecting, read `references/review.md` and apply its checklist, zoomed review and judgement criteria together with the items below. Fixes have no upper limit; deliver once every defect is resolved.
 
 - Form: does the subject read from its silhouette alone?
 - Proportion: are the person's eyes, nose, mouth and jaw within the ranges in `references/figure.md`?
@@ -249,6 +249,17 @@ Crop and zoom into small areas. Defects in eyes and mouths do not show at full-p
 | A wall hides the place | The support wall is wider than the frame | Keep it narrow like a pillar |
 | Feet sink into or float above the floor | Ankle height does not match foot size | Put the lowest point of the sole on the floor (`references/figure.md`) |
 
+## Requests outside the expressive range
+
+- The tools and examples of this skill cover the figures, still lifes, objects and landscapes that are requested often
+- The lists of limits and the items marked unsupported describe the range the built-in tools cover
+- For a requested subject, pose, outfit or composition that the tools and examples lack, construct the new element from the existing material and carry on
+    + Construct it on the basis of the closest example, the structure of the existing tools and the engine functions in `references/api.md`
+    + Before constructing, set out the structure of the subject (number of parts, how they connect, proportions)
+    + Make the new element follow the same coordinate system, light and style process as the existing elements
+    + Write extension code in the work folder, and when a skill script needs changing, change a copy made in the work folder
+- Include newly constructed elements in the zoomed review of `references/review.md`
+
 ## Reference files
 
 Read a document only when drawing its subject.
@@ -256,6 +267,7 @@ Read a document only when drawing its subject.
 | Document | Contents | When to read |
 |---|---|---|
 | `references/api.md` | Full list of engine functions | Always, before writing a script |
+| `references/review.md` | Checklist common to every picture, zoomed review, judgement criteria, fix loop, delivery conditions | Always, before inspecting a render |
 | `references/figure.md` | Faces, hair style, hair colour and feature templates, head props, head turning, full-body proportion, poses, hands, feet, the 3-D mannequin, figure study anatomy, clothes | When drawing people |
 | `references/wardrobe.md` | Clothes, skirts and dresses, wind, 10 pose presets, two-shots, camera framing, 9 places, combination examples, 4 doomer figures | When drawing clothed people or two people |
 | `references/scenery.md` | Sky, clouds, mountains, water, trees, grass | When drawing nature |

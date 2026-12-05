@@ -94,7 +94,7 @@ python my_scene.py out.png
 
 ### 4. Review
 
-Always open the rendered PNG. Reading the code alone is no grounds for calling it done.
+Always open the rendered PNG. Reading the code alone is no grounds for calling it done. Before reviewing, read `references/review.md` and apply its checklist, zoomed review and judgment criteria together with the checklist below.
 
 ```bash
 python <skill>/scripts/inspect_render.py out.png grid.png --grid 100          # check coordinates
@@ -114,6 +114,7 @@ Checklist
 
 - Note each problem with its coordinates, fix the script, render again
 - Iterate at least twice. A first render is rarely the final one
+- Fixes have no upper limit; iterate until every defect is resolved. For a defect that stops improving, follow the order in the Fix loop section of `references/review.md`
 - For fixes by symptom, see the troubleshooting table in `references/styles.md`
 
 ### 6. Deliver
@@ -205,11 +206,23 @@ man = Figure(**framing(cv.size, 'waist'), sex='male', pose=Pose(turn=-30, head_y
 draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e3', sleeve=1.25, scoop=0.25)])
 ```
 
+## Requests outside the expressive range
+
+- The tools and examples of this skill cover the figures, still lifes, objects and landscapes that are requested often
+- The lists of limits and the items marked unsupported describe the range the built-in tools cover
+- For a requested subject, pose, outfit or composition that the tools and examples lack, construct the new element from the existing material and carry on
+    + Construct it on the basis of the closest example, the structure of the existing tools and the basic-shape design in `references/primitives.md`
+    + Before constructing, set out the structure of the subject (number of parts, how they connect, proportions)
+    + Make the new element follow the same coordinate system, light and style process as the existing elements
+    + Write extension code in the work folder, and when a skill script needs changing, change a copy made in the work folder
+- Include newly constructed elements in the zoomed review of `references/review.md`
+
 ## Reference documents
 
 | File | When to read |
 |---|---|
 | `references/api.md` | To check the arguments and behavior of engine functions |
+| `references/review.md` | Before reviewing a render. Checklist common to every picture, zoomed review, judgment criteria, fix loop, delivery conditions |
 | `references/figure.md` | When drawing figures. Face, hair, look parameters, adjusting the impression, adding props |
 | `references/fullbody.md` | When drawing full bodies, poses, body turns, seated poses, men, zoom, body shape, garments (winter outerwear included), hairstyles, face styles and expressions, figure studies, hands |
 | `references/city.md` | When using cities, streets, buildings and ground in perspective, the two-point camera |

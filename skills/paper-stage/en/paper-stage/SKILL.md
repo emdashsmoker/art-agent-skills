@@ -89,6 +89,8 @@ Keep each step's output as a file. Detailed techniques are in `references/drawin
 
 - Open the rendered PNG, look at it, then fix the defects
     + At least two rounds, with extra zoomed crops of key areas such as the face
+    + Fixes have no upper limit; deliver once every defect is resolved
+- Before checking, read `references/review.md` and apply its checklist, zoomed review and judgement criteria together with the check items below
 - Check the silhouette, proportions, part stacking order, consistent light direction, the three value bands, line weight variation and cropping at the picture edges
 - If images cannot be viewed in the environment, tell the user so and hand over the `fx.stage_sheet` result as well
 
@@ -211,6 +213,7 @@ painting.fill(painting.mask(screen(geo.rounded_rect(0.1, 0.1, 0.9, 0.9, 0.05))),
 | File | Contents | When to read |
 |---|---|---|
 | `references/drawing-process.md` | techniques per step, defects and fixes | before any work |
+| `references/review.md` | checklist common to every picture, zoomed review, judgement criteria, fix loop, delivery conditions | before checking a render |
 | `references/engine-api.md` | full list of engine functions | when building a free subject |
 | `references/figure-rig.md` | bust rig parameters, face presets, expressions, 8 hairstyles, colour palette, accessories (glasses, earrings, stubble, beanie) | for faces, hair and colour |
 | `references/figure-body.md` | pose presets, three-quarter and profile, female and male builds, outfits, figure studies, back views, hands | for full figures and hands |
@@ -227,6 +230,17 @@ painting.fill(painting.mask(screen(geo.rounded_rect(0.1, 0.1, 0.9, 0.9, 0.05))),
     + A man seen unclothed from the front reads as a smooth mannequin, so short trunks (`wardrobe.trunks`) look more natural
 - The target quality is a tidy illustration
     + Photographic realism is out of scope
+
+## Requests outside the expressive range
+
+- The tools and examples of this skill cover the figures, still lifes, objects and landscapes that are requested often
+- The lists of limits and the items marked unsupported describe the range the built-in tools cover
+- For a requested subject, pose, outfit or composition that the tools and examples lack, construct the new element from the existing material and carry on
+    + Construct it on the basis of the closest example, the structure of the existing tools and the basic shapes in `references/engine-api.md`
+    + Before constructing, set out the structure of the subject (number of parts, how they connect, proportions)
+    + Make the new element follow the same coordinate system, light and style process as the existing elements
+    + Write extension code in the work folder, and when a skill script needs changing, change a copy made in the work folder
+- Include newly constructed elements in the zoomed review of `references/review.md`
 
 ## Not allowed
 

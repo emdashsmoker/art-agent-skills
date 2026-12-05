@@ -5,7 +5,7 @@
 1. Render with `--preview`
 2. Open `_overview.png` and check the overall impression and composition
 3. Open `_face.png` and check the eyes, nose, mouth and fringe
-4. Go through the items below and apply the fix for any defect
+4. Go through the checklist in `references/review.md` and the items below, and apply the fix for any defect
 5. When there is no defect, render at final size and repeat steps 2-3 once
     + Thin lines and grain that the preview hides show at final size
 

@@ -143,9 +143,11 @@ python render.py --spec my.json --out out.png --stages stages/              # st
 
 ### Step 4 (Review) Open the rendered images and check them
 
+- Before reviewing, read `references/review.md` and apply its checklist, zoomed review and judgment criteria together with the table below.
 - Check the full image and zoomed crops of the face, hands and feet separately. Line defects do not show in small thumbnails.
 - To look at hands and feet alone, `python scripts/check_proportions.py --hands hands.png` renders gestures and foot poses from several directions.
 - When a defect is found, start from the adjustment point in the table below.
+- Fixes have no upper limit; deliver once every defect is resolved. For a defect that stops improving, follow the order in the Fix loop section of `references/review.md`.
 
 | Symptom | Cause | Adjustment |
 |---|---|---|
@@ -196,6 +198,17 @@ python render.py --spec my.json --out out.png --stages stages/              # st
 
 - Deliver the final PNG with the spec JSON used, so the result can be reproduced
 - The same spec with the same `canvas.seed` and `hair.seed` always produces the same image.
+
+## Requests Outside the Expressive Range
+
+- The tools and examples of this skill cover the figures, still lifes, objects and landscapes that are requested often.
+- The lists of limits and the items marked unsupported describe the range the built-in tools cover.
+- For a requested subject, pose, outfit or composition that the tools and examples lack, construct the new element from the existing material and carry on.
+    + Construct it on the basis of the closest example, the structure of the existing tools and the extension steps in `references/pipeline.md`.
+    + Before constructing, set out the structure of the subject (number of parts, how they connect, proportions).
+    + Make the new element follow the same coordinate system, light and style process as the existing elements.
+    + Write extension code in the work folder, and when a skill script needs changing, change a copy made in the work folder.
+- Include newly constructed elements in the zoomed review of `references/review.md`.
 
 ## Extension
 

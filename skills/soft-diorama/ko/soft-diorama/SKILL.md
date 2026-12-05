@@ -88,7 +88,7 @@ python my_scene.py out.png
 
 ### 4. 검수
 
-렌더한 PNG를 반드시 직접 열어 본다. 코드만 읽고 완료로 판단하지 않는다.
+렌더한 PNG를 반드시 직접 열어 본다. 코드만 읽고 완료로 판단하지 않는다. 검수 전에 `references/review.md`를 읽고 그 문서의 점검 항목, 확대 점검, 판단 기준을 아래 점검 항목과 함께 적용한다.
 
 ```bash
 python <skill>/scripts/inspect_render.py out.png grid.png --grid 100          # 좌표 확인
@@ -108,6 +108,7 @@ python <skill>/scripts/inspect_render.py out.png face.png --crop 280,200,780,800
 
 - 발견한 문제를 좌표와 함께 적고 스크립트를 고친 뒤 다시 렌더한다
 - 최소 2회 반복한다. 첫 렌더가 그대로 완성인 경우는 드물다
+- 수정 횟수에는 상한을 두지 않고 결함이 모두 해결될 때까지 반복한다. 개선이 멈춘 결함의 대응 순서는 `references/review.md`의 수정 반복 절을 따른다
 - 증상별 처방은 `references/styles.md`의 문제 해결 표를 본다
 
 ### 6. 전달
@@ -199,11 +200,23 @@ man = Figure(**framing(cv.size, 'waist'), sex='male', pose=Pose(turn=-30, head_y
 draw_figure(cv, man, garments=[wardrobe.bottoms('#3a3d48'), wardrobe.top('#c9d6e3', sleeve=1.25, scoop=0.25)])
 ```
 
+## 표현 범위 밖 요청
+
+- 이 스킬의 도구와 예제는 자주 요청되는 인물, 정물, 사물, 풍경을 다룬다
+- 한계 목록과 미지원 표기는 내장 도구가 지원하는 범위를 나타낸다
+- 도구와 예제에 없는 소재, 자세, 의상, 구도의 요청은 기존 자료를 출발점으로 새 요소를 작도하여 진행한다
+    + 가장 가까운 예제, 기존 도구의 구조, `references/primitives.md`의 기본 도형 설계를 근거로 작도한다
+    + 작도 전에 대상의 구조(부품의 개수, 연결 관계, 비례)를 정리한다
+    + 새 요소는 기존 요소와 같은 좌표계, 광원, 화풍 공정을 따르도록 구성한다
+    + 확장 코드는 작업 폴더에 작성하고 스킬 스크립트의 수정이 필요하면 작업 폴더로 복사한 사본을 수정한다
+- 새로 작도한 요소는 `references/review.md`의 확대 점검 대상에 포함한다
+
 ## 참조 문서
 
 | 파일 | 읽는 시점 |
 |---|---|
 | `references/api.md` | 엔진 함수의 인자와 동작을 확인할 때 |
+| `references/review.md` | 렌더 결과를 검수하기 전. 모든 그림에 공통인 점검 항목, 확대 점검, 판단 기준, 수정 반복, 전달 조건 |
 | `references/figure.md` | 인물을 그릴 때. 얼굴, 머리카락, look 매개변수, 인상 조절, 소품 추가 |
 | `references/fullbody.md` | 전신, 포즈, 몸 돌리기, 앉은 자세, 남성, 줌, 체형, 의상(겨울 외투 포함), 헤어스타일, 얼굴 스타일과 표정, 인체화, 손을 그릴 때 |
 | `references/city.md` | 도시, 거리, 원근이 있는 건물과 바닥, 2점 투시 카메라를 쓸 때 |

@@ -46,7 +46,9 @@ Check the output of each stage before moving on. Trying to finish in one pass ma
 5. (Lines and details) Add `Line` and `Stroke`: outline weights, facial features, folds, strands of hair
 6. (Color and shading) Adjust materials, light, cast shadow distance and auxiliary shading shapes
 7. (Finishing and review) Apply the style finish, open the rendered result and check it, fix defects and render again
+    + Before reviewing, read `references/review.md` and apply its checklist, zoomed review and judgment criteria together with the items in the Review section below
     + Zoom into faces, hands and joints with `review.zoom`
+    + Fixes have no upper limit; deliver once every defect is resolved
     + Where images cannot be opened, use the numbers from `review.stats` instead
 
 ## Quick start
@@ -162,6 +164,17 @@ The full parameter lists are in `references/subjects.md` and the engine API is i
 - Use `neon` for night scenes with light sources in the picture such as signs, monitors or lamps
 - The finishing standards per style are under the style finishing items of `references/craft.md`
 
+## Requests outside the expressive range
+
+- The tools and examples of this skill cover the figures, still lifes, objects and landscapes that are requested often
+- The lists of limits and the items marked unsupported describe the range the built-in tools cover
+- For a requested subject, pose, outfit or composition that the tools and examples lack, construct the new element from the existing material and carry on
+    + Construct it on the basis of the closest example, the structure of the existing tools and the rules for constructing a new subject below and `references/api.md`
+    + Before constructing, set out the structure of the subject (number of parts, how they connect, proportions)
+    + Make the new element follow the same coordinate system, light and style process as the existing elements
+    + Write extension code in the work folder, and when a skill script needs changing, change a copy made in the work folder
+- Include newly constructed elements in the zoomed review of `references/review.md`
+
 ## Rules for constructing a new subject
 
 - Break the subject into 3-7 large masses first and add small details after the masses are right
@@ -178,7 +191,7 @@ The full parameter lists are in `references/subjects.md` and the engine API is i
 
 ## Review
 
-After rendering, check the items below in the image itself. Causes and fixes for each defect are in the defect table of `references/craft.md`.
+After rendering, check the items below in the image itself. Causes and fixes for each defect are in the defect table of `references/craft.md`. The checklist common to every picture is in `references/review.md`.
 
 - Can the subject be read from the silhouette alone?
 - Is the strongest value contrast at the focal point?
@@ -235,3 +248,4 @@ After rendering, check the items below in the image itself. Causes and fixes for
 - `references/api.md`: the whole engine API (Scene, Part, Line, Stroke, Ribbon, connected shapes, styles, materials, brushwork, post effects, backdrops, review tools). Read it when constructing a new subject directly
 - `references/subjects.md`: parameters, coordinate conventions and proportions of the subject modules. Read it when working with people, landscapes or cities
 - `references/craft.md`: drawing standards for composition, value, color and line, and the defect table. Read it when writing the design note and during review
+- `references/review.md`: the checklist common to every picture, zoomed review, judgment criteria, fix loop and delivery conditions. Read it before reviewing a render

@@ -69,7 +69,7 @@ python scripts/render.py spec.json -o sheet.png --styles anime,watercolor,oil   
 
 ### 5. Review and fix
 
-Open the finished image and check the items below. If there is a defect, fix the spec and render again
+Open the finished image and check the items below. If there is a defect, fix the spec and render again. Before reviewing, read `references/review.md` and apply its checklist, zoomed review and judgement criteria together with the items below
 
 - Is any face hidden by hair, hands or shadow?
 - Are hands and feet where they were meant to be, without passing through the body?
@@ -79,13 +79,24 @@ Open the finished image and check the items below. If there is a defect, fix the
 - Can the style's own traits (line, brushwork, bleeding) be read?
 - Is every condition the user gave (figure traits, colours, props) reflected?
 
-For how to fix things, see the "Problems and fixes" table in `references/styles.md`
+For how to fix things, see the "Problems and fixes" table in `references/styles.md`. Fixes have no upper limit; deliver once every defect is resolved. For a defect that stops improving, follow the order in the Fix loop section of `references/review.md`
 
 ### 6. Delivery
 
 - Deliver the finished image together with the spec file and the design direction document
     + With the spec file the user can re-render with only the seed, style or composition changed
 - State plainly whatever was not achieved
+
+## Requests outside the expressive range
+
+- The tools and examples of this skill cover the figures, still lifes, objects and landscapes that are requested often
+- The lists of limits and the items marked unsupported describe the range the built-in tools cover
+- For a requested subject, pose, outfit or composition that the tools and examples lack, construct the new element from the existing material and carry on
+    + Construct it on the basis of the closest example, the structure of the existing tools and the Python API in `references/extending.md`
+    + Before constructing, set out the structure of the subject (number of parts, how they connect, proportions)
+    + Make the new element follow the same coordinate system, light and style process as the existing elements
+    + Write extension code in the work folder, and when a skill script needs changing, change a copy made in the work folder
+- Include newly constructed elements in the zoomed review of `references/review.md`
 
 ## Reference documents
 
@@ -97,6 +108,7 @@ For how to fix things, see the "Problems and fixes" table in `references/styles.
 | `references/scenes.md` | When choosing backgrounds, props (from classical still life to computers and modern furniture), camera (including low angle, dutch tilt, over the shoulder) and lighting |
 | `references/styles.md` | When choosing or tuning a style, recreating art movements, the doomer family, fixing problems |
 | `references/extending.md` | When a form or style is not in the catalogue, checking limits |
+| `references/review.md` | Before reviewing the finished image (checklist common to every picture, zoomed review, judgement criteria, fix loop, delivery conditions) |
 
 Print every option with `python scripts/catalog.py [figures|poses|hair|outfits|props|environments|light|styles|post|shapes]`
 

@@ -178,8 +178,9 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 - 렌더 이미지를 직접 열어 확인 (이미지 보기 기능이 없는 환경에서는 `image check` 수치와 `--buffers` 출력으로 대체)
 - 결함은 발생 단계에서 수정
     + `python scene.py --buffers`가 밑색, 형태(normal), 조명, 영역, 선화, 깊이를 따로 보여 주므로 원인 단계를 특정 가능
-- 점검 항목과 결함별 처방은 `references/critique.md` 참조
-- 최소 1회 검수 후 수정, 같은 결함이 2회 수정에도 남으면 접근을 바꿈 (포즈 변경, 크롭 변경, 화풍 변경)
+- 검수 전에 `references/review.md`를 읽고 그 문서의 점검 항목, 확대 점검, 판단 기준을 `references/critique.md`의 점검 항목과 함께 적용
+- 결함별 처방은 `references/critique.md` 참조
+- 검수와 수정은 결함이 모두 해결될 때까지 반복 (수정 횟수 상한 없음, 개선이 멈춘 결함은 `references/review.md`의 수정 반복 절에 따라 대응)
 - 얼굴과 손처럼 작은 부위는 `qa.zoom`으로 확대하여 확인
 
 ### 7 전달
@@ -213,6 +214,17 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 
 - 한계 수준의 요청은 결과의 성격을 사용자에게 미리 알림
 
+## 표현 범위 밖 요청
+
+- 이 스킬의 도구와 예제는 자주 요청되는 인물, 정물, 사물, 풍경을 다룸
+- 한계 목록과 미지원 표기는 내장 도구가 지원하는 범위를 나타냄
+- 도구와 예제에 없는 소재, 자세, 의상, 구도의 요청은 기존 자료를 출발점으로 새 요소를 작도하여 진행
+    + 가장 가까운 예제, 기존 도구의 구조, `Sculpture`, `geom`, `Canvas`(`references/api.md`)를 근거로 작도
+    + 작도 전에 대상의 구조(부품의 개수, 연결 관계, 비례)를 정리
+    + 새 요소는 기존 요소와 같은 좌표계, 광원, 화풍 공정을 따르도록 구성
+    + 확장 코드는 작업 폴더에 작성하고 스킬 스크립트의 수정이 필요하면 작업 폴더로 복사한 사본을 수정
+- 새로 작도한 요소는 `references/review.md`의 확대 점검 대상에 포함
+
 ## 참조 문서
 
 | 문서 | 읽는 시점 |
@@ -223,3 +235,4 @@ python scene.py --style oil --light rembrandt --scale 1.5 --out final.png
 | `references/styles.md` | 화풍, 조명, 매체 파라미터, 마감 패스를 고르거나 조정할 때 |
 | `references/api.md` | `Canvas`, `geom` 등 저수준 도구로 직접 그릴 때 |
 | `references/critique.md` | 렌더 결과를 검수하고 결함을 고칠 때 |
+| `references/review.md` | 렌더 결과를 검수하기 전 (모든 그림에 공통인 점검 항목, 확대 점검, 판단 기준, 수정 반복, 전달 조건) |

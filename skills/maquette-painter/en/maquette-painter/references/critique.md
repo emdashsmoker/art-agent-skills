@@ -12,6 +12,8 @@
 
 ## Review order
 
+The checklist common to every picture, the zoomed review and the judgement criteria are in `references/review.md` and apply together with the items below.
+
 - Overall impression: does the subject read at once when the picture is viewed small?
 - Structure: are shapes, proportions and overlap order right?
 - Values: is the light direction consistent, and do the value masses separate?
@@ -153,4 +155,5 @@ The `image check` items printed by the final render of `studio.run`.
 - Distant pedestrians are simple silhouettes; draw near figures with `Character`
 - Cars are bodies joined from flat pieces, so curved reflections and small parts (wipers, aerials) are left out
 - Modern objects are assembled from plates, so small parts such as cables, ports and logos must be added by hand
-- For requests at a limit, offer what is possible instead (another crop, a simpler pose, a stylised style)
+- For requests at a limit, first construct the subject directly with `Sculpture` and `geom`
+- For a defect that direct construction does not improve, adjust the crop and pose following the Fix loop section of `references/review.md`

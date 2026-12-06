@@ -88,12 +88,13 @@ python scripts/selftest.py || pip install -r scripts/requirements.txt
     + In a two-shot the man gets place.scale 1.06; leave out head directions (the default turns them toward each other)
     + For 3 or more people list that many entries in characters and leave out pair.contact
     + Keep the default male muscles; use body.muscle 0.7-1.0 only when the request stresses muscles
-    + A lonely night or doomer-mood request uses mood doomer, a dark hoodie and a beanie, and one of a phone, a canned drink, or a cigarette in hand
+    + A lonely night or doomer-mood request uses mood doomer, a dark hoodie and a beanie, and one hand prop (a phone, a canned drink, or a cigarette) when the request includes it
     + An establishing shot where the scene leads and the figure stays small uses framing wide with place.x 0.3-0.4
     + Groups of 7 or more, or class-photo compositions, use pair.rows 2
     + When a seated figure must read clearly use view side with pose sit; a closeup needs a top with a high neckline
     + Without a requested style use anime_cel for characters, painterly or watercolor for still lifes and landscapes, anime_cel for cities
     + For color apply the palette guidelines in references/spec.md
+- Set the staging, such as the pose, props and worn items, by the planning criteria under Defect-prone subjects in references/inspection.md
 - If an ambiguous key element (style, framing) would change the result a lot, ask once before rendering
 
 ### 2. Write the spec

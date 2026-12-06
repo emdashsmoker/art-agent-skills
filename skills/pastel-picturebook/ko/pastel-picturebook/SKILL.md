@@ -79,6 +79,7 @@ license: GPL-3.0-or-later with an output exception. Terms in LICENSE and OUTPUT_
 - 요청에서 피사체, 화풍, 구성 요소, 분위기를 뽑아 짧은 디자인 메모로 정리
     + 인물: 머리, 눈, 얼굴 인상, 의상, 자세, 배경
     + 장면: 구도, 광원 방향, 주조색, 주요 사물
+- 자세, 소품, 착용물 등의 연출은 `references/inspection.md`의 결함이 잦은 소재 절에 있는 기획 기준으로 정함
 - 화풍 선택 기준
 
 | 화풍 | `--style` | 특징 | 어울리는 요청 |

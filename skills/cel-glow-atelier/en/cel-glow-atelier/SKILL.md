@@ -65,6 +65,7 @@ Pictures fail less when made in process order. Details in `references/process.md
     + When the user lists outfit examples, give each example to a character of the matching gender and pick the same-situation outfit of the other gender for the others (e.g. male `trunks` for a female bikini, male `open_shirt_shorts` for a female crop top and hot pants)
     + Dress a character in the other gender's outfit only when the user states that combination
     + With 2 or more characters, give each a different hair style, eye shape and skin tone (so the people in one picture do not share one face)
+    + Set the staging, such as the pose, props and worn items, by the planning criteria under Defect-prone subjects in `references/inspection.md`
 2. (Design) Write the palette and composition first as a 5-10 line note
     + Colors improvised while coding break the harmony
     + Palette rules in `references/style-guide.md`

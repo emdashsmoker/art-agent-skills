@@ -62,6 +62,7 @@ python scripts/check_env.py --full # 전 화풍 시험 렌더 (약 1분), 엔진
 - 요청이 충분히 구체적이거나 사용자가 맡긴 경우 질의를 생략하고 적용한 기본값을 결과 보고에 명시
 - 선택 결과는 `Brief.from_answers(...)`로 기록, `brief.validate()`로 오타 확인
 - 선택지별 의미와 질의 요령은 `references/workflow.md` 참조
+- 자세, 소품, 착용물 등의 연출은 `references/inspection.md`의 결함이 잦은 소재 절에 있는 기획 기준으로 정함
 
 ### 2 디자인
 

@@ -56,6 +56,7 @@ license: GPL-3.0-or-later, Copyright (C) 2026 Em Dash Smoker. Images rendered wi
 
 1. (기획) 디자인 방향 문서를 먼저 작성
     + 핵심 메시지 1개, 구도, 팔레트, 광원 방향, 화풍을 확정, 양식은 `references/pipeline.md`
+    + 자세, 소품, 착용물 등의 연출은 `references/inspection.md`의 결함이 잦은 소재 절에 있는 기획 기준으로 정함
 2. (점검) `python scripts/selftest.py` 실행
     + 전 항목 PASS 확인 후 진행
 3. (작도) 소재에 맞는 예제 장면을 작업 폴더로 복사하여 수정

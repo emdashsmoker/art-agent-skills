@@ -62,6 +62,7 @@ After each stage, render at 512 px and open the image yourself. If you see a def
 Write constants at the top of the script.
 
 - Subject and composition: picture ratio `ASPECT`, camera `VIEW = (centre x, centre y, zoom)`
+    + Set the staging, such as the pose, props and worn items, by the planning criteria under Defect-prone subjects in `references/inspection.md`
 - Light: `LIGHT = (x, y, z)` is the direction the light comes from
     + Front light from the upper left is `(-0.45, -0.60, 0.66)`
 - Colour: name 8-16 colours in a `PALETTE` dictionary

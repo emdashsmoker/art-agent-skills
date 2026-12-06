@@ -58,6 +58,7 @@ A skill that draws people, landscapes, cities and still lifes with code alone. T
 
 1. (Planning) Write a design brief first
     + Settle one key message, the composition, the palette, the light direction and the style; the template is in `references/pipeline.md`
+    + Set the staging, such as the pose, props and worn items, by the planning criteria under Defect-prone subjects in `references/inspection.md`
 2. (Check) Run `python scripts/selftest.py`
     + Continue after confirming every item is PASS
 3. (Layout) Copy the example scene for the subject into a work folder and edit it

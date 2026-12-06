@@ -81,6 +81,7 @@ A skill that draws pictures with code alone, without neural networks. It provide
 - Pull the subject, style, elements and mood out of the request into a short design memo
     + (Figure) hair, eyes, facial impression, outfit, pose, background
     + (Scene) composition, light direction, key colours, main objects
+- Set the staging, such as the pose, props and worn items, by the planning criteria under Defect-prone subjects in `references/inspection.md`
 - How to choose a style
 
 | Style | `--style` | Character | Suits |

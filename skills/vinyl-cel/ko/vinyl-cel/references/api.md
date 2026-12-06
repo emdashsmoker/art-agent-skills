@@ -440,7 +440,7 @@
 
 | 대상 | 내용 |
 |---|---|
-| `rig_hand.draw_hand(relief, painter, frame, material, pose, view, mirror, name, depth, turn)` | 손 추가, 손톱과 손금을 그리는 함수를 반환 |
+| `rig_hand.draw_hand(relief, painter, frame, material, pose, view, mirror, name, depth, turn, nails)` | 손 추가, 손금과 손톱(`nails=True`일 때)을 그리는 함수를 반환 |
 | `rig_hand.HandPose(spread, curl, bend, thumb_angle, thumb_curl)` | 손 자세 |
 | `rig_hand.OPEN_HAND`, `RELAXED_HAND`, `VICTORY_HAND` | 제공 자세 |
 | `rig_figure.Figure(character, pose, pelvis, head_height, outfit, body, outfit_material, head_scale, ground_y)` | 전신 인물 사양 |

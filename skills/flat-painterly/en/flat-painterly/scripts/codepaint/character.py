@@ -150,10 +150,11 @@ class Model:
     world: object = None   # world coordinates of the pelvis on the stage (stage.Stage)
     grips: tuple = ()      # hands holding something ("l", "r"). Drawn as a fist seen from the thumb side
     palm_out: tuple = ()   # closed hands whose palm faces away from the body (toward the person beside). The fingers of two held hands wrap around each other
+    nails: bool = False    # toenails; True when the request asks for toenails
 
 
 def place(look, origin, unit, turn, elevation=0.0, head_pitch=0.0, ink=ANIME, outfit=None, grips=(), palm_out=(),
-          **pose):
+          nails=False, **pose):
     """A person whose pelvis center is at origin (screen coordinates). pose holds the pose arguments of
     figure3d.Figure3D.
 
@@ -166,7 +167,7 @@ def place(look, origin, unit, turn, elevation=0.0, head_pitch=0.0, ink=ANIME, ou
     body = Figure3D(g.Frame(origin, unit), **settings)
     pieces = tuple(outfit(body)) if outfit is not None else ()
     return Model(body, Head3D.on_body(body, look.head, pitch=head_pitch), look, ink, pieces, grips=tuple(grips),
-                 palm_out=tuple(palm_out))
+                 palm_out=tuple(palm_out), nails=nails)
 
 
 def lowest_foot(look, unit, turn, elevation=0.0, **pose):
@@ -637,7 +638,8 @@ def paint_foot(cv, model, side, clip):
         cv.fill(cv.form_shadow(digit, model.ink.light, 0.35), pal.skin_shade)
         cv.fill(cv.form_light(digit, model.ink.light, 0.15, soft=0.4), pal.skin_light, opacity=0.6)
         cv.fill(cv.contour(digit, 1.3), pal.line_skin)
-        cv.fill(cv.shape(nail), pal.nail, opacity=0.9)
+        if model.nails:
+            cv.fill(cv.shape(nail), pal.nail, opacity=0.9)
     forward, outward = b.foot_axes(side)
     ankle = b.joints3["ankle_" + side]
     heel = b.facing(-forward)

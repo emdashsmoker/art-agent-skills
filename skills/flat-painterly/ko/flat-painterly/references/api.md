@@ -231,7 +231,7 @@ Depth(chest, waist, hip, bust, glute)   # 몸통 앞뒤 반두께(머리 높이)
 
 ```python
 from codepaint import character as ch
-model = ch.place(look, origin, unit, turn, elevation=0.0, head_pitch=0.0, ink=ch.ANIME, outfit=None, grips=(), **자세)
+model = ch.place(look, origin, unit, turn, elevation=0.0, head_pitch=0.0, ink=ch.ANIME, outfit=None, grips=(), nails=False, **자세)
 ch.paint_figure(canvas, model, defer=())
 ch.paint_deferred(canvas, model, ("arm_l",))
 look = ch.restyle(ch.FEMALE, face=faces.FEMALE_SOFT, hair=hairstyles.LONG_STRAIGHT,
@@ -278,7 +278,7 @@ Hem(length, flare=0.2, wave=0.0, waves=7, swirl=0.0, drift=0.0)
 from codepaint.stage import Stage, Collision, arm_toward, ELBOW_POLE
 stage = Stage(origin, unit, elevation=0.0)        # origin은 세계 원점(바닥 가운데)의 화면 좌표
 model = stage.place(look, x, z, turn, floor=0.0, head_pitch=0.0, ink=..., outfit=..., reach=None, pelvis_y=None,
-                    grips=(), palm_out=(), poles=None, fists=None, **자세)
+                    grips=(), palm_out=(), poles=None, fists=None, nails=False, **자세)
 hits = stage.collisions([model_a, model_b])       # [Collision(model, limb, other, part), ...]. 빈 목록이면 관통 없음
 ```
 

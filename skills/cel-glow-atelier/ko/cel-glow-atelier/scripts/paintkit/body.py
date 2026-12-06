@@ -212,6 +212,7 @@ class Pose:
     hand_right_roll: float = 0.0
     hand_left_pitch: float = 0.0  # fingers tipped toward the viewer (0-75)
     hand_right_pitch: float = 0.0
+    nails: bool = False           # fingernails on hands seen from the back; on when the request asks for nails
     foot_left: float = -14.0      # which way the toes point
     foot_right: float = 14.0
     behind: tuple = ()            # arms drawn behind the torso, e.g. ("left",)

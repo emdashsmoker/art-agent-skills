@@ -427,8 +427,9 @@
 
 | 키 | 설명 |
 |---|---|
-| `hands` | 손 목록. 항목마다 `pose`, `x`, `y`(손목 위치, 화면 비율), `size`(손 길이, 화면 높이 대비), `angle`(회전, 0은 손끝이 위), `mirror`(반대 손), `view`("back" 손등, "palm" 손바닥), `sex`, `width`(손 폭 배율) |
+| `hands` | 손 목록. 항목마다 `pose`, `x`, `y`(손목 위치, 화면 비율), `size`(손 길이, 화면 높이 대비), `angle`(회전, 0은 손끝이 위), `mirror`(반대 손), `view`("back" 손등, "palm" 손바닥), `sex`, `width`(손 폭 배율), `nails`(손톱 표시) |
 | `sex` | 모든 손의 기본 성별. "male"이면 넓은 손(`width` 1.15), 굵은 마디, 짧고 옅은 손톱, 손등 혈관 |
+| `nails` | 모든 손의 손톱 표시 기본값. 기본 false, 손톱이 요청에 있을 때 true. 손등 시점에서 표시 |
 
 - 자세 이름: `open`(펼침), `relaxed`(이완), `victory`(V), `point`(가리킴)
 - 새 자세는 `scripts/anatomy_hand.py`의 `POSES`에 손가락별 관절 굽힘 각도 3개, `spread`(벌림), `thumb`(엄지 접힘)을 추가

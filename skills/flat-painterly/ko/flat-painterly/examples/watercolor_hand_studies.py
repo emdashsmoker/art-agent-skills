@@ -1,6 +1,7 @@
 """회화풍(수채화) 예제: 손 습작 여섯 가지.
 
-공정: 손 좌표계 배치 → 부위별 살색 번짐 → 그늘 겹칠 → 윤곽 펜 선 → 마디 주름과 손톱 → 수채화 패스.
+공정: 손 좌표계 배치 → 부위별 살색 번짐 → 그늘 겹칠 → 윤곽 펜 선 → 마디 주름 → 수채화 패스.
+손톱은 요청에 있을 때 study(..., nails=True)로 그린다.
 손은 figure.hand_open(손등, 손바닥)과 figure.hand_side(옆모습)가 마디 길이와 굽힘을 계산한다.
 장면 코드는 손목 위치, 방향, 벌림, 굽힘만 정한다.
 실행: python watercolor_hand_studies.py [출력폴더] [scale]
@@ -44,7 +45,7 @@ def creases(cv, hand, unit, nails):
             cv.stroke(nail, INK, width=1.0, closed=True, opacity=0.5)
 
 
-def study(cv, hand, order, unit, nails=True):
+def study(cv, hand, order, unit, nails=False):
     for name in order:
         part = figure.shape_of(cv, hand.parts[name])
         cv.fill(part, "#ffffff")

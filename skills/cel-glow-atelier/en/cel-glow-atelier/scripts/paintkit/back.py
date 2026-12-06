@@ -129,7 +129,7 @@ class BackFigure(Figure):
         hand = super().make_hand(side)
         roll = getattr(self.pose, f"hand_{side}_roll") or BACK_HAND_ROLL
         return Hand(self.shape, hand.frame, hand.pose, hand.flip[0] < 0, "back", self.plan.hand_widen, roll,
-                    getattr(self.pose, f"hand_{side}_pitch"))
+                    getattr(self.pose, f"hand_{side}_pitch"), self.pose.nails)
 
     def build_masks(self):
         super().build_masks()

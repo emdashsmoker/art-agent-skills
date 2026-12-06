@@ -361,9 +361,9 @@ draw_hand(cv, wrist=(400, 600), direction_deg=180, length=260, skin='#f3cdb6', l
 | `direction_deg` | 손끝이 향하는 방향 (0 아래, 180 위) |
 | `length` | 손목에서 중지 끝까지 px |
 | `spec.pose` | `open`, `relaxed`, `fist`, `point`, `peace`, `thumbs_up` |
-| `spec.view` | `back` 손등(손톱, 손마디), `palm` 손바닥(손금) |
+| `spec.view` | `back` 손등(손마디), `palm` 손바닥(손금) |
 | `spec.roll` | 손을 길이 축으로 돌린 각도. 0 평면, 90 옆에서 본 손. 양수면 엄지 쪽이 관객을 향한다 |
-| `spec.nails` | 매니큐어 색. 빈 문자열이면 자연색 |
+| `spec.nails` | 손등 보기의 손톱 표시. 기본값인 빈 문자열은 손톱 생략, `natural`은 자연색, 색 문자열은 매니큐어 색. 손톱이 요청에 있을 때 지정 |
 | `thumb_side` | 손끝이 아래를 향할 때 엄지가 화면 오른쪽이면 +1, 반대면 -1 |
 | `forearm` | 손목 뒤로 함께 그릴 아래팔 길이 (손 길이의 배수). 손 습작용 |
 

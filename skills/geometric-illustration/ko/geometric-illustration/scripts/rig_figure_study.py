@@ -318,8 +318,9 @@ def build_figure_study(spec, pal, width, height, rng):
     res = fb.build('body', 'body', 1.0, view, color=pal['skin'], line_color=line_color(pal['skin']),
                    quiet_zones=[(tf(joints['crotch'])[:2], A.MODESTY_RADIUS)])
     out = list(res.drawables) + surface_marks(pose, tf, bf, res, pal, lw, joints)
-    for s in (-1, 1):
-        out += marks.nails(joints[f'nails_{s}'], tf, bf, res, 'body', 1.0, pal['skin'], lw)
+    if ch['nails']:
+        for s in (-1, 1):
+            out += marks.nails(joints[f'nails_{s}'], tf, bf, res, 'body', 1.0, pal['skin'], lw)
     head, guides = build_head(hf, ch, pal, lw, light[0], spec['figure_study'].get('hair') or pose.hair, rng)
     out += head
     if getattr(pose, 'chest_lock', None):

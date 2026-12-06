@@ -359,6 +359,7 @@ class FigureSpec:
     lower: str = None               # outfit "dressed", lower garment: jeans / slacks / skirt / long_skirt (garments.BOTTOMS)
     shoes: str = None               # any outfit: sneakers / heels / boots, None = barefoot
     cloth3: object = "#ecebe7"      # shoe color
+    nails: bool = False             # fingernails and toenails; on when the request asks for nails
     left_item: str = None           # held in a "grip" hand: phone / mug / book / umbrella / clear_umbrella (held.ITEMS)
     right_item: str = None
     head: dict = field(default_factory=dict)      # extra HeadSpec fields (hair, iris, ...)
@@ -858,7 +859,7 @@ class Figure(SideView):
             foot = FootSpec(x=c[0], y=c[1], unit=u, angle=phi + sd * np.radians(90 - turn) * 0.5, mirror=(sd > 0),
                             view=view)
         foot.skin, foot.line, foot.group, foot.merge, foot.scale = s.skin, s.line, "body", self.MERGE, body["foot"]
-        foot.shoe, foot.shoe_color = s.shoes, s.cloth3
+        foot.shoe, foot.shoe_color, foot.nails = s.shoes, s.cloth3, s.nails
         foot = Foot(foot)
         self.sole[side] = foot.sole_y()
         parts = []
@@ -965,7 +966,7 @@ class Figure(SideView):
                                  angle=np.arctan2(-direction[0], direction[1]) - np.radians(getattr(p, f"{side}_wrist")),
                                  mirror=(sd < 0) != self.back,              # from behind: the back of the hand
                                  spread=0.9 if pose == "open" else 0.04, open_wrist=True,
-                                 curl=curl, skin=s.skin, nails=False, line=s.line, group="body",
+                                 curl=curl, skin=s.skin, nails=s.nails, line=s.line, group="body",
                                  breadth=self.b["hand_breadth"],
                                  shape=pose if pose in ("fist", "point", "grip") else "natural"))
             hand_parts = hand.parts()

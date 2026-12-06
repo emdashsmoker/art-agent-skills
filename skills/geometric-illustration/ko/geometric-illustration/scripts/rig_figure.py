@@ -495,7 +495,9 @@ def build_figure(head, body, spec, pal, lw, rng):
                 out += over.drawables
                 top = (f'hand_over_{s}', z, over)
         name, zt, res = top
-        out += marks.nails(joints[f'nails_{s}'], lambda q: np.asarray(q, float), body, res, name, zt, skin, lw)
+        if ch['nails']:
+            out += marks.nails(joints[f'nails_{s}'], lambda q: np.asarray(q, float), body, res, name, zt,
+                               skin, lw)
     if shoes == 'pumps':
         out += build_shoes(fb, joints, pal['shoe'])
     elif shoes in ('sneakers', 'oxfords'):

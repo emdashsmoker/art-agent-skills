@@ -427,8 +427,9 @@ Props shared by several figures. The scene measures the figures to set size and 
 
 | Key | Description |
 |---|---|
-| `hands` | List of hands. Each item has `pose`, `x`, `y` (wrist position, screen fraction), `size` (hand length, fraction of the image height), `angle` (rotation, 0 is fingertips up), `mirror` (the other hand), `view` ("back" for the back of the hand, "palm" for the palm), `sex`, `width` (hand width multiplier) |
+| `hands` | List of hands. Each item has `pose`, `x`, `y` (wrist position, screen fraction), `size` (hand length, fraction of the image height), `angle` (rotation, 0 is fingertips up), `mirror` (the other hand), `view` ("back" for the back of the hand, "palm" for the palm), `sex`, `width` (hand width multiplier), `nails` (show fingernails) |
 | `sex` | Default sex for all hands. "male" gives a broad hand (`width` 1.15), thick knuckles, short pale nails and veins on the back of the hand |
+| `nails` | Default for showing fingernails on all hands. Default false; set true when the request asks for nails. Shown on the back view |
 
 - Pose names: `open`, `relaxed`, `victory` (V), `point`
 - To add a pose, add three joint bend angles per finger, `spread` and `thumb` (thumb fold) to `POSES` in `scripts/anatomy_hand.py`

@@ -182,6 +182,7 @@ Put the items below in `pose_overrides` to modify a preset (front rig). Profile 
 | `hand_left_angle`, `hand_right_angle` | Direction the fingers point (degrees). Left out, the forearm direction |
 | `hand_left_roll`, `hand_right_roll` | Rotation around the hand's long axis (degrees, -90-90). Positive shows the thumb side to the viewer, negative the little finger side |
 | `hand_left_pitch`, `hand_right_pitch` | How far the fingertips tip toward the viewer (degrees, 0-75). Foreshortens the fingers |
+| `nails` | Fingernails on hands seen from the back. Default `false`; set `true` when the request asks for nails |
 | `foot_left`, `foot_right` | Toe direction (degrees) |
 | `behind` | List of arms drawn behind the torso, e.g. ["left"] |
 | `front` | List of arms drawn in front of the face and hair |
@@ -262,6 +263,7 @@ When `pose` is `side_stand`, `side_walk`, `side_sit`, `side_wave`, `side_lounge`
 | `near_foot`, `far_foot` | Foot tilt. Positive lifts the heel |
 | `near_hand`, `far_hand` | Hand gesture name (table in the hands section) |
 | `near_hand_roll`, `far_hand_roll` | Hand rotation (degrees). The default 55 shows the back of the hand and the thumb side together, negative turns toward the palm |
+| `nails` | Fingernails on the near hand. Default `false`; set `true` when the request asks for nails |
 | `near_hand_angle`, `far_hand_angle` | Finger direction (degrees, 0 is down). Left out, the forearm direction |
 | `seat` | Seat height (head units below the pelvis center) |
 | `support` | Default furniture of the pose |

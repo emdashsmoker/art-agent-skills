@@ -182,6 +182,7 @@ spec에 `figure` 키가 있으면 전신 리그가 동작함. 얼굴과 머리�
 | `hand_left_angle`, `hand_right_angle` | 손가락이 향하는 방향(도). 생략하면 아래팔 방향 |
 | `hand_left_roll`, `hand_right_roll` | 손의 긴 축 기준 회전(도, -90-90). 양수는 엄지 쪽 옆면이, 음수는 새끼손가락 쪽 옆면이 관객을 향함 |
 | `hand_left_pitch`, `hand_right_pitch` | 손가락 끝이 관객 쪽으로 기우는 정도(도, 0-75). 손가락이 짧아 보이는 단축 표현 |
+| `nails` | 손등이 보이는 손의 손톱 표시. 기본 `false`, 손톱이 요청에 있을 때 `true` |
 | `foot_left`, `foot_right` | 발끝 방향(도) |
 | `behind` | 몸통 뒤에 그릴 팔 목록, 예 : ["left"] |
 | `front` | 얼굴과 머리카락 앞에 그릴 팔 목록 |
@@ -262,6 +263,7 @@ spec에 `figure` 키가 있으면 전신 리그가 동작함. 얼굴과 머리�
 | `near_foot`, `far_foot` | 발 기울기. 양수는 뒤꿈치가 들림 |
 | `near_hand`, `far_hand` | 손 제스처 이름 (손 절의 표) |
 | `near_hand_roll`, `far_hand_roll` | 손 회전(도). 기본 55는 손등과 엄지 쪽 옆면이 함께 보이는 각도, 음수는 손바닥 쪽 |
+| `nails` | 가까운 손의 손톱 표시. 기본 `false`, 손톱이 요청에 있을 때 `true` |
 | `near_hand_angle`, `far_hand_angle` | 손가락 방향(도, 0은 아래). 생략하면 아래팔 방향 |
 | `seat` | 앉는 면 높이 (골반 중심 아래 머리 단위) |
 | `support` | 포즈의 기본 가구 |

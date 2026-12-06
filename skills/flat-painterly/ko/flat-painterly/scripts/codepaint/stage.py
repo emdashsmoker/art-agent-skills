@@ -108,7 +108,7 @@ class Stage:
         return floor - max(probe._foot_cloud(side)[:, 1].max() for side in "lr")
 
     def place(self, look, x, z, turn, floor=0.0, head_pitch=0.0, ink=character.ANIME, outfit=None, reach=None,
-              pelvis_y=None, grips=(), palm_out=(), poles=None, fists=None, **pose):
+              pelvis_y=None, grips=(), palm_out=(), poles=None, fists=None, nails=False, **pose):
         """세계 (x, z)에 선 인물. reach={"arm_r": 세계 좌표 목표}를 주면 그 손목이 목표에 닿도록 팔 각도를 정한다.
 
         fists={"arm_r": 세계 좌표 목표}는 손목 대신 쥔 주먹의 가운데(fist_world)를 목표에 맞춘다(우산대, 맞잡은 손).
@@ -125,7 +125,7 @@ class Stage:
         if targets:
             pose = self._reach_pose(look, turn, pelvis, targets, pose, poles or {})
         model = character.place(look, tuple(self.project([pelvis])[0]), self.unit, turn, self.elevation, head_pitch,
-                                ink, outfit, grips, palm_out=palm_out, **pose)
+                                ink, outfit, grips, palm_out=palm_out, nails=nails, **pose)
         model.world = pelvis
         return model
 

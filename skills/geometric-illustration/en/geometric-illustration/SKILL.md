@@ -224,7 +224,7 @@ python render.py --spec my.json --out out.png --stages stages/              # st
 - Watercolor leaves paper margins at the edges of the background. In night scenes and with the `doomer` look a white margin appears around the dark sky and looks out of place, so use another style there.
 - Oil smears small snowflakes into brush marks. Close snowflakes over a figure can look like round blotches.
 - The only hat is the beanie. Brimmed hats, a raised hood and scarves are not available.
-- Fingers are expressed per joint. Fingernails are drawn only in close framing (6 px or more on screen); there are no palm lines, knuckle creases or toenails.
+- Fingers are expressed per joint. Fingernails are drawn only when `character.nails` is true and the framing is close (6 px or more on screen); there are no palm lines, knuckle creases or toenails.
 - Toes are modeled as the big toe plus the other 4. No gesture moves the toes separately. The heeled shoe is a single pointed pump design.
 - In the back-view poses of the figure study, the face is still drawn with the front face rig, so the head looks turned.
 - Proportion targets of the body type variants are a construction check: base targets multiplied by the body type factors. They do not come from new survey data.

@@ -231,7 +231,7 @@ Depth(chest, waist, hip, bust, glute)   # front and back half-depth of the torso
 
 ```python
 from codepaint import character as ch
-model = ch.place(look, origin, unit, turn, elevation=0.0, head_pitch=0.0, ink=ch.ANIME, outfit=None, grips=(), **pose)
+model = ch.place(look, origin, unit, turn, elevation=0.0, head_pitch=0.0, ink=ch.ANIME, outfit=None, grips=(), nails=False, **pose)
 ch.paint_figure(canvas, model, defer=())
 ch.paint_deferred(canvas, model, ("arm_l",))
 look = ch.restyle(ch.FEMALE, face=faces.FEMALE_SOFT, hair=hairstyles.LONG_STRAIGHT,
@@ -278,7 +278,7 @@ Hem(length, flare=0.2, wave=0.0, waves=7, swirl=0.0, drift=0.0)
 from codepaint.stage import Stage, Collision, arm_toward, ELBOW_POLE
 stage = Stage(origin, unit, elevation=0.0)        # origin is the screen coordinate of the world origin (floor center)
 model = stage.place(look, x, z, turn, floor=0.0, head_pitch=0.0, ink=..., outfit=..., reach=None, pelvis_y=None,
-                    grips=(), palm_out=(), poles=None, fists=None, **pose)
+                    grips=(), palm_out=(), poles=None, fists=None, nails=False, **pose)
 hits = stage.collisions([model_a, model_b])       # [Collision(model, limb, other, part), ...]. An empty list means no penetration
 ```
 

@@ -28,6 +28,7 @@ PAPER_TOP, PAPER_LOW, GUIDE = "#eef1f7", "#dde3ee", "#b9c3d8"
 SKIN, SKIN_SHADE, SKIN_DEEP, SKIN_LIGHT = "#f7d3bf", "#dc9b8f", "#b0656a", "#fff1e8"
 CHEST_MARK, BLUSH = "#d98585", "#ff9aa0"
 NAIL = "#f9dcd2"
+SHOW_NAILS = False   # 발톱은 요청에 있을 때 그린다
 HAIR, HAIR_SHADE, HAIR_LIGHT = "#22263e", "#12142a", "#5a6aa0"
 IRIS_TOP, IRIS_MID, IRIS_LOW = "#2a1a1a", "#7a3a2a", "#e0a060"
 LIPS, LIPS_SHADE = "#d4707a", "#9a4050"
@@ -129,15 +130,16 @@ def paint_hands_and_feet(cv, body, body_shape, back_view):
             light_spot(cv, ankle + (0, UNIT * 0.34), 0.09, 0.07, body_shape, opacity=0.6)
             inner_line(cv, [ankle + (0, -UNIT * 0.2), ankle + (0, UNIT * 0.12)], body_shape, width=1.3, opacity=0.4)
             continue
-        # 발가락: 새끼발가락부터 엄지 쪽으로 하나씩 칠해 엄지가 맨 앞에 오게 하고 발톱을 얹는다.
+        # 발가락: 새끼발가락부터 엄지 쪽으로 하나씩 칠해 엄지가 맨 앞에 오게 한다. SHOW_NAILS가 True이면 발톱을 얹는다.
         for toe, nail in reversed(body.toes(side, turn=10)):
             digit = cv.shape(toe)
             cv.fill(digit, SKIN)
             cv.fill(cv.form_shadow(digit, LIGHT, 0.35), SKIN_SHADE)
             cv.fill(cv.form_light(digit, LIGHT, 0.15, soft=0.4), SKIN_LIGHT, opacity=0.6)
             cv.fill(cv.contour(digit, 1.3), LINE_SKIN)
-            cv.fill(cv.shape(nail), NAIL, opacity=0.9)
-            cv.stroke(nail, LINE_SKIN, width=0.8, closed=True, opacity=0.4)
+            if SHOW_NAILS:
+                cv.fill(cv.shape(nail), NAIL, opacity=0.9)
+                cv.stroke(nail, LINE_SKIN, width=0.8, closed=True, opacity=0.4)
         # 발등의 힘줄과 안쪽 복사뼈의 빛(안쪽 복사뼈가 바깥쪽보다 높다).
         frame = g.Frame(tuple(ankle), UNIT, body.frame.rotate - sign * 10, flip=sign < 0)
         inner_line(cv, frame([(-0.02, 0.08), (-0.07, 0.3)]), body_shape, width=1.2, opacity=0.4)

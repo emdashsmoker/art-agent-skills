@@ -126,6 +126,7 @@ Hands and feet are where awkwardness shows first in a drawing. Both start with t
 - Fist gestures (`chin`, `clasp`) bend the proximal phalanx less and the middle phalanx more. Knuckles must show from the back of the hand for it to read as a fist
 - Fingernails
     + The rig builds the dorsal outline of the distal phalanx (`nail_outline`, `HandSpace.nails`)
+    + They are drawn when `character.nails` is true. The default is false; set it to true when the request asks for nails
     + They are drawn with a faint gloss and a thin line only when 6 px or more on screen, the back of the fingertip faces the viewer, and the nail lies on a visible surface (`marks.nails`)
     + They are not drawn on the small hands of full-body framing
 

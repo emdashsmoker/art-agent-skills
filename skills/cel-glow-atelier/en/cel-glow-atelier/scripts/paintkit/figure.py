@@ -221,7 +221,8 @@ class Figure(Portrait):
         frame = pk.Frame(self.at(self.joints[f"wrist_{side}"]), self.px(self.plan.hand_length), -fore)
         return Hand(self.shape, frame, getattr(self.pose, f"hand_{side}"), mirror,
                     getattr(self.pose, f"hand_{side}_view"), self.plan.hand_widen,
-                    getattr(self.pose, f"hand_{side}_roll"), getattr(self.pose, f"hand_{side}_pitch"))
+                    getattr(self.pose, f"hand_{side}_roll"), getattr(self.pose, f"hand_{side}_pitch"),
+                    self.pose.nails)
 
     def build_masks(self):
         super().build_masks()

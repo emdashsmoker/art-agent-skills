@@ -118,7 +118,7 @@ class Stage:
         return floor - max(probe._foot_cloud(side)[:, 1].max() for side in "lr")
 
     def place(self, look, x, z, turn, floor=0.0, head_pitch=0.0, ink=character.ANIME, outfit=None, reach=None,
-              pelvis_y=None, grips=(), palm_out=(), poles=None, fists=None, **pose):
+              pelvis_y=None, grips=(), palm_out=(), poles=None, fists=None, nails=False, **pose):
         """A person standing at world (x, z). With reach={"arm_r": world target}, arm angles are set so that wrist
         meets the target.
 
@@ -138,7 +138,7 @@ class Stage:
         if targets:
             pose = self._reach_pose(look, turn, pelvis, targets, pose, poles or {})
         model = character.place(look, tuple(self.project([pelvis])[0]), self.unit, turn, self.elevation, head_pitch,
-                                ink, outfit, grips, palm_out=palm_out, **pose)
+                                ink, outfit, grips, palm_out=palm_out, nails=nails, **pose)
         model.world = pelvis
         return model
 

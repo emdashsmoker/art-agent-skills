@@ -387,7 +387,8 @@ with art.place(at=CHIN, scale=HEAD_SCALE, pivot=(500, 668), angle=-3):
     + 준비된 자세: `OPEN`, `RELAXED`, `POINTING`, `VICTORY`
 - `draw_hand_side(art)`: 엄지 쪽에서 본 힘 뺀 손. 늘어뜨린 팔 끝에 쓴다
 - 손가락은 튜브다. 손바닥과 합쳐 부품 1개로 그리고 손가락끼리 닿는 곳에만 선을 긋는다
-- 손등에는 손톱과 마디 주름을, 손바닥에는 손금 3줄과 마디 금을 넣는다
+- 손등에는 마디 주름을, 손바닥에는 손금 3줄과 마디 금을 넣는다
+- 손톱은 요청에 있을 때 `draw_hand(..., nails=True)`나 `finish_hand(..., nails=True)`로 손등에 넣는다
 - 왼손은 `flip=True`로 만든다
 - 맞닿은 손가락 사이에는 `separate()`가 어두운 틈을 넣는다
     + 선화가 없는 화풍에서도 손가락을 셀 수 있다
@@ -403,7 +404,8 @@ with art.place(at=CHIN, scale=HEAD_SCALE, pivot=(500, 668), angle=-3):
     + 반폭 7.0, 4.4, 4.0, 3.7, 3.3. 뒤로 물러나는 정도 0, 0.5, 2, 4, 6.5
     + 발가락 끝 사이에 틈이 남는 폭이어야 어떤 화풍에서도 5개가 세어진다
 - 새끼발가락부터 그리고 엄지발가락을 마지막에 그린다. 앞 발가락이 뒤 발가락을 가린다
-- 발톱은 발가락 위쪽의 작은 타원, 발등에는 발가락으로 퍼지는 힘줄 빛 3줄, 발목 양옆에 복사뼈 빛
+- 발등에는 발가락으로 퍼지는 힘줄 빛 3줄, 발목 양옆에 복사뼈 빛
+- 발톱은 요청에 있을 때 `draw_foot(..., nails=True)`나 `finish_foot(..., nails=True)`로 발가락 위쪽에 작은 타원으로 넣는다
 - 앞에서 본 발은 작아 보이므로 전신에서는 1.2배로 그린다
 
 ## 손발을 팔다리에 잇기
@@ -416,7 +418,7 @@ with hand_placement(art):
 arm = np.maximum(art.tube(ARM), hands.hand_mask(hand))
 add_limb(art, arm, SKIN, SHOULDER, trunk, shadow)  # 팔과 손을 한 덩어리로 칠한다
 with hand_placement(art):
-    hands.finish_hand(art, hand, pose)             # 손가락 틈, 손톱, 주름만 얹는다
+    hands.finish_hand(art, hand, pose)             # 손가락 틈과 주름만 얹는다
 ```
 
 - 발도 같다: `feet.foot_parts()`로 마스크를 만들어 다리와 합치고 `feet.finish_foot()`으로 세부를 얹는다

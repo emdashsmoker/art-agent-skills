@@ -440,7 +440,7 @@ Add parts to `relief.Relief(canvas)` from back to front, then call `render(paint
 
 | Item | Content |
 |---|---|
-| `rig_hand.draw_hand(relief, painter, frame, material, pose, view, mirror, name, depth, turn)` | Adds a hand and returns a function that draws nails and palm lines |
+| `rig_hand.draw_hand(relief, painter, frame, material, pose, view, mirror, name, depth, turn, nails)` | Adds a hand and returns a function that draws palm lines and, with `nails=True`, nails |
 | `rig_hand.HandPose(spread, curl, bend, thumb_angle, thumb_curl)` | Hand pose |
 | `rig_hand.OPEN_HAND`, `RELAXED_HAND`, `VICTORY_HAND` | Provided poses |
 | `rig_figure.Figure(character, pose, pelvis, head_height, outfit, body, outfit_material, head_scale, ground_y)` | Full-body figure spec |

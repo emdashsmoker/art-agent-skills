@@ -217,7 +217,7 @@ z 관례: 배경과 하늘 -100, 장면 원경 -90에서 -50, 뒷머리 -10, 옷
 - 주먹은 MCP보다 PIP를 크게 굽힌다(손등 쪽에서 마디가 보임)
 - 엄지 끝을 손바닥 폭 밖으로 멀리 두면 막대처럼 튀어나온다. 손등 방향 성분 `n`은 -0.3에서 0 사이가 자연스럽다
 - 확인은 `python scripts/check_proportions.py --hands hands.png`(손등, 엄지 쪽, 손바닥 3방향)가 `--stages`보다 빠르다.
-- 손톱은 리그가 만든 윤곽을 `marks.nails`가 그린다. 화면에서 `NAIL_MIN_PX` 미만이면 생략된다
+- 손톱은 `character.nails`가 true일 때 리그가 만든 윤곽을 `marks.nails`가 그린다. 화면에서 `NAIL_MIN_PX` 미만이면 생략된다
 
 ### 모자 추가 (`rig_hat.HATS`)
 

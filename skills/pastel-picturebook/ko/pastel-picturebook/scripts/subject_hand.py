@@ -139,7 +139,7 @@ def paint_veins(scene, hand, visible, count):
 
 
 def paint_hand(scene, placement):
-    """One hand: paper shadow, skin with form shading, knuckles, creases, nails, ink."""
+    """One hand: paper shadow, skin with form shading, knuckles, creases, ink, and nails when the spec asks for them."""
     width, height = scene.size[1], scene.size[0]
     wrist = (placement["x"] * width, placement["y"] * height)
     scale = placement["size"] * height
@@ -174,7 +174,8 @@ def paint_hand(scene, placement):
     paint_creases(scene, hand, visible)
     if hand.view == "back":
         paint_veins(scene, hand, visible, build["veins"])
-        paint_nails(scene, hand, visible, build)
+        if placement.get("nails", scene.fig.spec.get("nails", False)):   # on when the request asks for nails
+            paint_nails(scene, hand, visible, build)
     else:
         paint_palm(scene, hand, visible)
     for name, part in hand.fingers.items():

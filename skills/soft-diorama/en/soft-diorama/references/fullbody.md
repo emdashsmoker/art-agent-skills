@@ -361,9 +361,9 @@ draw_hand(cv, wrist=(400, 600), direction_deg=180, length=260, skin='#f3cdb6', l
 | `direction_deg` | Direction the fingertips point (0 down, 180 up) |
 | `length` | Wrist to the tip of the middle finger px |
 | `spec.pose` | `open`, `relaxed`, `fist`, `point`, `peace`, `thumbs_up` |
-| `spec.view` | `back` back of the hand (nails, knuckles), `palm` palm (palm lines) |
+| `spec.view` | `back` back of the hand (knuckles), `palm` palm (palm lines) |
 | `spec.roll` | Angle the hand is turned about its length axis. 0 flat, 90 a hand seen from the side. Positive turns the thumb side toward the viewer |
-| `spec.nails` | Nail polish color. An empty string for natural nails |
+| `spec.nails` | Fingernails on the back view. The default empty string leaves them out, `natural` gives natural nails, a color string gives nail polish. Set it when the request asks for nails |
 | `thumb_side` | +1 when the thumb is on screen right with the fingertips pointing down, -1 otherwise |
 | `forearm` | Length of forearm drawn behind the wrist (multiple of the hand length). For hand studies |
 

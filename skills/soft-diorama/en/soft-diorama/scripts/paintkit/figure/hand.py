@@ -68,8 +68,9 @@ POSES = {
 @dataclass
 class HandSpec:
     pose: str = 'relaxed'        # key of POSES
-    view: str = 'back'           # 'back' (nails, knuckles) | 'palm' (creases); figures also take 'rest'
-    nails: str = ''              # nail polish color; empty = natural
+    view: str = 'back'           # 'back' (knuckles) | 'palm' (creases); figures also take 'rest'
+    nails: str = ''              # '' = no nails | 'natural' = natural color | a polish color; set when the request
+                                 # asks for nails (drawn on the back view)
     roll: float = 0.0            # draw_hand only: degrees turned about the hand's length. 0 flat, 90 edge-on;
                                  # positive brings the thumb edge toward the viewer
 
@@ -235,7 +236,7 @@ def build_hand(cv, wrist, direction_deg, length, spec=None, thumb_side=1.0, fore
 
 
 def finish_hand(cv, details, skin, look, union):
-    """Nails, knuckles and creases for a hand built with build_hand()."""
+    """Knuckles and creases, and nails when spec.nails is set, for a hand built with build_hand()."""
     _hand_details(cv, details['frame'], details['spec'], details['paths'], skin, look, union,
                   details['palm_only'])
 
@@ -255,7 +256,7 @@ def draw_hand(cv, wrist, direction_deg, length, skin, look, spec=None, thumb_sid
 
 
 def _hand_details(cv, frame, spec, paths, skin, look, union, palm_only):
-    """Nails and knuckle hints on the back; creases on the palm side."""
+    """Knuckle hints on the back, with nails when spec.nails is set; creases on the palm side."""
     line = skin_line(skin, look)
     shade = skin_shadow(skin, look.shade_depth)
     length = frame.length
@@ -273,12 +274,12 @@ def _hand_details(cv, frame, spec, paths, skin, look, union, palm_only):
             center, center_depth = knuckle + axis * at, knuckle_depth + axis_depth * at
             creases.append((frame.pts([center - side * width * 0.36, center + axis * 0.012,
                                        center + side * width * 0.36], [center_depth] * 3), 0.010 * length, 'taper'))
-        if spec.view == 'back':
+        if spec.view == 'back' and spec.nails:
             nail = cv.ribbon(frame.pts([knuckle + axis * 0.80, knuckle + axis * 0.955],
                                        [knuckle_depth + axis_depth * 0.80, knuckle_depth + axis_depth * 0.955]),
                              width * 0.62 * length, 'flat', smooth=False)
-            tone = spec.nails or mix(adjust(skin, lightness=0.03, chroma=1.3, toward_hue=15.0, toward=0.5),
-                                     '#ffffff', 0.25)
+            natural = mix(adjust(skin, lightness=0.03, chroma=1.3, toward_hue=15.0, toward=0.5), '#ffffff', 0.25)
+            tone = natural if spec.nails == 'natural' else spec.nails
             cv.tint(nail * union, tone, 'normal', 0.9 * shown)
             cv.outline(nail, 0.9 * max(look.line_px, 0.6 * look.scale), line, opacity=0.5 * shown, clip=union)
     if spec.view == 'back':

@@ -264,7 +264,8 @@ hand.draw_hand(painting, wrist=(400, 700), angle=180, length=300, skin="#f4d6c0"
 | `angle` | 손끝 방향, 0은 아래, 180은 위 |
 | `length` | 손목에서 가운뎃손가락 끝까지 픽셀 길이 |
 | `thumb_side` | 1.0은 아래로 향한 손 기준 화면 왼쪽에 엄지, -1.0은 반대 |
-| `view` | `back`은 손등(손톱, 마디), `palm`은 손바닥(손금) |
+| `view` | `back`은 손등(마디), `palm`은 손바닥(손금) |
+| `nails` | 손등 보기의 손톱 표시. 기본 `False`, 손톱이 요청에 있을 때 `True` |
 | `forearm` | 함께 그릴 아래팔 길이, 손 길이 대비 |
 
 - 준비된 포즈는 `relaxed`, `open`, `fist`, `point`, `peace`

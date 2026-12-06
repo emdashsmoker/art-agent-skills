@@ -215,6 +215,7 @@
     + 기울임 값은 시계 방향이 양수이므로 양수는 화면 오른쪽을 낮춤
     + 제공 자세는 `STANDING`, `CONTRAPPOSTO`, `HAND_ON_HIP`, `ARM_RAISED`, `A_POSE`
     + `wrist_left`, `wrist_right`는 팔뚝 대비 손 각도이며 허리에 올린 손의 손가락을 아래로 돌릴 때 사용
+    + `nails`는 두 손의 손톱 표시이며 기본 `False`, 손톱이 요청에 있을 때 `True`
     + 새 자세는 `dataclasses.replace(CONTRAPPOSTO, upper_arm_right=0.6, ...)`로 제작
 - (콘트라포스토) 골반과 어깨를 반대로 기울이고 가슴을 체중 쪽으로 옮김
     + `hip_tilt` 0.10-0.15, `shoulder_tilt` -0.07 내외, `spine_lean` 0.10 내외가 자연스러운 범위
@@ -241,7 +242,8 @@
 - (자세) `HandPose`의 `spread`(벌림), `curl`(굽힘 0-1), `bend`(면 안에서의 휨), `thumb_angle`
     + 제공 자세는 `OPEN_HAND`, `RELAXED_HAND`, `VICTORY_HAND`
     + 굽힌 손가락은 보이는 길이가 줄어드는 방식으로 표현
-- (방향) `HandView.PALM`은 손금, `HandView.BACK`은 손톱과 손등 관절을 그림
+- (방향) `HandView.PALM`은 손금, `HandView.BACK`은 손등 관절을 그림
+    + 손톱은 요청에 있을 때 `draw_hand(..., nails=True)`로 손등 보기에 표시
     + `mirror=True`는 반대쪽 손, `turn`은 손이 옆으로 돌아간 정도(1.0 정면, 0.66 측면에 가까움)
     + 손가락을 위로 향하게 하려면 틀의 회전을 π로 지정
 - (마무리) `draw_hand()`가 돌려준 함수를 `relief.render()` 뒤에 호출해야 손톱과 손금이 그려짐

@@ -6,7 +6,8 @@ A hand is drawn in its own coordinates: wrist centre at the origin, fingers
 toward -y, 100 units from wrist to the tip of the middle finger. Place it with
 art.place(at=wrist, scale=..., angle=..., flip=...). The drawing shows a right
 hand from the back; flip=True gives the left hand, and a palm view is the same
-hand mirrored with creases in place of nails.
+hand mirrored with creases on the palm. Nails are drawn with nails=True, when
+the request asks for them.
 """
 import sys
 from pathlib import Path
@@ -106,29 +107,31 @@ def across(joints, index, reach):
     return spline([joints[index] - side, joints[index] + along * reach * 0.25, joints[index] + side])
 
 
-def draw_back_details(art, fingers, thumb_joints, pose):
+def draw_back_details(art, fingers, thumb_joints, pose, nails=False):
     for (mask, joints, width), stretch in zip(fingers, pose.stretch):
         if stretch < 0.5:                                    # folded: only the knuckle shows
             art.line(across(joints, 1, width * 0.3), SKIN_LINE, 1.0)
             continue
         for joint in (1, 2):
             art.line(across(joints, joint, width * 0.3), SKIN_LINE, 1.0, opacity=0.8)
-        along = joints[3] - joints[2]
-        angle = np.degrees(np.arctan2(along[0], -along[1]))
-        centre = joints[3] - along * 0.5
-        nail = art.shape(ellipse(*centre, width * 0.34, np.linalg.norm(along) * 0.46, angle)) * mask
-        art.paint(nail, NAIL)
-        art.outline(nail, SKIN_LINE, 0.8)
-        art.light(art.blob(centre - (1.2, 1.2), width * 0.28) * nail, "#FFFFFF", 0.45)
+        if nails:
+            along = joints[3] - joints[2]
+            angle = np.degrees(np.arctan2(along[0], -along[1]))
+            centre = joints[3] - along * 0.5
+            nail = art.shape(ellipse(*centre, width * 0.34, np.linalg.norm(along) * 0.46, angle)) * mask
+            art.paint(nail, NAIL)
+            art.outline(nail, SKIN_LINE, 0.8)
+            art.light(art.blob(centre - (1.2, 1.2), width * 0.28) * nail, "#FFFFFF", 0.45)
         knuckle = art.blob(joints[0] + (0, 1), width * 0.55)
         art.shadow(knuckle * (1 - art.move(knuckle, -2, -2)), SKIN_SHADOW, 0.6)
     if pose.thumb_stretch < 0.9:                             # tucked thumb: nail faces away
         return
-    along = thumb_joints[3] - thumb_joints[2]
-    angle = np.degrees(np.arctan2(along[0], -along[1]))
-    nail = art.shape(ellipse(*(thumb_joints[3] - along * 0.45), 3.9, np.linalg.norm(along) * 0.38, angle))
-    art.paint(nail, NAIL)
-    art.outline(nail, SKIN_LINE, 0.8)
+    if nails:
+        along = thumb_joints[3] - thumb_joints[2]
+        angle = np.degrees(np.arctan2(along[0], -along[1]))
+        nail = art.shape(ellipse(*(thumb_joints[3] - along * 0.45), 3.9, np.linalg.norm(along) * 0.38, angle))
+        art.paint(nail, NAIL)
+        art.outline(nail, SKIN_LINE, 0.8)
     art.line(across(thumb_joints, 2, 4.0), SKIN_LINE, 1.0, opacity=0.8)
 
 
@@ -179,8 +182,8 @@ def hand_mask(parts):
     return np.maximum.reduce([palm, thumb] + [mask for mask, _, _ in fingers])
 
 
-def finish_hand(art, parts, pose=OPEN, palm_side=False):
-    """Everything on top of the skin: seams between fingers, nails, wrinkles, creases.
+def finish_hand(art, parts, pose=OPEN, palm_side=False, nails=False):
+    """Everything on top of the skin: seams between fingers, wrinkles, creases, and nails with nails=True.
 
     Use this alone when the hand's skin was painted as part of a larger limb
     (arm and hand as one mask), so the wrist carries no seam.
@@ -192,10 +195,10 @@ def finish_hand(art, parts, pose=OPEN, palm_side=False):
     if palm_side:
         draw_palm_details(art, fingers, thumb_joints)
     else:
-        draw_back_details(art, fingers, thumb_joints, pose)
+        draw_back_details(art, fingers, thumb_joints, pose, nails)
 
 
-def draw_hand(art, pose=OPEN, palm_side=False, join=None):
+def draw_hand(art, pose=OPEN, palm_side=False, join=None, nails=False):
     """Draw a hand in local coordinates and return its mask."""
     parts = hand_parts(art, pose)
     palm, fingers, thumb, _ = parts
@@ -204,7 +207,7 @@ def draw_hand(art, pose=OPEN, palm_side=False, join=None):
     art.form_shadow(np.maximum(palm, thumb), bulge=16, tint=SKIN_SHADOW)
     for mask in [m for m, _, _ in fingers] + [thumb]:
         art.form_shadow(mask, tint=SKIN_SHADOW, clip=1 - palm)
-    finish_hand(art, parts, pose, palm_side)
+    finish_hand(art, parts, pose, palm_side, nails)
     return whole
 
 

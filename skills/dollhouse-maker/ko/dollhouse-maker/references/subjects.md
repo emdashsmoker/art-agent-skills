@@ -221,6 +221,7 @@ man = Figure(FigureSpec(cx=448, top=70, unit=180, sex="male", skin="#dcae8c", ou
 | `cloth2` | 열린 셔츠 아래 반바지 색, `dressed`의 하의 색, None은 `cloth`의 어두운 색 |
 | `upper`, `lower` | `dressed`의 상의 `tee`, `longsleeve`, `shirt`, `blouse`와 하의 `jeans`, `slacks`, `skirt`, `long_skirt` |
 | `shoes`, `cloth3` | 모든 의상 공통 신발 `sneakers`, `boots`, `heels`(None은 맨발)과 신발 색 |
+| `nails` | 손톱과 발톱 표시. 기본 `False`, 손톱이나 발톱이 요청에 있을 때 `True` |
 | `left_item`, `right_item` | `grip` 손에 쥔 물건 `phone`, `mug`, `book`, `umbrella`, `clear_umbrella` |
 | `ident` | 한 장면의 여러 인물을 구별하는 짧은 식별자, 모든 도형 이름과 키에 `ident/` 접두어를 붙임 |
 | `head` | `HeadSpec`에 전달할 추가 필드 dict |
@@ -402,7 +403,7 @@ Foot(FootSpec(x, y, unit=520, angle=0.0, mirror=False, view="front")).parts()
 | `mirror` | False는 아래로 향한 손의 엄지가 화면 왼쪽 |
 | `spread` | 손가락 벌림 0..1 |
 | `curl` | (엄지, 검지, 중지, 약지, 소지) 굽힘 0..1 |
-| `nails`, `forearm`, `open_wrist` | 손톱 표시, 아래팔 추가, 손목 선 생략 |
+| `nails`, `forearm`, `open_wrist` | 손톱 표시(기본 `False`, 손톱이 요청에 있을 때 `True`), 아래팔 추가, 손목 선 생략 |
 | `breadth` | 손바닥과 손가락 폭 배율, 남성 손은 1.12 |
 | `shape` | `natural`(마디 굽힘), `fist`(주먹), `point`(검지를 편 주먹), `grip`(물건을 감싸 쥠) |
 
@@ -420,6 +421,7 @@ Foot(FootSpec(x, y, unit=520, angle=0.0, mirror=False, view="front")).parts()
 - 발은 `view="front"`(정면), `view="side"`(옆모습), `view="back"`(뒤꿈치) 3종, `unit`은 소속 인물의 머리 높이 px
     + `FootSpec.shoe`, `shoe_color`로 신발을 신김
     + `FootSpec.scale`은 발 크기 배율, 남성 발은 1.08
+    + `FootSpec.nails=True`는 정면 맨발에 발톱을 표시, 발톱이 요청에 있을 때 사용
     + `mirror=False`는 엄지발가락과 발끝이 화면 왼쪽
 
 ## 풍경 (landscape.py)

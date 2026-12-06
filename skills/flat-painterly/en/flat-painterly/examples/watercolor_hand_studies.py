@@ -1,7 +1,7 @@
 """Painterly (watercolor) example: six hand studies.
 
-Process: place hand frames → skin-tone wash per part → shade glazing → pen outline → knuckle creases and nails →
-watercolor pass.
+Process: place hand frames → skin-tone wash per part → shade glazing → pen outline → knuckle creases → watercolor pass.
+Nails are drawn with study(..., nails=True) when the request asks for them.
 figure.hand_open (back of hand, palm) and figure.hand_side (side view) compute segment lengths and bends.
 The scene code sets only the wrist position, direction, spread and curl.
 Run: python watercolor_hand_studies.py [output_dir] [scale]
@@ -45,7 +45,7 @@ def creases(cv, hand, unit, nails):
             cv.stroke(nail, INK, width=1.0, closed=True, opacity=0.5)
 
 
-def study(cv, hand, order, unit, nails=True):
+def study(cv, hand, order, unit, nails=False):
     for name in order:
         part = figure.shape_of(cv, hand.parts[name])
         cv.fill(part, "#ffffff")

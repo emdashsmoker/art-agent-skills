@@ -77,6 +77,7 @@ DEFAULT_SPEC = {
         "brows": {"angle": 0.4, "thickness": 0.9, "height": 0.0, "see_through": 0.35},
         "mouth": {"smile": 0.25, "width": 1.15, "lip_strength": 0.65},
         "blush": 0.30,
+        "nails": False,                  # fingernails in close framings; True when the request asks for nails
         "hair": {"style": "long", "length": 2.3, "volume": 0.06, "bangs": "swept", "bang_count": 8, "bang_length": 0.10,
                  "part": -0.14, "tuck": "near", "side_length": 1.75, "seed": 3},
         "outfit": {"type": "turtleneck_sleeveless", "shoulder_width": 0.93,

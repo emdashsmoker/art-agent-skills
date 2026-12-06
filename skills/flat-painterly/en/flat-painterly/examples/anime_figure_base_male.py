@@ -32,6 +32,7 @@ HEAD_TOP_Y = PELVIS_Y - (2.35 + 0.5 * NECK_STRETCH + 1.0) * UNIT
 PAPER_TOP, PAPER_LOW, GUIDE = "#eef1f7", "#dde3ee", "#b9c3d8"
 SKIN, SKIN_SHADE, SKIN_DEEP, SKIN_LIGHT = "#efc3a4", "#cf8f78", "#9c5a4c", "#fde6d4"
 CHEST_MARK, NAIL = "#c98472", "#f6d8c8"
+SHOW_NAILS = False   # toenails are drawn when the request asks for them
 HAIR, HAIR_SHADE, HAIR_LIGHT = "#2b211d", "#17110f", "#6b5244"
 IRIS_TOP, IRIS_MID, IRIS_LOW = "#1a1614", "#4a3a30", "#a08060"
 LINE_SKIN, LINE_HAIR, LINE_DARK = "#6e3a30", "#0d0a09", "#1a0e0c"
@@ -166,8 +167,9 @@ def paint_hands_and_feet(cv, body, body_shape, back_view):
             cv.fill(cv.form_shadow(digit, LIGHT, 0.35), SKIN_SHADE)
             cv.fill(cv.form_light(digit, LIGHT, 0.15, soft=0.4), SKIN_LIGHT, opacity=0.6)
             cv.fill(cv.contour(digit, 1.3), LINE_SKIN)
-            cv.fill(cv.shape(nail), NAIL, opacity=0.9)
-            cv.stroke(nail, LINE_SKIN, width=0.8, closed=True, opacity=0.4)
+            if SHOW_NAILS:
+                cv.fill(cv.shape(nail), NAIL, opacity=0.9)
+                cv.stroke(nail, LINE_SKIN, width=0.8, closed=True, opacity=0.4)
         frame = g.Frame(tuple(ankle), UNIT, body.frame.rotate - sign * 10, flip=sign < 0)
         inner_line(cv, frame([(-0.02, 0.08), (-0.07, 0.3)]), body_shape, width=1.3, opacity=0.5)
         inner_line(cv, frame([(0.04, 0.1), (0.06, 0.3)]), body_shape, width=1.1, opacity=0.35)

@@ -264,7 +264,8 @@ hand.draw_hand(painting, wrist=(400, 700), angle=180, length=300, skin="#f4d6c0"
 | `angle` | direction of the fingertips; 0 is down, 180 up |
 | `length` | pixel length from the wrist to the tip of the middle finger |
 | `thumb_side` | 1.0 puts the thumb on the screen left of a downward hand, -1.0 the other side |
-| `view` | `back` is the back of the hand (nails, knuckles), `palm` the palm (palm lines) |
+| `view` | `back` is the back of the hand (knuckles), `palm` the palm (palm lines) |
+| `nails` | fingernails on the back view. Default `False`; set `True` when the request asks for nails |
 | `forearm` | length of forearm drawn with it, relative to the hand length |
 
 - Ready-made poses are `relaxed`, `open`, `fist`, `point`, `peace`

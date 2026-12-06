@@ -215,6 +215,7 @@
     + Tilt values are positive clockwise, so a positive value lowers image right
     + The provided poses are `STANDING`, `CONTRAPPOSTO`, `HAND_ON_HIP`, `ARM_RAISED` and `A_POSE`
     + `wrist_left` and `wrist_right` are hand angles relative to the forearm, used to turn the fingers of a hand on the hip downward
+    + `nails` shows fingernails on both hands; default `False`, set `True` when the request asks for nails
     + New poses are made with `dataclasses.replace(CONTRAPPOSTO, upper_arm_right=0.6, ...)`
 - (Contrapposto) Tilt the pelvis and shoulders opposite ways and move the chest toward the weight-bearing side
     + `hip_tilt` 0.10-0.15, `shoulder_tilt` about -0.07 and `spine_lean` about 0.10 are a natural range
@@ -241,7 +242,8 @@
 - (Pose) `spread`, `curl` (0-1), `bend` (in-plane bend) and `thumb_angle` of `HandPose`
     + The provided poses are `OPEN_HAND`, `RELAXED_HAND` and `VICTORY_HAND`
     + Curled fingers are shown by shortening their visible length
-- (Direction) `HandView.PALM` draws palm lines, `HandView.BACK` draws nails and knuckles
+- (Direction) `HandView.PALM` draws palm lines, `HandView.BACK` draws knuckles
+    + When the request asks for nails, `draw_hand(..., nails=True)` shows them on the back view
     + `mirror=True` is the other hand, and `turn` is how far the hand turns sideways (1.0 front, 0.66 near side-on)
     + To point the fingers up, rotate the frame by π
 - (Finishing) Call the function returned by `draw_hand()` after `relief.render()`, or nails and palm lines are not drawn

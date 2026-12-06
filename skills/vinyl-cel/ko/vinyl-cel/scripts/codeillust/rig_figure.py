@@ -144,6 +144,7 @@ class Pose:
     wrist_right: float = 0.0
     hand_left: rig_hand.HandPose = rig_hand.RELAXED_HAND
     hand_right: rig_hand.HandPose = rig_hand.RELAXED_HAND
+    nails: bool = False           # fingernails on both hands; on when the request asks for nails
     # Limbs listed here are drawn in front of the torso (e.g. a hand resting on the hip).
     arm_left_in_front: bool = False
     arm_right_in_front: bool = False
@@ -359,7 +360,8 @@ def _add_arm(relief, painter, figure, skeleton, side):
     hand_angle = getattr(pose, f"forearm_{side}") + getattr(pose, f"wrist_{side}")
     hand_frame = Frame(tuple(joints["wrist"]), HAND * scale, -hand_angle)
     return rig_hand.draw_hand(relief, painter, hand_frame, skin, getattr(pose, f"hand_{side}"),
-                              rig_hand.HandView.BACK, side == "right", name="hand", depth=depth, turn=HAND_TURN)
+                              rig_hand.HandView.BACK, side == "right", name="hand", depth=depth, turn=HAND_TURN,
+                              nails=pose.nails)
 
 
 def breast_geometry(body, sign):

@@ -228,7 +228,7 @@ Values verified in `examples/anime_figure_base.py`. Coordinates are `on_pelvis` 
 | Outer thighs | From 0.3 outside the hip joint to 0.14 outside the knee | A weak line along the muscle border |
 | Knees | Knee joint | Kneecap light, a short arc below it, a short line on the inner knee |
 | Ankle bones | Ankle | The inner ankle bone is higher than the outer |
-| Feet | `foot(view="bare_front")`, `toes(side)` | After the foot mass, paint the 5 toes one at a time from the little toe and add outlines and nails. Tendon lines on the instep |
+| Feet | `foot(view="bare_front")`, `toes(side)` | After the foot mass, paint the 5 toes one at a time from the little toe and add outlines. Toenails show with `place(..., nails=True)` when the request asks for them. Tendon lines on the instep |
 
 | Marker | Back | Treatment |
 |---|---|---|

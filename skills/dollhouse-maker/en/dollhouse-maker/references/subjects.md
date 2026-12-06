@@ -221,6 +221,7 @@ man = Figure(FigureSpec(cx=448, top=70, unit=180, sex="male", skin="#dcae8c", ou
 | `cloth2` | color of the shorts under an open shirt, or of the bottoms with `dressed`; None is a darker `cloth` |
 | `upper`, `lower` | for `dressed`, the top `tee`, `longsleeve`, `shirt`, `blouse` and the bottoms `jeans`, `slacks`, `skirt`, `long_skirt` |
 | `shoes`, `cloth3` | shoes for every outfit, `sneakers`, `boots`, `heels` (None is barefoot), and their color |
+| `nails` | show fingernails and toenails. Default `False`; set `True` when the request asks for nails |
 | `left_item`, `right_item` | an object held in a `grip` hand: `phone`, `mug`, `book`, `umbrella`, `clear_umbrella` |
 | `ident` | a short identifier telling several people in one scene apart; prefixes every shape name and key with `ident/` |
 | `head` | dict of extra fields passed to `HeadSpec` |
@@ -402,7 +403,7 @@ Foot(FootSpec(x, y, unit=520, angle=0.0, mirror=False, view="front")).parts()
 | `mirror` | False puts the thumb of a downward hand on screen-left |
 | `spread` | finger spread 0..1 |
 | `curl` | bend of (thumb, index, middle, ring, little) 0..1 |
-| `nails`, `forearm`, `open_wrist` | show nails, add a forearm, leave out the wrist line |
+| `nails`, `forearm`, `open_wrist` | show nails (default `False`; set `True` when the request asks for nails), add a forearm, leave out the wrist line |
 | `breadth` | width factor of palm and fingers; men's hands 1.12 |
 | `shape` | `natural` (bent segments), `fist`, `point` (a fist with the index finger out), `grip` (wrapped around an object) |
 
@@ -420,6 +421,7 @@ Foot(FootSpec(x, y, unit=520, angle=0.0, mirror=False, view="front")).parts()
 - Feet come in 3 views, `view="front"`, `view="side"` (profile) and `view="back"` (heel); `unit` is the head height px of the owner
     + Put shoes on with `FootSpec.shoe` and `shoe_color`
     + `FootSpec.scale` is the foot size factor; men's feet 1.08
+    + `FootSpec.nails=True` shows toenails on a bare front-view foot; use it when the request asks for toenails
     + `mirror=False` puts the big toe and the toes on screen-left
 
 ## Landscape (landscape.py)

@@ -122,8 +122,10 @@ def draw_finger_gaps(painting, shapes, ink, width):
 
 
 def draw_hand(painting, wrist, angle, length, skin, style, light=sh.DEFAULT_LIGHT, pose=RELAXED,
-              thumb_side=1.0, view="back", forearm=0.6):
-    """Draw one hand as a study. view: "back" shows nails and knuckles, "palm" shows the creases.
+              thumb_side=1.0, view="back", forearm=0.6, nails=False):
+    """Draw one hand as a study. view: "back" shows the knuckles, "palm" shows the creases.
+
+    nails: True adds fingernails to the back view; off unless the request asks for nails.
 
     forearm: length of forearm to include behind the wrist, in hand lengths (0 for none).
     Returns the hand mask.
@@ -168,11 +170,11 @@ def draw_hand(painting, wrist, angle, length, skin, style, light=sh.DEFAULT_LIGH
             painting.outline_mask(mask, width, ink, keep=outside_palm)
         total = np.maximum(total, mask)
 
-    _draw_hand_details(painting, frame, shapes, pose, skin_color, shadow, ink, style, view, total)
+    _draw_hand_details(painting, frame, shapes, pose, skin_color, shadow, ink, style, view, total, nails)
     return total
 
 
-def _draw_hand_details(painting, frame, shapes, pose, skin, shadow, ink, style, view, clip):
+def _draw_hand_details(painting, frame, shapes, pose, skin, shadow, ink, style, view, clip, nails=False):
     crease = mix(ink, shadow, 0.45)
     fine = frame.px(0.011)
     if view == "back":
@@ -186,7 +188,7 @@ def _draw_hand_details(painting, frame, shapes, pose, skin, shadow, ink, style, 
                 if curl < 0.75:
                     painting.stroke(geo.bent_line(joint - across * 0.7, joint + across * 0.7, 0.10), fine, crease,
                                     taper=(0.3, 0.3), opacity=0.6, layer="color", clip=clip)
-            if visible > 0.25:                                           # nail, only while the fingertip faces us
+            if nails and visible > 0.25:                                 # nail, only while the fingertip faces us
                 tip, before = joints[3], joints[2]
                 toward = (tip - before) / max(np.linalg.norm(tip - before), 1e-9)
                 side = np.array([-toward[1], toward[0]])

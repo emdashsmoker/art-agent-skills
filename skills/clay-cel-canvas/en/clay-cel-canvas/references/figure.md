@@ -387,7 +387,8 @@ A hand in `examples/hands.py` has the wrist centre at the origin, fingers pointi
     + Ready poses: `OPEN`, `RELAXED`, `POINTING`, `VICTORY`
 - `draw_hand_side(art)`: a relaxed hand seen from the thumb side. Use it at the end of a hanging arm
 - Fingers are tubes. Merge them with the palm, draw them as one part, and line only where fingers touch
-- Put nails and knuckle creases on the back of the hand; 3 palm lines and joint creases on the palm
+- Put knuckle creases on the back of the hand; 3 palm lines and joint creases on the palm
+- When the request asks for nails, add them to the back of the hand with `draw_hand(..., nails=True)` or `finish_hand(..., nails=True)`
 - Make a left hand with `flip=True`
 - `separate()` puts dark gaps between touching fingers
     + Fingers stay countable even in styles without line art
@@ -403,7 +404,8 @@ A foot in `examples/feet.py` is seen from the front. The ankle centre is the ori
     + Half widths 7.0, 4.4, 4.0, 3.7, 3.3. Step back 0, 0.5, 2, 4, 6.5
     + The widths must leave gaps between toe tips so all 5 can be counted in any style
 - Draw the little toe first and the big toe last. Front toes cover the ones behind
-- Toenails are small ellipses on top of the toes; 3 lines of tendon light on the instep spreading to the toes; ankle-bone light on both sides of the ankle
+- 3 lines of tendon light on the instep spreading to the toes; ankle-bone light on both sides of the ankle
+- When the request asks for toenails, add them as small ellipses on top of the toes with `draw_foot(..., nails=True)` or `finish_foot(..., nails=True)`
 - A foot seen from the front looks small, so draw it 1.2 times larger in a full body
 
 ## Joining hands and feet to limbs
@@ -416,7 +418,7 @@ with hand_placement(art):
 arm = np.maximum(art.tube(ARM), hands.hand_mask(hand))
 add_limb(art, arm, SKIN, SHOULDER, trunk, shadow)  # paint arm and hand as one mass
 with hand_placement(art):
-    hands.finish_hand(art, hand, pose)             # add only finger gaps, nails, creases
+    hands.finish_hand(art, hand, pose)             # add only finger gaps and creases
 ```
 
 - Feet work the same way: make masks with `feet.foot_parts()`, merge them with the leg, add detail with `feet.finish_foot()`

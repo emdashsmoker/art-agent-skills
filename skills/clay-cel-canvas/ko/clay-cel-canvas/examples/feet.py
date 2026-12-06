@@ -41,8 +41,8 @@ def foot_mask(parts):
     return np.maximum.reduce([top] + toes)
 
 
-def finish_foot(art, parts, instep):
-    """Everything on top of the skin: rounded toes with seams, nails, ankle bones, tendons.
+def finish_foot(art, parts, instep, nails=False):
+    """Everything on top of the skin: rounded toes with seams, ankle bones, tendons, and nails with nails=True.
 
     Use this alone when the foot's skin was painted as part of the leg.
     """
@@ -52,10 +52,11 @@ def finish_foot(art, parts, instep):
         art.erase_line(toe * below)                          # each toe overlaps the one before
         art.form_shadow(toe, tint=hands.SKIN_SHADOW, clip=below)
         hands.separate(art, toe, below, 1.3)
-        nail = art.shape(ellipse(x, instep - back + length * 0.2, half_width * 0.55, length * 0.36))
-        art.paint(nail * toe, hands.NAIL)
-        art.light(art.blob((x - 1, instep - back + length * 0.1), half_width * 0.5) * nail,
-                  "#FFFFFF", 0.45)
+        if nails:
+            nail = art.shape(ellipse(x, instep - back + length * 0.2, half_width * 0.55, length * 0.36))
+            art.paint(nail * toe, hands.NAIL)
+            art.light(art.blob((x - 1, instep - back + length * 0.1), half_width * 0.5) * nail,
+                      "#FFFFFF", 0.45)
     art.shadow(top * art.ramp((0, instep - 9), (0, instep + 1)), hands.SKIN_SHADOW, 0.6)  # toe roots
     for x in (-13, 13):                                      # ankle bones
         art.light(art.blob((x * 0.9, -2), 7) * top, "#FFFFFF", 0.25)
@@ -64,13 +65,13 @@ def finish_foot(art, parts, instep):
         art.light(art.feather(tendon, 1.2) * top, "#FFFFFF", 0.16)
 
 
-def draw_foot(art, instep=STANDING_INSTEP, join=None):
+def draw_foot(art, instep=STANDING_INSTEP, join=None, nails=False):
     """Draw a foot in local coordinates and return its mask. join is the leg it grows from."""
     parts = foot_parts(art, instep)
     whole = foot_mask(parts)
     hands.skin_part(art, whole, join)
     art.form_shadow(parts[0], bulge=9, tint=hands.SKIN_SHADOW)
-    finish_foot(art, parts, instep)
+    finish_foot(art, parts, instep, nails)
     return whole
 
 

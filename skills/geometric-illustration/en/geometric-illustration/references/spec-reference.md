@@ -95,6 +95,7 @@ Group `body` also gets cel shadow cleanup (filling small light gaps). Small desi
 - Clothes are put on by inflating the body of the body type, so they follow it. Bikini and bra cups grow with the chest form
 - Factor table: `VARIANTS` in `scripts/rig_anatomy.py`. Check: `python scripts/check_proportions.py --build female_fuller`
 - `character.scale`: size relative to the other figures in a group. If null, a man beside a woman is 1.06
+- `character.nails`: fingernails in close framings. Default false; set true when the request asks for nails
 
 ### Head placement (`character.head`)
 

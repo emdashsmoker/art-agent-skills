@@ -98,13 +98,14 @@ def _thumb_segments(pose):
 
 
 def draw_hand(relief, painter, frame, material, pose=RELAXED_HAND, view=HandView.BACK, mirror=False,
-              name="hand", depth=0.0, nail_color=None, detail_color=None, turn=1.0):
+              name="hand", depth=0.0, nail_color=None, detail_color=None, turn=1.0, nails=False):
     """Add a hand to the relief. frame maps hand units to the canvas (scale = hand length).
 
     mirror=True flips the thumb to the other side (the other hand).
     turn narrows the hand as it rotates edge-on to the viewer: 1.0 flat to the
     viewer, about 0.6 for a hand hanging at the side of a standing figure.
-    Returns a callable that draws nails or palm creases; call it after relief.render().
+    nails=True draws fingernails on the back view; off unless the request asks for nails.
+    Returns a callable that draws the nails or the palm creases; call it after relief.render().
     """
     canvas = relief.canvas
     flip = np.array([(-1.0 if mirror else 1.0) * turn, 1.0])
@@ -146,7 +147,8 @@ def draw_hand(relief, painter, frame, material, pose=RELAXED_HAND, view=HandView
 
     def finish():
         if view is HandView.BACK:
-            _draw_nails(painter, place, fingertips, nail_color, material, relief.visible(name))
+            if nails:
+                _draw_nails(painter, place, fingertips, nail_color, material, relief.visible(name))
         else:
             color = material.line if detail_color is None else detail_color
             for crease in PALM_CREASES:

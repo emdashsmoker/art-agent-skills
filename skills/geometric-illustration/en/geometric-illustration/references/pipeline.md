@@ -219,7 +219,7 @@ The body turn of a clothed figure turns the pose itself (`rig_figure.turned`). I
 - A fist bends PIP more than MCP (knuckles show from the back of the hand)
 - A thumb tip placed far outside the palm width sticks out like a stick. A back-of-hand component `n` between -0.3 and 0 looks natural
 - Checking with `python scripts/check_proportions.py --hands hands.png` (back of the hand, thumb side, palm) is faster than `--stages`.
-- Fingernails are drawn by `marks.nails` from the outlines the rig makes. Below `NAIL_MIN_PX` on screen they are skipped
+- When `character.nails` is true, fingernails are drawn by `marks.nails` from the outlines the rig makes. Below `NAIL_MIN_PX` on screen they are skipped
 
 ### Add a hat (`rig_hat.HATS`)
 

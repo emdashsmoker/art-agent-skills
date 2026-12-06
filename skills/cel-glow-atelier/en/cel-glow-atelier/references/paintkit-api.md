@@ -205,7 +205,7 @@ ob.text_lines(faces["front"], layer, (0.08, 0.15, 0.94, 0.92), rows=17, colors=(
 
 ## hand and figure : hands and full bodies
 
-- `hd.Hand(shape, frame, pose, mirror, view, widen, roll, pitch)` : one hand; `widen` scales finger thickness (male 1.15)
+- `hd.Hand(shape, frame, pose, mirror, view, widen, roll, pitch, nails)` : one hand; `widen` scales finger thickness (male 1.15), `nails` paints fingernails (default `False`)
     + `frame` is `pk.Frame(wrist pixel, hand length pixels, rotation)`; rotation 0 points the fingers down the screen
     + `pose` is a gesture name or `hd.HandPose(curl, spread, thumb_out, thumb_curl)`
     + `roll` : rotation around the hand's long axis (degrees, -90-90); positive shows the thumb side to the viewer

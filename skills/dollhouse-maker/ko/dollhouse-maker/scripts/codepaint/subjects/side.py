@@ -240,7 +240,7 @@ class SideView:
         pitch = np.radians(getattr(p, f"{side}_foot_pitch"))
         foot = FootSpec(x=c[0], y=c[1], unit=u, angle=phi - fc * pitch, mirror=fc > 0, view="side")
         foot.skin, foot.line, foot.group, foot.merge, foot.scale = s.skin, s.line, "body", self.MERGE, self.b["foot"]
-        foot.shoe, foot.shoe_color = s.shoes, s.cloth3
+        foot.shoe, foot.shoe_color, foot.nails = s.shoes, s.cloth3, s.nails
         foot = Foot(foot)
         self.sole[side] = foot.sole_y()
         parts = []
@@ -308,7 +308,7 @@ class SideView:
             hand = Hand(HandSpec(x=c[0] - direction[0] * 0.02, y=c[1] - direction[1] * 0.02, length=self.b["arm"][2] * u,
                                  angle=np.arctan2(-direction[0], direction[1]) - np.radians(fc * getattr(p, f"{side}_wrist")),
                                  mirror=fc > 0, spread=0.9 if pose == "open" else 0.04, open_wrist=True, curl=curl,
-                                 skin=s.skin, nails=False, line=s.line, group="body",
+                                 skin=s.skin, nails=s.nails, line=s.line, group="body",
                                  breadth=self.b["hand_breadth"] * (1.0 if pose in ("fist", "grip", "point") else SIDE_HAND_BREADTH),
                                  shape=pose if pose in ("fist", "point", "grip") else "natural"))
             hand_parts = hand.parts()

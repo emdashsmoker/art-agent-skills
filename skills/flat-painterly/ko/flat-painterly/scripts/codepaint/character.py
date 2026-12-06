@@ -143,10 +143,11 @@ class Model:
     world: object = None   # 무대(stage.Stage)에 놓인 골반의 세계 좌표
     grips: tuple = ()      # 무언가를 쥔 손("l", "r"). 엄지 쪽에서 본 주먹으로 그린다
     palm_out: tuple = ()   # 쥔 손 중 손바닥이 몸 바깥(옆 사람 쪽)을 향하는 손. 맞잡은 두 손의 손가락이 서로를 감싼다
+    nails: bool = False    # 발톱 표시. 발톱이 요청에 있을 때 True
 
 
 def place(look, origin, unit, turn, elevation=0.0, head_pitch=0.0, ink=ANIME, outfit=None, grips=(), palm_out=(),
-          **pose):
+          nails=False, **pose):
     """골반 중심이 origin(화면 좌표)인 인물. pose는 figure3d.Figure3D의 자세 인자.
 
     outfit은 몸을 받아 garment.Garment 목록을 돌려주는 함수(garment 모듈의 옷 한 벌 함수)다.
@@ -157,7 +158,7 @@ def place(look, origin, unit, turn, elevation=0.0, head_pitch=0.0, ink=ANIME, ou
     body = Figure3D(g.Frame(origin, unit), **settings)
     pieces = tuple(outfit(body)) if outfit is not None else ()
     return Model(body, Head3D.on_body(body, look.head, pitch=head_pitch), look, ink, pieces, grips=tuple(grips),
-                 palm_out=tuple(palm_out))
+                 palm_out=tuple(palm_out), nails=nails)
 
 
 def lowest_foot(look, unit, turn, elevation=0.0, **pose):
@@ -610,7 +611,8 @@ def paint_foot(cv, model, side, clip):
         cv.fill(cv.form_shadow(digit, model.ink.light, 0.35), pal.skin_shade)
         cv.fill(cv.form_light(digit, model.ink.light, 0.15, soft=0.4), pal.skin_light, opacity=0.6)
         cv.fill(cv.contour(digit, 1.3), pal.line_skin)
-        cv.fill(cv.shape(nail), pal.nail, opacity=0.9)
+        if model.nails:
+            cv.fill(cv.shape(nail), pal.nail, opacity=0.9)
     forward, outward = b.foot_axes(side)
     ankle = b.joints3["ankle_" + side]
     heel = b.facing(-forward)

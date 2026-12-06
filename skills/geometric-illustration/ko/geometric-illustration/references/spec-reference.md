@@ -93,6 +93,7 @@
 - 의상은 체형의 몸을 부풀려 입히므로 체형을 따른다. 비키니와 브라 컵은 가슴 형태에 맞춰 커진다
 - 배율 표: `scripts/rig_anatomy.py`의 `VARIANTS`. 검사: `python scripts/check_proportions.py --build female_fuller`
 - `character.scale`: 투샷에서 다른 인물 대비 크기. null이면 여성 옆 남성 1.06
+- `character.nails`: 근접 구도의 손톱 표시. 기본 false, 손톱이 요청에 있을 때 true
 
 ### 머리 배치 (`character.head`)
 

@@ -130,14 +130,15 @@ class Hand:
     hand length in px, rot_deg = rotation; 0 points the fingers down the
     screen because the canvas y axis points down).
     mirror: True for the other hand (thumb on +x).
-    view: "back" shows knuckles and nails, "palm" shows the palm side.
+    view: "back" shows the knuckle side, "palm" shows the palm side.
     roll: degrees the hand turns about its long axis (positive brings the
     thumb side toward the viewer; 90 = seen edge-on from the thumb side).
     pitch: degrees the fingers tip toward the viewer (foreshortened).
+    nails: True paints fingernails on the back view; off unless the request asks for nails.
     """
 
     def __init__(self, shape, frame: pk.Frame, pose="relaxed", mirror: bool = False, view: str = "back",
-                 widen: float = 1.0, roll: float = 0.0, pitch: float = 0.0):
+                 widen: float = 1.0, roll: float = 0.0, pitch: float = 0.0, nails: bool = False):
         # A hand out of sight (in a pocket, under the other arm) keeps the API but draws nothing.
         self.hidden = pose in HIDDEN_POSES
         if self.hidden:
@@ -153,6 +154,7 @@ class Hand:
         self.pose = pose
         self.flip = np.array([-1.0 if mirror else 1.0, 1.0], np.float32)
         self.view = view
+        self.nails = nails
         self.widen = widen            # thicker fingers and a broader palm (male hands)
         roll_rad = np.deg2rad(float(np.clip(roll, -90.0, 90.0)))
         pitch_rad = np.deg2rad(float(np.clip(pitch, 0.0, 75.0)))
@@ -273,7 +275,7 @@ class Hand:
         if line_width > 0:
             silhouette = lt.outline_mask(self.mask, max(scale * line_width, 1.0), light, 0.5)
             layer.paint(silhouette, line_color, line_opacity)
-        if self.view == "back":
+        if self.nails and self.view == "back":
             self._paint_nails(layer, skin, line_color, line_opacity if line_width > 0 else 0.4)
 
     def _paint_nails(self, layer: pk.Layer, skin, line_color, opacity: float) -> None:

@@ -205,7 +205,7 @@ ob.text_lines(faces["front"], layer, (0.08, 0.15, 0.94, 0.92), rows=17, colors=(
 
 ## hand와 figure : 손과 전신
 
-- `hd.Hand(shape, frame, pose, mirror, view, widen, roll, pitch)` : 손 1개, `widen`은 손가락 굵기 배율 (남성 1.15)
+- `hd.Hand(shape, frame, pose, mirror, view, widen, roll, pitch, nails)` : 손 1개, `widen`은 손가락 굵기 배율 (남성 1.15), `nails`는 손톱 표시 (기본 `False`)
     + `frame`은 `pk.Frame(손목 픽셀, 손 길이 픽셀, 회전)`, 회전 0은 손가락이 화면 아래를 향함
     + `pose`는 제스처 이름 또는 `hd.HandPose(curl, spread, thumb_out, thumb_curl)`
     + `roll` : 손의 긴 축 기준 회전(도, -90-90), 양수는 엄지 쪽 옆면이 관객을 향함

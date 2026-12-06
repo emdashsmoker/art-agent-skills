@@ -128,7 +128,7 @@ class HandSpec:
     spread: float = 0.35           # 0 = fingers together, 1 = fully splayed
     curl: tuple = (0.1, 0.15, 0.2, 0.25, 0.3)   # thumb, index, middle, ring, pinky; 0 straight, 1 closed
     skin: object = "#f8e0d2"
-    nails: bool = True
+    nails: bool = False            # fingernails; on when the request asks for nails
     forearm: bool = False          # add a forearm stub (for standalone hand studies)
     open_wrist: bool = False       # no outline across the wrist (the hand continues an arm)
     breadth: float = 1.0           # palm and finger width multiplier (1.12 = a broad male hand)
@@ -271,6 +271,7 @@ class FootSpec:
     scale: float = 1.0             # foot size multiplier (1.08 = a male foot)
     shoe: str = None               # sneakers / boots / heels, None = barefoot (SHOES)
     shoe_color: object = "#ecebe7"
+    nails: bool = False            # toenails on a bare front-view foot; on when the request asks for nails
 
 
 class Foot:
@@ -351,7 +352,7 @@ class Foot:
             toe = ellipse(c[0], c[1], rx * s.unit * s.scale, ry * s.unit * s.scale, s.angle, n=28)
             parts.append(Part(f"toe_{i}", s.skin, polys=[toe], material="skin", bulge=0.8,
                               line=Line(1.7 * px * s.line, shade_gain=0.5), group=s.group, merge=s.merge))
-            if s.view == "front":
+            if s.nails and s.view == "front":
                 nail_c = self.to_image([(x, y - ry * 0.12)])[0]
                 nail = ellipse(nail_c[0], nail_c[1], rx * s.unit * s.scale * 0.55, ry * s.unit * s.scale * 0.42, s.angle, n=18)
                 parts.append(Part(f"toe_{i}_nail", mix(s.skin, "#f6b8b4", 0.5), polys=[nail], shade=False,

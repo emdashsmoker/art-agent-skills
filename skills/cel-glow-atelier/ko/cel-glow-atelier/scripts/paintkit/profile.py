@@ -95,6 +95,7 @@ class SidePose:
     far_hand: str = "relaxed"
     near_hand_roll: float = 55.0  # the near hand shows its back with the thumb edge turned toward the viewer
     far_hand_roll: float = 55.0
+    nails: bool = False           # fingernails on the near hand; on when the request asks for nails
     near_hand_angle: float | None = None   # finger direction (degrees, 0 = down); None follows the forearm
     far_hand_angle: float | None = None
     seat: float | None = None     # seat height below the pelvis center (head units) for seated poses
@@ -283,7 +284,7 @@ class SideFigure(Figure):
         mirror = np.cos(np.deg2rad(fore)) >= 0
         return Hand(self.shape, frame, getattr(self.pose, f"{which}_hand"), mirror,
                     "back" if which == "near" else "palm", self.plan.hand_widen,
-                    getattr(self.pose, f"{which}_hand_roll"))
+                    getattr(self.pose, f"{which}_hand_roll"), nails=self.pose.nails)
 
     def build_masks(self):
         m = self.masks

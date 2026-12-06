@@ -51,6 +51,7 @@ Each item states a condition the picture must meet. Any form that differs from t
 - (Direction) Palm and back of the hand, the position of the thumb, and the direction of the toes match the direction of the limb and its left or right side. Joints bend in the direction and within the range they really bend. The neck and waist turn only as far as the shoulders and pelvis can follow.
 - (Proportion) Head to body, limb length, the size of hands and feet, and the length and thickness of the neck match the proportions of the style. Limbs bend at the elbow and knee and vary in thickness along their length. Measure any proportion that has a numeric target on the rendered picture instead of reading the setting.
 - (Face and hair) The facial features have the position and shape that fit the direction the head faces. Hair has volume that follows the skull and falls in locks.
+- (Animals) An animal has the real number of legs, eyes, ears, tails, and wings for its species. A four-legged animal has four legs. The position and shape of the eyes, nose, mouth, and ears fit the head of the species and the direction the head faces. The shape and proportions of the torso, neck, and legs fit the species. The other items about the human body also apply to an animal, adapted to the body of its species.
 - (Objects) The structure of each object holds together. Thin parts such as wheels and spokes, handles, legs, and bases connect where they belong. The angle and perspective of an object match the viewpoint of the picture. Each object reads as the object that was requested.
 
 ### Surface
@@ -71,6 +72,7 @@ In the subjects below, many relations between forms meet in a small area, so def
 - Dynamic poses, and limbs that reach toward the camera and look shortened
 - Two figures touching
 - Feet, shoes, and the toes of bare feet
+- The face and legs of an animal
 - Objects with many thin parts: bicycles, glasses, chair legs, straps
 - Items worn on the face and head: glasses, sunglasses, earphones, headphones, earrings, hairpins, hats
 - Cigarettes: a hand, a mouth, a thin object, and smoke meet in one scene.
@@ -82,7 +84,7 @@ In the subjects below, many relations between forms meet in a small area, so def
 ## Zoomed inspection
 
 - Defects in areas drawn small do not show in the whole picture. After checking the whole picture, crop each defect-prone area at the original resolution and enlarge it.
-- The areas to zoom in on are the face, hands, feet and shoes, neck and collar, shoulders and armpits, elbows and wrists, the junction of pelvis and legs, overlapping limbs, objects held in the hand or mouth, items worn on the face and head, straps and garment edges, and places that touch the ground or furniture.
+- The areas to zoom in on are the face, hands, feet and shoes, neck and collar, shoulders and armpits, elbows and wrists, the junction of pelvis and legs, overlapping limbs, the face and legs of an animal, objects held in the hand or mouth, items worn on the face and head, straps and garment edges, and places that touch the ground or furniture.
 - Crop one area at a time. Set the crop so that the area nearly fills the enlarged view. Several areas in one view lower the magnification, and small defects stay hidden.
 - Count fingers and toes in the enlarged view, one by one for each hand and foot.
 - Trace each overlapping or folded limb one at a time, from where it joins the body to its end, and check that it continues. Check the number of hands and shoes against the number of arms and legs.

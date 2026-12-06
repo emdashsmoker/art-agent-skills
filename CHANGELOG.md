@@ -33,113 +33,185 @@ Changelog rules
 - Added a check to the wrapping item of references/inspection.md for a garment that runs past its neckline, sleeve ends, or hem and covers skin (#57)
 - Added a placement check to references/inspection.md for glasses, earphones, earrings, hairpins, and other items worn on the face and head (#58)
 - Added an animal check to references/inspection.md for the number of body parts, the facial features, and the body shape and proportions (#59)
+- Added face and hair checks to references/inspection.md for the placement of the facial features, the gaze, scalp coverage, and how much of the face the hair covers (#61)
+- Added grip and footwear checks to references/inspection.md for the fingers around a held object and the shoe around the foot and ankle (#61)
+- Added a check to the placement item of references/inspection.md for hats, helmets, hoods, masks, and other items that cover the head (#61)
 
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
 * references/inspection.md에 동물의 신체 부위 수, 이목구비, 몸의 모양과 비례의 검수 기준 추가 (#59)
+* references/inspection.md에 이목구비의 위치, 시선, 두피 덮임, 얼굴을 덮는 머리카락 범위 등 얼굴과 머리카락의 검수 기준 추가 (#61)
+* references/inspection.md에 사물을 쥔 손가락과 발을 감싼 신발의 검수 기준 추가 (#61)
+* references/inspection.md 착용 위치 항목에 모자, 헬멧, 후드, 마스크 등 머리를 덮는 착용물의 검수 기준 추가 (#61)
 
 ### clay-cel-canvas
 - Changed the rounds of rendering and inspection needed for one picture from 5-15 to at least 5 (#57)
 - Added a check to the wrapping item of references/inspection.md for a garment that runs past its neckline, sleeve ends, or hem and covers skin (#57)
 - Added a placement check to references/inspection.md for glasses, earphones, earrings, hairpins, and other items worn on the face and head (#58)
 - Added an animal check to references/inspection.md for the number of body parts, the facial features, and the body shape and proportions (#59)
+- Added face and hair checks to references/inspection.md for the placement of the facial features, the gaze, scalp coverage, and how much of the face the hair covers (#61)
+- Added grip and footwear checks to references/inspection.md for the fingers around a held object and the shoe around the foot and ankle (#61)
+- Added a check to the placement item of references/inspection.md for hats, helmets, hoods, masks, and other items that cover the head (#61)
 
 * 한 장에 필요한 렌더링과 검수의 반복 횟수를 5-15회에서 5회 이상으로 변경 (#57)
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
 * references/inspection.md에 동물의 신체 부위 수, 이목구비, 몸의 모양과 비례의 검수 기준 추가 (#59)
+* references/inspection.md에 이목구비의 위치, 시선, 두피 덮임, 얼굴을 덮는 머리카락 범위 등 얼굴과 머리카락의 검수 기준 추가 (#61)
+* references/inspection.md에 사물을 쥔 손가락과 발을 감싼 신발의 검수 기준 추가 (#61)
+* references/inspection.md 착용 위치 항목에 모자, 헬멧, 후드, 마스크 등 머리를 덮는 착용물의 검수 기준 추가 (#61)
 
 ### dollhouse-maker
 - Added a check to the wrapping item of references/inspection.md for a garment that runs past its neckline, sleeve ends, or hem and covers skin (#57)
 - Added a placement check to references/inspection.md for glasses, earphones, earrings, hairpins, and other items worn on the face and head (#58)
 - Added an animal check to references/inspection.md for the number of body parts, the facial features, and the body shape and proportions (#59)
+- Added face and hair checks to references/inspection.md for the placement of the facial features, the gaze, scalp coverage, and how much of the face the hair covers (#61)
+- Added grip and footwear checks to references/inspection.md for the fingers around a held object and the shoe around the foot and ankle (#61)
+- Added a check to the placement item of references/inspection.md for hats, helmets, hoods, masks, and other items that cover the head (#61)
 
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
 * references/inspection.md에 동물의 신체 부위 수, 이목구비, 몸의 모양과 비례의 검수 기준 추가 (#59)
+* references/inspection.md에 이목구비의 위치, 시선, 두피 덮임, 얼굴을 덮는 머리카락 범위 등 얼굴과 머리카락의 검수 기준 추가 (#61)
+* references/inspection.md에 사물을 쥔 손가락과 발을 감싼 신발의 검수 기준 추가 (#61)
+* references/inspection.md 착용 위치 항목에 모자, 헬멧, 후드, 마스크 등 머리를 덮는 착용물의 검수 기준 추가 (#61)
 
 ### flat-painterly
 - Added a check to the wrapping item of references/inspection.md for a garment that runs past its neckline, sleeve ends, or hem and covers skin (#57)
 - Added a placement check to references/inspection.md for glasses, earphones, earrings, hairpins, and other items worn on the face and head (#58)
 - Added an animal check to references/inspection.md for the number of body parts, the facial features, and the body shape and proportions (#59)
+- Added face and hair checks to references/inspection.md for the placement of the facial features, the gaze, scalp coverage, and how much of the face the hair covers (#61)
+- Added grip and footwear checks to references/inspection.md for the fingers around a held object and the shoe around the foot and ankle (#61)
+- Added a check to the placement item of references/inspection.md for hats, helmets, hoods, masks, and other items that cover the head (#61)
 
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
 * references/inspection.md에 동물의 신체 부위 수, 이목구비, 몸의 모양과 비례의 검수 기준 추가 (#59)
+* references/inspection.md에 이목구비의 위치, 시선, 두피 덮임, 얼굴을 덮는 머리카락 범위 등 얼굴과 머리카락의 검수 기준 추가 (#61)
+* references/inspection.md에 사물을 쥔 손가락과 발을 감싼 신발의 검수 기준 추가 (#61)
+* references/inspection.md 착용 위치 항목에 모자, 헬멧, 후드, 마스크 등 머리를 덮는 착용물의 검수 기준 추가 (#61)
 
 ### geometric-illustration
 - Added a check to the wrapping item of references/inspection.md for a garment that runs past its neckline, sleeve ends, or hem and covers skin (#57)
 - Added a placement check to references/inspection.md for glasses, earphones, earrings, hairpins, and other items worn on the face and head (#58)
 - Added an animal check to references/inspection.md for the number of body parts, the facial features, and the body shape and proportions (#59)
+- Added face and hair checks to references/inspection.md for the placement of the facial features, the gaze, scalp coverage, and how much of the face the hair covers (#61)
+- Added grip and footwear checks to references/inspection.md for the fingers around a held object and the shoe around the foot and ankle (#61)
+- Added a check to the placement item of references/inspection.md for hats, helmets, hoods, masks, and other items that cover the head (#61)
 
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
 * references/inspection.md에 동물의 신체 부위 수, 이목구비, 몸의 모양과 비례의 검수 기준 추가 (#59)
+* references/inspection.md에 이목구비의 위치, 시선, 두피 덮임, 얼굴을 덮는 머리카락 범위 등 얼굴과 머리카락의 검수 기준 추가 (#61)
+* references/inspection.md에 사물을 쥔 손가락과 발을 감싼 신발의 검수 기준 추가 (#61)
+* references/inspection.md 착용 위치 항목에 모자, 헬멧, 후드, 마스크 등 머리를 덮는 착용물의 검수 기준 추가 (#61)
 
 ### maquette-painter
 - Added a check to the wrapping item of references/inspection.md for a garment that runs past its neckline, sleeve ends, or hem and covers skin (#57)
 - Added a placement check to references/inspection.md for glasses, earphones, earrings, hairpins, and other items worn on the face and head (#58)
 - Added an animal check to references/inspection.md for the number of body parts, the facial features, and the body shape and proportions (#59)
+- Added face and hair checks to references/inspection.md for the placement of the facial features, the gaze, scalp coverage, and how much of the face the hair covers (#61)
+- Added grip and footwear checks to references/inspection.md for the fingers around a held object and the shoe around the foot and ankle (#61)
+- Added a check to the placement item of references/inspection.md for hats, helmets, hoods, masks, and other items that cover the head (#61)
 
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
 * references/inspection.md에 동물의 신체 부위 수, 이목구비, 몸의 모양과 비례의 검수 기준 추가 (#59)
+* references/inspection.md에 이목구비의 위치, 시선, 두피 덮임, 얼굴을 덮는 머리카락 범위 등 얼굴과 머리카락의 검수 기준 추가 (#61)
+* references/inspection.md에 사물을 쥔 손가락과 발을 감싼 신발의 검수 기준 추가 (#61)
+* references/inspection.md 착용 위치 항목에 모자, 헬멧, 후드, 마스크 등 머리를 덮는 착용물의 검수 기준 추가 (#61)
 
 ### paper-stage
 - Added a check to the wrapping item of references/inspection.md for a garment that runs past its neckline, sleeve ends, or hem and covers skin (#57)
 - Added a placement check to references/inspection.md for glasses, earphones, earrings, hairpins, and other items worn on the face and head (#58)
 - Added an animal check to references/inspection.md for the number of body parts, the facial features, and the body shape and proportions (#59)
+- Added face and hair checks to references/inspection.md for the placement of the facial features, the gaze, scalp coverage, and how much of the face the hair covers (#61)
+- Added grip and footwear checks to references/inspection.md for the fingers around a held object and the shoe around the foot and ankle (#61)
+- Added a check to the placement item of references/inspection.md for hats, helmets, hoods, masks, and other items that cover the head (#61)
 
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
 * references/inspection.md에 동물의 신체 부위 수, 이목구비, 몸의 모양과 비례의 검수 기준 추가 (#59)
+* references/inspection.md에 이목구비의 위치, 시선, 두피 덮임, 얼굴을 덮는 머리카락 범위 등 얼굴과 머리카락의 검수 기준 추가 (#61)
+* references/inspection.md에 사물을 쥔 손가락과 발을 감싼 신발의 검수 기준 추가 (#61)
+* references/inspection.md 착용 위치 항목에 모자, 헬멧, 후드, 마스크 등 머리를 덮는 착용물의 검수 기준 추가 (#61)
 
 ### pastel-picturebook
 - Added a check to the wrapping item of references/inspection.md for a garment that runs past its neckline, sleeve ends, or hem and covers skin (#57)
 - Added a placement check to references/inspection.md for glasses, earphones, earrings, hairpins, and other items worn on the face and head (#58)
 - Added an animal check to references/inspection.md for the number of body parts, the facial features, and the body shape and proportions (#59)
+- Added face and hair checks to references/inspection.md for the placement of the facial features, the gaze, scalp coverage, and how much of the face the hair covers (#61)
+- Added grip and footwear checks to references/inspection.md for the fingers around a held object and the shoe around the foot and ankle (#61)
+- Added a check to the placement item of references/inspection.md for hats, helmets, hoods, masks, and other items that cover the head (#61)
 
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
 * references/inspection.md에 동물의 신체 부위 수, 이목구비, 몸의 모양과 비례의 검수 기준 추가 (#59)
+* references/inspection.md에 이목구비의 위치, 시선, 두피 덮임, 얼굴을 덮는 머리카락 범위 등 얼굴과 머리카락의 검수 기준 추가 (#61)
+* references/inspection.md에 사물을 쥔 손가락과 발을 감싼 신발의 검수 기준 추가 (#61)
+* references/inspection.md 착용 위치 항목에 모자, 헬멧, 후드, 마스크 등 머리를 덮는 착용물의 검수 기준 추가 (#61)
 
 ### polygon-cel
 - Added a check to the wrapping item of references/inspection.md for a garment that runs past its neckline, sleeve ends, or hem and covers skin (#57)
 - Added a placement check to references/inspection.md for glasses, earphones, earrings, hairpins, and other items worn on the face and head (#58)
 - Added an animal check to references/inspection.md for the number of body parts, the facial features, and the body shape and proportions (#59)
+- Added face and hair checks to references/inspection.md for the placement of the facial features, the gaze, scalp coverage, and how much of the face the hair covers (#61)
+- Added grip and footwear checks to references/inspection.md for the fingers around a held object and the shoe around the foot and ankle (#61)
+- Added a check to the placement item of references/inspection.md for hats, helmets, hoods, masks, and other items that cover the head (#61)
 
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
 * references/inspection.md에 동물의 신체 부위 수, 이목구비, 몸의 모양과 비례의 검수 기준 추가 (#59)
+* references/inspection.md에 이목구비의 위치, 시선, 두피 덮임, 얼굴을 덮는 머리카락 범위 등 얼굴과 머리카락의 검수 기준 추가 (#61)
+* references/inspection.md에 사물을 쥔 손가락과 발을 감싼 신발의 검수 기준 추가 (#61)
+* references/inspection.md 착용 위치 항목에 모자, 헬멧, 후드, 마스크 등 머리를 덮는 착용물의 검수 기준 추가 (#61)
 
 ### soft-diorama
 - Added a check to the wrapping item of references/inspection.md for a garment that runs past its neckline, sleeve ends, or hem and covers skin (#57)
 - Added a placement check to references/inspection.md for glasses, earphones, earrings, hairpins, and other items worn on the face and head (#58)
 - Added an animal check to references/inspection.md for the number of body parts, the facial features, and the body shape and proportions (#59)
+- Added face and hair checks to references/inspection.md for the placement of the facial features, the gaze, scalp coverage, and how much of the face the hair covers (#61)
+- Added grip and footwear checks to references/inspection.md for the fingers around a held object and the shoe around the foot and ankle (#61)
+- Added a check to the placement item of references/inspection.md for hats, helmets, hoods, masks, and other items that cover the head (#61)
 
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
 * references/inspection.md에 동물의 신체 부위 수, 이목구비, 몸의 모양과 비례의 검수 기준 추가 (#59)
+* references/inspection.md에 이목구비의 위치, 시선, 두피 덮임, 얼굴을 덮는 머리카락 범위 등 얼굴과 머리카락의 검수 기준 추가 (#61)
+* references/inspection.md에 사물을 쥔 손가락과 발을 감싼 신발의 검수 기준 추가 (#61)
+* references/inspection.md 착용 위치 항목에 모자, 헬멧, 후드, 마스크 등 머리를 덮는 착용물의 검수 기준 추가 (#61)
 
 ### tableau-vivant
 - Added a check to the wrapping item of references/inspection.md for a garment that runs past its neckline, sleeve ends, or hem and covers skin (#57)
 - Added a placement check to references/inspection.md for glasses, earphones, earrings, hairpins, and other items worn on the face and head (#58)
 - Added an animal check to references/inspection.md for the number of body parts, the facial features, and the body shape and proportions (#59)
+- Added face and hair checks to references/inspection.md for the placement of the facial features, the gaze, scalp coverage, and how much of the face the hair covers (#61)
+- Added grip and footwear checks to references/inspection.md for the fingers around a held object and the shoe around the foot and ankle (#61)
+- Added a check to the placement item of references/inspection.md for hats, helmets, hoods, masks, and other items that cover the head (#61)
 
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
 * references/inspection.md에 동물의 신체 부위 수, 이목구비, 몸의 모양과 비례의 검수 기준 추가 (#59)
+* references/inspection.md에 이목구비의 위치, 시선, 두피 덮임, 얼굴을 덮는 머리카락 범위 등 얼굴과 머리카락의 검수 기준 추가 (#61)
+* references/inspection.md에 사물을 쥔 손가락과 발을 감싼 신발의 검수 기준 추가 (#61)
+* references/inspection.md 착용 위치 항목에 모자, 헬멧, 후드, 마스크 등 머리를 덮는 착용물의 검수 기준 추가 (#61)
 
 ### vinyl-cel
 - Changed the fix for slow 3D rendering to finish reviewing and fixing sheets with --preview before rendering at final size (#57)
 - Added a check to the wrapping item of references/inspection.md for a garment that runs past its neckline, sleeve ends, or hem and covers skin (#57)
 - Added a placement check to references/inspection.md for glasses, earphones, earrings, hairpins, and other items worn on the face and head (#58)
 - Added an animal check to references/inspection.md for the number of body parts, the facial features, and the body shape and proportions (#59)
+- Added face and hair checks to references/inspection.md for the placement of the facial features, the gaze, scalp coverage, and how much of the face the hair covers (#61)
+- Added grip and footwear checks to references/inspection.md for the fingers around a held object and the shoe around the foot and ankle (#61)
+- Added a check to the placement item of references/inspection.md for hats, helmets, hoods, masks, and other items that cover the head (#61)
 
 * 느린 3D 렌더의 처방을 --preview 검수와 수정 완료 뒤 최종 크기 렌더로 변경 (#57)
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
 * references/inspection.md에 동물의 신체 부위 수, 이목구비, 몸의 모양과 비례의 검수 기준 추가 (#59)
+* references/inspection.md에 이목구비의 위치, 시선, 두피 덮임, 얼굴을 덮는 머리카락 범위 등 얼굴과 머리카락의 검수 기준 추가 (#61)
+* references/inspection.md에 사물을 쥔 손가락과 발을 감싼 신발의 검수 기준 추가 (#61)
+* references/inspection.md 착용 위치 항목에 모자, 헬멧, 후드, 마스크 등 머리를 덮는 착용물의 검수 기준 추가 (#61)
 
 ## 2026-12-05
 

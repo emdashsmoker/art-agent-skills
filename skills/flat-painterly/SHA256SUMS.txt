@@ -1,2 +1,2 @@
-ee4821647d399d1155336ecd6cbe8c0c2998aa42300f7abc1735a371c50cc91e  flat-painterly-en.skill
-e97f9f3917082ec9b5a4c16432999fc44cd6e31aa78509902aa677d72e9b1f8d  flat-painterly-ko.skill
+607e7a989f86d53768b7ddde368507cae83fd8991281060b4cb0182916aa0e53  flat-painterly-en.skill
+9be827b3290d4da6a00ca34f85fa90f3588c8a5ff8d22c584674d6954eecdde2  flat-painterly-ko.skill

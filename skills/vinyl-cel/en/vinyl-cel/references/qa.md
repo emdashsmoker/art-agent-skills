@@ -100,7 +100,7 @@
 | (3D) The wrist bends as if broken | Hand direction too far from the forearm | Turn `fingers` toward the forearm direction, or move the elbow with `pole` |
 | (3D) Dot-like specks on clothes | Short pieces of hidden seam lines | Raise `figure3d.MIN_RUN_WIDTHS` |
 | (3D) Hair covers the face | The hair mass comes forward of the face | Reduce the z of `Hair3D.cap_radii` or raise `HAIRLINE_Y` |
-| (3D) Rendering is slow | Proportional to the number of figures and canvas size | Review sheets with `--preview` and render the final once |
+| (3D) Rendering is slow | Proportional to the number of figures and canvas size | Finish reviewing and fixing sheets with `--preview`, then render at final size |
 | (Scene) An object's corner sticks out over another object | The two objects really overlap (a book behind a laptop lid) | Find overlapping pairs with `scene3d.overlaps(items)` and move the `on_top` offset |
 | (Scene) Glass looks like an opaque panel | The glass part is in `solids` | Put clear parts in `Prop3D.glass` (`drinking_glass()` is the model) |
 | (Scene) A cable sinks into the top or floats | Path points differ from the surface height | Put path points at the height of the top or floor (the axis lifts by the radius automatically) |

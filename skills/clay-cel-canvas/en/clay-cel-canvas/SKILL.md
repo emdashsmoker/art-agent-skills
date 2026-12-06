@@ -318,7 +318,7 @@ The examples are finished scene scripts. Copying the closest one and editing it 
     + Proportion, centre of gravity and large curves are right; individual muscles are not modelled in detail
 - The mannequin has no pelvic forms
     + The 3 figure study examples use classical figure-study compositions
-- Finishing one picture takes 5-15 rounds of rendering and inspection
+- Finishing one picture takes at least 5 rounds of rendering and inspection
     + Cutting the rounds lowers quality first
 
 ## Requests outside the supported range

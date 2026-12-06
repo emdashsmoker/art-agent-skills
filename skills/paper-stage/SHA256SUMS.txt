@@ -1,2 +1,2 @@
-b7e7af898e4d4f6e7fd7e2dc80ef9a9254372c8b9bb70eed7dd33a7098af7673  paper-stage-en.skill
-30fc235ee017ea0dd3686dd5a174c28761af8e918b45451f0f3d65e8a6b342ab  paper-stage-ko.skill
+36de68744f45ee2daacca72ac276cbf1dab23e5b9e8ae75b9e0ca559ff679acf  paper-stage-en.skill
+a21e5e0eb675a4ca08351317df43276fd35bc30498fecf008bca7fff2d391f28  paper-stage-ko.skill

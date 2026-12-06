@@ -39,6 +39,7 @@ Keep each step's output as a file. Detailed techniques are in `references/drawin
 
 - Write a design direction note (.md) first
     + Record the core impression in one sentence, the composition, 3-5 colours, the light direction and the style
+    + Set the staging, such as the pose, props and worn items, by the planning criteria under Defect-prone subjects in `references/inspection.md`
 - Spread the values over three bands: dark, middle and light
     + The subject must sit on a different value from the background for its silhouette to read
 - Choose the style with the table below

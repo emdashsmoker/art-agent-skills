@@ -98,6 +98,7 @@ python render.py --spec my.json --out out.png --stages stages/              # st
 ### Step 1 (Planning) Translate the request into a spec
 
 - Extract subject, style, framing or pose, impression and colors from the request
+- Set the staging, such as the pose, props and worn items, by the planning criteria under Defect-prone subjects in `references/inspection.md`
 - Write only the fields that differ from the defaults into the JSON
     + All fields and ranges are in `references/spec-reference.md`
 - Use the table below as the starting point for impression keywords of a figure

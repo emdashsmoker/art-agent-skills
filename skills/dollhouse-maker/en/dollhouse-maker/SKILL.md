@@ -39,6 +39,7 @@ Check the output of each stage before moving on. Trying to finish in one pass ma
 1. (Dependencies) Install the three packages in `scripts/requirements.txt` following the package rules of the working environment, then run `python scripts/selftest.py out_dir` once to confirm the engine works
 2. (Planning) Fix the subject, aspect ratio, style, light direction and a single focal point in sentences
     + Apply defaults to anything the user did not specify and report that defaults were applied
+    + Set the staging, such as the pose, props and worn items, by the planning criteria under Defect-prone subjects in `references/inspection.md`
 3. (Design note) Record the composition, a palette of 3-5 colors and the value structure (where the lightest and the darkest areas are) in a short `.md`
     + Write it against the composition, color and value items of `references/craft.md`
 4. (Underdrawing) Place `Part`s from the large shapes down, back to front, and render once without lines or details

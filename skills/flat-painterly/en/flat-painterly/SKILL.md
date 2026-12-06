@@ -53,6 +53,7 @@ Each stage has one output and one pass condition. Do not move on until the pass 
     + A palette of 5-7 colors and the role of each (dominant, supporting, accent, shadow and so on)
 - The pass condition is one fixed focal point and a role written for every color
 - See `examples/brief_example.md` for the format
+- Set the staging, such as the pose, props and worn items, by the planning criteria under Defect-prone subjects in `references/inspection.md`
 - If the user did not set a style, pick one from the style table below and state the reason
 
 ### Stage 2 Composition Rough

@@ -65,6 +65,7 @@ Settle these six items in a comment at the top of the scene script or in a short
 
 - When the user gives no age or clothing for a figure, default to an adult in everyday clothes
 - Follow every element the user specifies. Decide only the elements left open
+- Set the staging, such as the pose, props and worn items, by the planning criteria under Defect-prone subjects in `references/inspection.md`
 
 ### 2. Write the scene script
 

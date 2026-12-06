@@ -96,6 +96,7 @@ python render.py --spec my.json --out out.png --stages stages/              # �
 ### 1단계 (기획) 요청을 명세로 번역
 
 - 요청에서 주제, 화풍, 프레이밍 또는 포즈, 인상, 색을 추출
+- 자세, 소품, 착용물 등의 연출은 `references/inspection.md`의 결함이 잦은 소재 절에 있는 기획 기준으로 정함
 - 기본값과 다른 필드만 JSON에 기록
     + 모든 필드와 범위는 `references/spec-reference.md` 참조
 - 인물 인상 키워드는 아래 번역표를 출발점으로 사용

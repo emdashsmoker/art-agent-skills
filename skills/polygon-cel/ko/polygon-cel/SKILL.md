@@ -83,12 +83,13 @@ python scripts/selftest.py || pip install -r scripts/requirements.txt
     + 투샷 남성은 place.scale 1.06, 고개 방향은 생략(서로를 향하는 기본값)
     + 3명 이상 요청은 characters에 인원수만큼 나열, pair.contact는 생략
     + 남성 근육은 기본값 사용, 근육을 강조하는 요청에만 body.muscle 0.7-1.0
-    + 쓸쓸한 밤, 두머 감성 요청은 mood doomer, 인물은 어두운 후디와 비니, 손에 휴대폰, 캔음료, 담배 중 1개
+    + 쓸쓸한 밤, 두머 감성 요청은 mood doomer, 인물은 어두운 후디와 비니, 손 소품(휴대폰, 캔음료, 담배)은 요청에 있을 때 1개
     + 장면이 주인공이고 인물이 작게 보여야 하는 설정샷은 framing wide와 place.x 0.3-0.4
     + 7명 이상 단체나 졸업 사진 같은 구도는 pair.rows 2
     + 앉은 모습이 잘 읽혀야 하면 view side와 pose sit, 클로즈업은 목둘레가 높은 상의
     + 화풍 미지정 시 인물은 anime_cel, 정물화와 풍경화는 painterly 또는 watercolor, 도시는 anime_cel
     + 색은 references/spec.md의 팔레트 구성 요령 적용
+- 자세, 소품, 착용물 등의 연출은 references/inspection.md의 결함이 잦은 소재 절에 있는 기획 기준으로 정함
 - 모호한 핵심 요소(화풍, 구도)가 결과를 크게 바꾸면 렌더 전에 1회 질문
 
 ### 2. 스펙 작성

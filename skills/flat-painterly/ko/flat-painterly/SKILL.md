@@ -51,6 +51,7 @@ from codepaint.styles import anime, oil, watercolor, illustration
     + 팔레트 5-7색과 색마다의 역할(지배색, 보조색, 강조색, 그림자색 등)
 - 통과 조건은 초점이 1곳으로 정해지고 모든 색에 역할이 적힌 상태
 - 작성 형식은 `examples/brief_example.md` 참고
+- 자세, 소품, 착용물 등의 연출은 `references/inspection.md`의 결함이 잦은 소재 절에 있는 기획 기준으로 정함
 - 사용자가 화풍을 지정하지 않았으면 아래 화풍 선택 표로 1개를 골라 근거와 함께 알림
 
 ### 2단계 구도 러프

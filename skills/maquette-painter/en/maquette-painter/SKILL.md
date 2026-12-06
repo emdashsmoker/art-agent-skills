@@ -64,6 +64,7 @@ python scripts/check_env.py --full # test render of every style (about 1 minute)
 - When the request is specific enough, or the user leaves it to you, skip the questions and state the defaults you applied in the report
 - Record the choices with `Brief.from_answers(...)` and check for typos with `brief.validate()`
 - The meaning of each option and how to ask about it are in `references/workflow.md`
+- Set the staging, such as the pose, props and worn items, by the planning criteria under Defect-prone subjects in `references/inspection.md`
 
 ### 2 Design
 

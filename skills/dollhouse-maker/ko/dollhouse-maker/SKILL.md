@@ -37,6 +37,7 @@ license: GPL-3.0-or-later with an additional permission for generated images (se
 1. (의존성) `scripts/requirements.txt`의 패키지 3종을 작업 환경의 패키지 관리 규칙에 맞춰 설치한 뒤 `python scripts/selftest.py 출력폴더` 1회 실행으로 엔진 정상 여부 확인
 2. (기획) 소재, 화면 비율, 화풍, 광원 방향, 초점 1곳을 문장으로 확정
     + 사용자가 지정하지 않은 항목은 기본값을 적용하고 적용 사실을 보고
+    + 자세, 소품, 착용물 등의 연출은 `references/inspection.md`의 결함이 잦은 소재 절에 있는 기획 기준으로 정함
 3. (디자인 문서) 구도, 색 팔레트 3-5색, 명암 구조(가장 밝은 곳과 가장 어두운 곳의 위치)를 짧은 `.md`로 기록
     + 작성 기준은 `references/craft.md`의 구도, 색, 명암 항목
 4. (밑그림) 큰 도형부터 뒤에서 앞 순서로 `Part` 배치, 선과 세부 없이 1차 렌더링

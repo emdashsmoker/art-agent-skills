@@ -60,6 +60,7 @@ from atelier import Art, STYLES, spline, ellipse, symmetric, rotate, mix
 스크립트 상단에 상수로 적는다.
 
 - 대상과 구도: 화면 비율 `ASPECT`, 카메라 `VIEW = (중심 x, 중심 y, 확대율)`
+    + 자세, 소품, 착용물 등의 연출은 `references/inspection.md`의 결함이 잦은 소재 절에 있는 기획 기준으로 정한다
 - 광원: `LIGHT = (x, y, z)`는 빛이 오는 방향이다
     + 좌상단 정면광은 `(-0.45, -0.60, 0.66)`이다
 - 색: `PALETTE` 딕셔너리에 8-16색을 이름 붙여 정한다

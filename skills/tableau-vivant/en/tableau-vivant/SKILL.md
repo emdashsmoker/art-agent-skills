@@ -39,6 +39,7 @@ bash scripts/install.sh        # once. Installs PyTorch CPU, the body model and 
     + Axes: purpose, subject and genre, style, figures, composition, lighting, colour, detail, background
     + Mark a recommended default on each axis. If the user says "you decide", go ahead with the defaults and state the values applied
 - If the user has already specified enough, skip the questions and proceed
+- Set the staging, such as the pose, props and worn items, by the planning criteria under Defect-prone subjects in `references/inspection.md`
 
 ### 2. Design
 

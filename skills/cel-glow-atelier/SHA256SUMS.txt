@@ -1,2 +1,2 @@
-8649b8d7e1a9be13e9daf3b6dc834983bfe1caac1c358f49f826f545c85e000b  cel-glow-atelier-en.skill
-9bc8e512c7634d49124f48d6fbdc29c200e21968e233e5e6f7683c7530845a1c  cel-glow-atelier-ko.skill
+906e4162ac9c29807ebc14d683514fdfe22d8954219ea9c4ea696833d45bb48c  cel-glow-atelier-en.skill
+e3173bfdccd240e079740f99f8681cf589a25b4b9396022843d03117a310f53e  cel-glow-atelier-ko.skill

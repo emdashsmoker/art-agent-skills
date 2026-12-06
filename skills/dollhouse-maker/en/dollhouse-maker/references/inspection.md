@@ -6,6 +6,7 @@ These inspection criteria and revision steps apply to every picture, whatever th
 
 - What the user specified takes priority over the inspection items below.
 - Judge every form against the style of this skill. Accept the omissions and exaggerations the style intends.
+- The style sets the proportions, the simplification, and the omissions of a form. The order, left-right symmetry, direction, and continuity of the forms the style keeps follow the real structure of bodies and objects.
 - A defect is a form that none of these causes explains: the style, occlusion, the frame edge, the viewpoint, or the pose.
 - The inspection items below are examples. Treat any form that looks wrong to a painter's eye as a defect, even when no item names it.
 - Zoom in on any area where it is unclear whether there is a defect and look again. Treat it as a defect when it still looks wrong.
@@ -26,6 +27,7 @@ Each item states a condition the picture must meet. Any form that differs from t
 
 - Every requested figure, garment, prop, background, mood, and style is visible inside the frame.
 - Build, face, hair, and outfit still match the initial settings after revisions.
+- A figure reads as the age group and sex that were set. Figures who appear together in one picture can be told apart by face shape, eye shape, and hairstyle.
 - Across several pictures, the same character looks like the same person in every picture and the composition differs from picture to picture.
 
 ### The whole picture
@@ -42,6 +44,8 @@ Each item states a condition the picture must meet. Any form that differs from t
 - (Continuity) Parts of one body continue as one outline and one area of shading. This covers the neck and shoulders, shoulder and arm, elbow, wrist, pelvis and thigh, knee, and ankle. A break, a gap, a step, or a joint that looks like a separate part of an assembled doll is a defect.
 - (Separation) A boundary shows between parts that touch or overlap. This covers finger and finger, the two legs, the two feet, arm and torso, two clasped hands, body volumes that sit side by side, body and clothing, and a hand and the object it holds. Show the boundary with an outline, an overlap shadow, or a gap, whichever suits the style. A part in front is opaque. An outline or color of the part behind showing through the part in front is a defect.
 - (Wrapping) Clothes and worn items wrap the body. A collar or scarf circles the neck as a ring, a shoe contains the foot, and sleeves and trouser hems go around the limbs. Straps and bands run along the body surface from one anchor point to the next. Cloth hangs with its weight and follows the curves of the body. A garment ends at its neckline, sleeve ends, and hem, and skin shows from where the garment ends. The body poking through a garment, a garment floating off the body or cutting into it, a garment running past where it should end and covering skin, or garment color painted over skin is a defect.
+- (Feature placement) The eyes, nose, mouth, and ears sit on the curve of the head and turn with the direction the head faces. The eyes, nose, and mouth come in that order from top to bottom. The nose and mouth sit on the center line of the face, and the two eyes sit on either side of it at the same height. When the head turns, tilts, or bows, the center line and the line through the two eyes move with the head, and the far eye and cheek narrow by as much as the head has turned. In a side view, one eye takes the shape it has when seen from the side, and the forehead, nose, lips, and chin continue as one outline. The ear attaches to the side of the head, between the height of the eyebrow and the tip of the nose. A feature that touches the outline of the face or falls outside it, or front-view features on a turned head, is a defect.
+- (Hair on the head) Hair starts at the hairline, wraps the skull, and turns with the direction the head faces. The volume of the hair follows the skull and sits slightly outside it. Hair and skin meet without a gap at the forehead, at the temples, around the ears, and at the nape. The fringe leaves both eyes visible. Hanging hair runs down over the surface of the shoulders, back, and chest and lies either in front of the body or behind it. Tied hair gathers to the tie, and a hanging tail starts from there. Hair under a hat is pressed down by the hat. Hair that is shifted to one side of the skull, leaves a gap where bare skin or the background shows, is so much larger than the head that it reads as a helmet, covers the eyes or face unintentionally, passes through the shoulders or body, or pokes through a hat is a defect.
 - (Placement) Items worn on the face and head sit where they are held and take the shape that fits the direction the head faces. Glasses and sunglasses rest on the bridge of the nose, their lenses cover the two eyes, and their temples rest on the top of the ears. An earphone sits in the ear opening, an earring hangs from the earlobe, and the ear cups of headphones cover the ears. Hairpins, hairbands, hats, and the band of headphones follow the curve of the head and lie on its surface. A worn item that is offset from the eyes or ears, floats off the head, or sits at a different angle from the head is a defect.
 - (Contact) Surfaces that should touch do touch. In a grip, the fingers wrap the object and the object sits between the palm and the fingers. A standing foot rests on the ground. In a seated pose, the seat, thigh, knee, and the place where the foot rests connect in order. A contact shadow marks each place of contact. A body, a piece of furniture, or an object passing through another is a defect.
 
@@ -49,8 +53,10 @@ Each item states a condition the picture must meet. Any form that differs from t
 
 - (Count) Each hand has five fingers and each foot five toes. There are two arms and two legs. Where a part is only partly visible, the form that hides it is visible in the picture and the hidden remainder continues naturally behind it. There are no extra hands or feet and no fragments of deleted elements.
 - (Direction) Palm and back of the hand, the position of the thumb, and the direction of the toes match the direction of the limb and its left or right side. Joints bend in the direction and within the range they really bend. The neck and waist turn only as far as the shoulders and pelvis can follow.
-- (Proportion) Head to body, limb length, the size of hands and feet, and the length and thickness of the neck match the proportions of the style. Limbs bend at the elbow and knee and vary in thickness along their length. Measure any proportion that has a numeric target on the rendered picture instead of reading the setting.
-- (Face and hair) The facial features have the position and shape that fit the direction the head faces. Hair has volume that follows the skull and falls in locks.
+- (Proportion) Head to body, limb length, the size of hands and feet, the length and thickness of the neck, and the size and spacing of the facial features match the proportions of the style. Limbs bend at the elbow and knee and vary in thickness along their length. Measure any proportion that has a numeric target on the rendered picture instead of reading the setting.
+- (Face) The outline of the face runs from the forehead past the cheek and jaw to the chin in the face shape of the style. The neck starts inside the jaw and below the back of the head. The eyebrows, eyes, and mouth make the same expression. An unintended corner, bump, or spike on the outline, or a band or line between the face and the neck, is a defect.
+- (Eyes) The two eyes match as a pair in size and shape. Each iris sits inside the eyelids, and both irises look at the same place. The highlights sit on the side of the light source in both eyes. The eyebrows form a pair above the eyes.
+- (Hair) Hair divides into locks within one large mass, and each lock has a grain that runs one way from root to tip. Hanging hair falls the way gravity and wind push it. The ends of the hair split into locks or are cut level, whichever fits the hairstyle. Hair that reads as a one-piece cover, locks that read as spikes, horns, or tentacles, root lines of the locks that show as seams on the crown, or a strand that floats apart from the mass of hair is a defect.
 - (Animals) An animal has the real number of legs, eyes, ears, tails, and wings for its species. A four-legged animal has four legs. The position and shape of the eyes, nose, mouth, and ears fit the head of the species and the direction the head faces. The shape and proportions of the torso, neck, and legs fit the species. The other items about the human body also apply to an animal, adapted to the body of its species.
 - (Objects) The structure of each object holds together. Thin parts such as wheels and spokes, handles, legs, and bases connect where they belong. The angle and perspective of an object match the viewpoint of the picture. Each object reads as the object that was requested.
 
@@ -60,13 +66,14 @@ Each item states a condition the picture must meet. Any form that differs from t
 - Outlines are smooth, without stair-steps.
 - Shading is resolved into areas that follow the form and does not break at the joints. The shape of a shadow matches the form that casts it and does not read as another outline or another object.
 - Skin in shadow belongs to the same color family as skin in light. Brightness is continuous within one limb.
+- Shadows on the face fall where the curves of the face make them, such as the side away from the light, under the nose, and under the chin. The shine of the hair follows the curve of the head on the side of the light source and breaks between locks. The facial features stay distinct after the texture finish. A shadow that splits the face in half without being intended as staging, a shadow that reads as a beard, a bruise, or a mask, or a shine that reads as a hairband or runs onto the face is a defect.
 - Details read at the size they are drawn. Simplify any detail that collapses into dots or scribble at a small size.
 
 ## Defect-prone subjects
 
 In the subjects below, many relations between forms meet in a small area, so defects are frequent. Check at the planning stage whether the request includes any of them, and always zoom in on those areas during inspection.
 
-- A hand touching something else: a hand holding an object, two hands clasped or folded together, a hand resting on the body, a hand in a pocket
+- A hand touching something else: a hand holding an object, two hands clasped or folded together, a hand resting on the body, a hand touching the face or hair, a hand in a pocket
 - Poses in which limbs overlap or fold: legs together, crossed legs, folded arms, sitting, crouching, kneeling
 - Viewpoints in which body directions are easily mixed: back views, three-quarter back views, looking back over the shoulder, limbs that pass behind the body and show only in part
 - Dynamic poses, and limbs that reach toward the camera and look shortened
@@ -74,6 +81,8 @@ In the subjects below, many relations between forms meet in a small area, so def
 - Feet, shoes, and the toes of bare feet
 - The face and legs of an animal
 - Objects with many thin parts: bicycles, glasses, chair legs, straps
+- Faces: three-quarter views, side views, a face looking back, a head bowed or raised, and faces drawn small, as in a full-body composition
+- Hair: long hair that falls below the shoulders, tied hair, hair blown by the wind, hair under a hat
 - Items worn on the face and head: glasses, sunglasses, earphones, headphones, earrings, hairpins, hats
 - Cigarettes: a hand, a mouth, a thin object, and smoke meet in one scene.
     + A cigarette held in the mouth starts between the lips and points the way the face is turned.
@@ -84,13 +93,15 @@ In the subjects below, many relations between forms meet in a small area, so def
 ## Zoomed inspection
 
 - Defects in areas drawn small do not show in the whole picture. After checking the whole picture, crop each defect-prone area at the original resolution and enlarge it.
-- The areas to zoom in on are the face, hands, feet and shoes, neck and collar, shoulders and armpits, elbows and wrists, the junction of pelvis and legs, overlapping limbs, the face and legs of an animal, objects held in the hand or mouth, items worn on the face and head, straps and garment edges, and places that touch the ground or furniture.
+- The areas to zoom in on are the face, the edges of the hair (forehead, temples, nape, ends), hands, feet and shoes, neck and collar, shoulders and armpits, elbows and wrists, the junction of pelvis and legs, overlapping limbs, the face and legs of an animal, objects held in the hand or mouth, items worn on the face and head, straps and garment edges, and places that touch the ground or furniture.
 - Crop one area at a time. Set the crop so that the area nearly fills the enlarged view. Several areas in one view lower the magnification, and small defects stay hidden.
 - Count fingers and toes in the enlarged view, one by one for each hand and foot.
+- In the enlarged view of a face, look in turn at the outline of the face, the two eyes, the nose and mouth, the ears, and the edges of the hair. Compare the two eyes for height, size, iris position, and highlight position. Then reduce the picture to the size it will be used at and check that the expression and the impression still read.
 - Trace each overlapping or folded limb one at a time, from where it joins the body to its end, and check that it continues. Check the number of hands and shoes against the number of arms and legs.
 - Use the zoom tool this skill provides. Without one, crop and enlarge the area with the image tools of the environment.
 - When inspection was done at a low resolution, render at the final resolution and run the same zoomed inspection once more.
 - Do not count the fingers of a small, distant figure whose fingers the style does not draw one by one.
+- For a small, distant figure whose facial features the style does not draw, check only the direction of the head and the hairstyle.
 
 ## Revision
 

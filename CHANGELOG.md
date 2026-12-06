@@ -60,6 +60,7 @@ Changelog rules
 - Added a check to the cigarette entry of references/inspection.md for a cigarette that sits apart from the lips (#69)
 - Changed the workaround of references/inspection.md to choose a hand in a pocket when the skill supports that pose (#69)
 - Added a line to the planning step of SKILL.md that sets the staging by the planning criteria of references/inspection.md (#69)
+- Changed the planning criteria of references/inspection.md to explain the difficulty of a staging that covers a defect-prone area, such as sunglasses or a hand in a pocket, by the relations it adds (#71)
 
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
@@ -91,6 +92,7 @@ Changelog rules
 * references/inspection.md 담배 항목에 입술에서 떨어진 담배의 검수 기준 추가 (#69)
 * references/inspection.md 결함 우회에서 주머니에 넣은 손의 선택 조건을 스킬이 그 자세를 지원하는 경우로 변경 (#69)
 * SKILL.md 기획 단계에 references/inspection.md의 기획 기준으로 연출을 정하는 안내 추가 (#69)
+* references/inspection.md 기획 기준에서 선글라스와 주머니에 넣은 손처럼 결함이 잦은 부위를 가리는 연출의 난이도 설명을 그 연출이 더하는 맞출 관계 기준으로 변경 (#71)
 
 ### clay-cel-canvas
 - Changed the rounds of rendering and inspection needed for one picture from 5-15 to at least 5 (#57)
@@ -123,6 +125,7 @@ Changelog rules
 - Added a check to the cigarette entry of references/inspection.md for a cigarette that sits apart from the lips (#69)
 - Changed the workaround of references/inspection.md to choose a hand in a pocket when the skill supports that pose (#69)
 - Added a line to the planning step of SKILL.md that sets the staging by the planning criteria of references/inspection.md (#69)
+- Changed the planning criteria of references/inspection.md to explain the difficulty of a staging that covers a defect-prone area, such as sunglasses or a hand in a pocket, by the relations it adds (#71)
 
 * 한 장에 필요한 렌더링과 검수의 반복 횟수를 5-15회에서 5회 이상으로 변경 (#57)
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
@@ -154,6 +157,7 @@ Changelog rules
 * references/inspection.md 담배 항목에 입술에서 떨어진 담배의 검수 기준 추가 (#69)
 * references/inspection.md 결함 우회에서 주머니에 넣은 손의 선택 조건을 스킬이 그 자세를 지원하는 경우로 변경 (#69)
 * SKILL.md 기획 단계에 references/inspection.md의 기획 기준으로 연출을 정하는 안내 추가 (#69)
+* references/inspection.md 기획 기준에서 선글라스와 주머니에 넣은 손처럼 결함이 잦은 부위를 가리는 연출의 난이도 설명을 그 연출이 더하는 맞출 관계 기준으로 변경 (#71)
 
 ### dollhouse-maker
 - Added a check to the wrapping item of references/inspection.md for a garment that runs past its neckline, sleeve ends, or hem and covers skin (#57)
@@ -185,6 +189,7 @@ Changelog rules
 - Added a check to the cigarette entry of references/inspection.md for a cigarette that sits apart from the lips (#69)
 - Changed the workaround of references/inspection.md to choose a hand in a pocket when the skill supports that pose (#69)
 - Added a line to the planning step of SKILL.md that sets the staging by the planning criteria of references/inspection.md (#69)
+- Changed the planning criteria of references/inspection.md to explain the difficulty of a staging that covers a defect-prone area, such as sunglasses or a hand in a pocket, by the relations it adds (#71)
 
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
@@ -215,6 +220,7 @@ Changelog rules
 * references/inspection.md 담배 항목에 입술에서 떨어진 담배의 검수 기준 추가 (#69)
 * references/inspection.md 결함 우회에서 주머니에 넣은 손의 선택 조건을 스킬이 그 자세를 지원하는 경우로 변경 (#69)
 * SKILL.md 기획 단계에 references/inspection.md의 기획 기준으로 연출을 정하는 안내 추가 (#69)
+* references/inspection.md 기획 기준에서 선글라스와 주머니에 넣은 손처럼 결함이 잦은 부위를 가리는 연출의 난이도 설명을 그 연출이 더하는 맞출 관계 기준으로 변경 (#71)
 
 ### flat-painterly
 - Added a check to the wrapping item of references/inspection.md for a garment that runs past its neckline, sleeve ends, or hem and covers skin (#57)
@@ -246,6 +252,7 @@ Changelog rules
 - Added a check to the cigarette entry of references/inspection.md for a cigarette that sits apart from the lips (#69)
 - Changed the workaround of references/inspection.md to choose a hand in a pocket when the skill supports that pose (#69)
 - Added a line to the planning step of SKILL.md that sets the staging by the planning criteria of references/inspection.md (#69)
+- Changed the planning criteria of references/inspection.md to explain the difficulty of a staging that covers a defect-prone area, such as sunglasses or a hand in a pocket, by the relations it adds (#71)
 
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
@@ -276,6 +283,7 @@ Changelog rules
 * references/inspection.md 담배 항목에 입술에서 떨어진 담배의 검수 기준 추가 (#69)
 * references/inspection.md 결함 우회에서 주머니에 넣은 손의 선택 조건을 스킬이 그 자세를 지원하는 경우로 변경 (#69)
 * SKILL.md 기획 단계에 references/inspection.md의 기획 기준으로 연출을 정하는 안내 추가 (#69)
+* references/inspection.md 기획 기준에서 선글라스와 주머니에 넣은 손처럼 결함이 잦은 부위를 가리는 연출의 난이도 설명을 그 연출이 더하는 맞출 관계 기준으로 변경 (#71)
 
 ### geometric-illustration
 - Added a check to the wrapping item of references/inspection.md for a garment that runs past its neckline, sleeve ends, or hem and covers skin (#57)
@@ -307,6 +315,7 @@ Changelog rules
 - Added a check to the cigarette entry of references/inspection.md for a cigarette that sits apart from the lips (#69)
 - Changed the workaround of references/inspection.md to choose a hand in a pocket when the skill supports that pose (#69)
 - Added a line to the planning step of SKILL.md that sets the staging by the planning criteria of references/inspection.md (#69)
+- Changed the planning criteria of references/inspection.md to explain the difficulty of a staging that covers a defect-prone area, such as sunglasses or a hand in a pocket, by the relations it adds (#71)
 
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
@@ -337,6 +346,7 @@ Changelog rules
 * references/inspection.md 담배 항목에 입술에서 떨어진 담배의 검수 기준 추가 (#69)
 * references/inspection.md 결함 우회에서 주머니에 넣은 손의 선택 조건을 스킬이 그 자세를 지원하는 경우로 변경 (#69)
 * SKILL.md 기획 단계에 references/inspection.md의 기획 기준으로 연출을 정하는 안내 추가 (#69)
+* references/inspection.md 기획 기준에서 선글라스와 주머니에 넣은 손처럼 결함이 잦은 부위를 가리는 연출의 난이도 설명을 그 연출이 더하는 맞출 관계 기준으로 변경 (#71)
 
 ### maquette-painter
 - Added a check to the wrapping item of references/inspection.md for a garment that runs past its neckline, sleeve ends, or hem and covers skin (#57)
@@ -368,6 +378,7 @@ Changelog rules
 - Added a check to the cigarette entry of references/inspection.md for a cigarette that sits apart from the lips (#69)
 - Changed the workaround of references/inspection.md to choose a hand in a pocket when the skill supports that pose (#69)
 - Added a line to the planning step of SKILL.md that sets the staging by the planning criteria of references/inspection.md (#69)
+- Changed the planning criteria of references/inspection.md to explain the difficulty of a staging that covers a defect-prone area, such as sunglasses or a hand in a pocket, by the relations it adds (#71)
 
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
@@ -398,6 +409,7 @@ Changelog rules
 * references/inspection.md 담배 항목에 입술에서 떨어진 담배의 검수 기준 추가 (#69)
 * references/inspection.md 결함 우회에서 주머니에 넣은 손의 선택 조건을 스킬이 그 자세를 지원하는 경우로 변경 (#69)
 * SKILL.md 기획 단계에 references/inspection.md의 기획 기준으로 연출을 정하는 안내 추가 (#69)
+* references/inspection.md 기획 기준에서 선글라스와 주머니에 넣은 손처럼 결함이 잦은 부위를 가리는 연출의 난이도 설명을 그 연출이 더하는 맞출 관계 기준으로 변경 (#71)
 
 ### paper-stage
 - Added a check to the wrapping item of references/inspection.md for a garment that runs past its neckline, sleeve ends, or hem and covers skin (#57)
@@ -429,6 +441,7 @@ Changelog rules
 - Added a check to the cigarette entry of references/inspection.md for a cigarette that sits apart from the lips (#69)
 - Changed the workaround of references/inspection.md to choose a hand in a pocket when the skill supports that pose (#69)
 - Added a line to the planning step of SKILL.md that sets the staging by the planning criteria of references/inspection.md (#69)
+- Changed the planning criteria of references/inspection.md to explain the difficulty of a staging that covers a defect-prone area, such as sunglasses or a hand in a pocket, by the relations it adds (#71)
 
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
@@ -459,6 +472,7 @@ Changelog rules
 * references/inspection.md 담배 항목에 입술에서 떨어진 담배의 검수 기준 추가 (#69)
 * references/inspection.md 결함 우회에서 주머니에 넣은 손의 선택 조건을 스킬이 그 자세를 지원하는 경우로 변경 (#69)
 * SKILL.md 기획 단계에 references/inspection.md의 기획 기준으로 연출을 정하는 안내 추가 (#69)
+* references/inspection.md 기획 기준에서 선글라스와 주머니에 넣은 손처럼 결함이 잦은 부위를 가리는 연출의 난이도 설명을 그 연출이 더하는 맞출 관계 기준으로 변경 (#71)
 
 ### pastel-picturebook
 - Added a check to the wrapping item of references/inspection.md for a garment that runs past its neckline, sleeve ends, or hem and covers skin (#57)
@@ -490,6 +504,7 @@ Changelog rules
 - Added a check to the cigarette entry of references/inspection.md for a cigarette that sits apart from the lips (#69)
 - Changed the workaround of references/inspection.md to choose a hand in a pocket when the skill supports that pose (#69)
 - Added a line to the planning step of SKILL.md that sets the staging by the planning criteria of references/inspection.md (#69)
+- Changed the planning criteria of references/inspection.md to explain the difficulty of a staging that covers a defect-prone area, such as sunglasses or a hand in a pocket, by the relations it adds (#71)
 
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
@@ -520,6 +535,7 @@ Changelog rules
 * references/inspection.md 담배 항목에 입술에서 떨어진 담배의 검수 기준 추가 (#69)
 * references/inspection.md 결함 우회에서 주머니에 넣은 손의 선택 조건을 스킬이 그 자세를 지원하는 경우로 변경 (#69)
 * SKILL.md 기획 단계에 references/inspection.md의 기획 기준으로 연출을 정하는 안내 추가 (#69)
+* references/inspection.md 기획 기준에서 선글라스와 주머니에 넣은 손처럼 결함이 잦은 부위를 가리는 연출의 난이도 설명을 그 연출이 더하는 맞출 관계 기준으로 변경 (#71)
 
 ### polygon-cel
 - Added a check to the wrapping item of references/inspection.md for a garment that runs past its neckline, sleeve ends, or hem and covers skin (#57)
@@ -552,6 +568,7 @@ Changelog rules
 - Changed the workaround of references/inspection.md to choose a hand in a pocket when the skill supports that pose (#69)
 - Added a line to the planning step of SKILL.md that sets the staging by the planning criteria of references/inspection.md (#69)
 - Changed the doomer-mood default of SKILL.md to add a hand prop when the request includes one (#69)
+- Changed the planning criteria of references/inspection.md to explain the difficulty of a staging that covers a defect-prone area, such as sunglasses or a hand in a pocket, by the relations it adds (#71)
 
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
@@ -583,6 +600,7 @@ Changelog rules
 * references/inspection.md 결함 우회에서 주머니에 넣은 손의 선택 조건을 스킬이 그 자세를 지원하는 경우로 변경 (#69)
 * SKILL.md 기획 단계에 references/inspection.md의 기획 기준으로 연출을 정하는 안내 추가 (#69)
 * SKILL.md 두머 감성 요청의 손 소품을 넣는 조건을 요청에 있는 경우로 변경 (#69)
+* references/inspection.md 기획 기준에서 선글라스와 주머니에 넣은 손처럼 결함이 잦은 부위를 가리는 연출의 난이도 설명을 그 연출이 더하는 맞출 관계 기준으로 변경 (#71)
 
 ### soft-diorama
 - Added a check to the wrapping item of references/inspection.md for a garment that runs past its neckline, sleeve ends, or hem and covers skin (#57)
@@ -614,6 +632,7 @@ Changelog rules
 - Added a check to the cigarette entry of references/inspection.md for a cigarette that sits apart from the lips (#69)
 - Changed the workaround of references/inspection.md to choose a hand in a pocket when the skill supports that pose (#69)
 - Added a line to the planning step of SKILL.md that sets the staging by the planning criteria of references/inspection.md (#69)
+- Changed the planning criteria of references/inspection.md to explain the difficulty of a staging that covers a defect-prone area, such as sunglasses or a hand in a pocket, by the relations it adds (#71)
 
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
@@ -644,6 +663,7 @@ Changelog rules
 * references/inspection.md 담배 항목에 입술에서 떨어진 담배의 검수 기준 추가 (#69)
 * references/inspection.md 결함 우회에서 주머니에 넣은 손의 선택 조건을 스킬이 그 자세를 지원하는 경우로 변경 (#69)
 * SKILL.md 기획 단계에 references/inspection.md의 기획 기준으로 연출을 정하는 안내 추가 (#69)
+* references/inspection.md 기획 기준에서 선글라스와 주머니에 넣은 손처럼 결함이 잦은 부위를 가리는 연출의 난이도 설명을 그 연출이 더하는 맞출 관계 기준으로 변경 (#71)
 
 ### tableau-vivant
 - Added a check to the wrapping item of references/inspection.md for a garment that runs past its neckline, sleeve ends, or hem and covers skin (#57)
@@ -675,6 +695,7 @@ Changelog rules
 - Added a check to the cigarette entry of references/inspection.md for a cigarette that sits apart from the lips (#69)
 - Changed the workaround of references/inspection.md to choose a hand in a pocket when the skill supports that pose (#69)
 - Added a line to the planning step of SKILL.md that sets the staging by the planning criteria of references/inspection.md (#69)
+- Changed the planning criteria of references/inspection.md to explain the difficulty of a staging that covers a defect-prone area, such as sunglasses or a hand in a pocket, by the relations it adds (#71)
 
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
@@ -705,6 +726,7 @@ Changelog rules
 * references/inspection.md 담배 항목에 입술에서 떨어진 담배의 검수 기준 추가 (#69)
 * references/inspection.md 결함 우회에서 주머니에 넣은 손의 선택 조건을 스킬이 그 자세를 지원하는 경우로 변경 (#69)
 * SKILL.md 기획 단계에 references/inspection.md의 기획 기준으로 연출을 정하는 안내 추가 (#69)
+* references/inspection.md 기획 기준에서 선글라스와 주머니에 넣은 손처럼 결함이 잦은 부위를 가리는 연출의 난이도 설명을 그 연출이 더하는 맞출 관계 기준으로 변경 (#71)
 
 ### vinyl-cel
 - Changed the fix for slow 3D rendering to finish reviewing and fixing sheets with --preview before rendering at final size (#57)
@@ -737,6 +759,7 @@ Changelog rules
 - Added a check to the cigarette entry of references/inspection.md for a cigarette that sits apart from the lips (#69)
 - Changed the workaround of references/inspection.md to choose a hand in a pocket when the skill supports that pose (#69)
 - Added a line to the planning step of SKILL.md that sets the staging by the planning criteria of references/inspection.md (#69)
+- Changed the planning criteria of references/inspection.md to explain the difficulty of a staging that covers a defect-prone area, such as sunglasses or a hand in a pocket, by the relations it adds (#71)
 
 * 느린 3D 렌더의 처방을 --preview 검수와 수정 완료 뒤 최종 크기 렌더로 변경 (#57)
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
@@ -768,6 +791,7 @@ Changelog rules
 * references/inspection.md 담배 항목에 입술에서 떨어진 담배의 검수 기준 추가 (#69)
 * references/inspection.md 결함 우회에서 주머니에 넣은 손의 선택 조건을 스킬이 그 자세를 지원하는 경우로 변경 (#69)
 * SKILL.md 기획 단계에 references/inspection.md의 기획 기준으로 연출을 정하는 안내 추가 (#69)
+* references/inspection.md 기획 기준에서 선글라스와 주머니에 넣은 손처럼 결함이 잦은 부위를 가리는 연출의 난이도 설명을 그 연출이 더하는 맞출 관계 기준으로 변경 (#71)
 
 ## 2026-12-05
 

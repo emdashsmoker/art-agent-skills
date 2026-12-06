@@ -42,6 +42,7 @@ Each item states a condition the picture must meet. Any form that differs from t
 - (Continuity) Parts of one body continue as one outline and one area of shading. This covers the neck and shoulders, shoulder and arm, elbow, wrist, pelvis and thigh, knee, and ankle. A break, a gap, a step, or a joint that looks like a separate part of an assembled doll is a defect.
 - (Separation) A boundary shows between parts that touch or overlap. This covers finger and finger, the two legs, the two feet, arm and torso, two clasped hands, body volumes that sit side by side, body and clothing, and a hand and the object it holds. Show the boundary with an outline, an overlap shadow, or a gap, whichever suits the style. A part in front is opaque. An outline or color of the part behind showing through the part in front is a defect.
 - (Wrapping) Clothes and worn items wrap the body. A collar or scarf circles the neck as a ring, a shoe contains the foot, and sleeves and trouser hems go around the limbs. Straps and bands run along the body surface from one anchor point to the next. Cloth hangs with its weight and follows the curves of the body. A garment ends at its neckline, sleeve ends, and hem, and skin shows from where the garment ends. The body poking through a garment, a garment floating off the body or cutting into it, a garment running past where it should end and covering skin, or garment color painted over skin is a defect.
+- (Placement) Items worn on the face and head sit where they are held and take the shape that fits the direction the head faces. Glasses and sunglasses rest on the bridge of the nose, their lenses cover the two eyes, and their temples rest on the top of the ears. An earphone sits in the ear opening, an earring hangs from the earlobe, and the ear cups of headphones cover the ears. Hairpins, hairbands, hats, and the band of headphones follow the curve of the head and lie on its surface. A worn item that is offset from the eyes or ears, floats off the head, or sits at a different angle from the head is a defect.
 - (Contact) Surfaces that should touch do touch. In a grip, the fingers wrap the object and the object sits between the palm and the fingers. A standing foot rests on the ground. In a seated pose, the seat, thigh, knee, and the place where the foot rests connect in order. A contact shadow marks each place of contact. A body, a piece of furniture, or an object passing through another is a defect.
 
 ### Single forms
@@ -71,6 +72,7 @@ In the subjects below, many relations between forms meet in a small area, so def
 - Two figures touching
 - Feet, shoes, and the toes of bare feet
 - Objects with many thin parts: bicycles, glasses, chair legs, straps
+- Items worn on the face and head: glasses, sunglasses, earphones, headphones, earrings, hairpins, hats
 - Cigarettes: a hand, a mouth, a thin object, and smoke meet in one scene.
     + A cigarette held in the mouth starts between the lips and points the way the face is turned.
     + A cigarette held in the hand sits between two fingers, and both fingers are visible on either side of it.
@@ -80,7 +82,7 @@ In the subjects below, many relations between forms meet in a small area, so def
 ## Zoomed inspection
 
 - Defects in areas drawn small do not show in the whole picture. After checking the whole picture, crop each defect-prone area at the original resolution and enlarge it.
-- The areas to zoom in on are the face, hands, feet and shoes, neck and collar, shoulders and armpits, elbows and wrists, the junction of pelvis and legs, overlapping limbs, objects held in the hand or mouth, straps and garment edges, and places that touch the ground or furniture.
+- The areas to zoom in on are the face, hands, feet and shoes, neck and collar, shoulders and armpits, elbows and wrists, the junction of pelvis and legs, overlapping limbs, objects held in the hand or mouth, items worn on the face and head, straps and garment edges, and places that touch the ground or furniture.
 - Crop one area at a time. Set the crop so that the area nearly fills the enlarged view. Several areas in one view lower the magnification, and small defects stay hidden.
 - Count fingers and toes in the enlarged view, one by one for each hand and foot.
 - Trace each overlapping or folded limb one at a time, from where it joins the body to its end, and check that it continues. Check the number of hands and shoes against the number of arms and legs.

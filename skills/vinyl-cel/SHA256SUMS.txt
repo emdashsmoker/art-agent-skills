@@ -1,2 +1,2 @@
-26af575ec5f308da8799fcbea9f9f7bc6082d9d435e4bebdfbda778e92bd06fa  vinyl-cel-en.skill
-9fefdd92bcd765171a0e54efeb9f288ad220e42a4a1075b3342cf8c58e789c26  vinyl-cel-ko.skill
+6388c70ab4866d3992ab83fd8958406f9ab91b6ca9b67fb3546aeb95656286b0  vinyl-cel-en.skill
+5c0ec2e24d58565cb5d6b40b98bd0c54c9d28c85f22c5edaf79c16813c24149a  vinyl-cel-ko.skill

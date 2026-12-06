@@ -1,2 +1,2 @@
-e0a2ea040d9963d0ba6e9a42126ffd4d0f6ee32331fbdaf7fc0eca81b2eb4566  tableau-vivant-en.skill
-0dfc758c4676df4fe501b24884ec996c89437598f2a8ed91d1abd90060656447  tableau-vivant-ko.skill
+8330d97f1ee8797bc25590bb0094b896bdcfd01cffdfa9556977b9c89afbf4e0  tableau-vivant-en.skill
+4879d71db527d267d3d581c52d4f872eb369b1bac026f992fe0c91463b800950  tableau-vivant-ko.skill

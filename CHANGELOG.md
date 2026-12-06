@@ -72,6 +72,11 @@ Changelog rules
 - Added hands with bent fingers and layered garments that show only in part to the defect-prone subjects of references/inspection.md (#73)
 - Changed the default drawing of the hand to leave out fingernails (#73)
 - Added the `nails` pose key that draws fingernails when the request includes them (#73)
+- Added exposed skin checks to the continuity item of references/inspection.md for the outline at a junction of body parts, lines and areas inside the skin, and places where three or more parts meet (#76)
+- Added a check to the surface section of references/inspection.md for the color and brightness of exposed skin on the two sides of a junction of body parts (#76)
+- Added outfits that leave wide stretches of skin exposed to the defect-prone subjects of references/inspection.md (#76)
+- Changed the inspection order of references/inspection.md to follow exposed skin one stretch at a time and zoom in on every exposed junction of body parts (#76)
+- Added merging the pieces that continue across a junction of body parts to the rebuild step of references/inspection.md (#76)
 
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
@@ -115,6 +120,11 @@ Changelog rules
 * references/inspection.md 결함이 잦은 소재에 손가락이 굽은 손과 겹쳐 입어 일부만 드러나는 옷 추가 (#73)
 * 손 작도의 기본값을 손톱 생략으로 변경 (#73)
 * 요청에 있는 손톱을 표시하는 포즈의 `nails` 키 추가 (#73)
+* references/inspection.md 이어짐 항목에 드러난 피부의 이음 자리 윤곽, 피부 안쪽의 선과 면, 셋 이상의 부위가 만나는 자리의 검수 기준 추가 (#76)
+* references/inspection.md 표면 항목에 드러난 피부의 이음 자리 양쪽의 색과 밝기 검수 기준 추가 (#76)
+* references/inspection.md 결함이 잦은 소재에 피부가 넓게 드러나는 차림 추가 (#76)
+* references/inspection.md 검수 순서의 확대 대상을 드러난 피부의 구간과 이음 자리까지 포함하도록 변경 (#76)
+* references/inspection.md 부위 재구성 단계에 이음 자리에서 이어지는 조각을 합치는 방법 추가 (#76)
 
 ### clay-cel-canvas
 - Changed the rounds of rendering and inspection needed for one picture from 5-15 to at least 5 (#57)
@@ -159,6 +169,11 @@ Changelog rules
 - Added hands with bent fingers and layered garments that show only in part to the defect-prone subjects of references/inspection.md (#73)
 - Changed the default drawing of hands and feet to leave out fingernails and toenails (#73)
 - Added the `nails` argument of `draw_hand()`, `finish_hand()`, `draw_foot()`, and `finish_foot()` that draws fingernails and toenails when the request includes them (#73)
+- Added exposed skin checks to the continuity item of references/inspection.md for the outline at a junction of body parts, lines and areas inside the skin, and places where three or more parts meet (#76)
+- Added a check to the surface section of references/inspection.md for the color and brightness of exposed skin on the two sides of a junction of body parts (#76)
+- Added outfits that leave wide stretches of skin exposed to the defect-prone subjects of references/inspection.md (#76)
+- Changed the inspection order of references/inspection.md to follow exposed skin one stretch at a time and zoom in on every exposed junction of body parts (#76)
+- Added merging the pieces that continue across a junction of body parts to the rebuild step of references/inspection.md (#76)
 
 * 한 장에 필요한 렌더링과 검수의 반복 횟수를 5-15회에서 5회 이상으로 변경 (#57)
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
@@ -202,6 +217,11 @@ Changelog rules
 * references/inspection.md 결함이 잦은 소재에 손가락이 굽은 손과 겹쳐 입어 일부만 드러나는 옷 추가 (#73)
 * 손과 발 작도의 기본값을 손톱과 발톱 생략으로 변경 (#73)
 * 요청에 있는 손톱과 발톱을 표시하는 `draw_hand()`, `finish_hand()`, `draw_foot()`, `finish_foot()`의 `nails` 인자 추가 (#73)
+* references/inspection.md 이어짐 항목에 드러난 피부의 이음 자리 윤곽, 피부 안쪽의 선과 면, 셋 이상의 부위가 만나는 자리의 검수 기준 추가 (#76)
+* references/inspection.md 표면 항목에 드러난 피부의 이음 자리 양쪽의 색과 밝기 검수 기준 추가 (#76)
+* references/inspection.md 결함이 잦은 소재에 피부가 넓게 드러나는 차림 추가 (#76)
+* references/inspection.md 검수 순서의 확대 대상을 드러난 피부의 구간과 이음 자리까지 포함하도록 변경 (#76)
+* references/inspection.md 부위 재구성 단계에 이음 자리에서 이어지는 조각을 합치는 방법 추가 (#76)
 
 ### dollhouse-maker
 - Added a check to the wrapping item of references/inspection.md for a garment that runs past its neckline, sleeve ends, or hem and covers skin (#57)
@@ -245,6 +265,11 @@ Changelog rules
 - Added hands with bent fingers and layered garments that show only in part to the defect-prone subjects of references/inspection.md (#73)
 - Changed the default drawing of hands and feet to leave out fingernails and toenails (#73)
 - Added the `nails` field of `FigureSpec`, `HandSpec`, and `FootSpec` that draws fingernails and toenails when the request includes them (#73)
+- Added exposed skin checks to the continuity item of references/inspection.md for the outline at a junction of body parts, lines and areas inside the skin, and places where three or more parts meet (#76)
+- Added a check to the surface section of references/inspection.md for the color and brightness of exposed skin on the two sides of a junction of body parts (#76)
+- Added outfits that leave wide stretches of skin exposed to the defect-prone subjects of references/inspection.md (#76)
+- Changed the inspection order of references/inspection.md to follow exposed skin one stretch at a time and zoom in on every exposed junction of body parts (#76)
+- Added merging the pieces that continue across a junction of body parts to the rebuild step of references/inspection.md (#76)
 
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
@@ -287,6 +312,11 @@ Changelog rules
 * references/inspection.md 결함이 잦은 소재에 손가락이 굽은 손과 겹쳐 입어 일부만 드러나는 옷 추가 (#73)
 * 손과 발 작도의 기본값을 손톱과 발톱 생략으로 변경 (#73)
 * 요청에 있는 손톱과 발톱을 표시하는 `FigureSpec`, `HandSpec`, `FootSpec`의 `nails` 필드 추가 (#73)
+* references/inspection.md 이어짐 항목에 드러난 피부의 이음 자리 윤곽, 피부 안쪽의 선과 면, 셋 이상의 부위가 만나는 자리의 검수 기준 추가 (#76)
+* references/inspection.md 표면 항목에 드러난 피부의 이음 자리 양쪽의 색과 밝기 검수 기준 추가 (#76)
+* references/inspection.md 결함이 잦은 소재에 피부가 넓게 드러나는 차림 추가 (#76)
+* references/inspection.md 검수 순서의 확대 대상을 드러난 피부의 구간과 이음 자리까지 포함하도록 변경 (#76)
+* references/inspection.md 부위 재구성 단계에 이음 자리에서 이어지는 조각을 합치는 방법 추가 (#76)
 
 ### flat-painterly
 - Added a check to the wrapping item of references/inspection.md for a garment that runs past its neckline, sleeve ends, or hem and covers skin (#57)
@@ -330,6 +360,11 @@ Changelog rules
 - Added hands with bent fingers and layered garments that show only in part to the defect-prone subjects of references/inspection.md (#73)
 - Changed the default drawing of hands and feet to leave out fingernails and toenails (#73)
 - Added the `nails` argument of `place()` that draws fingernails and toenails when the request includes them (#73)
+- Added exposed skin checks to the continuity item of references/inspection.md for the outline at a junction of body parts, lines and areas inside the skin, and places where three or more parts meet (#76)
+- Added a check to the surface section of references/inspection.md for the color and brightness of exposed skin on the two sides of a junction of body parts (#76)
+- Added outfits that leave wide stretches of skin exposed to the defect-prone subjects of references/inspection.md (#76)
+- Changed the inspection order of references/inspection.md to follow exposed skin one stretch at a time and zoom in on every exposed junction of body parts (#76)
+- Added merging the pieces that continue across a junction of body parts to the rebuild step of references/inspection.md (#76)
 
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
@@ -372,6 +407,11 @@ Changelog rules
 * references/inspection.md 결함이 잦은 소재에 손가락이 굽은 손과 겹쳐 입어 일부만 드러나는 옷 추가 (#73)
 * 손과 발 작도의 기본값을 손톱과 발톱 생략으로 변경 (#73)
 * 요청에 있는 손톱과 발톱을 표시하는 `place()`의 `nails` 인자 추가 (#73)
+* references/inspection.md 이어짐 항목에 드러난 피부의 이음 자리 윤곽, 피부 안쪽의 선과 면, 셋 이상의 부위가 만나는 자리의 검수 기준 추가 (#76)
+* references/inspection.md 표면 항목에 드러난 피부의 이음 자리 양쪽의 색과 밝기 검수 기준 추가 (#76)
+* references/inspection.md 결함이 잦은 소재에 피부가 넓게 드러나는 차림 추가 (#76)
+* references/inspection.md 검수 순서의 확대 대상을 드러난 피부의 구간과 이음 자리까지 포함하도록 변경 (#76)
+* references/inspection.md 부위 재구성 단계에 이음 자리에서 이어지는 조각을 합치는 방법 추가 (#76)
 
 ### geometric-illustration
 - Added a check to the wrapping item of references/inspection.md for a garment that runs past its neckline, sleeve ends, or hem and covers skin (#57)
@@ -415,6 +455,11 @@ Changelog rules
 - Added hands with bent fingers and layered garments that show only in part to the defect-prone subjects of references/inspection.md (#73)
 - Changed the default drawing of the hand to leave out fingernails (#73)
 - Added the `character.nails` key that draws fingernails when the request includes them (#73)
+- Added exposed skin checks to the continuity item of references/inspection.md for the outline at a junction of body parts, lines and areas inside the skin, and places where three or more parts meet (#76)
+- Added a check to the surface section of references/inspection.md for the color and brightness of exposed skin on the two sides of a junction of body parts (#76)
+- Added outfits that leave wide stretches of skin exposed to the defect-prone subjects of references/inspection.md (#76)
+- Changed the inspection order of references/inspection.md to follow exposed skin one stretch at a time and zoom in on every exposed junction of body parts (#76)
+- Added merging the pieces that continue across a junction of body parts to the rebuild step of references/inspection.md (#76)
 
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
@@ -457,6 +502,11 @@ Changelog rules
 * references/inspection.md 결함이 잦은 소재에 손가락이 굽은 손과 겹쳐 입어 일부만 드러나는 옷 추가 (#73)
 * 손 작도의 기본값을 손톱 생략으로 변경 (#73)
 * 요청에 있는 손톱을 표시하는 `character.nails` 키 추가 (#73)
+* references/inspection.md 이어짐 항목에 드러난 피부의 이음 자리 윤곽, 피부 안쪽의 선과 면, 셋 이상의 부위가 만나는 자리의 검수 기준 추가 (#76)
+* references/inspection.md 표면 항목에 드러난 피부의 이음 자리 양쪽의 색과 밝기 검수 기준 추가 (#76)
+* references/inspection.md 결함이 잦은 소재에 피부가 넓게 드러나는 차림 추가 (#76)
+* references/inspection.md 검수 순서의 확대 대상을 드러난 피부의 구간과 이음 자리까지 포함하도록 변경 (#76)
+* references/inspection.md 부위 재구성 단계에 이음 자리에서 이어지는 조각을 합치는 방법 추가 (#76)
 
 ### maquette-painter
 - Added a check to the wrapping item of references/inspection.md for a garment that runs past its neckline, sleeve ends, or hem and covers skin (#57)
@@ -498,6 +548,11 @@ Changelog rules
 - Added checks to the wrapping item of references/inspection.md for a close-fitting or narrow garment on the surface of the body and for a garment that ends where the legs join the torso (#73)
 - Added a check to the hidden form item of references/inspection.md for an inner garment that shows only in part past an outer garment (#73)
 - Added hands with bent fingers and layered garments that show only in part to the defect-prone subjects of references/inspection.md (#73)
+- Added exposed skin checks to the continuity item of references/inspection.md for the outline at a junction of body parts, lines and areas inside the skin, and places where three or more parts meet (#76)
+- Added a check to the surface section of references/inspection.md for the color and brightness of exposed skin on the two sides of a junction of body parts (#76)
+- Added outfits that leave wide stretches of skin exposed to the defect-prone subjects of references/inspection.md (#76)
+- Changed the inspection order of references/inspection.md to follow exposed skin one stretch at a time and zoom in on every exposed junction of body parts (#76)
+- Added merging the pieces that continue across a junction of body parts to the rebuild step of references/inspection.md (#76)
 
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
@@ -538,6 +593,11 @@ Changelog rules
 * references/inspection.md 감쌈 항목에 몸에 붙는 옷과 다리가 몸통에 붙는 자리에서 끝나는 옷의 검수 기준 추가 (#73)
 * references/inspection.md 가려진 형태 항목에 바깥 옷 밖으로 일부만 드러난 안쪽 옷의 검수 기준 추가 (#73)
 * references/inspection.md 결함이 잦은 소재에 손가락이 굽은 손과 겹쳐 입어 일부만 드러나는 옷 추가 (#73)
+* references/inspection.md 이어짐 항목에 드러난 피부의 이음 자리 윤곽, 피부 안쪽의 선과 면, 셋 이상의 부위가 만나는 자리의 검수 기준 추가 (#76)
+* references/inspection.md 표면 항목에 드러난 피부의 이음 자리 양쪽의 색과 밝기 검수 기준 추가 (#76)
+* references/inspection.md 결함이 잦은 소재에 피부가 넓게 드러나는 차림 추가 (#76)
+* references/inspection.md 검수 순서의 확대 대상을 드러난 피부의 구간과 이음 자리까지 포함하도록 변경 (#76)
+* references/inspection.md 부위 재구성 단계에 이음 자리에서 이어지는 조각을 합치는 방법 추가 (#76)
 
 ### paper-stage
 - Added a check to the wrapping item of references/inspection.md for a garment that runs past its neckline, sleeve ends, or hem and covers skin (#57)
@@ -581,6 +641,11 @@ Changelog rules
 - Added hands with bent fingers and layered garments that show only in part to the defect-prone subjects of references/inspection.md (#73)
 - Changed the default drawing of the hand to leave out fingernails (#73)
 - Added the `nails` argument of `draw_hand()` that draws fingernails when the request includes them (#73)
+- Added exposed skin checks to the continuity item of references/inspection.md for the outline at a junction of body parts, lines and areas inside the skin, and places where three or more parts meet (#76)
+- Added a check to the surface section of references/inspection.md for the color and brightness of exposed skin on the two sides of a junction of body parts (#76)
+- Added outfits that leave wide stretches of skin exposed to the defect-prone subjects of references/inspection.md (#76)
+- Changed the inspection order of references/inspection.md to follow exposed skin one stretch at a time and zoom in on every exposed junction of body parts (#76)
+- Added merging the pieces that continue across a junction of body parts to the rebuild step of references/inspection.md (#76)
 
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
@@ -623,6 +688,11 @@ Changelog rules
 * references/inspection.md 결함이 잦은 소재에 손가락이 굽은 손과 겹쳐 입어 일부만 드러나는 옷 추가 (#73)
 * 손 작도의 기본값을 손톱 생략으로 변경 (#73)
 * 요청에 있는 손톱을 표시하는 `draw_hand()`의 `nails` 인자 추가 (#73)
+* references/inspection.md 이어짐 항목에 드러난 피부의 이음 자리 윤곽, 피부 안쪽의 선과 면, 셋 이상의 부위가 만나는 자리의 검수 기준 추가 (#76)
+* references/inspection.md 표면 항목에 드러난 피부의 이음 자리 양쪽의 색과 밝기 검수 기준 추가 (#76)
+* references/inspection.md 결함이 잦은 소재에 피부가 넓게 드러나는 차림 추가 (#76)
+* references/inspection.md 검수 순서의 확대 대상을 드러난 피부의 구간과 이음 자리까지 포함하도록 변경 (#76)
+* references/inspection.md 부위 재구성 단계에 이음 자리에서 이어지는 조각을 합치는 방법 추가 (#76)
 
 ### pastel-picturebook
 - Added a check to the wrapping item of references/inspection.md for a garment that runs past its neckline, sleeve ends, or hem and covers skin (#57)
@@ -666,6 +736,11 @@ Changelog rules
 - Added hands with bent fingers and layered garments that show only in part to the defect-prone subjects of references/inspection.md (#73)
 - Changed the default drawing of the hand to leave out fingernails (#73)
 - Added the `nails` key of the hand subject that draws fingernails when the request includes them (#73)
+- Added exposed skin checks to the continuity item of references/inspection.md for the outline at a junction of body parts, lines and areas inside the skin, and places where three or more parts meet (#76)
+- Added a check to the surface section of references/inspection.md for the color and brightness of exposed skin on the two sides of a junction of body parts (#76)
+- Added outfits that leave wide stretches of skin exposed to the defect-prone subjects of references/inspection.md (#76)
+- Changed the inspection order of references/inspection.md to follow exposed skin one stretch at a time and zoom in on every exposed junction of body parts (#76)
+- Added merging the pieces that continue across a junction of body parts to the rebuild step of references/inspection.md (#76)
 
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
@@ -708,6 +783,11 @@ Changelog rules
 * references/inspection.md 결함이 잦은 소재에 손가락이 굽은 손과 겹쳐 입어 일부만 드러나는 옷 추가 (#73)
 * 손 작도의 기본값을 손톱 생략으로 변경 (#73)
 * 요청에 있는 손톱을 표시하는 손 소재의 `nails` 키 추가 (#73)
+* references/inspection.md 이어짐 항목에 드러난 피부의 이음 자리 윤곽, 피부 안쪽의 선과 면, 셋 이상의 부위가 만나는 자리의 검수 기준 추가 (#76)
+* references/inspection.md 표면 항목에 드러난 피부의 이음 자리 양쪽의 색과 밝기 검수 기준 추가 (#76)
+* references/inspection.md 결함이 잦은 소재에 피부가 넓게 드러나는 차림 추가 (#76)
+* references/inspection.md 검수 순서의 확대 대상을 드러난 피부의 구간과 이음 자리까지 포함하도록 변경 (#76)
+* references/inspection.md 부위 재구성 단계에 이음 자리에서 이어지는 조각을 합치는 방법 추가 (#76)
 
 ### polygon-cel
 - Added a check to the wrapping item of references/inspection.md for a garment that runs past its neckline, sleeve ends, or hem and covers skin (#57)
@@ -750,6 +830,11 @@ Changelog rules
 - Added checks to the wrapping item of references/inspection.md for a close-fitting or narrow garment on the surface of the body and for a garment that ends where the legs join the torso (#73)
 - Added a check to the hidden form item of references/inspection.md for an inner garment that shows only in part past an outer garment (#73)
 - Added hands with bent fingers and layered garments that show only in part to the defect-prone subjects of references/inspection.md (#73)
+- Added exposed skin checks to the continuity item of references/inspection.md for the outline at a junction of body parts, lines and areas inside the skin, and places where three or more parts meet (#76)
+- Added a check to the surface section of references/inspection.md for the color and brightness of exposed skin on the two sides of a junction of body parts (#76)
+- Added outfits that leave wide stretches of skin exposed to the defect-prone subjects of references/inspection.md (#76)
+- Changed the inspection order of references/inspection.md to follow exposed skin one stretch at a time and zoom in on every exposed junction of body parts (#76)
+- Added merging the pieces that continue across a junction of body parts to the rebuild step of references/inspection.md (#76)
 
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
@@ -791,6 +876,11 @@ Changelog rules
 * references/inspection.md 감쌈 항목에 몸에 붙는 옷과 다리가 몸통에 붙는 자리에서 끝나는 옷의 검수 기준 추가 (#73)
 * references/inspection.md 가려진 형태 항목에 바깥 옷 밖으로 일부만 드러난 안쪽 옷의 검수 기준 추가 (#73)
 * references/inspection.md 결함이 잦은 소재에 손가락이 굽은 손과 겹쳐 입어 일부만 드러나는 옷 추가 (#73)
+* references/inspection.md 이어짐 항목에 드러난 피부의 이음 자리 윤곽, 피부 안쪽의 선과 면, 셋 이상의 부위가 만나는 자리의 검수 기준 추가 (#76)
+* references/inspection.md 표면 항목에 드러난 피부의 이음 자리 양쪽의 색과 밝기 검수 기준 추가 (#76)
+* references/inspection.md 결함이 잦은 소재에 피부가 넓게 드러나는 차림 추가 (#76)
+* references/inspection.md 검수 순서의 확대 대상을 드러난 피부의 구간과 이음 자리까지 포함하도록 변경 (#76)
+* references/inspection.md 부위 재구성 단계에 이음 자리에서 이어지는 조각을 합치는 방법 추가 (#76)
 
 ### soft-diorama
 - Added a check to the wrapping item of references/inspection.md for a garment that runs past its neckline, sleeve ends, or hem and covers skin (#57)
@@ -834,6 +924,11 @@ Changelog rules
 - Added hands with bent fingers and layered garments that show only in part to the defect-prone subjects of references/inspection.md (#73)
 - Changed the default of `HandSpec.nails` to leave out fingernails (#73)
 - Added the `natural` value of `HandSpec.nails` that draws natural-colored fingernails when the request includes them (#73)
+- Added exposed skin checks to the continuity item of references/inspection.md for the outline at a junction of body parts, lines and areas inside the skin, and places where three or more parts meet (#76)
+- Added a check to the surface section of references/inspection.md for the color and brightness of exposed skin on the two sides of a junction of body parts (#76)
+- Added outfits that leave wide stretches of skin exposed to the defect-prone subjects of references/inspection.md (#76)
+- Changed the inspection order of references/inspection.md to follow exposed skin one stretch at a time and zoom in on every exposed junction of body parts (#76)
+- Added merging the pieces that continue across a junction of body parts to the rebuild step of references/inspection.md (#76)
 
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
@@ -876,6 +971,11 @@ Changelog rules
 * references/inspection.md 결함이 잦은 소재에 손가락이 굽은 손과 겹쳐 입어 일부만 드러나는 옷 추가 (#73)
 * `HandSpec.nails`의 기본값을 손톱 생략으로 변경 (#73)
 * 요청에 있는 손톱을 자연색으로 표시하는 `HandSpec.nails`의 `natural` 값 추가 (#73)
+* references/inspection.md 이어짐 항목에 드러난 피부의 이음 자리 윤곽, 피부 안쪽의 선과 면, 셋 이상의 부위가 만나는 자리의 검수 기준 추가 (#76)
+* references/inspection.md 표면 항목에 드러난 피부의 이음 자리 양쪽의 색과 밝기 검수 기준 추가 (#76)
+* references/inspection.md 결함이 잦은 소재에 피부가 넓게 드러나는 차림 추가 (#76)
+* references/inspection.md 검수 순서의 확대 대상을 드러난 피부의 구간과 이음 자리까지 포함하도록 변경 (#76)
+* references/inspection.md 부위 재구성 단계에 이음 자리에서 이어지는 조각을 합치는 방법 추가 (#76)
 
 ### tableau-vivant
 - Added a check to the wrapping item of references/inspection.md for a garment that runs past its neckline, sleeve ends, or hem and covers skin (#57)
@@ -917,6 +1017,11 @@ Changelog rules
 - Added checks to the wrapping item of references/inspection.md for a close-fitting or narrow garment on the surface of the body and for a garment that ends where the legs join the torso (#73)
 - Added a check to the hidden form item of references/inspection.md for an inner garment that shows only in part past an outer garment (#73)
 - Added hands with bent fingers and layered garments that show only in part to the defect-prone subjects of references/inspection.md (#73)
+- Added exposed skin checks to the continuity item of references/inspection.md for the outline at a junction of body parts, lines and areas inside the skin, and places where three or more parts meet (#76)
+- Added a check to the surface section of references/inspection.md for the color and brightness of exposed skin on the two sides of a junction of body parts (#76)
+- Added outfits that leave wide stretches of skin exposed to the defect-prone subjects of references/inspection.md (#76)
+- Changed the inspection order of references/inspection.md to follow exposed skin one stretch at a time and zoom in on every exposed junction of body parts (#76)
+- Added merging the pieces that continue across a junction of body parts to the rebuild step of references/inspection.md (#76)
 
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
@@ -957,6 +1062,11 @@ Changelog rules
 * references/inspection.md 감쌈 항목에 몸에 붙는 옷과 다리가 몸통에 붙는 자리에서 끝나는 옷의 검수 기준 추가 (#73)
 * references/inspection.md 가려진 형태 항목에 바깥 옷 밖으로 일부만 드러난 안쪽 옷의 검수 기준 추가 (#73)
 * references/inspection.md 결함이 잦은 소재에 손가락이 굽은 손과 겹쳐 입어 일부만 드러나는 옷 추가 (#73)
+* references/inspection.md 이어짐 항목에 드러난 피부의 이음 자리 윤곽, 피부 안쪽의 선과 면, 셋 이상의 부위가 만나는 자리의 검수 기준 추가 (#76)
+* references/inspection.md 표면 항목에 드러난 피부의 이음 자리 양쪽의 색과 밝기 검수 기준 추가 (#76)
+* references/inspection.md 결함이 잦은 소재에 피부가 넓게 드러나는 차림 추가 (#76)
+* references/inspection.md 검수 순서의 확대 대상을 드러난 피부의 구간과 이음 자리까지 포함하도록 변경 (#76)
+* references/inspection.md 부위 재구성 단계에 이음 자리에서 이어지는 조각을 합치는 방법 추가 (#76)
 
 ### vinyl-cel
 - Changed the fix for slow 3D rendering to finish reviewing and fixing sheets with --preview before rendering at final size (#57)
@@ -1001,6 +1111,11 @@ Changelog rules
 - Added hands with bent fingers and layered garments that show only in part to the defect-prone subjects of references/inspection.md (#73)
 - Changed the default drawing of the hand to leave out fingernails (#73)
 - Added the `nails` setting of the pose and of `draw_hand()` that draws fingernails when the request includes them (#73)
+- Added exposed skin checks to the continuity item of references/inspection.md for the outline at a junction of body parts, lines and areas inside the skin, and places where three or more parts meet (#76)
+- Added a check to the surface section of references/inspection.md for the color and brightness of exposed skin on the two sides of a junction of body parts (#76)
+- Added outfits that leave wide stretches of skin exposed to the defect-prone subjects of references/inspection.md (#76)
+- Changed the inspection order of references/inspection.md to follow exposed skin one stretch at a time and zoom in on every exposed junction of body parts (#76)
+- Added merging the pieces that continue across a junction of body parts to the rebuild step of references/inspection.md (#76)
 
 * 느린 3D 렌더의 처방을 --preview 검수와 수정 완료 뒤 최종 크기 렌더로 변경 (#57)
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
@@ -1044,6 +1159,11 @@ Changelog rules
 * references/inspection.md 결함이 잦은 소재에 손가락이 굽은 손과 겹쳐 입어 일부만 드러나는 옷 추가 (#73)
 * 손 작도의 기본값을 손톱 생략으로 변경 (#73)
 * 요청에 있는 손톱을 표시하는 자세와 `draw_hand()`의 `nails` 설정 추가 (#73)
+* references/inspection.md 이어짐 항목에 드러난 피부의 이음 자리 윤곽, 피부 안쪽의 선과 면, 셋 이상의 부위가 만나는 자리의 검수 기준 추가 (#76)
+* references/inspection.md 표면 항목에 드러난 피부의 이음 자리 양쪽의 색과 밝기 검수 기준 추가 (#76)
+* references/inspection.md 결함이 잦은 소재에 피부가 넓게 드러나는 차림 추가 (#76)
+* references/inspection.md 검수 순서의 확대 대상을 드러난 피부의 구간과 이음 자리까지 포함하도록 변경 (#76)
+* references/inspection.md 부위 재구성 단계에 이음 자리에서 이어지는 조각을 합치는 방법 추가 (#76)
 
 ## 2026-12-05
 

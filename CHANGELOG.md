@@ -36,6 +36,10 @@ Changelog rules
 - Added face and hair checks to references/inspection.md for the placement of the facial features, the gaze, scalp coverage, and how much of the face the hair covers (#61)
 - Added grip and footwear checks to references/inspection.md for the fingers around a held object and the shoe around the foot and ankle (#61)
 - Added a check to the placement item of references/inspection.md for hats, helmets, hoods, masks, and other items that cover the head (#61)
+- Added an overlap section to references/inspection.md that checks the depth order, occlusion, boundary, hidden form, and volume of overlapping limbs, hands, feet, faces, and other forms (#63)
+- Added an overflow section to references/inspection.md that checks forms and colors against the frame edge, outlines, containing forms, garment ends, and supporting surfaces (#63)
+- Added target states for folded arms and crossed legs and an entry for forms that reach the frame edge to the defect-prone subjects of references/inspection.md (#63)
+- Changed the staging adjustment of references/inspection.md to cover a change of what is pictured, the composition, or the pose and a workaround for the defect (#63)
 
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
@@ -43,6 +47,10 @@ Changelog rules
 * references/inspection.md에 이목구비의 위치, 시선, 두피 덮임, 얼굴을 덮는 머리카락 범위 등 얼굴과 머리카락의 검수 기준 추가 (#61)
 * references/inspection.md에 사물을 쥔 손가락과 발을 감싼 신발의 검수 기준 추가 (#61)
 * references/inspection.md 착용 위치 항목에 모자, 헬멧, 후드, 마스크 등 머리를 덮는 착용물의 검수 기준 추가 (#61)
+* references/inspection.md에 겹친 팔다리, 손, 발, 얼굴 등의 앞뒤 순서, 가림, 경계, 가려진 형태, 부피를 확인하는 겹침 절 추가 (#63)
+* references/inspection.md에 화면 틀, 윤곽, 담긴 형태, 옷과 착용물의 끝, 받치는 면을 넘은 형태와 색을 확인하는 넘침 절 추가 (#63)
+* references/inspection.md 결함이 잦은 소재에 팔짱과 꼰 다리의 목표 상태 및 화면 가장자리에 닿는 형태 추가 (#63)
+* references/inspection.md 연출 조정의 범위를 피사체 변경, 구도 변경, 자세 변경, 결함 우회 등으로 변경 (#63)
 
 ### clay-cel-canvas
 - Changed the rounds of rendering and inspection needed for one picture from 5-15 to at least 5 (#57)
@@ -52,6 +60,10 @@ Changelog rules
 - Added face and hair checks to references/inspection.md for the placement of the facial features, the gaze, scalp coverage, and how much of the face the hair covers (#61)
 - Added grip and footwear checks to references/inspection.md for the fingers around a held object and the shoe around the foot and ankle (#61)
 - Added a check to the placement item of references/inspection.md for hats, helmets, hoods, masks, and other items that cover the head (#61)
+- Added an overlap section to references/inspection.md that checks the depth order, occlusion, boundary, hidden form, and volume of overlapping limbs, hands, feet, faces, and other forms (#63)
+- Added an overflow section to references/inspection.md that checks forms and colors against the frame edge, outlines, containing forms, garment ends, and supporting surfaces (#63)
+- Added target states for folded arms and crossed legs and an entry for forms that reach the frame edge to the defect-prone subjects of references/inspection.md (#63)
+- Changed the staging adjustment of references/inspection.md to cover a change of what is pictured, the composition, or the pose and a workaround for the defect (#63)
 
 * 한 장에 필요한 렌더링과 검수의 반복 횟수를 5-15회에서 5회 이상으로 변경 (#57)
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
@@ -60,6 +72,10 @@ Changelog rules
 * references/inspection.md에 이목구비의 위치, 시선, 두피 덮임, 얼굴을 덮는 머리카락 범위 등 얼굴과 머리카락의 검수 기준 추가 (#61)
 * references/inspection.md에 사물을 쥔 손가락과 발을 감싼 신발의 검수 기준 추가 (#61)
 * references/inspection.md 착용 위치 항목에 모자, 헬멧, 후드, 마스크 등 머리를 덮는 착용물의 검수 기준 추가 (#61)
+* references/inspection.md에 겹친 팔다리, 손, 발, 얼굴 등의 앞뒤 순서, 가림, 경계, 가려진 형태, 부피를 확인하는 겹침 절 추가 (#63)
+* references/inspection.md에 화면 틀, 윤곽, 담긴 형태, 옷과 착용물의 끝, 받치는 면을 넘은 형태와 색을 확인하는 넘침 절 추가 (#63)
+* references/inspection.md 결함이 잦은 소재에 팔짱과 꼰 다리의 목표 상태 및 화면 가장자리에 닿는 형태 추가 (#63)
+* references/inspection.md 연출 조정의 범위를 피사체 변경, 구도 변경, 자세 변경, 결함 우회 등으로 변경 (#63)
 
 ### dollhouse-maker
 - Added a check to the wrapping item of references/inspection.md for a garment that runs past its neckline, sleeve ends, or hem and covers skin (#57)
@@ -68,6 +84,10 @@ Changelog rules
 - Added face and hair checks to references/inspection.md for the placement of the facial features, the gaze, scalp coverage, and how much of the face the hair covers (#61)
 - Added grip and footwear checks to references/inspection.md for the fingers around a held object and the shoe around the foot and ankle (#61)
 - Added a check to the placement item of references/inspection.md for hats, helmets, hoods, masks, and other items that cover the head (#61)
+- Added an overlap section to references/inspection.md that checks the depth order, occlusion, boundary, hidden form, and volume of overlapping limbs, hands, feet, faces, and other forms (#63)
+- Added an overflow section to references/inspection.md that checks forms and colors against the frame edge, outlines, containing forms, garment ends, and supporting surfaces (#63)
+- Added target states for folded arms and crossed legs and an entry for forms that reach the frame edge to the defect-prone subjects of references/inspection.md (#63)
+- Changed the staging adjustment of references/inspection.md to cover a change of what is pictured, the composition, or the pose and a workaround for the defect (#63)
 
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
@@ -75,6 +95,10 @@ Changelog rules
 * references/inspection.md에 이목구비의 위치, 시선, 두피 덮임, 얼굴을 덮는 머리카락 범위 등 얼굴과 머리카락의 검수 기준 추가 (#61)
 * references/inspection.md에 사물을 쥔 손가락과 발을 감싼 신발의 검수 기준 추가 (#61)
 * references/inspection.md 착용 위치 항목에 모자, 헬멧, 후드, 마스크 등 머리를 덮는 착용물의 검수 기준 추가 (#61)
+* references/inspection.md에 겹친 팔다리, 손, 발, 얼굴 등의 앞뒤 순서, 가림, 경계, 가려진 형태, 부피를 확인하는 겹침 절 추가 (#63)
+* references/inspection.md에 화면 틀, 윤곽, 담긴 형태, 옷과 착용물의 끝, 받치는 면을 넘은 형태와 색을 확인하는 넘침 절 추가 (#63)
+* references/inspection.md 결함이 잦은 소재에 팔짱과 꼰 다리의 목표 상태 및 화면 가장자리에 닿는 형태 추가 (#63)
+* references/inspection.md 연출 조정의 범위를 피사체 변경, 구도 변경, 자세 변경, 결함 우회 등으로 변경 (#63)
 
 ### flat-painterly
 - Added a check to the wrapping item of references/inspection.md for a garment that runs past its neckline, sleeve ends, or hem and covers skin (#57)
@@ -83,6 +107,10 @@ Changelog rules
 - Added face and hair checks to references/inspection.md for the placement of the facial features, the gaze, scalp coverage, and how much of the face the hair covers (#61)
 - Added grip and footwear checks to references/inspection.md for the fingers around a held object and the shoe around the foot and ankle (#61)
 - Added a check to the placement item of references/inspection.md for hats, helmets, hoods, masks, and other items that cover the head (#61)
+- Added an overlap section to references/inspection.md that checks the depth order, occlusion, boundary, hidden form, and volume of overlapping limbs, hands, feet, faces, and other forms (#63)
+- Added an overflow section to references/inspection.md that checks forms and colors against the frame edge, outlines, containing forms, garment ends, and supporting surfaces (#63)
+- Added target states for folded arms and crossed legs and an entry for forms that reach the frame edge to the defect-prone subjects of references/inspection.md (#63)
+- Changed the staging adjustment of references/inspection.md to cover a change of what is pictured, the composition, or the pose and a workaround for the defect (#63)
 
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
@@ -90,6 +118,10 @@ Changelog rules
 * references/inspection.md에 이목구비의 위치, 시선, 두피 덮임, 얼굴을 덮는 머리카락 범위 등 얼굴과 머리카락의 검수 기준 추가 (#61)
 * references/inspection.md에 사물을 쥔 손가락과 발을 감싼 신발의 검수 기준 추가 (#61)
 * references/inspection.md 착용 위치 항목에 모자, 헬멧, 후드, 마스크 등 머리를 덮는 착용물의 검수 기준 추가 (#61)
+* references/inspection.md에 겹친 팔다리, 손, 발, 얼굴 등의 앞뒤 순서, 가림, 경계, 가려진 형태, 부피를 확인하는 겹침 절 추가 (#63)
+* references/inspection.md에 화면 틀, 윤곽, 담긴 형태, 옷과 착용물의 끝, 받치는 면을 넘은 형태와 색을 확인하는 넘침 절 추가 (#63)
+* references/inspection.md 결함이 잦은 소재에 팔짱과 꼰 다리의 목표 상태 및 화면 가장자리에 닿는 형태 추가 (#63)
+* references/inspection.md 연출 조정의 범위를 피사체 변경, 구도 변경, 자세 변경, 결함 우회 등으로 변경 (#63)
 
 ### geometric-illustration
 - Added a check to the wrapping item of references/inspection.md for a garment that runs past its neckline, sleeve ends, or hem and covers skin (#57)
@@ -98,6 +130,10 @@ Changelog rules
 - Added face and hair checks to references/inspection.md for the placement of the facial features, the gaze, scalp coverage, and how much of the face the hair covers (#61)
 - Added grip and footwear checks to references/inspection.md for the fingers around a held object and the shoe around the foot and ankle (#61)
 - Added a check to the placement item of references/inspection.md for hats, helmets, hoods, masks, and other items that cover the head (#61)
+- Added an overlap section to references/inspection.md that checks the depth order, occlusion, boundary, hidden form, and volume of overlapping limbs, hands, feet, faces, and other forms (#63)
+- Added an overflow section to references/inspection.md that checks forms and colors against the frame edge, outlines, containing forms, garment ends, and supporting surfaces (#63)
+- Added target states for folded arms and crossed legs and an entry for forms that reach the frame edge to the defect-prone subjects of references/inspection.md (#63)
+- Changed the staging adjustment of references/inspection.md to cover a change of what is pictured, the composition, or the pose and a workaround for the defect (#63)
 
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
@@ -105,6 +141,10 @@ Changelog rules
 * references/inspection.md에 이목구비의 위치, 시선, 두피 덮임, 얼굴을 덮는 머리카락 범위 등 얼굴과 머리카락의 검수 기준 추가 (#61)
 * references/inspection.md에 사물을 쥔 손가락과 발을 감싼 신발의 검수 기준 추가 (#61)
 * references/inspection.md 착용 위치 항목에 모자, 헬멧, 후드, 마스크 등 머리를 덮는 착용물의 검수 기준 추가 (#61)
+* references/inspection.md에 겹친 팔다리, 손, 발, 얼굴 등의 앞뒤 순서, 가림, 경계, 가려진 형태, 부피를 확인하는 겹침 절 추가 (#63)
+* references/inspection.md에 화면 틀, 윤곽, 담긴 형태, 옷과 착용물의 끝, 받치는 면을 넘은 형태와 색을 확인하는 넘침 절 추가 (#63)
+* references/inspection.md 결함이 잦은 소재에 팔짱과 꼰 다리의 목표 상태 및 화면 가장자리에 닿는 형태 추가 (#63)
+* references/inspection.md 연출 조정의 범위를 피사체 변경, 구도 변경, 자세 변경, 결함 우회 등으로 변경 (#63)
 
 ### maquette-painter
 - Added a check to the wrapping item of references/inspection.md for a garment that runs past its neckline, sleeve ends, or hem and covers skin (#57)
@@ -113,6 +153,10 @@ Changelog rules
 - Added face and hair checks to references/inspection.md for the placement of the facial features, the gaze, scalp coverage, and how much of the face the hair covers (#61)
 - Added grip and footwear checks to references/inspection.md for the fingers around a held object and the shoe around the foot and ankle (#61)
 - Added a check to the placement item of references/inspection.md for hats, helmets, hoods, masks, and other items that cover the head (#61)
+- Added an overlap section to references/inspection.md that checks the depth order, occlusion, boundary, hidden form, and volume of overlapping limbs, hands, feet, faces, and other forms (#63)
+- Added an overflow section to references/inspection.md that checks forms and colors against the frame edge, outlines, containing forms, garment ends, and supporting surfaces (#63)
+- Added target states for folded arms and crossed legs and an entry for forms that reach the frame edge to the defect-prone subjects of references/inspection.md (#63)
+- Changed the staging adjustment of references/inspection.md to cover a change of what is pictured, the composition, or the pose and a workaround for the defect (#63)
 
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
@@ -120,6 +164,10 @@ Changelog rules
 * references/inspection.md에 이목구비의 위치, 시선, 두피 덮임, 얼굴을 덮는 머리카락 범위 등 얼굴과 머리카락의 검수 기준 추가 (#61)
 * references/inspection.md에 사물을 쥔 손가락과 발을 감싼 신발의 검수 기준 추가 (#61)
 * references/inspection.md 착용 위치 항목에 모자, 헬멧, 후드, 마스크 등 머리를 덮는 착용물의 검수 기준 추가 (#61)
+* references/inspection.md에 겹친 팔다리, 손, 발, 얼굴 등의 앞뒤 순서, 가림, 경계, 가려진 형태, 부피를 확인하는 겹침 절 추가 (#63)
+* references/inspection.md에 화면 틀, 윤곽, 담긴 형태, 옷과 착용물의 끝, 받치는 면을 넘은 형태와 색을 확인하는 넘침 절 추가 (#63)
+* references/inspection.md 결함이 잦은 소재에 팔짱과 꼰 다리의 목표 상태 및 화면 가장자리에 닿는 형태 추가 (#63)
+* references/inspection.md 연출 조정의 범위를 피사체 변경, 구도 변경, 자세 변경, 결함 우회 등으로 변경 (#63)
 
 ### paper-stage
 - Added a check to the wrapping item of references/inspection.md for a garment that runs past its neckline, sleeve ends, or hem and covers skin (#57)
@@ -128,6 +176,10 @@ Changelog rules
 - Added face and hair checks to references/inspection.md for the placement of the facial features, the gaze, scalp coverage, and how much of the face the hair covers (#61)
 - Added grip and footwear checks to references/inspection.md for the fingers around a held object and the shoe around the foot and ankle (#61)
 - Added a check to the placement item of references/inspection.md for hats, helmets, hoods, masks, and other items that cover the head (#61)
+- Added an overlap section to references/inspection.md that checks the depth order, occlusion, boundary, hidden form, and volume of overlapping limbs, hands, feet, faces, and other forms (#63)
+- Added an overflow section to references/inspection.md that checks forms and colors against the frame edge, outlines, containing forms, garment ends, and supporting surfaces (#63)
+- Added target states for folded arms and crossed legs and an entry for forms that reach the frame edge to the defect-prone subjects of references/inspection.md (#63)
+- Changed the staging adjustment of references/inspection.md to cover a change of what is pictured, the composition, or the pose and a workaround for the defect (#63)
 
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
@@ -135,6 +187,10 @@ Changelog rules
 * references/inspection.md에 이목구비의 위치, 시선, 두피 덮임, 얼굴을 덮는 머리카락 범위 등 얼굴과 머리카락의 검수 기준 추가 (#61)
 * references/inspection.md에 사물을 쥔 손가락과 발을 감싼 신발의 검수 기준 추가 (#61)
 * references/inspection.md 착용 위치 항목에 모자, 헬멧, 후드, 마스크 등 머리를 덮는 착용물의 검수 기준 추가 (#61)
+* references/inspection.md에 겹친 팔다리, 손, 발, 얼굴 등의 앞뒤 순서, 가림, 경계, 가려진 형태, 부피를 확인하는 겹침 절 추가 (#63)
+* references/inspection.md에 화면 틀, 윤곽, 담긴 형태, 옷과 착용물의 끝, 받치는 면을 넘은 형태와 색을 확인하는 넘침 절 추가 (#63)
+* references/inspection.md 결함이 잦은 소재에 팔짱과 꼰 다리의 목표 상태 및 화면 가장자리에 닿는 형태 추가 (#63)
+* references/inspection.md 연출 조정의 범위를 피사체 변경, 구도 변경, 자세 변경, 결함 우회 등으로 변경 (#63)
 
 ### pastel-picturebook
 - Added a check to the wrapping item of references/inspection.md for a garment that runs past its neckline, sleeve ends, or hem and covers skin (#57)
@@ -143,6 +199,10 @@ Changelog rules
 - Added face and hair checks to references/inspection.md for the placement of the facial features, the gaze, scalp coverage, and how much of the face the hair covers (#61)
 - Added grip and footwear checks to references/inspection.md for the fingers around a held object and the shoe around the foot and ankle (#61)
 - Added a check to the placement item of references/inspection.md for hats, helmets, hoods, masks, and other items that cover the head (#61)
+- Added an overlap section to references/inspection.md that checks the depth order, occlusion, boundary, hidden form, and volume of overlapping limbs, hands, feet, faces, and other forms (#63)
+- Added an overflow section to references/inspection.md that checks forms and colors against the frame edge, outlines, containing forms, garment ends, and supporting surfaces (#63)
+- Added target states for folded arms and crossed legs and an entry for forms that reach the frame edge to the defect-prone subjects of references/inspection.md (#63)
+- Changed the staging adjustment of references/inspection.md to cover a change of what is pictured, the composition, or the pose and a workaround for the defect (#63)
 
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
@@ -150,6 +210,10 @@ Changelog rules
 * references/inspection.md에 이목구비의 위치, 시선, 두피 덮임, 얼굴을 덮는 머리카락 범위 등 얼굴과 머리카락의 검수 기준 추가 (#61)
 * references/inspection.md에 사물을 쥔 손가락과 발을 감싼 신발의 검수 기준 추가 (#61)
 * references/inspection.md 착용 위치 항목에 모자, 헬멧, 후드, 마스크 등 머리를 덮는 착용물의 검수 기준 추가 (#61)
+* references/inspection.md에 겹친 팔다리, 손, 발, 얼굴 등의 앞뒤 순서, 가림, 경계, 가려진 형태, 부피를 확인하는 겹침 절 추가 (#63)
+* references/inspection.md에 화면 틀, 윤곽, 담긴 형태, 옷과 착용물의 끝, 받치는 면을 넘은 형태와 색을 확인하는 넘침 절 추가 (#63)
+* references/inspection.md 결함이 잦은 소재에 팔짱과 꼰 다리의 목표 상태 및 화면 가장자리에 닿는 형태 추가 (#63)
+* references/inspection.md 연출 조정의 범위를 피사체 변경, 구도 변경, 자세 변경, 결함 우회 등으로 변경 (#63)
 
 ### polygon-cel
 - Added a check to the wrapping item of references/inspection.md for a garment that runs past its neckline, sleeve ends, or hem and covers skin (#57)
@@ -158,6 +222,10 @@ Changelog rules
 - Added face and hair checks to references/inspection.md for the placement of the facial features, the gaze, scalp coverage, and how much of the face the hair covers (#61)
 - Added grip and footwear checks to references/inspection.md for the fingers around a held object and the shoe around the foot and ankle (#61)
 - Added a check to the placement item of references/inspection.md for hats, helmets, hoods, masks, and other items that cover the head (#61)
+- Added an overlap section to references/inspection.md that checks the depth order, occlusion, boundary, hidden form, and volume of overlapping limbs, hands, feet, faces, and other forms (#63)
+- Added an overflow section to references/inspection.md that checks forms and colors against the frame edge, outlines, containing forms, garment ends, and supporting surfaces (#63)
+- Added target states for folded arms and crossed legs and an entry for forms that reach the frame edge to the defect-prone subjects of references/inspection.md (#63)
+- Changed the staging adjustment of references/inspection.md to cover a change of what is pictured, the composition, or the pose and a workaround for the defect (#63)
 
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
@@ -165,6 +233,10 @@ Changelog rules
 * references/inspection.md에 이목구비의 위치, 시선, 두피 덮임, 얼굴을 덮는 머리카락 범위 등 얼굴과 머리카락의 검수 기준 추가 (#61)
 * references/inspection.md에 사물을 쥔 손가락과 발을 감싼 신발의 검수 기준 추가 (#61)
 * references/inspection.md 착용 위치 항목에 모자, 헬멧, 후드, 마스크 등 머리를 덮는 착용물의 검수 기준 추가 (#61)
+* references/inspection.md에 겹친 팔다리, 손, 발, 얼굴 등의 앞뒤 순서, 가림, 경계, 가려진 형태, 부피를 확인하는 겹침 절 추가 (#63)
+* references/inspection.md에 화면 틀, 윤곽, 담긴 형태, 옷과 착용물의 끝, 받치는 면을 넘은 형태와 색을 확인하는 넘침 절 추가 (#63)
+* references/inspection.md 결함이 잦은 소재에 팔짱과 꼰 다리의 목표 상태 및 화면 가장자리에 닿는 형태 추가 (#63)
+* references/inspection.md 연출 조정의 범위를 피사체 변경, 구도 변경, 자세 변경, 결함 우회 등으로 변경 (#63)
 
 ### soft-diorama
 - Added a check to the wrapping item of references/inspection.md for a garment that runs past its neckline, sleeve ends, or hem and covers skin (#57)
@@ -173,6 +245,10 @@ Changelog rules
 - Added face and hair checks to references/inspection.md for the placement of the facial features, the gaze, scalp coverage, and how much of the face the hair covers (#61)
 - Added grip and footwear checks to references/inspection.md for the fingers around a held object and the shoe around the foot and ankle (#61)
 - Added a check to the placement item of references/inspection.md for hats, helmets, hoods, masks, and other items that cover the head (#61)
+- Added an overlap section to references/inspection.md that checks the depth order, occlusion, boundary, hidden form, and volume of overlapping limbs, hands, feet, faces, and other forms (#63)
+- Added an overflow section to references/inspection.md that checks forms and colors against the frame edge, outlines, containing forms, garment ends, and supporting surfaces (#63)
+- Added target states for folded arms and crossed legs and an entry for forms that reach the frame edge to the defect-prone subjects of references/inspection.md (#63)
+- Changed the staging adjustment of references/inspection.md to cover a change of what is pictured, the composition, or the pose and a workaround for the defect (#63)
 
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
@@ -180,6 +256,10 @@ Changelog rules
 * references/inspection.md에 이목구비의 위치, 시선, 두피 덮임, 얼굴을 덮는 머리카락 범위 등 얼굴과 머리카락의 검수 기준 추가 (#61)
 * references/inspection.md에 사물을 쥔 손가락과 발을 감싼 신발의 검수 기준 추가 (#61)
 * references/inspection.md 착용 위치 항목에 모자, 헬멧, 후드, 마스크 등 머리를 덮는 착용물의 검수 기준 추가 (#61)
+* references/inspection.md에 겹친 팔다리, 손, 발, 얼굴 등의 앞뒤 순서, 가림, 경계, 가려진 형태, 부피를 확인하는 겹침 절 추가 (#63)
+* references/inspection.md에 화면 틀, 윤곽, 담긴 형태, 옷과 착용물의 끝, 받치는 면을 넘은 형태와 색을 확인하는 넘침 절 추가 (#63)
+* references/inspection.md 결함이 잦은 소재에 팔짱과 꼰 다리의 목표 상태 및 화면 가장자리에 닿는 형태 추가 (#63)
+* references/inspection.md 연출 조정의 범위를 피사체 변경, 구도 변경, 자세 변경, 결함 우회 등으로 변경 (#63)
 
 ### tableau-vivant
 - Added a check to the wrapping item of references/inspection.md for a garment that runs past its neckline, sleeve ends, or hem and covers skin (#57)
@@ -188,6 +268,10 @@ Changelog rules
 - Added face and hair checks to references/inspection.md for the placement of the facial features, the gaze, scalp coverage, and how much of the face the hair covers (#61)
 - Added grip and footwear checks to references/inspection.md for the fingers around a held object and the shoe around the foot and ankle (#61)
 - Added a check to the placement item of references/inspection.md for hats, helmets, hoods, masks, and other items that cover the head (#61)
+- Added an overlap section to references/inspection.md that checks the depth order, occlusion, boundary, hidden form, and volume of overlapping limbs, hands, feet, faces, and other forms (#63)
+- Added an overflow section to references/inspection.md that checks forms and colors against the frame edge, outlines, containing forms, garment ends, and supporting surfaces (#63)
+- Added target states for folded arms and crossed legs and an entry for forms that reach the frame edge to the defect-prone subjects of references/inspection.md (#63)
+- Changed the staging adjustment of references/inspection.md to cover a change of what is pictured, the composition, or the pose and a workaround for the defect (#63)
 
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
 * references/inspection.md에 안경, 이어폰, 귀걸이, 머리핀 등 얼굴과 머리 착용물의 착용 위치 검수 기준 추가 (#58)
@@ -195,6 +279,10 @@ Changelog rules
 * references/inspection.md에 이목구비의 위치, 시선, 두피 덮임, 얼굴을 덮는 머리카락 범위 등 얼굴과 머리카락의 검수 기준 추가 (#61)
 * references/inspection.md에 사물을 쥔 손가락과 발을 감싼 신발의 검수 기준 추가 (#61)
 * references/inspection.md 착용 위치 항목에 모자, 헬멧, 후드, 마스크 등 머리를 덮는 착용물의 검수 기준 추가 (#61)
+* references/inspection.md에 겹친 팔다리, 손, 발, 얼굴 등의 앞뒤 순서, 가림, 경계, 가려진 형태, 부피를 확인하는 겹침 절 추가 (#63)
+* references/inspection.md에 화면 틀, 윤곽, 담긴 형태, 옷과 착용물의 끝, 받치는 면을 넘은 형태와 색을 확인하는 넘침 절 추가 (#63)
+* references/inspection.md 결함이 잦은 소재에 팔짱과 꼰 다리의 목표 상태 및 화면 가장자리에 닿는 형태 추가 (#63)
+* references/inspection.md 연출 조정의 범위를 피사체 변경, 구도 변경, 자세 변경, 결함 우회 등으로 변경 (#63)
 
 ### vinyl-cel
 - Changed the fix for slow 3D rendering to finish reviewing and fixing sheets with --preview before rendering at final size (#57)
@@ -204,6 +292,10 @@ Changelog rules
 - Added face and hair checks to references/inspection.md for the placement of the facial features, the gaze, scalp coverage, and how much of the face the hair covers (#61)
 - Added grip and footwear checks to references/inspection.md for the fingers around a held object and the shoe around the foot and ankle (#61)
 - Added a check to the placement item of references/inspection.md for hats, helmets, hoods, masks, and other items that cover the head (#61)
+- Added an overlap section to references/inspection.md that checks the depth order, occlusion, boundary, hidden form, and volume of overlapping limbs, hands, feet, faces, and other forms (#63)
+- Added an overflow section to references/inspection.md that checks forms and colors against the frame edge, outlines, containing forms, garment ends, and supporting surfaces (#63)
+- Added target states for folded arms and crossed legs and an entry for forms that reach the frame edge to the defect-prone subjects of references/inspection.md (#63)
+- Changed the staging adjustment of references/inspection.md to cover a change of what is pictured, the composition, or the pose and a workaround for the defect (#63)
 
 * 느린 3D 렌더의 처방을 --preview 검수와 수정 완료 뒤 최종 크기 렌더로 변경 (#57)
 * references/inspection.md 감쌈 항목에 옷이 목선, 소매 끝, 밑단을 넘어 살을 덮는 결함의 검수 기준 추가 (#57)
@@ -212,6 +304,10 @@ Changelog rules
 * references/inspection.md에 이목구비의 위치, 시선, 두피 덮임, 얼굴을 덮는 머리카락 범위 등 얼굴과 머리카락의 검수 기준 추가 (#61)
 * references/inspection.md에 사물을 쥔 손가락과 발을 감싼 신발의 검수 기준 추가 (#61)
 * references/inspection.md 착용 위치 항목에 모자, 헬멧, 후드, 마스크 등 머리를 덮는 착용물의 검수 기준 추가 (#61)
+* references/inspection.md에 겹친 팔다리, 손, 발, 얼굴 등의 앞뒤 순서, 가림, 경계, 가려진 형태, 부피를 확인하는 겹침 절 추가 (#63)
+* references/inspection.md에 화면 틀, 윤곽, 담긴 형태, 옷과 착용물의 끝, 받치는 면을 넘은 형태와 색을 확인하는 넘침 절 추가 (#63)
+* references/inspection.md 결함이 잦은 소재에 팔짱과 꼰 다리의 목표 상태 및 화면 가장자리에 닿는 형태 추가 (#63)
+* references/inspection.md 연출 조정의 범위를 피사체 변경, 구도 변경, 자세 변경, 결함 우회 등으로 변경 (#63)
 
 ## 2026-12-05
 

@@ -283,7 +283,7 @@ When `pose` is `back_stand`, `back_lookback`, `back_walk` or `back_sit`, the bac
 - `look` decides the head direction
     + `away` : back of the head (`back_stand`, `back_walk` default)
     + `right`, `left` : a profile face looking back over that shoulder (`back_lookback` default is `right`)
-    + `right_3q`, `left_3q` : a three-quarter face from the front face rig turned 35 degrees. The eyes meet the viewer and long hair hangs down the back
+    + `right_3q`, `left_3q` : a three-quarter face from the front face rig turned 35 degrees. The eyes meet the viewer and long hair hangs down the back. Use it when the user asks for a three-quarter look-back
 - Looking back in three-quarter follows `character.gaze` when it is set
 - `back_sit` draws the legs and the hands on the knees behind the seat and the body. A chair backrest is drawn in front of the body
 - Hanging hands default to an angle showing the little finger side (-60 degrees); change it with `hand_*_roll`

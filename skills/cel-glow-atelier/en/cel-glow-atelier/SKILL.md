@@ -294,7 +294,7 @@ All keys and ranges are in `references/portrait-spec.md`. The most used keys are
 | Man looks like a boy | `jaw_sharpness` 0.85-0.9, `eye_height` 0.060-0.065, `hair_style` and `bangs` to `layered` |
 | Male face looks bland | `head_turn` 0.4 or more with opposite `gaze`, `smile` 0.1-0.35, `layered` instead of `slicked` for a wide forehead |
 | Hanging hand looks flat | `hand_*_roll` 60-75 |
-| Back view looks monotonous | Look over the shoulder with `back_lookback`, `look` `right_3q` to meet the viewer's eyes, close-fitting outfit, side light (`azimuth` 120-140) |
+| Back view looks monotonous | Look over the shoulder in profile with `back_lookback`, close-fitting outfit, side light (`azimuth` 120-140) |
 | Far eye of a three-quarter face is hidden | Lower `head_turn` to 2.0 or less, pick `bangs` short on the far side |
 | Three-quarter chin juts out sharply | Lower `jaw_sharpness` to 0.6-0.75 (the far cheek curve rounds), `chin_length` 0.95 |
 | Male body looks thin | `build` `muscle` 1.2-1.3, `shoulders` 1.05 |
@@ -336,7 +336,7 @@ All keys and ranges are in `references/portrait-spec.md`. The most used keys are
 - The front full body rig's torso turns naturally up to about 30 degrees
 - The profile rig has 6 poses : standing, walking, sitting, waving, lounging on a sofa, leaning on a pillar
 - The back view rig has 4 poses : standing, walking, looking back, sitting; a back view on a sofa is not supported because the backrest hides the body
-- Looking back in three-quarter keeps the body in back view and turns only the face, an anime convention
+- Looking back in three-quarter (`left_3q`, `right_3q`) keeps the body in back view and turns only the face, an anime convention. Use it when the user asks for it, and draw any other look-back in profile (`left`, `right`)
 - Seated poses are 2 front, 2 profile and 1 back view; lying down, running and crouching are not supported
 - Full body outfits are 20 kinds; outfits outside the list such as hanbok, wedding dress or padded jackets must be drawn directly with path B
 - Bust outfits are 7 kinds; the newer full body outfits (jackets, coats, tank tops) have no bust version

@@ -1,2 +1,2 @@
-a578ac0f33868987be9694bd9b3170fd45099a454436a26c0c2795a4c066b5c9  dollhouse-maker-en.skill
-db05b00ff7ef3d9ea24ef7fbc7e6d7354ccd0f026f3b5d469e0159f575029cee  dollhouse-maker-ko.skill
+47f53e431d7342a15d518ba76cce0086cbac1d6357a7d76896bfb0509c6548f9  dollhouse-maker-en.skill
+bcb4b9e813f66639067b32ec98a592b2bed84aaf791724db72af208515a60d9d  dollhouse-maker-ko.skill

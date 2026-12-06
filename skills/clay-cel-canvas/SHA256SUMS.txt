@@ -1,2 +1,2 @@
-7e4c515af36cc5afa54873100aaa11dc9a51e2715ba58f6b0805cc3586f6ae62  clay-cel-canvas-en.skill
-92af4779e3810d83bfb7ceb18e61782ab7dfe55c0d96be74f9c5f68a5e2b5a4a  clay-cel-canvas-ko.skill
+2a671546b90710ea21f8d527baefd7313ca3d796a2df20930e5884b9eacb8b6d  clay-cel-canvas-en.skill
+cbf3bd0ce3c1287b777f950004eab88c98f295d67b61e488af2742e6e93f808d  clay-cel-canvas-ko.skill

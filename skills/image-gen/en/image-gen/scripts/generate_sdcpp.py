@@ -6,6 +6,7 @@ WHY: models with billions of parameters follow instructions and render detail be
 HOW: downloads a pinned release binary (SHA-256 checked) and the model files from their official
      repositories at pinned revisions, then runs the CLI with fixed arguments. The engine, the
      text encoder and the run code are shared, a preset holds only the values that differ.
+     The generation setting recorded in preflight.json picks 4-bit files (lean) or 8-bit files (reference).
      One image per run. Linux x86_64 only, because only that binary is pinned.
 """
 import common  # noqa: F401
@@ -22,9 +23,10 @@ import time
 import urllib.request
 import zipfile
 
-from common import (CACHE_ROOT, EXIT_INTEGRITY_FAILURE, EXIT_INVALID_OUTPUT, EXIT_MISSING_DEPENDENCY,
-                    EXIT_QUERY_OR_ARGUMENT, EXIT_RESOURCE_SHORTAGE, EXIT_UNSUPPORTED_PLATFORM,
-                    fail, load_preflight, log)
+from common import (CACHE_ROOT, ENGINE_REFERENCE_MEMORY_GB, EXIT_INTEGRITY_FAILURE, EXIT_INVALID_OUTPUT,
+                    EXIT_MISSING_DEPENDENCY, EXIT_QUERY_OR_ARGUMENT, EXIT_RESOURCE_SHORTAGE,
+                    EXIT_UNSUPPORTED_PLATFORM, LEAN, REFERENCE, fail, load_preflight, log, recorded_gen_setting)
+from probe import total_ram_gb
 
 ENGINE_TAG = "master-881-17860c0"
 ENGINE_ASSET = "sd-master-17860c0-bin-Linux-Ubuntu-24.04-x86_64.zip"
@@ -39,21 +41,32 @@ def model_file(repository, name, revision, size_gb):
     return {"repository": repository, "name": name, "revision": revision, "size_gb": size_gb}
 
 
-# WHY: both presets were trained on the text features of Qwen3-4B, so one file serves both
-TEXT_ENCODER = model_file("unsloth/Qwen3-4B-GGUF", "Qwen3-4B-Q4_K_M.gguf",
-                          "22c9fc8a8c7700b76a1789366280a6a5a1ad1120", 2.5)
+# WHY: both presets were trained on the text features of Qwen3-4B, so one file per setting serves both.
+#      Lean uses 4-bit files to fit small memory, reference uses 8-bit files that stay closer to the
+#      published weights.
+TEXT_ENCODER_REVISION = "22c9fc8a8c7700b76a1789366280a6a5a1ad1120"
+TEXT_ENCODERS = {
+    LEAN: model_file("unsloth/Qwen3-4B-GGUF", "Qwen3-4B-Q4_K_M.gguf", TEXT_ENCODER_REVISION, 2.5),
+    REFERENCE: model_file("unsloth/Qwen3-4B-GGUF", "Qwen3-4B-Q8_0.gguf", TEXT_ENCODER_REVISION, 4.3),
+}
+FLUX2_REVISION = "0084d1df98e2e2137fe776d55170bc4792ec1d66"
+Z_IMAGE_REVISION = "c61c0e422dc8b541b7548cf33a4ef8302b0f8085"
 PRESETS = {
     "flux2-klein-4b": {
-        "diffusion": model_file("unsloth/FLUX.2-klein-4B-GGUF", "flux-2-klein-4b-Q4_0.gguf",
-                                "0084d1df98e2e2137fe776d55170bc4792ec1d66", 2.5),
+        "diffusion": {
+            LEAN: model_file("unsloth/FLUX.2-klein-4B-GGUF", "flux-2-klein-4b-Q4_0.gguf", FLUX2_REVISION, 2.5),
+            REFERENCE: model_file("unsloth/FLUX.2-klein-4B-GGUF", "flux-2-klein-4b-Q8_0.gguf", FLUX2_REVISION, 4.3),
+        },
         "vae": model_file("black-forest-labs/FLUX.2-klein-4B", "vae/diffusion_pytorch_model.safetensors",
                           "e7b7dc27f91deacad38e78976d1f2b499d76a294", 0.2),
         # WHY: distilled model, the upstream example uses 4 steps
         "steps": 4,
     },
     "z-image-turbo": {
-        "diffusion": model_file("leejet/Z-Image-Turbo-GGUF", "z_image_turbo-Q4_0.gguf",
-                                "c61c0e422dc8b541b7548cf33a4ef8302b0f8085", 3.7),
+        "diffusion": {
+            LEAN: model_file("leejet/Z-Image-Turbo-GGUF", "z_image_turbo-Q4_0.gguf", Z_IMAGE_REVISION, 3.7),
+            REFERENCE: model_file("leejet/Z-Image-Turbo-GGUF", "z_image_turbo-Q8_0.gguf", Z_IMAGE_REVISION, 6.6),
+        },
         "vae": model_file("Tongyi-MAI/Z-Image-Turbo", "vae/diffusion_pytorch_model.safetensors",
                           "f332072aa78be7aecdf3ee76d5c247082da564a6", 0.2),
         # WHY: distilled model, the model card asks for 8 evaluations and the upstream example uses 8 steps
@@ -106,14 +119,22 @@ def ensure_engine():
     return binary
 
 
-def ensure_models(preset_name):
+def check_reference_memory(preset_name):
+    """WHY: 8-bit files that cannot stay in memory are read from disk again at every step, which slows generation sharply."""
+    ram, need = total_ram_gb(), ENGINE_REFERENCE_MEMORY_GB[preset_name]
+    if ram is not None and ram < need:
+        fail(EXIT_RESOURCE_SHORTAGE, "total RAM %.1fGB is below %.1fGB for the reference setting of %s, "
+             "offer the lean setting" % (ram, need, preset_name))
+
+
+def ensure_models(preset_name, gen_setting):
     """Paths of the three model files by engine role, downloaded when missing."""
     try:
         from huggingface_hub import hf_hub_download, try_to_load_from_cache
     except ImportError:
         fail(EXIT_MISSING_DEPENDENCY, "huggingface_hub missing in the skill environment")
     preset = PRESETS[preset_name]
-    files = {"diffusion": preset["diffusion"], "llm": TEXT_ENCODER, "vae": preset["vae"]}
+    files = {"diffusion": preset["diffusion"][gen_setting], "llm": TEXT_ENCODERS[gen_setting], "vae": preset["vae"]}
     # WHY: a file shared with another preset may be cached already, only missing files need disk space
     missing_gb = sum(item["size_gb"] for item in files.values()
                      if not isinstance(try_to_load_from_cache(item["repository"], item["name"],
@@ -144,9 +165,11 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if not args.out_path.lower().endswith(".png"):
         fail(EXIT_QUERY_OR_ARGUMENT, "out_path must end with .png")
-    load_preflight(args.out_path)
+    gen_setting = recorded_gen_setting(load_preflight(args.out_path))
+    if gen_setting == REFERENCE:
+        check_reference_memory(args.preset)
     binary = ensure_engine()
-    models = ensure_models(args.preset)
+    models = ensure_models(args.preset, gen_setting)
     command = [str(binary), "--diffusion-model", models["diffusion"], "--llm", models["llm"], "--vae", models["vae"],
                "-p", args.prompt, "--cfg-scale", str(CFG_SCALE), "--steps", str(PRESETS[args.preset]["steps"]),
                "-W", str(args.size[0]), "-H", str(args.size[1]), "--seed", str(args.seed),
@@ -159,7 +182,8 @@ def main(argv=None):
         fail(EXIT_INVALID_OUTPUT, "engine run failed")
     check_not_blank(args.out_path)
     print(json.dumps({"path": args.out_path, "prompt": args.prompt, "seed": args.seed, "preset": args.preset,
-                      "size": "%dx%d" % args.size, "seconds": round(time.time() - started, 1)}, ensure_ascii=False))
+                      "gen_setting": gen_setting, "size": "%dx%d" % args.size,
+                      "seconds": round(time.time() - started, 1)}, ensure_ascii=False))
     return 0
 
 

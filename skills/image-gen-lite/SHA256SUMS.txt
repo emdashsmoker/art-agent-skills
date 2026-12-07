@@ -1,2 +1,2 @@
-2fea4a3aebf4a4e2556d836735c4bf1dc3f993c8f85e96d93a6012eab2c4f926  image-gen-lite-en.skill
-3acb521199b4451646e19354c0ba68c00bebba39cffff25da3715a94100cea0d  image-gen-lite-ko.skill
+a8e534af2b7b23b007e7585b12a5352be6dcdf85dc647751eec6c337159dd33d  image-gen-lite-en.skill
+b4fd7c45b9e73859e53167516cc4e0beb21e51e7f9daa466bf9d0ade161e5502  image-gen-lite-ko.skill

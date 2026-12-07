@@ -17,8 +17,8 @@ Diffusion models cannot draw text, exact connector lines, numbers, or exact coun
 1. Setup: create a dedicated virtual environment for the skill and install the dependencies.
 2. Environment check: run probe.py to confirm what can run and the estimated time.
 3. Request type and composition: determine the subject and its framing.
-4. Preset: select the model.
-5. Pre-generation questions: ask about the generation and correction policies in a single message and record the answers in preflight.json. If the candidate generation answer is not 1x (automatic included), read references/candidates.md before recording. If the upfront workaround answer is not off or the regeneration limit multiplier answer is automatic, read references/defects.md before recording.
+4. Preset and generation setting: select the model and check the generation setting probe.py recommends.
+5. Pre-generation questions: read the generation setting question section of references/models.md, then ask about the generation and correction policies in a single message and record the answers in preflight.json. If the candidate generation answer is not 1x (automatic included), read references/candidates.md before recording. If the upfront workaround answer is not off or the regeneration limit multiplier answer is automatic, read references/defects.md before recording.
 6. Prompt: write an English prompt.
 7. Generate: run generate.py or generate_sdcpp.py.
 8. Check and correction: first read the reference files in the reading-before-the-check section. Open the output and correct defects.
@@ -68,11 +68,11 @@ probe.py prints one JSON object. Determine the next step from the values below.
 | `memory.total_gb` | Total memory | If insufficient, generate.py stops with exit code 6 before running |
 | `cpu.native_bf16` | CPU support for bfloat16 instructions | Used to choose the precision (references/models.md) |
 | `engine_presets_supported` | Whether the precise and high-quality presets can run | If false, remove both presets from the choices |
-| `estimate.seconds_per_image` | Estimated seconds per image by preset | Used for the time estimate given to the user |
+| `estimate.seconds_per_image` | Estimated seconds per image by preset and generation setting, whether the reference setting fits memory (`fits_memory`), and the recommended generation setting (`recommended`) | Used for the time estimate given to the user and for the generation setting question |
 
 ### Time estimates
 
-Base time estimates on a measurement of the runtime environment's CPU. `--estimate` measures matrix-multiply speed for a few seconds and divides each preset's workload by that speed. Memory speed, other running programs, and heat cause the actual time to differ, so state that it is an estimate every time you report it.
+Base time estimates on a measurement of the runtime environment's CPU. `--estimate` measures matrix-multiply speed for a few seconds and divides the workload of each preset and generation setting by that speed. Memory speed, other running programs, and heat cause the actual time to differ, so state that it is an estimate every time you report it.
 
 - Example: "The estimated time in this runtime environment is about 40 seconds per image, about 2 minutes for 3 images. This is an estimate, and I will update it after the first image."
 - The first run includes download time. Download sizes are listed in the preset table.
@@ -135,6 +135,10 @@ A preset is a combination of a model and fixed settings. Change the style throug
 - Head-to-thigh framing of a person shows little difference between Precise and High quality.
 - Precise and High quality use the same text encoder file (about 2.5GB). After one preset is downloaded, the first download of the other is smaller by that amount.
 
+### Generation setting
+
+The generation setting decides the step count and the way weights are loaded for the same model. The lean (`lean`) setting cuts CPU time with fewer steps for Standard, and cuts memory use and download size with 4-bit quantized files for Precise and High quality. The reference (`reference`) setting uses the step count the model publisher gives (15 steps for Standard), and 8-bit quantized files for Precise and High quality. Light and Flat are the same in both settings. The reference setting of Standard renders skin, fabric, and background sharply and takes longer per image than the lean setting. The reference setting of Precise and High quality takes about as long per image as the lean setting and needs more memory and a larger download. probe.py computes the recommended setting of each preset (`recommended`). It recommends the reference setting when that setting fits memory and its estimated time per image is either 60 seconds or less or at most 1.5 times the lean estimate, and the lean setting otherwise. The values of each setting, the memory requirements, the test results, and the reason precision is not part of the setting are in references/models.md.
+
 ### Model choice question
 
 Add a model choice to the pre-generation questions when any condition below applies. If none applies, proceed with Standard without asking. If the user already specified a model or stated that speed or quality comes first, follow that without asking. For quality first, use High quality. For full-body framing of a person, or when the main subject is an object or prop with a complex, precise shape, use Precise, whose shape accuracy is higher. Where neither preset can run, use Standard.
@@ -146,7 +150,7 @@ Add a model choice to the pre-generation questions when any condition below appl
 | Flat vector or paint-bleed texture requested | Flat, Light |
 | The environment check shows insufficient resources | Only the presets that can run |
 
-- For each choice, state the estimated time per image (marked as an estimate), the first download size, and the differences in quality and style.
+- For each choice, state the estimated time per image (marked as an estimate), the first download size, and the differences in quality and style. State each model's time per image and first download size in the generation setting probe.py recommends for that model.
 - Drafts, mockups, and repeated checks are a normal pattern of image generation use. They are not a reason to ask about the model or to select Light.
 - The 10-image threshold is where Standard's total time grows long enough for the difference from Light to become noticeable. For 1 to 9 images the difference is small.
 
@@ -155,11 +159,12 @@ Add a model choice to the pre-generation questions when any condition below appl
 - Change the model used for the first image only with the user's permission within the same conversation. A model change involves gigabytes of downloads, a longer time per image, and a different style and look. All of these fall outside the cost and result the user expected.
 - Correct defects within the selected model: seed changes, edge trimming, prompt workarounds, post-processing, and composition workarounds. Do not switch models as an automatic fix.
 - If a different model would help, offer it as one option when the regeneration limit is reached, with its download size, estimated time per image, and what would change. If the user selects it, rerun preflight.py with only `--preset` changed, then switch.
-- If a preset cannot run, state the cause in one line (insufficient disk, the process was terminated for lack of memory, download error) and offer the presets that can run. If deleting caches of non-default presets frees enough disk, retry without asking. If no preset can run, explain the reason and stop.
+- Change the generation setting after the first image only with the user's permission as well. A change alters the time per image and the rendering, and Precise and High quality download several more gigabytes. When the regeneration limit is reached in the lean setting, a change to the reference setting may be offered as one option in the same way as a model change. If the user selects it, rerun preflight.py with only `--gen-setting` changed.
+- If a preset cannot run, state the cause in one line (insufficient disk, the process was terminated for lack of memory, download error) and offer the presets that can run. If the reference setting lacks memory, include the lean setting of the same preset among the choices. If deleting caches of non-default presets frees enough disk, retry without asking. If no preset can run, explain the reason and stop.
 
 ## Pre-generation questions
 
-Before the first image, ask every applicable item from the table below in one message. Installation size, changes to a person's appearance, texture loss, and how much of the original intent the first prompt concedes depend on personal tolerance, so the user decides. Asking after a defect appears interrupts users who want the work to proceed automatically, so ask before generating.
+Before the first image, ask every applicable item from the table below in one message. Installation size, changes to a person's appearance, texture loss, how much of the original intent the first prompt concedes, and the waiting time of a generation setting depend on personal tolerance, so the user decides. Asking after a defect appears interrupts users who want the work to proceed automatically, so ask before generating.
 
 | Item | Ask when | Skip when |
 |---|---|---|
@@ -174,17 +179,19 @@ Before the first image, ask every applicable item from the table below in one me
 | Upfront workaround | Every request | Never |
 | Regeneration limit multiplier | Every request | Never |
 | Model choice | A model choice condition applies | The user specified a model, or stated that speed or quality comes first |
+| Generation setting | Every request | The user specified a step count or quantization level, only Light or Flat will be used, or the reference setting does not fit memory |
 
 - If even one person appears in the frame, treat the request as one with a person, regardless of size, share of the frame, or style. Small, distant people show the most severe face defects, so a small share is not a reason to skip. If uncertain, treat it as a request with a person.
 - A precise object is one recognized by how its parts connect: a bicycle, glasses, a chair, a ladder, a keyboard.
 - Omit only the items the user has already answered. Also ask the items that have a recommended option.
-- If the user delegates ("you decide", "use the defaults"), present the recommended combination in one line and obtain confirmation. Example: "Shall I proceed with 1-b, 2-b, 3-a, 4-a, 5-a, 6-a, 9-a, 10-a?" For non-photographic styles the recommended combination sets face restoration to off. Example: "Shall I proceed with 1-b, 2-b, 3-a, 4-c, 5-a, 6-a, 9-a, 10-a?" The recommended candidate generation is 1x. The upfront workaround remains at its default, off. The regeneration limit multiplier remains at its default, 1x.
-- Ask about final upscaling, edge trimming, candidate generation, the upfront workaround, and the regeneration limit multiplier even when only objects appear.
+- If the user delegates ("you decide", "use the defaults"), present the recommended combination in one line and obtain confirmation. Example: "Shall I proceed with 1-b, 2-b, 3-a, 4-a, 5-a, 6-a, 9-a, 10-a, 11-b?" For non-photographic styles the recommended combination sets face restoration to off. Example: "Shall I proceed with 1-b, 2-b, 3-a, 4-c, 5-a, 6-a, 9-a, 10-a, 11-b?" The recommended candidate generation is 1x. The upfront workaround remains at its default, off. The regeneration limit multiplier remains at its default, 1x. The generation setting is the one probe.py recommends.
+- Ask about final upscaling, edge trimming, candidate generation, the upfront workaround, the regeneration limit multiplier, and the generation setting even when only objects appear.
 - Before asking, make the display path judgment from the delivery section. Without a display path, reduce the items and choices as specified in that section's table.
 - Candidate generation generates more candidates than the target count at once and selects from them. It performs defect handling step 1 (regenerate with the same prompt and a new seed) in advance, at generation time. The default 1x generates only the target count.
 - For fixed multiplier choices, state the total count (target count times multiplier) and the estimated time from probe.py, and note that it is an estimate. For the automatic choice, state the range of total counts and times from 1x up to 3x, the upper end of the recommended range.
 - Take a custom answer as a whole-number multiplier. When each target image has its own prompt, a total count alone does not decide how many images each prompt gets.
 - In the choices of spare candidate finishing, name only the batch processes the user can select in this question. For objects only, name final upscaling alone.
+- The choices of the generation setting item, the record when it is not asked, and its question examples follow the generation setting question section of references/models.md.
 - Judge the 10-image condition of the model choice question by the target count. The multiplier is answered in the same question, so whether to ask the model question cannot depend on the multiplier answer.
 - If automatic resolves to 1x, the answers for candidate selection and spare candidate finishing are not used.
 - The upfront workaround avoids the parts where diffusion models often produce defects from the first image, before any defect is seen. It applies to people, animals, objects, buildings, and scene elements alike. The default, off, generates the image as requested first. Once a defect appears, edge trimming and seed changes are applied first, and workarounds start at defect handling stage 2 only if the defect remains. Optimize preserves the subject and scene, and adds only staging that removes, hides, or places defect-prone parts outside the frame. Maximum preserves only the message and where the image will be used, and extends to composition changes, element removal, and subject replacement.
@@ -192,7 +199,7 @@ Before the first image, ask every applicable item from the table below in one me
 
 Question format:
 
-- Number only the applicable items from 1 in order, and write choices as a), b), c). Model choice always takes the last number.
+- Number only the applicable items from 1 in order, and write choices as a), b), c). The generation setting always takes the last number, and model choice takes the number right before it.
 - For a conditional item (finger redrawing, candidate selection, spare candidate finishing), state its condition in the first sentence with the actual item numbers.
 - Write a numbered list in plain conversation text. Do not use code blocks or tables.
 - Put the answer format and an example answer on the first line.
@@ -203,7 +210,7 @@ Question format:
 
 Example for a request with a person:
 
-> Before generating, I would like to confirm the items below. Please answer with the item number and choice letter. (Example: 1-b, 2-c, 3-a, 4-b, 5-a, 6-d, 7-b, 8-c, 9-a, 10-a)
+> Before generating, I would like to confirm the items below. Please answer with the item number and choice letter. (Example: 1-b, 2-c, 3-a, 4-b, 5-a, 6-d, 7-b, 8-c, 9-a, 10-a, 11-b)
 > 1. [Final upscaling] Applied once at the end, after defect fixes and trimming.
 >    a) None: trimming and enlargement to the target size leave some blur
 >    b) general: suitable for most styles
@@ -249,14 +256,7 @@ Example for a request with a person:
 >    e) Custom: enter a whole-number multiplier (example: 10-e 5)
 >    f) Unlimited (not recommended): if a defect remains after 3x, I keep generating with the best result's prompt and a new seed without asking. I report progress in one line each time the attempts reach the default limit count. If you chose ask each time for defect post-processing, free ratio previews for edge trim, or user selection for candidates, I still wait for your answer at those questions
 
-If a model choice condition applies, continue with the last number. Example:
-
-> 11. [Model choice] A person is the main subject, so the rate of shape defects depends on the model. Times are estimates for this runtime environment.
->    a) Standard (DreamShaper 8 LCM): about 40 seconds per image, 512px, frequent hand and clothing defects
->    b) Precise (FLUX.2 klein 4B): about 15 minutes per image, 384x512, the most accurate instruction following and shapes. Downloads about 5.2GB on the first run
->    c) High quality (Z-Image Turbo): about 30 minutes per image, 384x512, the most realistic texture and fine detail. In full-body framing, face, hand, and foot defects are more frequent than with Precise. Downloads about 6.4GB on the first run
-
-The times in the example illustrate the format only. Use probe.py's estimates in actual questions.
+The example of item 11, the generation setting, and the example of the model choice item when a model choice condition applies are in the generation setting question section of references/models.md. The times in the example illustrate the format only. Use probe.py's estimates in actual questions.
 
 ### Reading before recording
 
@@ -269,11 +269,11 @@ If the upfront workaround answer is optimize or maximum, or the regeneration lim
 After the user answers, write preflight.json to the output folder with preflight.py. The generation scripts stop with exit code 2 when this file is missing, and preflight.py stops with exit code 2 and lists missing items when a required answer is absent. Do not record values filled in without asking.
 
 ```
-# A person appears, answer "1-b, 2-c, 3-a, 4-b, 5-a, 6-d, 7-b, 8-c, 9-b, 10-d", automatic judgment chose 3x candidates, all candidates, and a 3x regeneration limit
-PY scripts/preflight.py --out ./outputs --subject person --display available --enhance general --trim free --postfix auto --face-scope always --finger-inpaint off --candidates auto --candidates-resolved 3 --candidates-reason "full body framing with hands visible" --candidate-pick user --spare-finish auto --spare-finish-resolved all --spare-finish-reason "user selection with always-on face restoration" --upfront-workaround optimize --regen-scale auto --regen-scale-resolved 3 --regen-scale-reason "full body framing with hands visible, about 40 seconds per image" --user-reply "1-b, 2-c, 3-a, 4-b, 5-a, 6-d, 7-b, 8-c, 9-b, 10-d"
+# A person appears, answer "1-b, 2-c, 3-a, 4-b, 5-a, 6-d, 7-b, 8-c, 9-b, 10-d, 11-b", automatic judgment chose 3x candidates, all candidates, and a 3x regeneration limit
+PY scripts/preflight.py --out ./outputs --subject person --display available --enhance general --trim free --postfix auto --face-scope always --finger-inpaint off --candidates auto --candidates-resolved 3 --candidates-reason "full body framing with hands visible" --candidate-pick user --spare-finish auto --spare-finish-resolved all --spare-finish-reason "user selection with always-on face restoration" --upfront-workaround optimize --regen-scale auto --regen-scale-resolved 3 --regen-scale-reason "full body framing with hands visible, about 35 seconds per image" --gen-setting reference --user-reply "1-b, 2-c, 3-a, 4-b, 5-a, 6-d, 7-b, 8-c, 9-b, 10-d, 11-b"
 
-# Objects only, with a model choice, answer "1-b, 2-b, 3-a, 6-a, 7-a, 8-b"
-PY scripts/preflight.py --out ./outputs --subject other --display available --enhance general --trim same --candidates 1 --upfront-workaround off --regen-scale 1 --preset sdxs --user-reply "1-b, 2-b, 3-a, 6-a, 7-a, 8-b"
+# Objects only, with a model choice, answer "1-b, 2-b, 3-a, 6-a, 7-a, 8-b", Light was chosen so the generation setting was not asked
+PY scripts/preflight.py --out ./outputs --subject other --display available --enhance general --trim same --candidates 1 --upfront-workaround off --regen-scale 1 --preset sdxs --gen-setting lean --user-reply "1-b, 2-b, 3-a, 6-a, 7-a, 8-b"
 ```
 
 - `--subject` is `person` when a person appears, `precise-object` when a precise object appears without a person, and `other` otherwise.
@@ -284,6 +284,7 @@ PY scripts/preflight.py --out ./outputs --subject other --display available --en
 - `--upfront-workaround` is `off` for off, `optimize` for optimize, and `max` for maximum.
 - `--regen-scale` is the regeneration limit multiplier: `1` to `3` for 1x to 3x, the entered whole number for custom, `auto` for automatic, and `unlimited` for unlimited. With `auto`, enter the decided multiplier (a whole number of 1 or more) in `--regen-scale-resolved` and a one-line reason in `--regen-scale-reason`.
 - Candidate selection and spare candidate finishing are needed only when the multiplier in force is 2 or more. Unused items are recorded as null. Later steps use the values recorded in `candidates_resolved`, `spare_finish_resolved`, and `regen_scale_resolved`.
+- `--gen-setting` is `lean` for lean and `reference` for reference. The generation scripts set the step count and the quantized files from this value and stop with exit code 2 when the record has none.
 - `--user-reply` contains the user's answer verbatim.
 - Later images in the same conversation reuse the record in the same output folder. If the user changes a choice or the presence of a person changes, rerun preflight.py.
 - If the style newly changes to photographic or watercolor, ask only the final upscaling item again. If the style switches between photographic and non-photographic, ask only the face restoration scope item again.
@@ -485,12 +486,12 @@ PY scripts/cache.py delete all    # the whole cache except the virtual environme
 | Exit code 2, argument error | Missing argument or value out of range | Correct the argument as the message indicates. For BOX_TOO_LARGE, split the box |
 | Exit code 3 | Weight download failed | Run again. If it fails repeatedly, disable final upscaling and inform the user |
 | Exit code 4 | Missing dependency | Return to setup or the post-processing install |
-| Exit code 6 | Not enough memory or disk | For disk, delete non-default preset caches with cache.py and retry. For memory, follow the steps in the model lock section |
+| Exit code 6 | Not enough memory or disk | For disk, delete non-default preset caches with cache.py and retry. For memory, follow the steps in the model lock section. If the reference setting lacks memory, include the lean setting among the choices |
 | Exit code 7 | Output check failed | Regenerate with another seed |
 | Exit code 8 | Weight hash mismatch, the damaged file was deleted | Run again to download a fresh copy. If it fails repeatedly, disable that feature and inform the user |
 | Exit code 9 | The operating system cannot run the precise and high-quality presets | Offer other presets |
 | Style ignored | Non-English prompt or abstract style words | Rewrite in English and place a technique name first |
-| Smeared shapes | Preset settings were changed | Restore the script's default steps, guidance, and scheduler |
+| Smeared shapes | Preset settings were changed | Restore the steps, guidance, and scheduler fixed in the script for the generation setting |
 | Text, counts, or states ignored | A limit of diffusion models | Remove those instructions and add the content in an editing tool |
 | The object the user specified is missing | A named subject was classified as a message request | Reclassify it as a named subject and regenerate with that object |
 | The object the user specified appears as something else | The model does not recognize the name (proper noun, technical term, rare word) | Replace it with a similar common object or describe its components, as the prompt section specifies |

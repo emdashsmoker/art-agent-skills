@@ -12,7 +12,7 @@ import json
 import os
 import sys
 
-from common import EXIT_OK, EXIT_QUERY_OR_ARGUMENT, PREFLIGHT_FILENAME
+from common import EXIT_OK, EXIT_QUERY_OR_ARGUMENT, GEN_SETTINGS, PREFLIGHT_FILENAME
 
 AUTO = "auto"
 UNLIMITED = "unlimited"
@@ -42,6 +42,7 @@ CHOICES = {
     "candidate_pick": ["auto", "user"],
     "spare_finish": SPARE_FINISH_DECISIONS + [AUTO],
     "upfront_workaround": ["off", "optimize", "max"],
+    "gen_setting": list(GEN_SETTINGS),
 }
 
 QUERY_LABELS = {
@@ -58,6 +59,8 @@ QUERY_LABELS = {
                           "and subject replacement too)",
     "regen_scale": "regeneration limit multiplier, separate from the candidate multiplier "
                    "(a whole number of 1 or more, auto, or unlimited)",
+    "gen_setting": "generation setting (lean = tuned steps and lighter weights, "
+                   "reference = the model publisher's steps with higher-precision weights)",
 }
 
 # WHY: these answers show images to the user and wait for a choice, which needs a way to display images
@@ -133,7 +136,9 @@ def required_items(args, multiplier):
     #      and buildings and machines break too, so ask the upfront workaround every time
     # WHY: how much time to spend regenerating while a defect remains is a matter of taste,
     #      so ask the regeneration limit multiplier every time, with no default
-    items = ["enhance", "trim", "candidates", "upfront_workaround", "regen_scale"]
+    # WHY: steps and weight precision trade waiting time for fidelity to the published model, and the
+    #      affordable trade depends on this machine, so ask the generation setting every time
+    items = ["enhance", "trim", "candidates", "upfront_workaround", "regen_scale", "gen_setting"]
     face_scope = None
     if args.subject in (Subject.PERSON.value, Subject.PRECISE_OBJECT.value):
         items.append("postfix")

@@ -17,7 +17,7 @@ import time
 from pathlib import Path
 
 from common import (EXIT_MISSING_DEPENDENCY, EXIT_QUERY_OR_ARGUMENT, EXIT_RESOURCE_SHORTAGE, EXIT_WRITE_FAILURE,
-                    MEMORY_REQUIREMENTS_GB, fail, load_preflight, log, verify_image)
+                    MEMORY_REQUIREMENTS_GB, fail, load_preflight, log, recorded_gen_setting, verify_image)
 from probe import pick_dtype, total_ram_gb
 
 DEFAULT_PRESET = "dreamshaper-8-lcm"
@@ -28,20 +28,24 @@ SAFE_NAME_PATTERN = re.compile(r"[^\w.-]+")
 MIN_EDGE_WITHOUT_UPSCALING = 512
 
 # Values come from each model card or from the author's tuning, see references/models.md.
+# "settings" holds the steps and guidance of the lean and reference generation settings.
 PRESETS = {
     "dreamshaper-8-lcm": {
-        "model_id": "Lykon/dreamshaper-8-lcm",
-        "size": 512, "steps": 3, "guidance": 1.5, "scheduler": "lcm",
+        "model_id": "Lykon/dreamshaper-8-lcm", "size": 512, "scheduler": "lcm",
+        # WHY: lean uses 3 steps to shorten CPU time, LCM still converges there because it is distilled
+        #      for few steps; reference is the model card example
+        "settings": {"lean": {"steps": 3, "guidance": 1.5}, "reference": {"steps": 15, "guidance": 2.0}},
     },
     "sdxs": {
-        # WHY: one-step distilled model, the model card requires 1 step and guidance 0
-        "model_id": "IDKiro/sdxs-512-dreamshaper",
-        "size": 512, "steps": 1, "guidance": 0.0, "scheduler": None,
+        # WHY: one-step distilled model, the model card requires 1 step and guidance 0 in both settings
+        "model_id": "IDKiro/sdxs-512-dreamshaper", "size": 512, "scheduler": None,
+        "settings": {"lean": {"steps": 1, "guidance": 0.0}, "reference": {"steps": 1, "guidance": 0.0}},
     },
     "tiny-sd": {
-        # WHY: the LCM scheduler collapses shapes on this model, DPM-Solver keeps them stable
-        "model_id": "segmind/tiny-sd",
-        "size": 384, "steps": 16, "guidance": 7.5, "scheduler": "dpm",
+        # WHY: the LCM scheduler collapses shapes on this model, DPM-Solver keeps them stable.
+        #      The model card gives no inference values, so both settings keep the tuned values.
+        "model_id": "segmind/tiny-sd", "size": 384, "scheduler": "dpm",
+        "settings": {"lean": {"steps": 16, "guidance": 7.5}, "reference": {"steps": 16, "guidance": 7.5}},
     },
 }
 
@@ -184,13 +188,15 @@ def main(argv=None):
     recorded = record.get("preset")
     preset_name = args.preset or (recorded if recorded in PRESETS else DEFAULT_PRESET)
     preset = PRESETS[preset_name]
+    gen_setting = recorded_gen_setting(record)
+    values = preset["settings"][gen_setting]
     dtype = choose_dtype(preset_name, args.dtype)
     check_memory(preset_name, dtype)
     defer_upscaling = record["enhance"] != "none"
     started = time.time()
     pipe = load_pipeline(preset, dtype, args.threads)
-    log("preset=%s dtype=%s loaded in %.1fs, prompts stay on this machine"
-        % (preset_name, str(dtype).replace("torch.", ""), time.time() - started))
+    log("preset=%s setting=%s steps=%d dtype=%s loaded in %.1fs, prompts stay on this machine"
+        % (preset_name, gen_setting, values["steps"], str(dtype).replace("torch.", ""), time.time() - started))
     warn_if_truncated(pipe, args.prompt)
     import torch
 
@@ -198,7 +204,7 @@ def main(argv=None):
     for index in range(args.count):
         seed = args.seed + index
         started = time.time()
-        image = pipe(args.prompt, num_inference_steps=preset["steps"], guidance_scale=preset["guidance"],
+        image = pipe(args.prompt, num_inference_steps=values["steps"], guidance_scale=values["guidance"],
                      height=preset["size"], width=preset["size"],
                      generator=torch.Generator().manual_seed(seed)).images[0]
         seconds = time.time() - started
@@ -207,6 +213,7 @@ def main(argv=None):
         save(image, destination, args.format)
         verify_image(destination, args.format, expected)
         print(json.dumps({"path": str(destination), "prompt": args.prompt, "seed": seed, "preset": preset_name,
+                          "gen_setting": gen_setting, "steps": values["steps"],
                           "dtype": str(dtype).replace("torch.", ""), "size": "%dx%d" % expected,
                           "seconds": round(seconds, 1), "final_upscaling": record["enhance"]}, ensure_ascii=False))
     if defer_upscaling:

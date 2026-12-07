@@ -44,6 +44,18 @@ MEMORY_REQUIREMENTS_GB = {
     "tiny-sd": {"fp32": 4.0, "bf16": 3.0},
 }
 
+# WHY: lean keeps the tuned values that shorten CPU time and fit small memory,
+#      reference uses the model publisher's steps with higher-precision weights
+GEN_SETTINGS = ("lean", "reference")
+LEAN, REFERENCE = GEN_SETTINGS
+# Total RAM (GB) the engine presets need in the reference setting: the measured peak memory of one image
+# with the 8-bit files plus 0.5GB, rounded up. The lean setting reads 4-bit files through memory mapping
+# and keeps running below its peak, more slowly, so it has no minimum.
+ENGINE_REFERENCE_MEMORY_GB = {
+    "flux2-klein-4b": 7.0,
+    "z-image-turbo": 8.0,
+}
+
 
 def log(message):
     """Progress goes to stderr so stdout stays machine readable."""
@@ -73,6 +85,19 @@ def load_preflight(out_argument):
              "%s not found. Ask the pre-generation questions, record the answers with "
              "scripts/preflight.py, then generate." % record_path)
     return json.loads(record_path.read_text(encoding="utf-8"))
+
+
+def recorded_gen_setting(record):
+    """The generation setting the user chose, stop when the record has none.
+
+    WHY: steps and weight precision change both the waiting time and the result,
+         so a run without the user's answer must not fall back to a default silently.
+    """
+    setting = record.get("gen_setting")
+    if setting not in GEN_SETTINGS:
+        fail(EXIT_QUERY_OR_ARGUMENT, "preflight.json has no generation setting answer, "
+             "ask the user and rerun preflight.py with --gen-setting")
+    return setting
 
 
 def verify_image(path, image_format, expected_size):

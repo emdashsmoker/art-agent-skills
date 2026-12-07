@@ -44,17 +44,44 @@ MEMORY_REQUIREMENTS_GB = {
     "tiny-sd": {"fp32": 4.0, "bf16": 3.0},
 }
 
-# WHY: lean keeps the tuned values that shorten CPU time and fit small memory,
-#      reference uses the model publisher's steps with higher-precision weights
-GEN_SETTINGS = ("lean", "reference")
-LEAN, REFERENCE = GEN_SETTINGS
-# Total RAM (GB) the engine presets need in the reference setting: the measured peak memory of one image
-# with the 8-bit files plus 0.5GB, rounded up. The lean setting reads 4-bit files through memory mapping
-# and keeps running below its peak, more slowly, so it has no minimum.
-ENGINE_REFERENCE_MEMORY_GB = {
+# WHY: the optimized setting keeps the tuned values that shorten CPU time and fit small memory, the default
+#      setting uses the model publisher's default steps with 8-bit files, and the custom setting changes only
+#      the values the user names and takes the rest from the default setting
+GEN_SETTINGS = ("optimized", "default", "custom")
+OPTIMIZED, MODEL_DEFAULT, CUSTOM = GEN_SETTINGS
+
+# Steps and guidance of the SD 1.5 family presets in the optimized and default settings, shared by
+# generate.py and probe.py so the estimate and the run use the same values. Sources: references/models.md.
+DIFFUSERS_SETTING_VALUES = {
+    # WHY: optimized uses 3 steps to shorten CPU time, LCM still converges there because it is distilled
+    #      for few steps; default is the model card example
+    "dreamshaper-8-lcm": {OPTIMIZED: {"steps": 3, "guidance": 1.5}, MODEL_DEFAULT: {"steps": 15, "guidance": 2.0}},
+    # WHY: one-step distilled model, the model card requires 1 step and guidance 0
+    "sdxs": {OPTIMIZED: {"steps": 1, "guidance": 0.0}, MODEL_DEFAULT: {"steps": 1, "guidance": 0.0}},
+    # WHY: the model card gives no inference values, both settings keep the values tuned for stable shapes
+    "tiny-sd": {OPTIMIZED: {"steps": 16, "guidance": 7.5}, MODEL_DEFAULT: {"steps": 16, "guidance": 7.5}},
+}
+# WHY: both engine models are distilled for these step counts (FLUX.2 klein: upstream example,
+#      Z-Image Turbo: the evaluation count in the model card), so both settings keep them
+ENGINE_STEPS = {"flux2-klein-4b": 4, "z-image-turbo": 8}
+# WHY: the engine presets pin 4-bit and 8-bit files, the optimized setting loads 4-bit and the default setting 8-bit
+QUANT_LEVELS = ("q4", "q8")
+SETTING_QUANT = {OPTIMIZED: "q4", MODEL_DEFAULT: "q8"}
+# Total RAM (GB) the engine presets need with the 8-bit files: the peak memory of one image plus 0.5GB, rounded up.
+# 4-bit files are read through memory mapping and keep running below their peak, more slowly, so they have no minimum.
+ENGINE_8BIT_MEMORY_GB = {
     "flux2-klein-4b": 7.0,
     "z-image-turbo": 8.0,
 }
+
+# Values the custom setting may change. Memory mapping of the engine presets is not among them because
+# turning it off copies the weights into RAM and ends the run on machines with little memory.
+DIFFUSERS_CUSTOM_KEYS = ("steps", "guidance", "dtype")
+ENGINE_CUSTOM_KEYS = ("steps", "quant")
+DTYPES = ("fp32", "bf16")
+# WHY: bounds that stop a typo such as an extra zero from starting a run of hours
+MAX_CUSTOM_STEPS = 50
+MAX_CUSTOM_GUIDANCE = 20.0
 
 
 def log(message):
@@ -87,17 +114,60 @@ def load_preflight(out_argument):
     return json.loads(record_path.read_text(encoding="utf-8"))
 
 
+def parse_gen_custom(text):
+    """'steps=6,guidance=2' -> {"steps": 6, "guidance": 2.0}. Raises ValueError that names the problem."""
+    values = {}
+    for item in filter(None, (part.strip() for part in text.split(","))):
+        key, separator, raw = (piece.strip() for piece in item.partition("="))
+        if not separator or key not in DIFFUSERS_CUSTOM_KEYS + ENGINE_CUSTOM_KEYS:
+            raise ValueError("unknown item %r, use key=value with steps, guidance, dtype, or quant" % item)
+        if key in values:
+            raise ValueError("%s is given twice" % key)
+        values[key] = parse_custom_value(key, raw)
+    if not values:
+        raise ValueError("name at least one value, for example steps=6")
+    return values
+
+
+def parse_custom_value(key, raw):
+    try:
+        if key == "steps":
+            value = int(raw)
+            if 1 <= value <= MAX_CUSTOM_STEPS:
+                return value
+        elif key == "guidance":
+            value = float(raw)
+            if 0.0 <= value <= MAX_CUSTOM_GUIDANCE:
+                return value
+        elif raw in {"dtype": DTYPES, "quant": QUANT_LEVELS}[key]:
+            return raw
+    except ValueError:
+        pass
+    limits = {"steps": "a whole number within 1-%d" % MAX_CUSTOM_STEPS,
+              "guidance": "a number within 0-%g" % MAX_CUSTOM_GUIDANCE,
+              "dtype": " or ".join(DTYPES), "quant": " or ".join(QUANT_LEVELS)}
+    raise ValueError("%s=%s is invalid, use %s" % (key, raw, limits[key]))
+
+
 def recorded_gen_setting(record):
-    """The generation setting the user chose, stop when the record has none.
+    """The generation setting the user chose and its custom values, stop when the record has none.
 
     WHY: steps and weight precision change both the waiting time and the result,
-         so a run without the user's answer must not fall back to a default silently.
+         so a run without the user's answer must not fall back to a setting silently.
     """
     setting = record.get("gen_setting")
     if setting not in GEN_SETTINGS:
         fail(EXIT_QUERY_OR_ARGUMENT, "preflight.json has no generation setting answer, "
              "ask the user and rerun preflight.py with --gen-setting")
-    return setting
+    return setting, record.get("gen_custom") or {}
+
+
+def check_custom_keys(custom, allowed, preset_name):
+    """WHY: a value the preset cannot use would be ignored silently, so stop and ask again."""
+    unused = sorted(set(custom) - set(allowed))
+    if unused:
+        fail(EXIT_QUERY_OR_ARGUMENT, "%s does not take %s in a custom setting, it takes %s. "
+             "Ask again and rerun preflight.py" % (preset_name, ", ".join(unused), ", ".join(allowed)))
 
 
 def verify_image(path, image_format, expected_size):

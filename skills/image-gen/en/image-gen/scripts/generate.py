@@ -16,8 +16,9 @@ import sys
 import time
 from pathlib import Path
 
-from common import (EXIT_MISSING_DEPENDENCY, EXIT_QUERY_OR_ARGUMENT, EXIT_RESOURCE_SHORTAGE, EXIT_WRITE_FAILURE,
-                    MEMORY_REQUIREMENTS_GB, fail, load_preflight, log, recorded_gen_setting, verify_image)
+from common import (CUSTOM, DIFFUSERS_CUSTOM_KEYS, DIFFUSERS_SETTING_VALUES, EXIT_MISSING_DEPENDENCY,
+                    EXIT_QUERY_OR_ARGUMENT, EXIT_RESOURCE_SHORTAGE, EXIT_WRITE_FAILURE, MEMORY_REQUIREMENTS_GB,
+                    MODEL_DEFAULT, check_custom_keys, fail, load_preflight, log, recorded_gen_setting, verify_image)
 from probe import pick_dtype, total_ram_gb
 
 DEFAULT_PRESET = "dreamshaper-8-lcm"
@@ -28,26 +29,24 @@ SAFE_NAME_PATTERN = re.compile(r"[^\w.-]+")
 MIN_EDGE_WITHOUT_UPSCALING = 512
 
 # Values come from each model card or from the author's tuning, see references/models.md.
-# "settings" holds the steps and guidance of the lean and reference generation settings.
+# Steps and guidance of each generation setting are in common.DIFFUSERS_SETTING_VALUES.
 PRESETS = {
-    "dreamshaper-8-lcm": {
-        "model_id": "Lykon/dreamshaper-8-lcm", "size": 512, "scheduler": "lcm",
-        # WHY: lean uses 3 steps to shorten CPU time, LCM still converges there because it is distilled
-        #      for few steps; reference is the model card example
-        "settings": {"lean": {"steps": 3, "guidance": 1.5}, "reference": {"steps": 15, "guidance": 2.0}},
-    },
-    "sdxs": {
-        # WHY: one-step distilled model, the model card requires 1 step and guidance 0 in both settings
-        "model_id": "IDKiro/sdxs-512-dreamshaper", "size": 512, "scheduler": None,
-        "settings": {"lean": {"steps": 1, "guidance": 0.0}, "reference": {"steps": 1, "guidance": 0.0}},
-    },
-    "tiny-sd": {
-        # WHY: the LCM scheduler collapses shapes on this model, DPM-Solver keeps them stable.
-        #      The model card gives no inference values, so both settings keep the tuned values.
-        "model_id": "segmind/tiny-sd", "size": 384, "scheduler": "dpm",
-        "settings": {"lean": {"steps": 16, "guidance": 7.5}, "reference": {"steps": 16, "guidance": 7.5}},
-    },
+    "dreamshaper-8-lcm": {"model_id": "Lykon/dreamshaper-8-lcm", "size": 512, "scheduler": "lcm"},
+    "sdxs": {"model_id": "IDKiro/sdxs-512-dreamshaper", "size": 512, "scheduler": None},
+    # WHY: the LCM scheduler collapses shapes on this model, DPM-Solver keeps them stable
+    "tiny-sd": {"model_id": "segmind/tiny-sd", "size": 384, "scheduler": "dpm"},
 }
+
+
+def resolve_values(preset_name, gen_setting, custom):
+    """Steps, guidance, and requested dtype of the chosen generation setting."""
+    if gen_setting != CUSTOM:
+        return dict(DIFFUSERS_SETTING_VALUES[preset_name][gen_setting], dtype="auto")
+    check_custom_keys(custom, DIFFUSERS_CUSTOM_KEYS, preset_name)
+    # WHY: a custom setting changes only the values the user named, the rest follow the default setting
+    values = dict(DIFFUSERS_SETTING_VALUES[preset_name][MODEL_DEFAULT], dtype="auto")
+    values.update(custom)
+    return values
 
 
 def choose_dtype(preset_name, requested):
@@ -188,15 +187,17 @@ def main(argv=None):
     recorded = record.get("preset")
     preset_name = args.preset or (recorded if recorded in PRESETS else DEFAULT_PRESET)
     preset = PRESETS[preset_name]
-    gen_setting = recorded_gen_setting(record)
-    values = preset["settings"][gen_setting]
-    dtype = choose_dtype(preset_name, args.dtype)
+    gen_setting, custom = recorded_gen_setting(record)
+    values = resolve_values(preset_name, gen_setting, custom)
+    # WHY: an explicit --dtype on the command line overrides the recorded custom value
+    dtype = choose_dtype(preset_name, args.dtype if args.dtype != "auto" else values["dtype"])
     check_memory(preset_name, dtype)
     defer_upscaling = record["enhance"] != "none"
     started = time.time()
     pipe = load_pipeline(preset, dtype, args.threads)
-    log("preset=%s setting=%s steps=%d dtype=%s loaded in %.1fs, prompts stay on this machine"
-        % (preset_name, gen_setting, values["steps"], str(dtype).replace("torch.", ""), time.time() - started))
+    log("preset=%s setting=%s steps=%d guidance=%g dtype=%s loaded in %.1fs, prompts stay on this machine"
+        % (preset_name, gen_setting, values["steps"], values["guidance"], str(dtype).replace("torch.", ""),
+           time.time() - started))
     warn_if_truncated(pipe, args.prompt)
     import torch
 
@@ -213,7 +214,7 @@ def main(argv=None):
         save(image, destination, args.format)
         verify_image(destination, args.format, expected)
         print(json.dumps({"path": str(destination), "prompt": args.prompt, "seed": seed, "preset": preset_name,
-                          "gen_setting": gen_setting, "steps": values["steps"],
+                          "gen_setting": gen_setting, "steps": values["steps"], "guidance": values["guidance"],
                           "dtype": str(dtype).replace("torch.", ""), "size": "%dx%d" % expected,
                           "seconds": round(seconds, 1), "final_upscaling": record["enhance"]}, ensure_ascii=False))
     if defer_upscaling:

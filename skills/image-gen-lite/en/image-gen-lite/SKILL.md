@@ -127,26 +127,29 @@ A preset is a combination of a model and fixed settings. Change the style with t
 
 ### Generation setting
 
-The generation setting decides the step count and the way weights are loaded for the same model. The lean setting cuts CPU time with fewer steps for Standard, and cuts memory use and download size with 4-bit quantized files for Precise and High quality. The reference setting uses the step count the model publisher gives, and 8-bit quantized files for Precise and High quality.
+The generation setting decides the step count and the way weights are loaded for the same model. The optimized setting cuts CPU time with fewer steps for Standard, and cuts memory use and download size with 4-bit quantized files for Precise and High quality. The default setting uses the default step count the model publisher gives, and 8-bit quantized files for Precise and High quality. Custom input changes only the values the user names and takes the rest from the default setting.
 
-| Preset | Lean (`lean`) | Reference (`reference`) | Effect and cost of the reference setting |
+| Preset | Optimized setting (`optimized`) | Default setting (`default`) | Effect and cost of the default setting |
 |---|---|---|---|
 | Standard | 3 steps, guidance 1.5 | 15 steps, guidance 2 (the model card example) | Skin, fabric, and background become sharper, and the time per image grows |
-| Precise, High quality | 4-bit quantized files | 8-bit quantized files | Quantization error shrinks. In tests the composition and shapes stayed the same and only details such as fabric patterns, faces, and fingers changed. The time per image stays similar and peak memory use grows. The first download size is about 8.8GB for Precise and about 11.1GB for High quality |
-| Light, Flat | Model card values or tuned values | Same as lean | None |
+| Precise, High quality | 4-bit quantized files | 8-bit quantized files | Quantization error shrinks, and memory use and download size grow. The first download size is about 8.8GB for Precise and about 11.1GB for High quality |
+| Light, Flat | Model card values or tuned values | Same as the optimized setting | None |
 
-- Standard, Light, and Flat load in float32 or bfloat16 by CPU and memory in both settings. Images generated from the same prompt and seed in both precisions showed no visible difference.
-- `PY scripts/generate.py --check` measures the memory and the CPU matrix-multiply speed of the runtime environment for a few seconds, then prints in JSON the estimated seconds per image by preset and generation setting, whether the reference setting fits memory (`fits_memory`), and the recommended setting (`recommended`).
-- The reference setting is recommended when it fits memory and its estimated time per image is either 60 seconds or less or at most 1.5 times the lean estimate. Otherwise the lean setting is recommended.
-- Choose the generation setting with `--gen-setting lean` or `--gen-setting reference`. Without it, the lean setting is used.
-- In the reference setting, the script stops with exit code 6 before generating when memory is below the requirement. When the 8-bit files of Precise and High quality cannot stay in memory, they are read from disk again at every step and generation slows down sharply.
+- Standard, Light, and Flat load in float32 or bfloat16 by CPU and memory in both the optimized and default settings. Images generated from the same prompt and seed in both precisions showed no visible difference.
+- `PY scripts/generate.py --check` measures the memory and the CPU matrix-multiply speed of the runtime environment for a few seconds, then prints in JSON the estimated seconds per image by preset and setting, whether memory suffices (`fits_memory`), the recommended setting (`recommended`), and a custom suggestion (`custom_suggestion`).
+- `--check` recommends the default setting when it fits memory and its estimated time per image is either 60 seconds or less or at most 1.5 times the optimized estimate. For a preset whose two settings differ in steps, such as Standard, when the default setting misses that time condition and the optimized setting takes 60 seconds or less, the most steps that fit within 60 seconds are printed as a custom suggestion and custom input (`custom`) is recommended. Otherwise the optimized setting is recommended.
+- Choose the generation setting with `--gen-setting optimized`, `--gen-setting default`, or `--gen-setting custom`. Without it, the optimized setting is used.
+- For custom input, add the needed values to `--gen-setting custom`: `--steps` (1-50), `--guidance` (0-20; Standard, Light, Flat), `--dtype` (`fp32`, `bf16`; Standard, Light, Flat), `--quant` (`q4`, `q8`; Precise, High quality). Values left out follow the default setting, and a value that does not apply to the preset stops the script with exit code 2.
+- To estimate custom input, run `--check` with the same values, as in `PY scripts/generate.py --check --preset dreamshaper-8-lcm --gen-setting custom --steps 8`. The estimate appears as `custom_estimate`.
+- Values the model card does not give are not guaranteed to work, so mention it in one line when the chosen values include one. Light requires 1 step and guidance 0 by its model card, and Precise and High quality are distilled for their fixed step counts. Memory mapping is not part of custom input. Turning it off ends the run on machines with little memory.
+- With 8-bit files (the default setting or `--quant q8`), the script stops with exit code 6 before generating when memory is below the requirement. When the 8-bit files of Precise and High quality cannot stay in memory, they are read from disk again at every step and generation slows down sharply.
 
 ### Model lock
 
 - Change the model used for the first image only with the user's permission within the same conversation. A model change involves gigabytes of downloads, a change in time per image, and a different style and look. All of these fall outside the cost and result the user expected.
 - Change the generation setting after the first image only with the user's permission as well. A change alters the time per image and the rendering, and Precise and High quality download several more gigabytes.
 - Candidate selection and regeneration stay within the chosen model and generation setting and change only the seed.
-- If a preset cannot run, state the cause in one line (insufficient disk, insufficient memory, download error, unsupported operating system) and offer the presets that can run as choices. If the reference setting lacks memory, include the lean setting of the same preset among the choices. If no preset can run, explain the reason and stop.
+- If a preset cannot run, state the cause in one line (insufficient disk, insufficient memory, download error, unsupported operating system) and offer the presets that can run as choices. If the 8-bit files lack memory, include the optimized setting of the same preset among the choices. If no preset can run, explain the reason and stop.
 
 ## Pre-generation questions
 
@@ -155,7 +158,7 @@ Before the first generation, ask all applicable items in the table below at once
 | Item | Ask when | Skip when |
 |---|---|---|
 | Model choice | Every request | The user named a model, or said that speed or quality comes first |
-| Generation setting | Every request | The user specified a step count or quantization level, only Light or Flat will be used, or the reference setting does not fit memory |
+| Generation setting | Every request | The user specified a step count or quantization level (generate with custom input), only Light or Flat will be used, or the default setting does not fit memory |
 | Candidate multiplier | Every request | The user stated a multiplier |
 | Regeneration limit | Every request | The user stated a count or unlimited |
 | Size | The intended use implies a non-square format, such as a banner, cover, or slide background, and no size is given | Never |
@@ -165,8 +168,8 @@ Before the first generation, ask all applicable items in the table below at once
 - Omit only the items the user has already answered. Also ask the items that have a recommended option.
 - For a request that puts quality first, use the High quality model. For full-body framing of a person, or when the main subject is an object or prop with a complex, precise shape, use the Precise model, whose shape accuracy is higher. Where neither model can run, use the Standard model.
 - When the user delegates with phrases such as "up to you" or "use the defaults", present the default combination in one line and get confirmation. Example: "Shall I proceed with 1-a, 2-b, 3-a, 4-a?" The defaults are the Standard model, the generation setting recommended by `--check`, a 1x candidate multiplier, and a regeneration limit of 0.
-- In the generation setting choices, state for each setting the step count or quantization level, the estimated time per image from `--check` (marked as an estimate), and the first download size, and mark the recommended setting with "(recommended)". If the model choice item is in the same question, state the times of every offered model whose two settings differ.
-- When the generation setting is not asked (only Light or Flat will be used, or the reference setting lacks memory), generate in the lean setting. If it was not asked for lack of memory, give the reason in one line after the first line of the question.
+- In the generation setting choices, state for each setting the step count or quantization level, the estimated time per image from `--check` (marked as an estimate), and the first download size, and mark the recommended setting with "(recommended)". In the custom input choice, state the values that can be set and an example answer, and if `--check` prints a custom suggestion, add the suggested combination with its estimated time. If the model choice item is in the same question, state the times of every offered model whose two settings differ.
+- When the generation setting is not asked (only Light or Flat will be used, or the default setting lacks memory), generate in the optimized setting. If the request already names a step count or quantization level, do not ask and generate with custom input. If it was not asked for lack of memory, give the reason in one line after the first line of the question.
 - The candidate multiplier is multiplied by the target number of images to set how many images are generated at once. If the multiplier is 2 or more, pick the target number of images after generation as the candidate selection section describes. With automatic, choose from 1x to 3x as the automatic decision section describes. Take custom input as a whole-number multiplier.
 - The regeneration limit is the maximum number of regenerations per target image. If it is 1 or more, check after generation as the regeneration section describes and regenerate only when needed. With automatic, choose from 0 to 3 as the automatic decision section describes. Mark unlimited as not recommended, and follow it if the user chooses it.
 - Word the model choices by carrying over the role, suitable styles, generation size, and first download from the preset table.
@@ -179,7 +182,7 @@ Question format:
 - For a request with no style specified, report the recommended style and how to change it in one line before the numbered items.
 - Write a numbered list in plain conversation text. Do not use code blocks or tables.
 - Put the answer format and an example answer on the first line.
-- Mark the default of each item with "(default)". For the generation setting, mark the recommended setting with "(recommended)" in place of a default.
+- Mark the default of each item with "(default)". In the generation setting item, mark the recommended choice with "(recommended)" in place of "(default)", to keep it apart from the choice named the default setting.
 
 Example for a named subject request with objects only and no style specified:
 
@@ -191,9 +194,10 @@ Example for a named subject request with objects only and no style specified:
 >    c) Flat (tiny-sd): suits flat vector with solid fills and paint bleed. Shape stability is low. 384x384, about 1.1GB
 >    d) Precise (FLUX.2 klein 4B): follows natural-language instructions and renders anatomy and object structure most accurately. Second slowest. 384x512, about 5.2GB
 >    e) High quality (Z-Image Turbo): the most realistic texture and fine detail of people and objects. Shape accuracy is lower than that of Precise. Slowest. 384x512, about 6.4GB
-> 2. [Generation setting] The step count and the way weights are loaded for the model you choose. Times are estimates for this runtime environment, and Light and Flat are the same in both settings.
->    a) Lean: Standard in 3 steps, Precise and High quality with 4-bit quantized files. Per image, Standard about 10 seconds, Precise about 5 minutes 40 seconds, High quality about 12 minutes 30 seconds
->    b) Reference (recommended): Standard in 15 steps, the value the model publisher gives, Precise and High quality with 8-bit quantized files. Per image, Standard about 35 seconds, Precise about 5 minutes 30 seconds, High quality about 11 minutes 30 seconds. On the first run Precise downloads about 8.8GB and High quality about 11.1GB
+> 2. [Generation setting] The step count and the way weights are loaded for the model you choose. Times are estimates for this runtime environment, and Light and Flat are the same in the optimized and default settings.
+>    a) Optimized setting: Standard in 3 steps, Precise and High quality with 4-bit quantized files. Per image, Standard about 10 seconds, Precise about 5 minutes 40 seconds, High quality about 12 minutes 30 seconds
+>    b) Default setting (recommended): Standard in 15 steps, the model publisher's default, Precise and High quality with 8-bit quantized files. Per image, Standard about 35 seconds, Precise about 5 minutes 30 seconds, High quality about 11 minutes 30 seconds. On the first run Precise downloads about 8.8GB and High quality about 11.1GB
+>    c) Custom input: set the step count, guidance, or loading precision for Standard, Light, and Flat, and the step count or quantization level for Precise and High quality. Values you leave out follow the default setting (example: 2-c 8 steps)
 > 3. [Candidate multiplier] I generate more candidates than the target number at once, then pick and deliver the images that meet the adoption criteria. With a 1x multiplier and a regeneration limit of 0, the generated results are delivered directly.
 >    a) 1x (default): generate only the target number
 >    b) 2x
@@ -283,8 +287,11 @@ PY scripts/generate.py --prompt "a small lighthouse on a rocky coast at sunrise,
 # Portrait cover 600x800, keeps the top of an upright subject
 PY scripts/generate.py --prompt "an adult man in a gray coat standing in a snowy street, digital painting" --out ./outputs --name cover --width 600 --height 800 --anchor-y 0.0
 
-# Reference setting of the Standard preset (15 steps)
-PY scripts/generate.py --gen-setting reference --prompt "a lighthouse on a rocky coast at dusk, photorealistic" --out ./outputs --name lighthouse
+# Default setting of the Standard preset (15 steps)
+PY scripts/generate.py --gen-setting default --prompt "a lighthouse on a rocky coast at dusk, photorealistic" --out ./outputs --name lighthouse
+
+# Custom input on the Standard preset (8 steps, the other values from the default setting)
+PY scripts/generate.py --gen-setting custom --steps 8 --prompt "a lighthouse on a rocky coast at dusk, photorealistic" --out ./outputs --name lighthouse_8
 
 # Three images of one prompt (target 1, candidate multiplier 3x), the model loads once and the seed increases by 1
 PY scripts/generate.py --preset sdxs --prompt "a stone staircase, digital painting, soft light, plain background" --out ./outputs --name stairs --count 3
@@ -350,7 +357,7 @@ If the regeneration limit is 1 or more, check by the adoption criteria before de
 
 ## Resources and cache
 
-- Check free disk space right before downloading. If it is smaller than the download size in the preset table or the reference-setting download size in the generation setting section, say so and offer smaller presets or the lean setting as choices.
+- Check free disk space right before downloading. If it is smaller than the download size in the preset table or the default-setting download size in the generation setting section, say so and offer smaller presets or the optimized setting as choices.
 - Run generation processes one at a time. Running two at once can end in termination for lack of memory.
 - If a process is terminated for lack of memory, clean up leftover processes and retry once. If memory is still insufficient, offer the lighter presets that can run.
 - The skill deletes only files inside its cache folder. It does not modify files outside it or the model caches of other programs.
@@ -367,7 +374,7 @@ If the regeneration limit is 1 or more, check by the adoption criteria before de
 | Exit code 3 | Model or engine download failed | Check the network and run again. If it fails repeatedly, explain the reason and stop |
 | Exit code 4 | Missing dependency | Return to setup |
 | Exit code 5 | Saving the result file failed (no write permission, insufficient disk space) | Check write permission and free disk space at the save path, then run again |
-| Exit code 6 | Insufficient memory or disk | Clean up as the resources and cache section describes, or offer a lighter preset. If the reference setting lacks memory, include the lean setting among the choices |
+| Exit code 6 | Insufficient memory or disk | Clean up as the resources and cache section describes, or offer a lighter preset. If the 8-bit files lack memory, include the optimized setting among the choices |
 | Exit code 7 | Output check failed | Raise the seed by 1 and run again |
 | Exit code 8 | Engine file hash mismatch, the damaged file is deleted automatically | Run again to download a fresh copy. If it fails repeatedly, leave the precise and high-quality presets out of the choices |
 | Exit code 9 | The operating system cannot run the precise and high-quality presets | Offer other presets |

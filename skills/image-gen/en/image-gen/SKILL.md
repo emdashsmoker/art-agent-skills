@@ -68,7 +68,7 @@ probe.py prints one JSON object. Determine the next step from the values below.
 | `memory.total_gb` | Total memory | If insufficient, generate.py stops with exit code 6 before running |
 | `cpu.native_bf16` | CPU support for bfloat16 instructions | Used to choose the precision (references/models.md) |
 | `engine_presets_supported` | Whether the precise and high-quality presets can run | If false, remove both presets from the choices |
-| `estimate.seconds_per_image` | Estimated seconds per image by preset and generation setting, whether the reference setting fits memory (`fits_memory`), and the recommended generation setting (`recommended`) | Used for the time estimate given to the user and for the generation setting question |
+| `estimate.seconds_per_image` | Estimated seconds per image by preset and generation setting, whether each setting fits memory (`fits_memory`), the recommended generation setting (`recommended`), and a custom suggestion (`custom_suggestion`) | Used for the time estimate given to the user and for the generation setting question |
 
 ### Time estimates
 
@@ -137,7 +137,7 @@ A preset is a combination of a model and fixed settings. Change the style throug
 
 ### Generation setting
 
-The generation setting decides the step count and the way weights are loaded for the same model. The lean (`lean`) setting cuts CPU time with fewer steps for Standard, and cuts memory use and download size with 4-bit quantized files for Precise and High quality. The reference (`reference`) setting uses the step count the model publisher gives (15 steps for Standard), and 8-bit quantized files for Precise and High quality. Light and Flat are the same in both settings. The reference setting of Standard renders skin, fabric, and background sharply and takes longer per image than the lean setting. The reference setting of Precise and High quality takes about as long per image as the lean setting and needs more memory and a larger download. probe.py computes the recommended setting of each preset (`recommended`). It recommends the reference setting when that setting fits memory and its estimated time per image is either 60 seconds or less or at most 1.5 times the lean estimate, and the lean setting otherwise. The values of each setting, the memory requirements, the test results, and the reason precision is not part of the setting are in references/models.md.
+The generation setting decides the step count and the way weights are loaded for the same model. The optimized (`optimized`) setting cuts CPU time with fewer steps for Standard, and cuts memory use and download size with 4-bit quantized files for Precise and High quality. The default (`default`) setting uses the default step count the model publisher gives (15 steps for Standard), and 8-bit quantized files for Precise and High quality. Custom input (`custom`) changes only the step count, guidance, loading precision, or quantization level the user names and takes the rest from the default setting. Light and Flat are the same in the optimized and default settings. The default setting of Standard renders skin, fabric, and background sharply and takes longer per image than the optimized setting. The default setting of Precise and High quality needs more memory and a larger download. probe.py recommends the default setting when it fits memory and its estimated time per image is either 60 seconds or less or at most 1.5 times the optimized estimate. For a preset whose two settings differ in steps, such as Standard, when the default setting misses that time condition and the optimized setting takes 60 seconds or less, probe.py prints the most steps that fit within 60 seconds as a custom suggestion (`custom_suggestion`) and recommends custom input. Otherwise it recommends the optimized setting. The values of each setting, the memory requirements, and the reason precision is not part of the optimized and default settings are in references/models.md.
 
 ### Model choice question
 
@@ -159,8 +159,8 @@ Add a model choice to the pre-generation questions when any condition below appl
 - Change the model used for the first image only with the user's permission within the same conversation. A model change involves gigabytes of downloads, a longer time per image, and a different style and look. All of these fall outside the cost and result the user expected.
 - Correct defects within the selected model: seed changes, edge trimming, prompt workarounds, post-processing, and composition workarounds. Do not switch models as an automatic fix.
 - If a different model would help, offer it as one option when the regeneration limit is reached, with its download size, estimated time per image, and what would change. If the user selects it, rerun preflight.py with only `--preset` changed, then switch.
-- Change the generation setting after the first image only with the user's permission as well. A change alters the time per image and the rendering, and Precise and High quality download several more gigabytes. When the regeneration limit is reached in the lean setting, a change to the reference setting may be offered as one option in the same way as a model change. If the user selects it, rerun preflight.py with only `--gen-setting` changed.
-- If a preset cannot run, state the cause in one line (insufficient disk, the process was terminated for lack of memory, download error) and offer the presets that can run. If the reference setting lacks memory, include the lean setting of the same preset among the choices. If deleting caches of non-default presets frees enough disk, retry without asking. If no preset can run, explain the reason and stop.
+- Change the generation setting after the first image only with the user's permission as well. A change alters the time per image and the rendering, and Precise and High quality may download several more gigabytes. When the regeneration limit is reached in the optimized setting or custom input, a change to the default setting may be offered as one option in the same way as a model change. If the user selects it, rerun preflight.py with only `--gen-setting` and `--gen-custom` changed.
+- If a preset cannot run, state the cause in one line (insufficient disk, the process was terminated for lack of memory, download error) and offer the presets that can run. If the 8-bit files lack memory, include the optimized setting of the same preset among the choices. If deleting caches of non-default presets frees enough disk, retry without asking. If no preset can run, explain the reason and stop.
 
 ## Pre-generation questions
 
@@ -179,7 +179,7 @@ Before the first image, ask every applicable item from the table below in one me
 | Upfront workaround | Every request | Never |
 | Regeneration limit multiplier | Every request | Never |
 | Model choice | A model choice condition applies | The user specified a model, or stated that speed or quality comes first |
-| Generation setting | Every request | The user specified a step count or quantization level, only Light or Flat will be used, or the reference setting does not fit memory |
+| Generation setting | Every request | The user specified a step count or quantization level (record it as custom input), only Light or Flat will be used, or the default setting does not fit memory |
 
 - If even one person appears in the frame, treat the request as one with a person, regardless of size, share of the frame, or style. Small, distant people show the most severe face defects, so a small share is not a reason to skip. If uncertain, treat it as a request with a person.
 - A precise object is one recognized by how its parts connect: a bicycle, glasses, a chair, a ladder, a keyboard.
@@ -270,10 +270,10 @@ After the user answers, write preflight.json to the output folder with preflight
 
 ```
 # A person appears, answer "1-b, 2-c, 3-a, 4-b, 5-a, 6-d, 7-b, 8-c, 9-b, 10-d, 11-b", automatic judgment chose 3x candidates, all candidates, and a 3x regeneration limit
-PY scripts/preflight.py --out ./outputs --subject person --display available --enhance general --trim free --postfix auto --face-scope always --finger-inpaint off --candidates auto --candidates-resolved 3 --candidates-reason "full body framing with hands visible" --candidate-pick user --spare-finish auto --spare-finish-resolved all --spare-finish-reason "user selection with always-on face restoration" --upfront-workaround optimize --regen-scale auto --regen-scale-resolved 3 --regen-scale-reason "full body framing with hands visible, about 35 seconds per image" --gen-setting reference --user-reply "1-b, 2-c, 3-a, 4-b, 5-a, 6-d, 7-b, 8-c, 9-b, 10-d, 11-b"
+PY scripts/preflight.py --out ./outputs --subject person --display available --enhance general --trim free --postfix auto --face-scope always --finger-inpaint off --candidates auto --candidates-resolved 3 --candidates-reason "full body framing with hands visible" --candidate-pick user --spare-finish auto --spare-finish-resolved all --spare-finish-reason "user selection with always-on face restoration" --upfront-workaround optimize --regen-scale auto --regen-scale-resolved 3 --regen-scale-reason "full body framing with hands visible, about 35 seconds per image" --gen-setting default --user-reply "1-b, 2-c, 3-a, 4-b, 5-a, 6-d, 7-b, 8-c, 9-b, 10-d, 11-b"
 
 # Objects only, with a model choice, answer "1-b, 2-b, 3-a, 6-a, 7-a, 8-b", Light was chosen so the generation setting was not asked
-PY scripts/preflight.py --out ./outputs --subject other --display available --enhance general --trim same --candidates 1 --upfront-workaround off --regen-scale 1 --preset sdxs --gen-setting lean --user-reply "1-b, 2-b, 3-a, 6-a, 7-a, 8-b"
+PY scripts/preflight.py --out ./outputs --subject other --display available --enhance general --trim same --candidates 1 --upfront-workaround off --regen-scale 1 --preset sdxs --gen-setting optimized --user-reply "1-b, 2-b, 3-a, 6-a, 7-a, 8-b"
 ```
 
 - `--subject` is `person` when a person appears, `precise-object` when a precise object appears without a person, and `other` otherwise.
@@ -284,7 +284,7 @@ PY scripts/preflight.py --out ./outputs --subject other --display available --en
 - `--upfront-workaround` is `off` for off, `optimize` for optimize, and `max` for maximum.
 - `--regen-scale` is the regeneration limit multiplier: `1` to `3` for 1x to 3x, the entered whole number for custom, `auto` for automatic, and `unlimited` for unlimited. With `auto`, enter the decided multiplier (a whole number of 1 or more) in `--regen-scale-resolved` and a one-line reason in `--regen-scale-reason`.
 - Candidate selection and spare candidate finishing are needed only when the multiplier in force is 2 or more. Unused items are recorded as null. Later steps use the values recorded in `candidates_resolved`, `spare_finish_resolved`, and `regen_scale_resolved`.
-- `--gen-setting` is `lean` for lean and `reference` for reference. The generation scripts set the step count and the quantized files from this value and stop with exit code 2 when the record has none.
+- `--gen-setting` is `optimized` for the optimized setting, `default` for the default setting, and `custom` for custom input. Custom input records only the values the user named, as in `--gen-custom "steps=8"`. The generation scripts set the step count, guidance, loading precision, and quantized files from this record and stop with exit code 2 when the record has none.
 - `--user-reply` contains the user's answer verbatim.
 - Later images in the same conversation reuse the record in the same output folder. If the user changes a choice or the presence of a person changes, rerun preflight.py.
 - If the style newly changes to photographic or watercolor, ask only the final upscaling item again. If the style switches between photographic and non-photographic, ask only the face restoration scope item again.
@@ -486,7 +486,7 @@ PY scripts/cache.py delete all    # the whole cache except the virtual environme
 | Exit code 2, argument error | Missing argument or value out of range | Correct the argument as the message indicates. For BOX_TOO_LARGE, split the box |
 | Exit code 3 | Weight download failed | Run again. If it fails repeatedly, disable final upscaling and inform the user |
 | Exit code 4 | Missing dependency | Return to setup or the post-processing install |
-| Exit code 6 | Not enough memory or disk | For disk, delete non-default preset caches with cache.py and retry. For memory, follow the steps in the model lock section. If the reference setting lacks memory, include the lean setting among the choices |
+| Exit code 6 | Not enough memory or disk | For disk, delete non-default preset caches with cache.py and retry. For memory, follow the steps in the model lock section. If the 8-bit files lack memory, include the optimized setting among the choices |
 | Exit code 7 | Output check failed | Regenerate with another seed |
 | Exit code 8 | Weight hash mismatch, the damaged file was deleted | Run again to download a fresh copy. If it fails repeatedly, disable that feature and inform the user |
 | Exit code 9 | The operating system cannot run the precise and high-quality presets | Offer other presets |

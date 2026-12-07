@@ -6,9 +6,10 @@ HOW: SD 1.5 family presets run through diffusers. The engine presets (FLUX.2 [kl
      Z-Image Turbo) run quantized files through a pinned stable-diffusion.cpp binary (one
      prebuilt archive per supported platform) and share the engine, the text encoder and the run code.
      Both backends yield plain PIL images, so size fitting, saving and checks are shared.
-     --gen-setting picks the tuned values that shorten CPU time (lean) or the model publisher's
-     steps with higher-precision weights (reference). --check measures this machine and prints
-     the setting recommended for each preset without generating.
+     --gen-setting picks the tuned values that shorten CPU time (optimized), the model publisher's
+     default steps with 8-bit files (default), or custom values given with --steps, --guidance,
+     --dtype, and --quant on top of the default setting (custom). --check measures this machine and
+     prints the setting recommended for each preset without generating.
      Generation uses the preset's native size; a different --width/--height is met by cropping
      to that ratio and resizing, which adds no detail.
 """
@@ -42,10 +43,18 @@ EXIT_INTEGRITY = 8
 EXIT_PLATFORM = 9
 
 DEFAULT_PRESET = "dreamshaper-8-lcm"
-# WHY: lean keeps the tuned values that shorten CPU time and fit small memory,
-#      reference uses the model publisher's steps with higher-precision weights
-GEN_SETTINGS = ("lean", "reference")
-LEAN, REFERENCE = GEN_SETTINGS
+# WHY: the optimized setting keeps the tuned values that shorten CPU time and fit small memory, the default
+#      setting uses the model publisher's default steps with 8-bit files, and the custom setting changes only
+#      the values the user names and takes the rest from the default setting
+GEN_SETTINGS = ("optimized", "default", "custom")
+OPTIMIZED, MODEL_DEFAULT, CUSTOM = GEN_SETTINGS
+# WHY: the engine presets pin 4-bit and 8-bit files, the optimized setting loads 4-bit and the default setting 8-bit
+QUANT_LEVELS = ("q4", "q8")
+SETTING_QUANT = {OPTIMIZED: "q4", MODEL_DEFAULT: "q8"}
+QUANT_SETTING = {quant: setting for setting, quant in SETTING_QUANT.items()}
+# WHY: bounds that stop a typo such as an extra zero from starting a run of hours
+MAX_CUSTOM_STEPS = 50
+MAX_CUSTOM_GUIDANCE = 20.0
 DEFAULT_SEED = 42
 JPEG_QUALITY = 92
 SAFE_NAME_PATTERN = re.compile(r"[^a-z0-9]+")
@@ -62,8 +71,8 @@ def model_file(repository, name, revision, size_gb):
 #      published weights.
 TEXT_ENCODER_REVISION = "22c9fc8a8c7700b76a1789366280a6a5a1ad1120"
 TEXT_ENCODERS = {
-    LEAN: model_file("unsloth/Qwen3-4B-GGUF", "Qwen3-4B-Q4_K_M.gguf", TEXT_ENCODER_REVISION, 2.5),
-    REFERENCE: model_file("unsloth/Qwen3-4B-GGUF", "Qwen3-4B-Q8_0.gguf", TEXT_ENCODER_REVISION, 4.3),
+    "q4": model_file("unsloth/Qwen3-4B-GGUF", "Qwen3-4B-Q4_K_M.gguf", TEXT_ENCODER_REVISION, 2.5),
+    "q8": model_file("unsloth/Qwen3-4B-GGUF", "Qwen3-4B-Q8_0.gguf", TEXT_ENCODER_REVISION, 4.3),
 }
 FLUX2_REVISION = "0084d1df98e2e2137fe776d55170bc4792ec1d66"
 Z_IMAGE_REVISION = "c61c0e422dc8b541b7548cf33a4ef8302b0f8085"
@@ -71,24 +80,24 @@ Z_IMAGE_REVISION = "c61c0e422dc8b541b7548cf33a4ef8302b0f8085"
 ENGINE_CFG_SCALE = 1.0
 
 # Values come from each model card or from tuning on the CPU, see the preset section of SKILL.md.
-# "settings" holds the values of the lean and reference generation settings. "ram_gb" is the total RAM
-# needed in float32 and in bfloat16 (diffusers), or in the reference setting of an engine preset: the
-# measured peak memory of one image with the 8-bit files plus 0.5GB, rounded up. The lean setting of an
-# engine preset reads 4-bit files through memory mapping and keeps running below its peak, more slowly.
+# "settings" holds the steps and guidance of the optimized and default settings. "ram_gb" is the total RAM
+# needed in float32 and in bfloat16 (diffusers), or with the 8-bit files of an engine preset: the peak memory
+# of one image plus 0.5GB, rounded up. 4-bit files are read through memory mapping and keep running below
+# their peak, more slowly, so they have no minimum.
 PRESETS = {
     "dreamshaper-8-lcm": {
         "backend": "diffusers", "model_id": "Lykon/dreamshaper-8-lcm",
         "width": 512, "height": 512, "scheduler": "lcm",
-        # WHY: lean uses 3 steps to shorten CPU time, LCM still converges there because it is distilled
-        #      for few steps; reference is the model card example
-        "settings": {LEAN: {"steps": 3, "guidance": 1.5}, REFERENCE: {"steps": 15, "guidance": 2.0}},
+        # WHY: optimized uses 3 steps to shorten CPU time, LCM still converges there because it is distilled
+        #      for few steps; default is the model card example
+        "settings": {OPTIMIZED: {"steps": 3, "guidance": 1.5}, MODEL_DEFAULT: {"steps": 15, "guidance": 2.0}},
         "ram_gb": {"fp32": 6.0, "bf16": 3.5},
     },
     "sdxs": {
         # WHY: one-step distilled model, the model card requires 1 step and guidance 0 in both settings
         "backend": "diffusers", "model_id": "IDKiro/sdxs-512-dreamshaper",
         "width": 512, "height": 512, "scheduler": None,
-        "settings": {LEAN: {"steps": 1, "guidance": 0.0}, REFERENCE: {"steps": 1, "guidance": 0.0}},
+        "settings": {OPTIMIZED: {"steps": 1, "guidance": 0.0}, MODEL_DEFAULT: {"steps": 1, "guidance": 0.0}},
         "ram_gb": {"fp32": 3.5, "bf16": 2.5},
     },
     "tiny-sd": {
@@ -96,7 +105,7 @@ PRESETS = {
         #      The model card gives no inference values, so both settings keep the tuned values.
         "backend": "diffusers", "model_id": "segmind/tiny-sd",
         "width": 384, "height": 384, "scheduler": "dpm",
-        "settings": {LEAN: {"steps": 16, "guidance": 7.5}, REFERENCE: {"steps": 16, "guidance": 7.5}},
+        "settings": {OPTIMIZED: {"steps": 16, "guidance": 7.5}, MODEL_DEFAULT: {"steps": 16, "guidance": 7.5}},
         "ram_gb": {"fp32": 4.0, "bf16": 3.0},
     },
     # WHY: step time grows with pixel count, so the engine presets default to a size that keeps
@@ -105,10 +114,10 @@ PRESETS = {
         # WHY: distilled model, the upstream example uses 4 steps in both settings
         "backend": "sdcpp", "width": 384, "height": 512, "steps": 4,
         "diffusion": {
-            LEAN: model_file("unsloth/FLUX.2-klein-4B-GGUF", "flux-2-klein-4b-Q4_0.gguf", FLUX2_REVISION, 2.5),
-            REFERENCE: model_file("unsloth/FLUX.2-klein-4B-GGUF", "flux-2-klein-4b-Q8_0.gguf", FLUX2_REVISION, 4.3),
+            "q4": model_file("unsloth/FLUX.2-klein-4B-GGUF", "flux-2-klein-4b-Q4_0.gguf", FLUX2_REVISION, 2.5),
+            "q8": model_file("unsloth/FLUX.2-klein-4B-GGUF", "flux-2-klein-4b-Q8_0.gguf", FLUX2_REVISION, 4.3),
         },
-        "ram_gb": {REFERENCE: 7.0},
+        "ram_gb": {"q8": 7.0},
         "vae": model_file("black-forest-labs/FLUX.2-klein-4B", "vae/diffusion_pytorch_model.safetensors",
                           "e7b7dc27f91deacad38e78976d1f2b499d76a294", 0.2),
     },
@@ -117,10 +126,10 @@ PRESETS = {
         #      in both settings
         "backend": "sdcpp", "width": 384, "height": 512, "steps": 8,
         "diffusion": {
-            LEAN: model_file("leejet/Z-Image-Turbo-GGUF", "z_image_turbo-Q4_0.gguf", Z_IMAGE_REVISION, 3.7),
-            REFERENCE: model_file("leejet/Z-Image-Turbo-GGUF", "z_image_turbo-Q8_0.gguf", Z_IMAGE_REVISION, 6.6),
+            "q4": model_file("leejet/Z-Image-Turbo-GGUF", "z_image_turbo-Q4_0.gguf", Z_IMAGE_REVISION, 3.7),
+            "q8": model_file("leejet/Z-Image-Turbo-GGUF", "z_image_turbo-Q8_0.gguf", Z_IMAGE_REVISION, 6.6),
         },
-        "ram_gb": {REFERENCE: 8.0},
+        "ram_gb": {"q8": 8.0},
         "vae": model_file("Tongyi-MAI/Z-Image-Turbo", "vae/diffusion_pytorch_model.safetensors",
                           "f332072aa78be7aecdf3ee76d5c247082da564a6", 0.2),
     },
@@ -203,7 +212,7 @@ def pick_dtype(preset, requested):
 
 
 def check_memory(preset, requirement):
-    """requirement is a key of preset["ram_gb"]: a dtype, or the reference setting of an engine preset."""
+    """requirement is a key of preset["ram_gb"]: a dtype, or the 8-bit files of an engine preset."""
     ram = total_ram_gb()
     need = preset["ram_gb"][requirement]
     if ram is not None and ram < need:
@@ -223,25 +232,28 @@ BENCH_SECONDS = 1.5
 # WHY: effective work per image in GFLOP = (seconds per image) x (benchmark GFLOPS), per generation setting.
 #      "fp32" and "bf16" come from one calibration CPU without native bfloat16 instructions ("bf16" is the
 #      emulated case, used only when bfloat16 is picked for lack of memory). "bf16_native" comes from one
-#      CPU with AMX against the bfloat16 benchmark. Reference values scale the lean values by the measured
+#      calibration CPU with native bfloat16 instructions, against the bfloat16 benchmark. Default values scale the optimized values by the measured
 #      ratio of the two settings. The engine presets run quantized in their own engine, the float32
 #      benchmark is the closest proxy. To recalibrate, multiply one image's seconds by the matching benchmark.
 WORK_GFLOP_PER_IMAGE = {
-    "dreamshaper-8-lcm": {LEAN: {"fp32": 10600, "bf16": 6400, "bf16_native": 22600},
-                          REFERENCE: {"fp32": 39800, "bf16": 24100, "bf16_native": 65700}},
-    "sdxs": {LEAN: {"fp32": 850, "bf16": 510, "bf16_native": 2690},
-             REFERENCE: {"fp32": 850, "bf16": 510, "bf16_native": 2690}},
-    "tiny-sd": {LEAN: {"fp32": 14500, "bf16": 8760, "bf16_native": 21400},
-                REFERENCE: {"fp32": 14500, "bf16": 8760, "bf16_native": 21400}},
-    "flux2-klein-4b": {LEAN: {"fp32": 152500}, REFERENCE: {"fp32": 145600}},
-    "z-image-turbo": {LEAN: {"fp32": 340000}, REFERENCE: {"fp32": 316600}},
+    "dreamshaper-8-lcm": {OPTIMIZED: {"fp32": 10600, "bf16": 6400, "bf16_native": 22600},
+                          MODEL_DEFAULT: {"fp32": 39800, "bf16": 24100, "bf16_native": 65700}},
+    "sdxs": {OPTIMIZED: {"fp32": 850, "bf16": 510, "bf16_native": 2690},
+             MODEL_DEFAULT: {"fp32": 850, "bf16": 510, "bf16_native": 2690}},
+    "tiny-sd": {OPTIMIZED: {"fp32": 14500, "bf16": 8760, "bf16_native": 21400},
+                MODEL_DEFAULT: {"fp32": 14500, "bf16": 8760, "bf16_native": 21400}},
+    "flux2-klein-4b": {OPTIMIZED: {"fp32": 152500}, MODEL_DEFAULT: {"fp32": 145600}},
+    "z-image-turbo": {OPTIMIZED: {"fp32": 340000}, MODEL_DEFAULT: {"fp32": 316600}},
 }
-ENGINE_WEIGHTS = {LEAN: "q4_0", REFERENCE: "q8_0"}
-# WHY: the reference setting is recommended when it fits memory and keeps the wait short: at most this many
+# WHY: the default setting is recommended when it fits memory and keeps the wait short: at most this many
 #      seconds per image, so a request with extra candidates and regenerations still ends within minutes,
-#      or at most this many times the lean estimate, so a preset that is slow in both settings is not held back
+#      or at most this many times the optimized estimate, so a preset that is slow in both settings is not held back
 RECOMMEND_MAX_SECONDS = 60
 RECOMMEND_MAX_TIME_RATIO = 1.5
+# WHY: text encoding and VAE decoding do not repeat per step. Their share of one image, taken from the stage
+#      timings the engine logs for the default setting of Precise, is applied to both engine presets because
+#      they share the text encoder and decode the same image size
+ENGINE_FIXED_GFLOP = 25600
 
 
 def matmul_gflops(dtype_name):
@@ -260,38 +272,97 @@ def matmul_gflops(dtype_name):
     return 2 * BENCH_MATRIX ** 3 * runs / (time.time() - started) / 1e9
 
 
-def setting_estimate(name, gen_setting, gflops, native):
-    """Seconds per image and the weights this script would load for one preset and setting."""
+def setting_steps(name, gen_setting):
     preset = PRESETS[name]
-    weights = pick_dtype(preset, "auto") if preset["backend"] == "diffusers" else ENGINE_WEIGHTS[gen_setting]
+    return preset["settings"][gen_setting]["steps"] if preset["backend"] == "diffusers" else preset["steps"]
+
+
+def work_basis(weights, native):
+    """The work column and the benchmark that match the weights being loaded."""
     if weights != "bf16":
-        basis, speed = "fp32", gflops["fp32"]
-    elif native:
-        basis, speed = "bf16_native", gflops["bf16"]
-    else:
-        basis, speed = "bf16", gflops["bf16"]
-    return {"seconds": round(WORK_GFLOP_PER_IMAGE[name][gen_setting][basis] / speed), "weights": weights}
+        return "fp32", "fp32"
+    return ("bf16_native" if native else "bf16"), "bf16"
 
 
-def reference_fits_memory(name):
-    """WHY: unknown memory counts as too small, so a setting is never recommended blindly."""
+def fits_memory(name, weights):
+    """WHY: unknown memory counts as too small, so a heavier setting is never recommended blindly."""
     preset, ram = PRESETS[name], total_ram_gb()
-    # WHY: the SD 1.5 family loads the same precision in both settings, the bfloat16 minimum lets it run
-    need = preset["ram_gb"]["bf16"] if preset["backend"] == "diffusers" else preset["ram_gb"][REFERENCE]
+    # WHY: 4-bit files run through memory mapping below their peak memory, so they have no minimum
+    need = preset["ram_gb"].get(weights, 0.0)
     return ram is not None and ram >= need
 
 
-def recommended_setting(lean, reference, fits_memory):
-    # WHY: Light and Flat run the same values in both settings, lean is used for them without a question
-    if not fits_memory or lean == reference:
-        return LEAN
-    affordable = (reference["seconds"] <= RECOMMEND_MAX_SECONDS
-                  or reference["seconds"] <= lean["seconds"] * RECOMMEND_MAX_TIME_RATIO)
-    return REFERENCE if affordable else LEAN
+def setting_estimate(name, gen_setting, gflops, native):
+    """Seconds per image and the weights this script would load for one preset and setting."""
+    preset = PRESETS[name]
+    weights = pick_dtype(preset, "auto") if preset["backend"] == "diffusers" else SETTING_QUANT[gen_setting]
+    basis, speed = work_basis(weights, native)
+    return {"seconds": round(WORK_GFLOP_PER_IMAGE[name][gen_setting][basis] / gflops[speed]), "weights": weights,
+            "fits_memory": fits_memory(name, weights)}
 
 
-def check_machine():
-    """Print memory, CPU speed and per-preset estimates with the recommended generation setting."""
+def guidance_passes(guidance):
+    """WHY: guidance above 1 runs the model twice per step"""
+    return 2 if guidance > 1 else 1
+
+
+def custom_estimate(name, custom, gflops, native):
+    """Seconds per image of a custom setting: the default setting changed by the named values.
+
+    WHY: one image takes a fixed part plus a part per step. Presets whose two settings differ in steps
+         give both parts, the engine presets use ENGINE_FIXED_GFLOP, and the rest scale with the step count.
+    """
+    preset = PRESETS[name]
+    if preset["backend"] == "diffusers":
+        weights = custom.get("dtype") or pick_dtype(preset, "auto")
+        settings = (OPTIMIZED, MODEL_DEFAULT)
+        default_guidance = preset["settings"][MODEL_DEFAULT]["guidance"]
+        pass_ratio = guidance_passes(custom.get("guidance", default_guidance)) / guidance_passes(default_guidance)
+    else:
+        weights = custom.get("quant", SETTING_QUANT[MODEL_DEFAULT])
+        settings = (QUANT_SETTING[weights],)
+        pass_ratio = 1
+    basis, speed = work_basis(weights, native)
+    (low_steps, low_work), (high_steps, high_work) = [
+        (setting_steps(name, setting), WORK_GFLOP_PER_IMAGE[name][setting][basis]) for setting in (settings[0], settings[-1])]
+    if high_steps != low_steps:
+        per_step = (high_work - low_work) / (high_steps - low_steps)
+        fixed = max(0.0, high_work - per_step * high_steps)
+    else:
+        fixed = 0.0 if preset["backend"] == "diffusers" else min(ENGINE_FIXED_GFLOP, high_work)
+        per_step = (high_work - fixed) / high_steps
+    work = fixed + per_step * custom.get("steps", high_steps) * pass_ratio
+    return {"seconds": round(work / gflops[speed]), "weights": weights, "fits_memory": fits_memory(name, weights)}
+
+
+def recommended_setting(optimized, default):
+    # WHY: Light and Flat run the same values in both settings, optimized is used for them without a question
+    if not default["fits_memory"] or optimized == default:
+        return OPTIMIZED
+    affordable = (default["seconds"] <= RECOMMEND_MAX_SECONDS
+                  or default["seconds"] <= optimized["seconds"] * RECOMMEND_MAX_TIME_RATIO)
+    return MODEL_DEFAULT if affordable else OPTIMIZED
+
+
+def custom_suggestion(name, settings, gflops, native):
+    """The most steps between the two settings that keep the time limit, when only the optimized setting keeps it.
+
+    WHY: a machine too slow for the default steps may still afford more steps than the optimized setting
+    """
+    low, high = setting_steps(name, OPTIMIZED), setting_steps(name, MODEL_DEFAULT)
+    if (settings["recommended"] != OPTIMIZED or high - low < 2 or not settings[MODEL_DEFAULT]["fits_memory"]
+            or settings[OPTIMIZED]["seconds"] > RECOMMEND_MAX_SECONDS):
+        return None
+    for steps in range(high - 1, low, -1):
+        estimate = custom_estimate(name, {"steps": steps}, gflops, native)
+        if estimate["seconds"] <= RECOMMEND_MAX_SECONDS:
+            return {"custom": {"steps": steps}, "seconds": estimate["seconds"]}
+    return None
+
+
+def check_machine(custom_request=None):
+    """Print memory, CPU speed, per-preset estimates with the recommended generation setting, and the estimate
+    of the custom values given on the command line."""
     try:
         import torch  # noqa: F401
     except ImportError:
@@ -300,18 +371,50 @@ def check_machine():
     gflops = {name: matmul_gflops(name) for name in ("fp32", "bf16")}
     presets = {}
     for name in PRESETS:
-        settings = {setting: setting_estimate(name, setting, gflops, native) for setting in GEN_SETTINGS}
-        fits = reference_fits_memory(name)
-        settings["recommended"] = recommended_setting(settings[LEAN], settings[REFERENCE], fits)
-        settings[REFERENCE]["fits_memory"] = fits
+        settings = {setting: setting_estimate(name, setting, gflops, native) for setting in (OPTIMIZED, MODEL_DEFAULT)}
+        settings["recommended"] = recommended_setting(settings[OPTIMIZED], settings[MODEL_DEFAULT])
+        settings["custom_suggestion"] = custom_suggestion(name, settings, gflops, native)
+        if settings["custom_suggestion"]:
+            settings["recommended"] = CUSTOM
         presets[name] = settings
     ram = total_ram_gb()
-    print(json.dumps({"memory_total_gb": round(ram, 1) if ram else None, "native_bf16": native,
-                      "engine_supported": (platform.system(), platform.machine()) in ENGINE_ASSETS,
-                      "benchmark_gflops": {k: round(v, 1) for k, v in gflops.items()},
-                      "seconds_per_image": presets,
-                      "note": "estimate only, report it as an estimate and replace it with the measured "
-                              "time of the first image"}, ensure_ascii=False, indent=1))
+    report = {"memory_total_gb": round(ram, 1) if ram else None, "native_bf16": native,
+              "engine_supported": (platform.system(), platform.machine()) in ENGINE_ASSETS,
+              "benchmark_gflops": {k: round(v, 1) for k, v in gflops.items()},
+              "seconds_per_image": presets}
+    if custom_request:
+        name, custom = custom_request
+        report["custom_estimate"] = dict(custom_estimate(name, custom, gflops, native), preset=name, values=custom)
+    report["note"] = "estimate only, report it as an estimate and replace it with the measured time of the first image"
+    print(json.dumps(report, ensure_ascii=False, indent=1))
+
+
+def custom_values(preset, args):
+    """Values named on the command line for --gen-setting custom; stops when a value does not fit the preset."""
+    named = {"steps": args.steps, "guidance": args.guidance, "quant": args.quant,
+             "dtype": None if args.dtype == "auto" else args.dtype}
+    named = {key: value for key, value in named.items() if value is not None}
+    allowed = ("steps", "guidance", "dtype") if preset["backend"] == "diffusers" else ("steps", "quant")
+    unused = sorted(key for key in named if key not in allowed)
+    if unused:
+        fail(EXIT_ARGUMENT, "%s does not take %s in a custom setting, it takes %s"
+             % (args.preset, ", ".join(unused), ", ".join(allowed)))
+    if args.gen_setting == CUSTOM and not named:
+        fail(EXIT_ARGUMENT, "--gen-setting custom needs at least one of --steps, --guidance, --dtype, --quant")
+    return named
+
+
+def resolve_values(preset, args):
+    """Steps, guidance or quantization, and requested dtype of the chosen generation setting."""
+    custom = custom_values(preset, args) if args.gen_setting == CUSTOM else {}
+    # WHY: a custom setting changes only the values the user named, the rest follow the default setting
+    base = MODEL_DEFAULT if args.gen_setting == CUSTOM else args.gen_setting
+    if preset["backend"] == "diffusers":
+        values = dict(preset["settings"][base], dtype=args.dtype)
+    else:
+        values = {"steps": preset["steps"], "quant": SETTING_QUANT[base]}
+    values.update(custom)
+    return values
 
 
 # ---- diffusers backend -----------------------------------------------------------------------
@@ -345,15 +448,14 @@ def warn_if_truncated(pipe, prompt):
         log("WARNING: prompt has %d tokens, limit %d, ignored text: %s" % (len(token_ids), limit, dropped))
 
 
-def render_with_diffusers(preset, args):
+def render_with_diffusers(preset, args, values):
     """Yield (seed, image, seconds) for each requested image from one model load."""
-    values = preset["settings"][args.gen_setting]
-    dtype = pick_dtype(preset, args.dtype)
+    dtype = pick_dtype(preset, values["dtype"])
     check_memory(preset, dtype)
     started = time.time()
     pipe = load_pipeline(preset, dtype, args.threads)
-    log("preset=%s setting=%s steps=%d dtype=%s loaded in %.1fs, prompts stay on this machine"
-        % (args.preset, args.gen_setting, values["steps"], dtype, time.time() - started))
+    log("preset=%s setting=%s steps=%d guidance=%g dtype=%s loaded in %.1fs, prompts stay on this machine"
+        % (args.preset, args.gen_setting, values["steps"], values["guidance"], dtype, time.time() - started))
     warn_if_truncated(pipe, args.prompt)
     import torch
 
@@ -406,13 +508,13 @@ def ensure_engine(engine):
     return binary
 
 
-def ensure_engine_models(preset, gen_setting):
+def ensure_engine_models(preset, quant):
     """Paths of the three model files by engine role, downloaded when missing."""
     try:
         from huggingface_hub import hf_hub_download, try_to_load_from_cache
     except ImportError:
         fail(EXIT_DEPENDENCY, "huggingface_hub missing in the skill environment")
-    files = {"diffusion": preset["diffusion"][gen_setting], "llm": TEXT_ENCODERS[gen_setting], "vae": preset["vae"]}
+    files = {"diffusion": preset["diffusion"][quant], "llm": TEXT_ENCODERS[quant], "vae": preset["vae"]}
     # WHY: a file shared with another preset may be cached already, only missing files need disk space
     missing_gb = sum(item["size_gb"] for item in files.values()
                      if not isinstance(try_to_load_from_cache(item["repository"], item["name"],
@@ -434,16 +536,16 @@ def check_not_blank(image):
         fail(EXIT_INVALID_OUTPUT, "output is a flat colour (pixel stddev %.1f), model files may not match" % spread)
 
 
-def render_with_sdcpp(preset, args):
+def render_with_sdcpp(preset, args, values):
     """Yield (seed, image, seconds); the engine renders one image per process."""
     from PIL import Image
 
-    if args.gen_setting == REFERENCE:
+    if values["quant"] == "q8":
         # WHY: 8-bit files that cannot stay in memory are read from disk again at every step, which slows generation sharply
-        check_memory(preset, REFERENCE)
+        check_memory(preset, "q8")
     engine = engine_for_this_platform()
     binary = ensure_engine(engine)
-    models = ensure_engine_models(preset, args.gen_setting)
+    models = ensure_engine_models(preset, values["quant"])
     variable = engine["library_path_variable"]
     environment = dict(os.environ)
     environment[variable] = str(ENGINE_DIR) + os.pathsep + os.environ.get(variable, "")
@@ -451,7 +553,7 @@ def render_with_sdcpp(preset, args):
     for index in range(args.count):
         seed = args.seed + index
         command = [str(binary), "--diffusion-model", models["diffusion"], "--llm", models["llm"], "--vae", models["vae"],
-                   "-p", args.prompt, "--cfg-scale", str(ENGINE_CFG_SCALE), "--steps", str(preset["steps"]),
+                   "-p", args.prompt, "--cfg-scale", str(ENGINE_CFG_SCALE), "--steps", str(values["steps"]),
                    "-W", str(preset["width"]), "-H", str(preset["height"]), "--seed", str(seed),
                    # WHY: without --mmap the weights are copied into RAM and small machines run out of memory
                    "--mmap", "--diffusion-fa", "--vae-tiling",
@@ -530,6 +632,20 @@ def verify_image(path, image_format, expected_size):
 
 # ---- entry point -----------------------------------------------------------------------------
 
+def custom_steps(text):
+    value = int(text)
+    if not 1 <= value <= MAX_CUSTOM_STEPS:
+        raise argparse.ArgumentTypeError("steps must be within 1-%d" % MAX_CUSTOM_STEPS)
+    return value
+
+
+def custom_guidance(text):
+    value = float(text)
+    if not 0.0 <= value <= MAX_CUSTOM_GUIDANCE:
+        raise argparse.ArgumentTypeError("guidance must be within 0-%g" % MAX_CUSTOM_GUIDANCE)
+    return value
+
+
 def parse_arguments(argv):
     parser = argparse.ArgumentParser(description="local CPU text-to-image, raw model output")
     parser.add_argument("--check", action="store_true",
@@ -545,10 +661,15 @@ def parse_arguments(argv):
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
     parser.add_argument("--count", type=int, default=1, help="images from one model load, seed +1 each")
     parser.add_argument("--preset", default=DEFAULT_PRESET, choices=sorted(PRESETS))
-    parser.add_argument("--gen-setting", dest="gen_setting", default=LEAN, choices=GEN_SETTINGS,
-                        help="lean: tuned steps and lighter weights, reference: the model publisher's steps "
-                             "with higher-precision weights")
-    parser.add_argument("--dtype", default="auto", choices=["auto", "fp32", "bf16"], help="diffusers presets only")
+    parser.add_argument("--gen-setting", dest="gen_setting", default=OPTIMIZED, choices=GEN_SETTINGS,
+                        help="optimized (used when omitted): tuned steps and 4-bit files, default: the model "
+                             "publisher's default steps and 8-bit files, custom: the default setting changed by "
+                             "--steps, --guidance, --dtype, --quant")
+    parser.add_argument("--steps", type=custom_steps, help="custom setting: step count")
+    parser.add_argument("--guidance", type=custom_guidance, help="custom setting: guidance, SD 1.5 family presets")
+    parser.add_argument("--quant", choices=QUANT_LEVELS, help="custom setting: quantization level, engine presets")
+    parser.add_argument("--dtype", default="auto", choices=["auto", "fp32", "bf16"],
+                        help="SD 1.5 family presets, a custom value in the custom setting")
     parser.add_argument("--threads", type=int, default=0, help="0 uses all logical cores")
     parser.add_argument("--overwrite", action="store_true")
     return parser.parse_args(argv)
@@ -563,27 +684,32 @@ def validate(args):
         fail(EXIT_ARGUMENT, "--width and --height must be positive")
     if args.count < 1:
         fail(EXIT_ARGUMENT, "--count must be 1 or more")
+    if args.gen_setting != CUSTOM and (args.steps or args.guidance is not None or args.quant):
+        fail(EXIT_ARGUMENT, "--steps, --guidance, and --quant go with --gen-setting custom")
     if not (0.0 <= args.anchor_x <= 1.0 and 0.0 <= args.anchor_y <= 1.0):
         fail(EXIT_ARGUMENT, "--anchor-x and --anchor-y must be within 0.0-1.0")
 
 
 def main(argv=None):
     args = parse_arguments(argv)
+    preset = PRESETS[args.preset]
     if args.check:
-        check_machine()
+        custom = custom_values(preset, args) if args.gen_setting == CUSTOM else None
+        check_machine((args.preset, custom) if custom else None)
         return 0
     validate(args)
-    preset = PRESETS[args.preset]
+    values = resolve_values(preset, args)
     render = render_with_sdcpp if preset["backend"] == "sdcpp" else render_with_diffusers
     basename = args.name or SAFE_NAME_PATTERN.sub("_", " ".join(args.prompt.split()[:6]).lower()).strip("_")[:60] or "image"
-    for index, (seed, image, seconds) in enumerate(render(preset, args)):
+    for index, (seed, image, seconds) in enumerate(render(preset, args, values)):
         if args.width:
             image = fit_to_size(image, args.width, args.height, args.anchor_x, args.anchor_y)
         destination = output_path(args.out, basename, args.format, index, args.count, args.overwrite)
         save(image, destination, args.format)
         verify_image(destination, args.format, image.size)
         print(json.dumps({"path": str(destination), "prompt": args.prompt, "seed": seed, "preset": args.preset,
-                          "gen_setting": args.gen_setting, "size": "%dx%d" % image.size,
+                          "gen_setting": args.gen_setting, "steps": values["steps"],
+                          "size": "%dx%d" % image.size,
                           "seconds": round(seconds, 1)}, ensure_ascii=False), flush=True)
     return 0
 

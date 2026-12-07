@@ -19,7 +19,9 @@ import sys
 import time
 import urllib.request
 
-from common import CACHE_ROOT, ENGINE_REFERENCE_MEMORY_GB, GEN_SETTINGS, LEAN, MEMORY_REQUIREMENTS_GB, REFERENCE
+from common import (CACHE_ROOT, CUSTOM, DIFFUSERS_CUSTOM_KEYS, DIFFUSERS_SETTING_VALUES, ENGINE_8BIT_MEMORY_GB,
+                    ENGINE_CUSTOM_KEYS, ENGINE_STEPS, MEMORY_REQUIREMENTS_GB, MODEL_DEFAULT, OPTIMIZED, SETTING_QUANT,
+                    parse_gen_custom)
 
 HUB_URL = "https://huggingface.co"
 HUB_TIMEOUT_SECONDS = 10
@@ -28,26 +30,31 @@ BENCH_SECONDS = 1.5
 # WHY: effective work per image in GFLOP = (seconds per image) x (benchmark GFLOPS), per generation setting.
 #      "fp32" and "bf16" come from one calibration CPU without native bfloat16 instructions ("bf16" is the
 #      emulated case, used only when bfloat16 is picked for lack of memory). "bf16_native" comes from one
-#      CPU with AMX against the bfloat16 benchmark. Reference values scale the lean values by the measured
+#      calibration CPU with native bfloat16 instructions, against the bfloat16 benchmark. Default values scale the optimized values by the measured
 #      ratio of the two settings. To recalibrate, run one image and this benchmark on the same machine and
 #      multiply the seconds by the matching benchmark.
 WORK_GFLOP_PER_IMAGE = {
-    "dreamshaper-8-lcm": {LEAN: {"fp32": 10600, "bf16": 6400, "bf16_native": 22600},
-                          REFERENCE: {"fp32": 39800, "bf16": 24100, "bf16_native": 65700}},
-    "sdxs": {LEAN: {"fp32": 850, "bf16": 510, "bf16_native": 2690},
-             REFERENCE: {"fp32": 850, "bf16": 510, "bf16_native": 2690}},
-    "tiny-sd": {LEAN: {"fp32": 14500, "bf16": 8760, "bf16_native": 21400},
-                REFERENCE: {"fp32": 14500, "bf16": 8760, "bf16_native": 21400}},
+    "dreamshaper-8-lcm": {OPTIMIZED: {"fp32": 10600, "bf16": 6400, "bf16_native": 22600},
+                          MODEL_DEFAULT: {"fp32": 39800, "bf16": 24100, "bf16_native": 65700}},
+    "sdxs": {OPTIMIZED: {"fp32": 850, "bf16": 510, "bf16_native": 2690},
+             MODEL_DEFAULT: {"fp32": 850, "bf16": 510, "bf16_native": 2690}},
+    "tiny-sd": {OPTIMIZED: {"fp32": 14500, "bf16": 8760, "bf16_native": 21400},
+                MODEL_DEFAULT: {"fp32": 14500, "bf16": 8760, "bf16_native": 21400}},
     # WHY: the engine presets run quantized in their own engine, the float32 benchmark is the closest proxy
-    "flux2-klein-4b": {LEAN: {"fp32": 152500}, REFERENCE: {"fp32": 145600}},
-    "z-image-turbo": {LEAN: {"fp32": 340000}, REFERENCE: {"fp32": 316600}},
+    "flux2-klein-4b": {OPTIMIZED: {"fp32": 152500}, MODEL_DEFAULT: {"fp32": 145600}},
+    "z-image-turbo": {OPTIMIZED: {"fp32": 340000}, MODEL_DEFAULT: {"fp32": 316600}},
 }
-ENGINE_WEIGHTS = {LEAN: "q4_0", REFERENCE: "q8_0"}
-# WHY: the reference setting is recommended when it fits memory and keeps the wait short: at most this many
+QUANT_SETTING = {quant: setting for setting, quant in SETTING_QUANT.items()}
+# WHY: text encoding and VAE decoding do not repeat per step. Their share of one image, taken from the stage
+#      timings the engine logs for the default setting of Precise, is applied to both engine presets because
+#      they share the text encoder and decode the same image size
+ENGINE_FIXED_GFLOP = 25600
+# WHY: the default setting is recommended when it fits memory and keeps the wait short: at most this many
 #      seconds per image, so a request with extra candidates and regenerations still ends within minutes,
-#      or at most this many times the lean estimate, so a preset that is slow in both settings is not held back
+#      or at most this many times the optimized estimate, so a preset that is slow in both settings is not held back
 RECOMMEND_MAX_SECONDS = 60
 RECOMMEND_MAX_TIME_RATIO = 1.5
+DEFAULT_CUSTOM_PRESET = "dreamshaper-8-lcm"
 DEPENDENCIES = ["torch", "diffusers", "transformers", "accelerate", "safetensors", "peft",
                 "huggingface_hub", "PIL", "numpy", "gfpgan", "facexlib", "basicsr", "cv2"]
 
@@ -168,48 +175,125 @@ def matmul_gflops(dtype_name):
     return 2 * BENCH_MATRIX ** 3 * runs / (time.time() - started) / 1e9
 
 
+def setting_steps(preset, gen_setting):
+    if preset in DIFFUSERS_SETTING_VALUES:
+        return DIFFUSERS_SETTING_VALUES[preset][gen_setting]["steps"]
+    return ENGINE_STEPS[preset]
+
+
+def work_basis(weights, native):
+    """The work column and the benchmark that match the weights being loaded."""
+    if weights != "bf16":
+        return "fp32", "fp32"
+    return ("bf16_native" if native else "bf16"), "bf16"
+
+
+def memory_need_gb(preset, weights):
+    if preset in MEMORY_REQUIREMENTS_GB:
+        return MEMORY_REQUIREMENTS_GB[preset][weights]
+    # WHY: 4-bit files run through memory mapping below their peak memory, so they have no minimum
+    return ENGINE_8BIT_MEMORY_GB[preset] if weights == "q8" else 0.0
+
+
+def fits_memory(preset, weights):
+    """WHY: unknown memory counts as too small, so a heavier setting is never recommended blindly."""
+    ram = total_ram_gb()
+    return ram is not None and ram >= memory_need_gb(preset, weights)
+
+
 def setting_estimate(preset, gen_setting, gflops, native):
     """Seconds per image and the weights that generate.py or generate_sdcpp.py would load."""
     if preset in MEMORY_REQUIREMENTS_GB:
         weights = pick_dtype(MEMORY_REQUIREMENTS_GB[preset]["fp32"])
     else:
-        weights = ENGINE_WEIGHTS[gen_setting]
-    if weights != "bf16":
-        basis, speed = "fp32", gflops["fp32"]
+        weights = SETTING_QUANT[gen_setting]
+    basis, speed = work_basis(weights, native)
+    return {"seconds": round(WORK_GFLOP_PER_IMAGE[preset][gen_setting][basis] / gflops[speed]), "weights": weights,
+            "fits_memory": fits_memory(preset, weights)}
+
+
+def guidance_passes(guidance):
+    """WHY: guidance above 1 runs the model twice per step"""
+    return 2 if guidance > 1 else 1
+
+
+def custom_estimate(preset, custom, gflops, native):
+    """Seconds per image of a custom setting: the default setting changed by the named values.
+
+    WHY: one image takes a fixed part plus a part per step. Presets whose two settings differ in steps
+         give both parts, the engine presets use ENGINE_FIXED_GFLOP, and the rest scale with the step count.
+    """
+    if preset in DIFFUSERS_SETTING_VALUES:
+        weights = custom.get("dtype") or pick_dtype(MEMORY_REQUIREMENTS_GB[preset]["fp32"])
+        settings = (OPTIMIZED, MODEL_DEFAULT)
+        default_guidance = DIFFUSERS_SETTING_VALUES[preset][MODEL_DEFAULT]["guidance"]
+        pass_ratio = guidance_passes(custom.get("guidance", default_guidance)) / guidance_passes(default_guidance)
     else:
-        basis, speed = ("bf16_native" if native else "bf16"), gflops["bf16"]
-    return {"seconds": round(WORK_GFLOP_PER_IMAGE[preset][gen_setting][basis] / speed), "weights": weights}
+        weights = custom.get("quant", SETTING_QUANT[MODEL_DEFAULT])
+        settings = (QUANT_SETTING[weights],)
+        pass_ratio = 1
+    basis, speed = work_basis(weights, native)
+    (low_steps, low_work), (high_steps, high_work) = [
+        (setting_steps(preset, name), WORK_GFLOP_PER_IMAGE[preset][name][basis]) for name in (settings[0], settings[-1])]
+    if high_steps != low_steps:
+        per_step = (high_work - low_work) / (high_steps - low_steps)
+        fixed = max(0.0, high_work - per_step * high_steps)
+    else:
+        fixed = 0.0 if preset in DIFFUSERS_SETTING_VALUES else min(ENGINE_FIXED_GFLOP, high_work)
+        per_step = (high_work - fixed) / high_steps
+    work = fixed + per_step * custom.get("steps", high_steps) * pass_ratio
+    return {"seconds": round(work / gflops[speed]), "weights": weights, "fits_memory": fits_memory(preset, weights)}
 
 
-def reference_fits_memory(preset):
-    """WHY: unknown memory counts as too small, so the slower setting is never recommended blindly."""
-    ram = total_ram_gb()
-    # WHY: the SD 1.5 family loads the same precision in both settings, the bfloat16 minimum lets it run
-    need = (MEMORY_REQUIREMENTS_GB[preset]["bf16"] if preset in MEMORY_REQUIREMENTS_GB
-            else ENGINE_REFERENCE_MEMORY_GB[preset])
-    return ram is not None and ram >= need
+def recommended_setting(optimized, default):
+    # WHY: Light and Flat run the same values in both settings, optimized is recorded for them without a question
+    if not default["fits_memory"] or optimized == default:
+        return OPTIMIZED
+    affordable = (default["seconds"] <= optimized["seconds"] * RECOMMEND_MAX_TIME_RATIO
+                  or default["seconds"] <= RECOMMEND_MAX_SECONDS)
+    return MODEL_DEFAULT if affordable else OPTIMIZED
 
 
-def recommended_setting(lean, reference, fits_memory):
-    # WHY: Light and Flat run the same values in both settings, lean is recorded for them without a question
-    if not fits_memory or lean == reference:
-        return LEAN
-    affordable = (reference["seconds"] <= lean["seconds"] * RECOMMEND_MAX_TIME_RATIO
-                  or reference["seconds"] <= RECOMMEND_MAX_SECONDS)
-    return REFERENCE if affordable else LEAN
+def custom_suggestion(preset, settings, gflops, native):
+    """The most steps between the two settings that keep the time limit, when only the optimized setting keeps it.
+
+    WHY: a machine too slow for the default steps may still afford more steps than the optimized setting
+    """
+    low, high = setting_steps(preset, OPTIMIZED), setting_steps(preset, MODEL_DEFAULT)
+    if (settings["recommended"] != OPTIMIZED or high - low < 2 or not settings[MODEL_DEFAULT]["fits_memory"]
+            or settings[OPTIMIZED]["seconds"] > RECOMMEND_MAX_SECONDS):
+        return None
+    for steps in range(high - 1, low, -1):
+        estimate_for_steps = custom_estimate(preset, {"steps": steps}, gflops, native)
+        if estimate_for_steps["seconds"] <= RECOMMEND_MAX_SECONDS:
+            return {"custom": {"steps": steps}, "seconds": estimate_for_steps["seconds"]}
+    return None
 
 
-def estimate(report):
-    """Seconds per image per preset and generation setting, and the setting recommended for this machine."""
+def check_custom_request(preset, custom):
+    allowed = DIFFUSERS_CUSTOM_KEYS if preset in DIFFUSERS_SETTING_VALUES else ENGINE_CUSTOM_KEYS
+    unused = sorted(set(custom) - set(allowed))
+    if unused:
+        sys.stderr.write("%s does not take %s in a custom setting, it takes %s\n" % (preset, ", ".join(unused), ", ".join(allowed)))
+        sys.exit(2)
+
+
+def estimate(report, custom_request=None):
+    """Seconds per image per preset and generation setting, the recommended setting for this machine,
+    a custom suggestion where only the optimized setting keeps the time limit, and an optional custom estimate."""
     gflops = {name: matmul_gflops(name) for name in ("fp32", "bf16")}
     native = report["cpu"]["native_bf16"]
     result = {"benchmark_gflops": {k: round(v, 1) for k, v in gflops.items()}, "seconds_per_image": {}}
     for preset in WORK_GFLOP_PER_IMAGE:
-        settings = {name: setting_estimate(preset, name, gflops, native) for name in GEN_SETTINGS}
-        fits = reference_fits_memory(preset)
-        settings["recommended"] = recommended_setting(settings[LEAN], settings[REFERENCE], fits)
-        settings[REFERENCE]["fits_memory"] = fits
+        settings = {name: setting_estimate(preset, name, gflops, native) for name in (OPTIMIZED, MODEL_DEFAULT)}
+        settings["recommended"] = recommended_setting(settings[OPTIMIZED], settings[MODEL_DEFAULT])
+        settings["custom_suggestion"] = custom_suggestion(preset, settings, gflops, native)
+        if settings["custom_suggestion"]:
+            settings["recommended"] = CUSTOM
         result["seconds_per_image"][preset] = settings
+    if custom_request:
+        preset, custom = custom_request
+        result["custom_estimate"] = dict(custom_estimate(preset, custom, gflops, native), preset=preset, values=custom)
     result["note"] = "estimate only, report it as an estimate and replace it with the measured time of the first image"
     return result
 
@@ -217,7 +301,17 @@ def estimate(report):
 def main(argv=None):
     parser = argparse.ArgumentParser(description="environment check for image-gen")
     parser.add_argument("--estimate", action="store_true", help="add a few-second CPU benchmark and time estimates")
+    parser.add_argument("--custom", help="with --estimate: custom values to estimate, for example steps=6")
+    parser.add_argument("--custom-preset", dest="custom_preset", default=DEFAULT_CUSTOM_PRESET,
+                        choices=sorted(WORK_GFLOP_PER_IMAGE), help="preset for --custom")
     args = parser.parse_args(argv)
+    custom_request = None
+    if args.custom:
+        try:
+            custom_request = (args.custom_preset, parse_gen_custom(args.custom))
+        except ValueError as error:
+            parser.error(str(error))
+        check_custom_request(*custom_request)
     cpu = cpu_features()
     cpu["native_bf16"] = bool(cpu["features"].get("avx512_bf16") or cpu["features"].get("amx_bf16"))
     report = {
@@ -236,7 +330,7 @@ def main(argv=None):
         if not report["dependencies"]["torch"]:
             report["estimate"] = "torch not installed, install dependencies first"
         else:
-            report["estimate"] = estimate(report)
+            report["estimate"] = estimate(report, custom_request)
     print(json.dumps(report, ensure_ascii=False, indent=1))
     return 0
 

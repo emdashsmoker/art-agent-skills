@@ -66,7 +66,7 @@ probe.py는 JSON 하나를 출력한다. 아래 값에 따라 다음 조치를 �
 | `memory.total_gb` | 전체 메모리 | 부족하면 generate.py가 실행 전에 종료 코드 6으로 중단된다 |
 | `cpu.native_bf16` | CPU의 bfloat16 명령 지원 | 생성 정밀도 선택에 사용된다(references/models.md) |
 | `engine_presets_supported` | 정밀과 고품질 프리셋의 실행 가능 여부 | false면 두 프리셋을 선택지에서 제외한다 |
-| `estimate.seconds_per_image` | 프리셋과 생성 설정별 장당 예상 초, 기준 설정의 메모리 충족 여부(`fits_memory`), 권장 생성 설정(`recommended`) | 소요 시간 안내와 생성 설정 질의에 사용한다 |
+| `estimate.seconds_per_image` | 프리셋과 생성 설정별 장당 예상 초, 메모리 충족 여부(`fits_memory`), 권장 생성 설정(`recommended`), 직접 입력 제안(`custom_suggestion`) | 소요 시간 안내와 생성 설정 질의에 사용한다 |
 
 ### 소요 시간 안내
 
@@ -135,7 +135,7 @@ probe.py는 JSON 하나를 출력한다. 아래 값에 따라 다음 조치를 �
 
 ### 생성 설정
 
-생성 설정은 같은 모델의 스텝 수와 가중치 적재 방식을 정한다. 절감(`lean`) 설정은 표준의 스텝 수를 줄여 CPU 시간을 줄이고, 정밀과 고품질에서 4비트 양자화 파일로 메모리 사용량과 내려받기 용량을 줄인다. 기준(`reference`) 설정은 모델 배포처가 제시한 스텝 수(표준 15스텝)를 사용하고, 정밀과 고품질에서 8비트 양자화 파일을 사용한다. 경량과 플랫은 두 설정이 같다. 표준의 기준 설정은 피부, 옷감, 배경 묘사가 선명하고 장당 시간이 절감 설정보다 길다. 정밀과 고품질의 기준 설정은 장당 시간이 절감 설정과 비슷하고 메모리 사용량과 내려받기 용량이 크다. probe.py는 프리셋별 권장 설정(`recommended`)을 산출한다. 기준 설정이 메모리 요건을 충족하면서 장당 예상 시간이 60초 이하 또는 절감 설정 예상 시간의 1.5배 이하이면 기준을 권장하고, 그 밖에는 절감을 권장한다. 설정별 값, 메모리 요건, 시험 결과, 적재 정밀도를 설정에서 제외한 근거는 references/models.md에 수록되어 있다.
+생성 설정은 같은 모델의 스텝 수와 가중치 적재 방식을 정한다. 최적화(`optimized`) 설정은 표준의 스텝 수를 줄여 CPU 시간을 줄이고, 정밀과 고품질에서 4비트 양자화 파일로 메모리 사용량과 내려받기 용량을 줄인다. 기본값(`default`) 설정은 모델 배포처가 제시한 기본 스텝 수(표준 15스텝)를 사용하고, 정밀과 고품질에서 8비트 양자화 파일을 사용한다. 직접 입력(`custom`)은 사용자가 지정한 스텝 수, guidance, 적재 정밀도, 양자화 수준만 기본값 설정에서 바꾼다. 경량과 플랫은 최적화 설정과 기본값 설정이 같다. 표준의 기본값 설정은 피부, 옷감, 배경 묘사가 선명하고 장당 시간이 최적화 설정보다 길다. 정밀과 고품질의 기본값 설정은 메모리 사용량과 내려받기 용량이 크다. probe.py는 기본값 설정이 메모리 요건을 충족하면서 장당 예상 시간이 60초 이하 또는 최적화 설정 예상 시간의 1.5배 이하이면 기본값 설정을 권장한다. 표준처럼 두 설정의 스텝 수가 다른 프리셋에서 기본값 설정이 이 시간 조건을 넘고 최적화 설정이 60초 이하이면, probe.py는 60초 안에 드는 최대 스텝 수를 직접 입력 제안(`custom_suggestion`)으로 출력하고 직접 입력을 권장한다. 그 밖에는 최적화 설정을 권장한다. 설정별 값, 메모리 요건, 적재 정밀도를 설정에서 제외한 근거는 references/models.md에 수록되어 있다.
 
 ### 모델 선택 질의
 
@@ -157,8 +157,8 @@ probe.py는 JSON 하나를 출력한다. 아래 값에 따라 다음 조치를 �
 - 첫 생성에 사용한 모델은 같은 대화에서 사용자 허락이 있어야 변경한다. 모델을 변경하면 수 GB 내려받기, 장당 시간 증가, 화풍과 인상 변화가 수반된다. 이 변화는 모두 사용자가 예상한 비용과 결과를 벗어난다.
 - 결함 대응은 선택한 모델 안에서 seed 변경, 가장자리 트림, 프롬프트 우회, 후처리, 구도 우회로 진행한다. 모델 교체는 자동 대응 수단에 포함하지 않는다.
 - 모델 교체가 도움이 된다고 판단되면 재생성 상한에 도달했을 때 선택지 하나로 제시한다. 내려받기 용량, 장당 예상 시간, 교체 후의 변화를 함께 기재한다. 사용자가 선택하면 preflight.py를 `--preset`만 변경해 다시 실행한 뒤 교체한다.
-- 생성 설정도 첫 생성 이후에는 사용자 허락이 있어야 변경한다. 생성 설정을 변경하면 장당 시간과 묘사가 달라지고, 정밀과 고품질은 수 GB를 추가로 내려받는다. 절감 설정에서 재생성 상한에 도달하면 기준 설정 변경을 모델 교체와 같은 방식으로 선택지 하나로 제시할 수 있다. 사용자가 선택하면 preflight.py를 `--gen-setting`만 변경해 다시 실행한다.
-- 실행이 불가능하면 원인(디스크 부족, 메모리 부족으로 인한 종료, 내려받기 오류)을 한 줄로 안내하고 실행 가능한 프리셋을 선택지로 제시한다. 기준 설정의 메모리 부족이면 같은 프리셋의 절감 설정도 선택지에 포함한다. 기본 프리셋 이외의 캐시를 삭제해 디스크 부족이 해소되면 질의 없이 다시 시도한다. 실행 가능한 프리셋이 없으면 이유를 안내하고 작업을 중단한다.
+- 생성 설정도 첫 생성 이후에는 사용자 허락이 있어야 변경한다. 생성 설정을 변경하면 장당 시간과 묘사가 달라지고, 정밀과 고품질은 수 GB를 추가로 내려받을 수 있다. 최적화 설정이나 직접 입력에서 재생성 상한에 도달하면 기본값 설정 변경을 모델 교체와 같은 방식으로 선택지 하나로 제시할 수 있다. 사용자가 선택하면 preflight.py를 `--gen-setting`과 `--gen-custom`만 변경해 다시 실행한다.
+- 실행이 불가능하면 원인(디스크 부족, 메모리 부족으로 인한 종료, 내려받기 오류)을 한 줄로 안내하고 실행 가능한 프리셋을 선택지로 제시한다. 8비트 파일의 메모리 부족이면 같은 프리셋의 최적화 설정도 선택지에 포함한다. 기본 프리셋 이외의 캐시를 삭제해 디스크 부족이 해소되면 질의 없이 다시 시도한다. 실행 가능한 프리셋이 없으면 이유를 안내하고 작업을 중단한다.
 
 ## 생성 전 질의
 
@@ -177,7 +177,7 @@ probe.py는 JSON 하나를 출력한다. 아래 값에 따라 다음 조치를 �
 | 첫 프롬프트 우회 | 모든 요청 | 없음 |
 | 재생성 상한 배수 | 모든 요청 | 없음 |
 | 모델 선택 | 모델 선택 질의 조건에 해당함 | 사용자가 모델이나 속도, 품질 우선을 직접 언급함 |
-| 생성 설정 | 모든 요청 | 사용자가 스텝 수나 양자화 수준을 직접 지정함, 사용할 모델이 경량이나 플랫뿐임, 기준 설정이 메모리 요건을 충족하지 못함 |
+| 생성 설정 | 모든 요청 | 사용자가 스텝 수나 양자화 수준을 직접 지정함(직접 입력으로 기록), 사용할 모델이 경량이나 플랫뿐임, 기본값 설정이 메모리 요건을 충족하지 못함 |
 
 - 인물이 한 명이라도 화면에 등장하면 크기, 비중, 화풍과 상관없이 인물이 등장하는 요청이다. 멀리 작게 등장하는 인물일수록 얼굴 결함이 심하므로 비중이 작다는 이유로 생략하지 않는다. 판단이 모호하면 인물이 등장하는 요청으로 간주한다.
 - 정밀 사물은 자전거, 안경, 의자, 사다리, 건반처럼 부품의 연결 방식이 식별에 결정적인 사물이다.
@@ -268,10 +268,10 @@ probe.py는 JSON 하나를 출력한다. 아래 값에 따라 다음 조치를 �
 
 ```
 # 인물이 등장함, 답 "1-b, 2-c, 3-a, 4-b, 5-a, 6-d, 7-b, 8-c, 9-b, 10-d, 11-b", 자동 판단으로 후보 3배, 전 후보, 재생성 상한 3배를 결정함
-PY scripts/preflight.py --out ./outputs --subject person --display available --enhance general --trim free --postfix auto --face-scope always --finger-inpaint off --candidates auto --candidates-resolved 3 --candidates-reason "전신과 손이 드러나는 인물 구도" --candidate-pick user --spare-finish auto --spare-finish-resolved all --spare-finish-reason "사용자 선택과 얼굴 상시 복원" --upfront-workaround optimize --regen-scale auto --regen-scale-resolved 3 --regen-scale-reason "전신과 손이 드러나는 인물 구도, 장당 약 35초" --gen-setting reference --user-reply "1-b, 2-c, 3-a, 4-b, 5-a, 6-d, 7-b, 8-c, 9-b, 10-d, 11-b"
+PY scripts/preflight.py --out ./outputs --subject person --display available --enhance general --trim free --postfix auto --face-scope always --finger-inpaint off --candidates auto --candidates-resolved 3 --candidates-reason "전신과 손이 드러나는 인물 구도" --candidate-pick user --spare-finish auto --spare-finish-resolved all --spare-finish-reason "사용자 선택과 얼굴 상시 복원" --upfront-workaround optimize --regen-scale auto --regen-scale-resolved 3 --regen-scale-reason "전신과 손이 드러나는 인물 구도, 장당 약 35초" --gen-setting default --user-reply "1-b, 2-c, 3-a, 4-b, 5-a, 6-d, 7-b, 8-c, 9-b, 10-d, 11-b"
 
 # 사물만 등장함, 모델 선택 포함, 답 "1-b, 2-b, 3-a, 6-a, 7-a, 8-b", 경량 모델을 선택해 생성 설정은 질의하지 않음
-PY scripts/preflight.py --out ./outputs --subject other --display available --enhance general --trim same --candidates 1 --upfront-workaround off --regen-scale 1 --preset sdxs --gen-setting lean --user-reply "1-b, 2-b, 3-a, 6-a, 7-a, 8-b"
+PY scripts/preflight.py --out ./outputs --subject other --display available --enhance general --trim same --candidates 1 --upfront-workaround off --regen-scale 1 --preset sdxs --gen-setting optimized --user-reply "1-b, 2-b, 3-a, 6-a, 7-a, 8-b"
 ```
 
 - `--subject`는 인물이 등장하면 `person`, 인물 없이 정밀 사물이 등장하면 `precise-object`, 그 외는 `other`다.
@@ -282,7 +282,7 @@ PY scripts/preflight.py --out ./outputs --subject other --display available --en
 - `--upfront-workaround`는 미사용이 `off`, 최적화가 `optimize`, 최대 우회가 `max`다.
 - `--regen-scale`은 재생성 상한 배수다. 1배부터 3배는 `1`부터 `3`, 직접 입력은 입력한 정수, 자동은 `auto`, 무제한은 `unlimited`다. `auto`면 결정한 배수(1 이상의 정수)를 `--regen-scale-resolved`에, 근거 한 줄을 `--regen-scale-reason`에 기재한다.
 - 후보 선택과 여분 후보 보정은 정해진 배수가 2 이상일 때만 필요하다. 사용하지 않는 항목은 null로 기록된다. 이후 단계는 `candidates_resolved`, `spare_finish_resolved`, `regen_scale_resolved`에 기록된 값을 사용한다.
-- `--gen-setting`은 절감이 `lean`, 기준이 `reference`다. 생성 스크립트는 이 값으로 스텝 수와 양자화 파일을 정하고, 기록에 값이 없으면 종료 코드 2로 중단된다.
+- `--gen-setting`은 최적화 설정이 `optimized`, 기본값 설정이 `default`, 직접 입력이 `custom`이다. 직접 입력은 `--gen-custom "steps=8"`처럼 사용자가 지정한 값만 기록한다. 생성 스크립트는 이 기록으로 스텝 수, guidance, 적재 정밀도, 양자화 파일을 정하고, 기록에 값이 없으면 종료 코드 2로 중단된다.
 - `--user-reply`에는 사용자 답변을 그대로 기재한다.
 - 같은 대화의 다음 생성은 같은 출력 폴더의 기록을 그대로 사용한다. 사용자가 선택을 변경하거나 인물 등장 여부가 달라지면 preflight.py를 다시 실행한다.
 - 화풍이 사진풍이나 수채화로 새로 변경되면 화질 보정 항목만 다시 질의한다. 화풍이 사진풍과 비사진 화풍 사이에서 전환되면 얼굴 복원 범위 항목만 다시 질의한다.
@@ -484,7 +484,7 @@ PY scripts/cache.py delete all    # 가상환경을 제외한 캐시 전체
 | 종료 코드 2, 인자 오류 | 인자 누락이나 범위 밖 값 | 메시지에 따라 인자를 수정한다. BOX_TOO_LARGE는 상자를 분할해 실행한다 |
 | 종료 코드 3 | 가중치 내려받기 실패 | 다시 실행한다. 반복되면 화질 보정을 비활성화하고 사용자에게 안내한다 |
 | 종료 코드 4 | 의존성 미설치 | 환경 준비 또는 후처리 설치 단계로 돌아간다 |
-| 종료 코드 6 | 메모리나 디스크 부족 | 디스크 부족은 cache.py로 기본 프리셋 이외의 캐시를 삭제한 뒤 다시 시도한다. 메모리 부족은 모델 고정 절의 실행 불가 절차를 따른다. 기준 설정의 메모리 부족이면 절감 설정을 선택지에 포함한다 |
+| 종료 코드 6 | 메모리나 디스크 부족 | 디스크 부족은 cache.py로 기본 프리셋 이외의 캐시를 삭제한 뒤 다시 시도한다. 메모리 부족은 모델 고정 절의 실행 불가 절차를 따른다. 8비트 파일의 메모리 부족이면 최적화 설정을 선택지에 포함한다 |
 | 종료 코드 7 | 산출물 점검 실패 | seed를 변경해 다시 생성한다 |
 | 종료 코드 8 | 가중치 해시 불일치, 손상 파일은 자동 삭제됨 | 다시 실행해 새로 내려받는다. 반복되면 해당 기능을 비활성화하고 안내한다 |
 | 종료 코드 9 | 정밀과 고품질 프리셋을 지원하지 않는 운영체제 | 다른 프리셋을 선택지로 제시한다 |

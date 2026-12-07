@@ -27,6 +27,116 @@ Changelog rules
 - (Push) Commit on top of the latest main and push directly to main.
 -->
 
+## 2026-12-07
+
+### cel-glow-atelier
+- Added a check to the wrapping item of references/inspection.md for the curve of an edge that circles the body, such as a neckline, a waistline, a sleeve end, a hem, or a shoe opening (#84)
+- Added a hands, feet and objects item to references/inspection.md that checks whether the contact of each hand and foot with an object reads as the requested action (#84)
+- Added zoom steps to the zoomed inspection of references/inspection.md for the curve of an edge that circles the body and for each place where a hand or a foot touches an object (#84)
+
+* references/inspection.md 감쌈 항목에 목선, 허리선, 소매 끝, 밑단, 신발의 입구 등 몸을 한 바퀴 도는 가장자리의 휜 모양 검수 기준 추가 (#84)
+* references/inspection.md에 손과 발이 사물에 닿는 방식과 요청한 동작의 일치를 확인하는 손발과 사물의 상호작용 항목 추가 (#84)
+* references/inspection.md 확대 검수에 몸을 한 바퀴 도는 가장자리의 휜 방향과 손발이 사물에 닿은 자리의 확대 절차 추가 (#84)
+
+### clay-cel-canvas
+- Added a check to the wrapping item of references/inspection.md for the curve of an edge that circles the body, such as a neckline, a waistline, a sleeve end, a hem, or a shoe opening (#84)
+- Added a hands, feet and objects item to references/inspection.md that checks whether the contact of each hand and foot with an object reads as the requested action (#84)
+- Added zoom steps to the zoomed inspection of references/inspection.md for the curve of an edge that circles the body and for each place where a hand or a foot touches an object (#84)
+
+* references/inspection.md 감쌈 항목에 목선, 허리선, 소매 끝, 밑단, 신발의 입구 등 몸을 한 바퀴 도는 가장자리의 휜 모양 검수 기준 추가 (#84)
+* references/inspection.md에 손과 발이 사물에 닿는 방식과 요청한 동작의 일치를 확인하는 손발과 사물의 상호작용 항목 추가 (#84)
+* references/inspection.md 확대 검수에 몸을 한 바퀴 도는 가장자리의 휜 방향과 손발이 사물에 닿은 자리의 확대 절차 추가 (#84)
+
+### dollhouse-maker
+- Added a check to the wrapping item of references/inspection.md for the curve of an edge that circles the body, such as a neckline, a waistline, a sleeve end, a hem, or a shoe opening (#84)
+- Added a hands, feet and objects item to references/inspection.md that checks whether the contact of each hand and foot with an object reads as the requested action (#84)
+- Added zoom steps to the zoomed inspection of references/inspection.md for the curve of an edge that circles the body and for each place where a hand or a foot touches an object (#84)
+
+* references/inspection.md 감쌈 항목에 목선, 허리선, 소매 끝, 밑단, 신발의 입구 등 몸을 한 바퀴 도는 가장자리의 휜 모양 검수 기준 추가 (#84)
+* references/inspection.md에 손과 발이 사물에 닿는 방식과 요청한 동작의 일치를 확인하는 손발과 사물의 상호작용 항목 추가 (#84)
+* references/inspection.md 확대 검수에 몸을 한 바퀴 도는 가장자리의 휜 방향과 손발이 사물에 닿은 자리의 확대 절차 추가 (#84)
+
+### flat-painterly
+- Added a check to the wrapping item of references/inspection.md for the curve of an edge that circles the body, such as a neckline, a waistline, a sleeve end, a hem, or a shoe opening (#84)
+- Added a hands, feet and objects item to references/inspection.md that checks whether the contact of each hand and foot with an object reads as the requested action (#84)
+- Added zoom steps to the zoomed inspection of references/inspection.md for the curve of an edge that circles the body and for each place where a hand or a foot touches an object (#84)
+
+* references/inspection.md 감쌈 항목에 목선, 허리선, 소매 끝, 밑단, 신발의 입구 등 몸을 한 바퀴 도는 가장자리의 휜 모양 검수 기준 추가 (#84)
+* references/inspection.md에 손과 발이 사물에 닿는 방식과 요청한 동작의 일치를 확인하는 손발과 사물의 상호작용 항목 추가 (#84)
+* references/inspection.md 확대 검수에 몸을 한 바퀴 도는 가장자리의 휜 방향과 손발이 사물에 닿은 자리의 확대 절차 추가 (#84)
+
+### geometric-illustration
+- Added a check to the wrapping item of references/inspection.md for the curve of an edge that circles the body, such as a neckline, a waistline, a sleeve end, a hem, or a shoe opening (#84)
+- Added a hands, feet and objects item to references/inspection.md that checks whether the contact of each hand and foot with an object reads as the requested action (#84)
+- Added zoom steps to the zoomed inspection of references/inspection.md for the curve of an edge that circles the body and for each place where a hand or a foot touches an object (#84)
+
+* references/inspection.md 감쌈 항목에 목선, 허리선, 소매 끝, 밑단, 신발의 입구 등 몸을 한 바퀴 도는 가장자리의 휜 모양 검수 기준 추가 (#84)
+* references/inspection.md에 손과 발이 사물에 닿는 방식과 요청한 동작의 일치를 확인하는 손발과 사물의 상호작용 항목 추가 (#84)
+* references/inspection.md 확대 검수에 몸을 한 바퀴 도는 가장자리의 휜 방향과 손발이 사물에 닿은 자리의 확대 절차 추가 (#84)
+
+### maquette-painter
+- Added a check to the wrapping item of references/inspection.md for the curve of an edge that circles the body, such as a neckline, a waistline, a sleeve end, a hem, or a shoe opening (#84)
+- Added a hands, feet and objects item to references/inspection.md that checks whether the contact of each hand and foot with an object reads as the requested action (#84)
+- Added zoom steps to the zoomed inspection of references/inspection.md for the curve of an edge that circles the body and for each place where a hand or a foot touches an object (#84)
+
+* references/inspection.md 감쌈 항목에 목선, 허리선, 소매 끝, 밑단, 신발의 입구 등 몸을 한 바퀴 도는 가장자리의 휜 모양 검수 기준 추가 (#84)
+* references/inspection.md에 손과 발이 사물에 닿는 방식과 요청한 동작의 일치를 확인하는 손발과 사물의 상호작용 항목 추가 (#84)
+* references/inspection.md 확대 검수에 몸을 한 바퀴 도는 가장자리의 휜 방향과 손발이 사물에 닿은 자리의 확대 절차 추가 (#84)
+
+### paper-stage
+- Added a check to the wrapping item of references/inspection.md for the curve of an edge that circles the body, such as a neckline, a waistline, a sleeve end, a hem, or a shoe opening (#84)
+- Added a hands, feet and objects item to references/inspection.md that checks whether the contact of each hand and foot with an object reads as the requested action (#84)
+- Added zoom steps to the zoomed inspection of references/inspection.md for the curve of an edge that circles the body and for each place where a hand or a foot touches an object (#84)
+
+* references/inspection.md 감쌈 항목에 목선, 허리선, 소매 끝, 밑단, 신발의 입구 등 몸을 한 바퀴 도는 가장자리의 휜 모양 검수 기준 추가 (#84)
+* references/inspection.md에 손과 발이 사물에 닿는 방식과 요청한 동작의 일치를 확인하는 손발과 사물의 상호작용 항목 추가 (#84)
+* references/inspection.md 확대 검수에 몸을 한 바퀴 도는 가장자리의 휜 방향과 손발이 사물에 닿은 자리의 확대 절차 추가 (#84)
+
+### pastel-picturebook
+- Added a check to the wrapping item of references/inspection.md for the curve of an edge that circles the body, such as a neckline, a waistline, a sleeve end, a hem, or a shoe opening (#84)
+- Added a hands, feet and objects item to references/inspection.md that checks whether the contact of each hand and foot with an object reads as the requested action (#84)
+- Added zoom steps to the zoomed inspection of references/inspection.md for the curve of an edge that circles the body and for each place where a hand or a foot touches an object (#84)
+
+* references/inspection.md 감쌈 항목에 목선, 허리선, 소매 끝, 밑단, 신발의 입구 등 몸을 한 바퀴 도는 가장자리의 휜 모양 검수 기준 추가 (#84)
+* references/inspection.md에 손과 발이 사물에 닿는 방식과 요청한 동작의 일치를 확인하는 손발과 사물의 상호작용 항목 추가 (#84)
+* references/inspection.md 확대 검수에 몸을 한 바퀴 도는 가장자리의 휜 방향과 손발이 사물에 닿은 자리의 확대 절차 추가 (#84)
+
+### polygon-cel
+- Added a check to the wrapping item of references/inspection.md for the curve of an edge that circles the body, such as a neckline, a waistline, a sleeve end, a hem, or a shoe opening (#84)
+- Added a hands, feet and objects item to references/inspection.md that checks whether the contact of each hand and foot with an object reads as the requested action (#84)
+- Added zoom steps to the zoomed inspection of references/inspection.md for the curve of an edge that circles the body and for each place where a hand or a foot touches an object (#84)
+
+* references/inspection.md 감쌈 항목에 목선, 허리선, 소매 끝, 밑단, 신발의 입구 등 몸을 한 바퀴 도는 가장자리의 휜 모양 검수 기준 추가 (#84)
+* references/inspection.md에 손과 발이 사물에 닿는 방식과 요청한 동작의 일치를 확인하는 손발과 사물의 상호작용 항목 추가 (#84)
+* references/inspection.md 확대 검수에 몸을 한 바퀴 도는 가장자리의 휜 방향과 손발이 사물에 닿은 자리의 확대 절차 추가 (#84)
+
+### soft-diorama
+- Added a check to the wrapping item of references/inspection.md for the curve of an edge that circles the body, such as a neckline, a waistline, a sleeve end, a hem, or a shoe opening (#84)
+- Added a hands, feet and objects item to references/inspection.md that checks whether the contact of each hand and foot with an object reads as the requested action (#84)
+- Added zoom steps to the zoomed inspection of references/inspection.md for the curve of an edge that circles the body and for each place where a hand or a foot touches an object (#84)
+
+* references/inspection.md 감쌈 항목에 목선, 허리선, 소매 끝, 밑단, 신발의 입구 등 몸을 한 바퀴 도는 가장자리의 휜 모양 검수 기준 추가 (#84)
+* references/inspection.md에 손과 발이 사물에 닿는 방식과 요청한 동작의 일치를 확인하는 손발과 사물의 상호작용 항목 추가 (#84)
+* references/inspection.md 확대 검수에 몸을 한 바퀴 도는 가장자리의 휜 방향과 손발이 사물에 닿은 자리의 확대 절차 추가 (#84)
+
+### tableau-vivant
+- Added a check to the wrapping item of references/inspection.md for the curve of an edge that circles the body, such as a neckline, a waistline, a sleeve end, a hem, or a shoe opening (#84)
+- Added a hands, feet and objects item to references/inspection.md that checks whether the contact of each hand and foot with an object reads as the requested action (#84)
+- Added zoom steps to the zoomed inspection of references/inspection.md for the curve of an edge that circles the body and for each place where a hand or a foot touches an object (#84)
+
+* references/inspection.md 감쌈 항목에 목선, 허리선, 소매 끝, 밑단, 신발의 입구 등 몸을 한 바퀴 도는 가장자리의 휜 모양 검수 기준 추가 (#84)
+* references/inspection.md에 손과 발이 사물에 닿는 방식과 요청한 동작의 일치를 확인하는 손발과 사물의 상호작용 항목 추가 (#84)
+* references/inspection.md 확대 검수에 몸을 한 바퀴 도는 가장자리의 휜 방향과 손발이 사물에 닿은 자리의 확대 절차 추가 (#84)
+
+### vinyl-cel
+- Added a check to the wrapping item of references/inspection.md for the curve of an edge that circles the body, such as a neckline, a waistline, a sleeve end, a hem, or a shoe opening (#84)
+- Added a hands, feet and objects item to references/inspection.md that checks whether the contact of each hand and foot with an object reads as the requested action (#84)
+- Added zoom steps to the zoomed inspection of references/inspection.md for the curve of an edge that circles the body and for each place where a hand or a foot touches an object (#84)
+
+* references/inspection.md 감쌈 항목에 목선, 허리선, 소매 끝, 밑단, 신발의 입구 등 몸을 한 바퀴 도는 가장자리의 휜 모양 검수 기준 추가 (#84)
+* references/inspection.md에 손과 발이 사물에 닿는 방식과 요청한 동작의 일치를 확인하는 손발과 사물의 상호작용 항목 추가 (#84)
+* references/inspection.md 확대 검수에 몸을 한 바퀴 도는 가장자리의 휜 방향과 손발이 사물에 닿은 자리의 확대 절차 추가 (#84)
+
 ## 2026-12-06
 
 ### cel-glow-atelier

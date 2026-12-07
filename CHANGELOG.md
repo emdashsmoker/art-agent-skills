@@ -74,6 +74,41 @@ Changelog rules
 * references/inspection.md에 손과 발이 사물에 닿는 방식과 요청한 동작의 일치를 확인하는 손발과 사물의 상호작용 항목 추가 (#84)
 * references/inspection.md 확대 검수에 몸을 한 바퀴 도는 가장자리의 휜 방향과 손발이 사물에 닿은 자리의 확대 절차 추가 (#84)
 
+### image-gen
+- Added a generation setting item to the pre-generation questions that chooses the optimized setting, the default setting, or custom input (#86)
+- Added the default setting, which uses the model card steps for the standard preset and 8-bit files for the precise and high-quality presets (#86)
+- Added custom input for the step count, guidance, loading precision, quantization level, memory mapping, and text encoder quantization (#86)
+- Added per-preset time estimates, memory checks, recommended settings, and custom step suggestions to probe.py --estimate (#86)
+- Added per-model recommendation marks to the generation setting choices asked together with the model choice (#86)
+- Added memory checks that stop a run with exit code 6 when total memory is below the requirement of the 8-bit files or of memory mapping turned off (#86)
+- Action needed: rerun preflight.py with --gen-setting in output folders recorded before this change, because the generation scripts stop with exit code 2 on a record without a generation setting (#86)
+
+* 생성 전 질의에 최적화 설정, 기본값 설정, 직접 입력 중 하나를 고르는 생성 설정 항목 추가 (#86)
+* 표준 프리셋의 모델 카드 스텝 수와 정밀, 고품질 프리셋의 8비트 파일을 사용하는 기본값 설정 추가 (#86)
+* 스텝 수, guidance, 적재 정밀도, 양자화 수준, 메모리 매핑, 텍스트 인코더 양자화를 지정하는 직접 입력 추가 (#86)
+* probe.py --estimate에 프리셋별 예상 시간, 메모리 충족 여부, 권장 설정, 직접 입력 스텝 제안 추가 (#86)
+* 모델 선택과 함께 묻는 생성 설정 선택지에 모델별 권장 표기 추가 (#86)
+* 8비트 파일 사용이나 메모리 매핑 해제 시 전체 메모리가 요건에 못 미치면 종료 코드 6으로 중단하는 메모리 검사 추가 (#86)
+* 생성 설정 기록이 없는 기존 출력 폴더의 preflight.py --gen-setting 재실행 필요 (#86)
+
+### image-gen-addon-codeformer
+- Changed the numbered examples of the recommended combination and the record command to follow the generation setting item that image-gen now asks last (#86)
+
+* image-gen의 마지막 질의 항목인 생성 설정에 맞춘 권장 조합과 기록 명령 예시의 번호 변경 (#86)
+
+### image-gen-lite
+- Added a generation setting item right after the model choice that chooses the optimized setting, the default setting, or custom input (#86)
+- Added the custom input options --steps, --guidance, --dtype, --quant, --mmap, and --text-encoder to generate.py --gen-setting custom (#86)
+- Added generate.py --check, which prints per-preset time estimates, memory checks, recommended settings, and custom step suggestions (#86)
+- Added per-model recommendation marks to the generation setting choices asked together with the model choice (#86)
+- Added memory checks that stop a run with exit code 6 when total memory is below the requirement of the 8-bit files or of memory mapping turned off (#86)
+
+* 모델 선택 바로 뒤에 최적화 설정, 기본값 설정, 직접 입력 중 하나를 고르는 생성 설정 항목 추가 (#86)
+* generate.py --gen-setting custom에 --steps, --guidance, --dtype, --quant, --mmap, --text-encoder 직접 입력 옵션 추가 (#86)
+* 프리셋별 예상 시간, 메모리 충족 여부, 권장 설정, 직접 입력 스텝 제안을 출력하는 generate.py --check 추가 (#86)
+* 모델 선택과 함께 묻는 생성 설정 선택지에 모델별 권장 표기 추가 (#86)
+* 8비트 파일 사용이나 메모리 매핑 해제 시 전체 메모리가 요건에 못 미치면 종료 코드 6으로 중단하는 메모리 검사 추가 (#86)
+
 ### maquette-painter
 - Added a check to the wrapping item of references/inspection.md for the curve of an edge that circles the body, such as a neckline, a waistline, a sleeve end, a hem, or a shoe opening (#84)
 - Added a hands, feet and objects item to references/inspection.md that checks whether the contact of each hand and foot with an object reads as the requested action (#84)

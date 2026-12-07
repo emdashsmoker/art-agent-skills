@@ -12,7 +12,7 @@ import json
 import os
 import sys
 
-from common import EXIT_OK, EXIT_QUERY_OR_ARGUMENT, PREFLIGHT_FILENAME
+from common import CUSTOM, EXIT_OK, EXIT_QUERY_OR_ARGUMENT, GEN_SETTINGS, PREFLIGHT_FILENAME, parse_gen_custom
 
 AUTO = "auto"
 UNLIMITED = "unlimited"
@@ -42,6 +42,7 @@ CHOICES = {
     "candidate_pick": ["auto", "user"],
     "spare_finish": SPARE_FINISH_DECISIONS + [AUTO],
     "upfront_workaround": ["off", "optimize", "max"],
+    "gen_setting": list(GEN_SETTINGS),
 }
 
 QUERY_LABELS = {
@@ -58,6 +59,8 @@ QUERY_LABELS = {
                           "and subject replacement too)",
     "regen_scale": "regeneration limit multiplier, separate from the candidate multiplier "
                    "(a whole number of 1 or more, auto, or unlimited)",
+    "gen_setting": "generation setting (optimized = tuned steps and 4-bit files, default = the model publisher's "
+                   "default steps and 8-bit files, custom = values the user names, given with --gen-custom)",
 }
 
 # WHY: these answers show images to the user and wait for a choice, which needs a way to display images
@@ -133,7 +136,9 @@ def required_items(args, multiplier):
     #      and buildings and machines break too, so ask the upfront workaround every time
     # WHY: how much time to spend regenerating while a defect remains is a matter of taste,
     #      so ask the regeneration limit multiplier every time, with no default
-    items = ["enhance", "trim", "candidates", "upfront_workaround", "regen_scale"]
+    # WHY: steps and weight precision trade waiting time for fidelity to the published model, and the
+    #      affordable trade depends on this machine, so ask the generation setting every time
+    items = ["enhance", "trim", "candidates", "upfront_workaround", "regen_scale", "gen_setting"]
     face_scope = None
     if args.subject in (Subject.PERSON.value, Subject.PRECISE_OBJECT.value):
         items.append("postfix")
@@ -149,6 +154,23 @@ def required_items(args, multiplier):
         if args.enhance != "none" or face_scope == "always":
             items.append("spare_finish")
     return items
+
+
+def custom_answer(text):
+    """The custom values of the generation setting, checked here so a typo never reaches a long run."""
+    try:
+        return parse_gen_custom(text)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError(str(error))
+
+
+def custom_problems(args):
+    """--gen-custom goes with --gen-setting custom and only with it."""
+    if args.gen_setting == CUSTOM and not args.gen_custom:
+        return ["--gen-setting custom needs --gen-custom, the values the user named (for example steps=6)"]
+    if args.gen_setting != CUSTOM and args.gen_custom:
+        return ["--gen-custom goes only with --gen-setting custom"]
+    return []
 
 
 def parse_arguments(argv):
@@ -175,6 +197,8 @@ def parse_arguments(argv):
                         help="with --regen-scale auto: the multiplier the agent decided")
     parser.add_argument("--regen-scale-reason", dest="regen_scale_reason",
                         help="with --regen-scale auto: one-line reason for the decided multiplier")
+    parser.add_argument("--gen-custom", dest="gen_custom", type=custom_answer,
+                        help="with --gen-setting custom: key=value pairs of steps, guidance, dtype, quant")
     parser.add_argument("--spare-finish-resolved", dest="spare_finish_resolved", choices=SPARE_FINISH_DECISIONS,
                         help="with --spare-finish auto: the choice the agent decided")
     parser.add_argument("--spare-finish-reason", dest="spare_finish_reason",
@@ -206,6 +230,9 @@ def main(argv=None):
     problems = auto_problems(args, "regen_scale")
     if problems:
         return refuse("Incomplete regeneration limit multiplier record:", problems)
+    problems = custom_problems(args)
+    if problems:
+        return refuse("Incomplete generation setting record:", problems)
     spare_needed = "spare_finish" in needed
     problems = auto_problems(args, "spare_finish") if spare_needed else []
     if problems:
@@ -225,6 +252,7 @@ def main(argv=None):
         "regen_scale": args.regen_scale,
         "regen_scale_resolved": resolved_value(args, "regen_scale"),
         "regen_scale_reason": args.regen_scale_reason,
+        "gen_custom": args.gen_custom,
     })
     os.makedirs(args.out, exist_ok=True)
     with open(os.path.join(args.out, PREFLIGHT_FILENAME), "w", encoding="utf-8") as handle:

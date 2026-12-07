@@ -1,18 +1,20 @@
-# Presets, precision, time estimates, the engine presets, and the cache
+# Presets, generation settings, precision, time estimates, the engine presets, and the cache
 
-Details for the preset and environment check sections of SKILL.md. Read this when choosing a preset, working out time estimates, running the precise or high-quality preset, or cleaning up the cache.
+Details for the preset, generation setting, and environment check sections of SKILL.md. Read this when choosing a preset or a generation setting, asking the generation setting item, working out time estimates, running the precise or high-quality preset, or cleaning up the cache.
 
 ## Preset settings
 
-Steps, guidance, and scheduler are fixed in the scripts. Many other combinations produce smeared shapes, so keep the defaults.
+Steps, guidance, and scheduler are fixed in the scripts for each generation setting. Many other combinations produce smeared shapes, so keep the fixed values.
 
-| Preset | Model repository | Scheduler | Steps | Guidance | Generation size | Basis |
+| Preset | Model repository | Scheduler | Optimized setting steps, guidance | Default setting steps, guidance | Generation size | Basis |
 |---|---|---|---|---|---|---|
-| `dreamshaper-8-lcm` | Lykon/dreamshaper-8-lcm | LCM | 3 | 1.5 | 512x512 | Tuned to cut CPU time |
-| `sdxs` | IDKiro/sdxs-512-dreamshaper | Model default | 1 | 0 | 512x512 | Set by the model card |
-| `tiny-sd` | segmind/tiny-sd | DPM-Solver | 16 | 7.5 | 384x384 | Tuned for stable shapes |
+| `dreamshaper-8-lcm` | Lykon/dreamshaper-8-lcm | LCM | 3, 1.5 | 15, 2 | 512x512 | The optimized setting is tuned to cut CPU time, the default setting is the model card example |
+| `sdxs` | IDKiro/sdxs-512-dreamshaper | Model default | 1, 0 | 1, 0 | 512x512 | Set by the model card |
+| `tiny-sd` | segmind/tiny-sd | DPM-Solver | 16, 7.5 | 16, 7.5 | 384x384 | Tuned for stable shapes |
 
-- The model card example for `dreamshaper-8-lcm` uses 15 steps and guidance 2. LCM models are distilled to converge in few steps, so 3 steps still form shapes. The skill uses 3 steps to save CPU time.
+- The model card example for `dreamshaper-8-lcm` uses 15 steps and guidance 2. LCM models are distilled to converge in few steps, so 3 steps still form shapes. The optimized setting uses 3 steps to save CPU time, and the default setting uses the model card example.
+- The optimized setting tends to be soft across the frame, with smeared fingers and clothing edges. The default setting renders skin, fabric, and background sharply.
+- The model card of `tiny-sd` gives no inference step example, so both settings use the tuned values.
 - `sdxs` is a one-step model distilled with `dreamshaper-8-lcm` as its teacher. Its model card requires 1 step and guidance 0.
 - `tiny-sd` produces smeared shapes with the LCM scheduler and remains stable with DPM-Solver.
 - Guidance above 1 runs the model twice per step, which adds time.
@@ -27,13 +29,15 @@ Steps, guidance, and scheduler are fixed in the scripts. Many other combinations
 
 ## Precision
 
-Generation and region redrawing load the model in float32 or bfloat16. The scripts choose in this order.
+Generation and region redrawing load the model in float32 or bfloat16. The scripts choose in this order, whatever the generation setting.
 
 1. If the CPU has native bfloat16 instructions (AVX512_BF16 or AMX on x86), use bfloat16. It is faster and uses less memory.
 2. Otherwise, if total memory meets the preset's float32 threshold, use float32.
 3. Otherwise use bfloat16. It fits in memory, but the CPU emulates the instructions, so it runs several times slower. Inform the user of the slowdown.
 
 The instructions that process bfloat16 in hardware are part of AVX512_BF16 and AMX. On CPUs without them, bfloat16 matrix multiplication is broken down into other instructions and runs slower than float32. `cpu.native_bf16` in probe.py reports this check. You can also force a choice with `--dtype fp32` or `--dtype bf16`.
+
+The optimized and default settings follow the same precision rule. In a test with the same prompt and seed in both precisions, composition and rendering showed no visible difference. On CPUs with native bfloat16 instructions, float32 takes longer per image than bfloat16. Custom input can set the precision with `dtype`.
 
 | Target | float32 threshold (total memory) | bfloat16 threshold (total memory) |
 |---|---|---|
@@ -49,29 +53,116 @@ Each threshold is the float32 weight file size plus working memory during genera
 `probe.py --estimate` computes seconds per image from two values.
 
 - Benchmark: it repeats a 1024x1024 matrix multiply for about 1.5 seconds and measures throughput (GFLOPS) in float32 and bfloat16, using all logical cores.
-- Workload: the effective computation (GFLOP) a preset needs for one image. It was measured on a reference CPU as "real seconds per image x that CPU's benchmark GFLOPS" and stored in `WORK_GFLOP_PER_IMAGE` in probe.py.
-- Estimated seconds = workload / the runtime environment's benchmark GFLOPS, using the same precision generate.py will select.
+- Workload: the effective computation (GFLOP) one image needs, per preset and generation setting. It was measured on a calibration CPU without bfloat16 instructions as "real seconds per image x that CPU's benchmark GFLOPS" and stored in `WORK_GFLOP_PER_IMAGE` in probe.py. The values for CPUs with native bfloat16 instructions (`bf16_native`) were measured against the bfloat16 benchmark on a calibration CPU with those instructions. The default values multiply the optimized values by the time ratio of the two settings measured on the same CPU.
+- Custom input estimate: for Standard, whose two settings differ in steps, a straight line through the workloads of both settings gives a fixed workload and a workload per step. Precise and High quality treat text encoding and VAE decoding as a fixed workload and scale the rest with the step count. Light and Flat scale with the step count. The workload per step is doubled or halved depending on whether guidance is above 1.
+- Estimated seconds = workload / the runtime environment's benchmark GFLOPS, using the same precision generate.py will select, and the bfloat16 benchmark when generating in bfloat16.
 
 Most of the work is matrix multiplication, so the proportion roughly holds, but memory speed, cache size, load from other programs, and heat cause deviations. Always state that it is an estimate, and report the actual time after the first image.
 
 - The first run includes model loading and download time. Loading takes from a few seconds to tens of seconds.
 - To recalibrate a workload, multiply the GFLOPS from `probe.py --estimate` by the real `seconds` of one image in the same runtime environment and update that entry.
+- The benchmark varies between measurements even on the same CPU.
+
+### Recommended generation setting
+
+probe.py decides the recommended generation setting (`recommended`) of each preset in this order.
+
+1. If the default setting does not fit memory, recommend the optimized setting. The memory requirement is the bfloat16 memory threshold of the precision section for the SD 1.5 family, and the 8-bit memory requirement of the engine preset section for Precise and High quality. The optimized setting is also recommended in runtime environments whose total memory cannot be read.
+2. If both settings have the same estimates (Light, Flat), recommend the optimized setting.
+3. Recommend the default setting when its estimated time per image is either 60 seconds or less or at most 1.5 times the optimized estimate.
+4. If step 3 does not apply, the two settings differ in steps, and the optimized setting takes 60 seconds or less per image, print the most steps between the two settings that fit within 60 seconds as a custom suggestion (`custom_suggestion`) and recommend custom input.
+5. Otherwise recommend the optimized setting.
+
+- 60 seconds is the time per image at which one request still ends within minutes, candidates and regenerations included.
+- 1.5 times keeps the added wait within half the optimized time for Precise and High quality, which take minutes per image in both settings.
+- The custom suggestion offers the most steps within the time limit on runtime environments that struggle with the default steps but have time to spare with the optimized setting.
+- The recommended setting only marks the choice in the question. The actual generation setting follows the user's answer.
+
+## Generation setting question
+
+Write the generation setting item of the pre-generation questions in SKILL.md by this section. Order the choices as a) the optimized setting, b) the default setting, c) custom input.
+
+- In the choices, state for each setting the step count or quantization level, the estimated time per image from probe.py (marked as an estimate), and the first download size, and mark the setting probe.py recommends with "(recommended)".
+- In the custom input choice, state the values that can be set and an example answer. If probe.py prints a custom suggestion (`custom_suggestion`), state the suggested combination with its estimated time and mark it with "(recommended)".
+- If the model choice item is in the same question, state the times of every offered model whose two settings differ. If the recommended setting differs by model, replace the single "(recommended)" with the models that get each setting, as in "(recommended for Standard)" or "(recommended for Precise and High quality)". Time per image and memory requirements differ by preset, so the recommendation is decided per preset.
+- In the model choices, state each model's time per image and first download size in the generation setting probe.py recommends for that model.
+- When the generation setting is not asked (only Light or Flat will be used, or the default setting lacks memory), record `optimized`. If it was not asked for lack of memory, give the reason in one line after the first line of the question.
+- If the request already names a step count or quantization level, do not ask the item and record it as custom input.
+
+### Custom input
+
+Custom input changes only the values the user names and takes the rest from the default setting. The values that can be set are listed below.
+
+| Value | `--gen-custom` key | Presets | Range |
+|---|---|---|---|
+| Step count | `steps` | All | 1-50 |
+| Guidance | `guidance` | Standard, Light, Flat | 0-20 |
+| Loading precision | `dtype` | Standard, Light, Flat | `fp32`, `bf16` |
+| Quantization level | `quant` | Precise, High quality | `q4`, `q8` |
+| Memory mapping | `mmap` | Precise, High quality | `on`, `off` |
+| Text encoder quantization | `text_encoder` | Precise, High quality | `q4`, `q8` |
+
+- After the answer arrives, map the values to keys and record them, as in `--gen-custom "steps=8,guidance=2"`. If the record holds a key that does not apply to the preset, the generation script stops with exit code 2.
+- Before generating, compute the estimated time per image and whether memory suffices with `PY scripts/probe.py --estimate --custom "steps=8" --custom-preset dreamshaper-8-lcm`, and report it in one line.
+- Values the model card does not give are not guaranteed to work, so mention it in one line when the chosen values include one. Light requires 1 step and guidance 0 by its model card, and Precise and High quality are distilled for their fixed step counts.
+- Memory mapping stays on unless named. Turning it off loads all weights into memory, so the run can end when memory runs short, and every run adds the time to read the weights. Offer off only when `mmap_off_fits_memory` from probe.py is true. If memory is below the requirement in the engine preset section, the generation script stops with exit code 6.
+- The text encoder quantization (`text_encoder`) follows `quant` unless named, and that default should be kept. Changing it can alter how details of the prompt are read, so consider `text_encoder=q4` conservatively, only when memory or disk is very short and no other adjustment works. A combination whose level differs from the diffusion model uses the memory requirement of the higher level.
+- A custom suggestion changes only the step count and takes the other values from the default setting.
+
+### Question examples
+
+Example for a request without a model choice condition (continues after item 10 of the question example in SKILL.md):
+
+> 11. [Generation setting] Sets the step count and the way weights are loaded for the same model. Times are estimates for this runtime environment.
+>    a) Optimized setting: generates in 3 steps. About 10 seconds per image, the whole frame is soft and fingers and clothing edges tend to smear
+>    b) Default setting (recommended): generates in 15 steps, the model publisher's default. About 35 seconds per image, skin, fabric, and background are sharp
+>    c) Custom input: set the step count, guidance, or loading precision. Values you leave out follow the default setting (example: 11-c 8 steps)
+
+Example when probe.py prints a custom suggestion:
+
+> 11. [Generation setting] Sets the step count and the way weights are loaded for the same model. Times are estimates for this runtime environment.
+>    a) Optimized setting: generates in 3 steps. About 20 seconds per image, the whole frame is soft and fingers and clothing edges tend to smear
+>    b) Default setting: generates in 15 steps, the model publisher's default. About 1 minute 25 seconds per image, skin, fabric, and background are sharp
+>    c) Custom input (recommended): I suggest 10 steps, which fit within 1 minute per image in this runtime environment. About 55 seconds per image, and you can set other values too (example: 11-c 12 steps)
+
+If a model choice condition applies, put model choice at the number before the generation setting and move the generation setting to the next number. Example:
+
+> 11. [Model choice] A person is the main subject, so the rate of shape defects depends on the model. Times follow the generation setting recommended in item 12 and are estimates for this runtime environment.
+>    a) Standard (DreamShaper 8 LCM): about 35 seconds per image, 512px, frequent hand and clothing defects
+>    b) Precise (FLUX.2 klein 4B): about 5 minutes 30 seconds per image, 384x512, the most accurate instruction following and shapes. Downloads about 8.8GB on the first run
+>    c) High quality (Z-Image Turbo): about 11 minutes 30 seconds per image, 384x512, the most realistic texture and fine detail. In full-body framing, face, hand, and foot defects are more frequent than with Precise. Downloads about 11.1GB on the first run
+> 12. [Generation setting] Sets the step count and the way weights are loaded for the same model. Times are estimates for this runtime environment.
+>    a) Optimized setting: Standard in 3 steps, Precise and High quality with 4-bit quantized files. Per image, Standard about 10 seconds, Precise about 5 minutes 40 seconds, High quality about 12 minutes 30 seconds
+>    b) Default setting (recommended): Standard in 15 steps, the model publisher's default, Precise and High quality with 8-bit quantized files. Per image, Standard about 35 seconds, Precise about 5 minutes 30 seconds, High quality about 11 minutes 30 seconds. On the first run Precise downloads about 8.8GB and High quality about 11.1GB
+>    c) Custom input: set the step count, guidance, or loading precision for Standard, and the step count, quantization level, or memory mapping for Precise and High quality. Values you leave out follow the default setting (example: 12-c 8-bit, 6 steps)
+
+Example of the generation setting item when the recommendation differs by model (a CPU without native bfloat16 instructions where only Standard misses the time condition):
+
+> 12. [Generation setting] Sets the step count and the way weights are loaded for the same model. Times are estimates for this runtime environment, and the recommended setting differs by model.
+>    a) Optimized setting: Standard in 3 steps, Precise and High quality with 4-bit quantized files. Per image, Standard about 20 seconds, Precise about 5 minutes 20 seconds, High quality about 12 minutes
+>    b) Default setting (recommended for Precise and High quality): Standard in 15 steps, Precise and High quality with 8-bit quantized files. Per image, Standard about 1 minute 25 seconds, Precise about 5 minutes, High quality about 11 minutes. On the first run Precise downloads about 8.8GB and High quality about 11.1GB
+>    c) Custom input (recommended for Standard): for Standard I suggest 10 steps, which fit within 1 minute per image (about 55 seconds). You can set other values too (example: 12-c 12 steps)
+
+The times in the examples illustrate the format only. Use probe.py's estimates in actual questions.
 
 ## Engine presets (Precise, High quality)
 
-The precise and high-quality presets run models with billions of parameters with a prebuilt stable-diffusion.cpp executable and 4-bit quantized files, with no compilation required. The two presets share the executable, the text encoder, and the run settings. The diffusion model, the VAE, and the step count differ by preset.
+The precise and high-quality presets run models with billions of parameters with a prebuilt stable-diffusion.cpp executable and quantized files, with no compilation required. The optimized setting uses 4-bit files and the default setting 8-bit files. The two presets share the executable, the text encoder, and the run settings. The diffusion model, the VAE, and the step count differ by preset.
 
 | Preset | Diffusion model | VAE | Steps | cfg | Basis | First download |
 |---|---|---|---|---|---|---|
-| `flux2-klein-4b` Precise | FLUX.2 klein 4B as GGUF Q4_0 | From the official FLUX.2 klein 4B repository | 4 | 1.0 | The upstream example values | about 5.2GB |
-| `z-image-turbo` High quality | Z-Image Turbo as GGUF Q4_0 | From the official Z-Image Turbo repository | 8 | 1.0 | The evaluation count in the model card, the upstream example values | about 6.4GB |
+| `flux2-klein-4b` Precise | FLUX.2 klein 4B as GGUF Q4_0 (optimized setting), Q8_0 (default setting) | From the official FLUX.2 klein 4B repository | 4 | 1.0 | The model card and upstream example values | optimized setting about 5.2GB, default setting about 8.8GB |
+| `z-image-turbo` High quality | Z-Image Turbo as GGUF Q4_0 (optimized setting), Q8_0 (default setting) | From the official Z-Image Turbo repository | 8 | 1.0 | The evaluation count in the model card, the upstream example values | optimized setting about 6.4GB, default setting about 11.1GB |
 
 - Precise traits: it follows instructions and renders shapes more accurately than High quality. It renders anatomy, objects recognized by how their parts connect, and props with complex, precise shapes more reliably than High quality. Its texture is less realistic than that of High quality but more realistic than that of Standard.
 - High quality traits: it renders the skin and hair of people and the materials and surfaces of objects more realistically than the other presets. Its shape accuracy is lower than that of Precise. Shape defects of the faces, hands, and feet of people are more frequent than with Precise. They are more frequent still in full-body framing, where the person appears small. For objects and props with complex, precise shapes, wrong connections or a viewpoint other than the requested one occur more often than with Precise.
 - Shared traits: head-to-thigh framing of a person shows little difference between the two presets. Both presets render flat vector and cel shading instructions with solid fills and crisp edges.
 - Executable: one pinned stable-diffusion.cpp release, checked by SHA-256. Only the Linux x86_64 build is pinned, so remove both presets from the choices on other operating systems.
-- Model files: the diffusion model, the text encoder (Qwen3 4B as GGUF Q4_K_M), and the VAE, each downloaded from its official publisher at a pinned revision. Both presets use the same text encoder file (about 2.5GB). After one preset is downloaded, the first download of the other is smaller by that amount.
-- Settings: the step count and cfg are fixed at the values in the table. Both models are distilled to generate in few steps without guidance. Memory mapping (`--mmap`) and tiled VAE decoding are fixed as well. Without memory mapping the weights are copied into RAM and machines with little memory run out of it.
+- Model files: the diffusion model, the text encoder (Qwen3 4B as GGUF, Q4_K_M for 4-bit, Q8_0 for 8-bit), and the VAE, each downloaded from its official publisher at a pinned revision. Both presets at the same quantization level use the same text encoder file (about 2.5GB for 4-bit, about 4.3GB for 8-bit). After one preset is downloaded, the first download of the other is smaller by that amount.
+- Generation setting: the step count and cfg are the same in the optimized and default settings, and only the quantization level differs. 8-bit files have smaller quantization error against the original weights than 4-bit files. In a test with the same prompt and seed, the composition and shapes were the same in both settings, and only details such as fabric patterns, faces, and fingers changed. The difference in time per image depends on the CPU, so compare the estimates from probe.py.
+- Memory requirement of the 8-bit files: 7.0GB for Precise and 8.0GB for High quality (total memory). Each is the peak memory of one image plus 0.5GB, rounded up. The requirement applies to the default setting and to custom input with `quant=q8`. If total memory is below the requirement, generate_sdcpp.py stops with exit code 6. When the 8-bit files cannot stay in memory, they are read from disk again at every step and generation slows down sharply. 4-bit files keep running below their peak memory through memory mapping, more slowly, so they have no requirement.
+- Memory requirement with memory mapping off: total memory of 7.0GB (4-bit) and 10.0GB (8-bit) for Precise, 7.0GB (4-bit) and 12.0GB (8-bit) for High quality. Each is the peak memory of one image with the weights loaded into memory plus 0.5GB, rounded up. If total memory is below the requirement, generate_sdcpp.py stops with exit code 6.
+- Settings: the step count and cfg are fixed at the values in the table. Both models are distilled to generate in few steps without guidance. Custom input can change the step count, but a count other than the distilled one is not guaranteed to work. Memory mapping (`--mmap`) is on by default and can be turned off with `mmap=off` in custom input. Tiled VAE decoding is fixed in every generation setting.
 - Size: 384x512 by default, 512x704 pixels at most. Step time grows with pixel count, so produce larger sizes with final upscaling.
 - Prompt: accepts natural sentences as they are. No 77-token limit, no negative prompt.
 - If the result is filled with a single color, it stops with exit code 7. Files quantized in other layouts can produce white images without any error, so use only the pinned files.
@@ -101,6 +192,7 @@ Everything the skill downloads is stored under the cache folder (`~/.cache/image
 | `sr` | The final upscaling weight folder (`sr`) |
 | `all` | The whole cache folder except the virtual environment (`venv`) |
 
+- Deletion works by model repository, so the precise and high-quality targets delete the files of both generation settings.
 - The precise and high-quality presets share the text encoder repository and the executable folder (`sdcpp`). Deleting one of the two targets keeps the shared files while the other preset still has its model files, and deletes them too when it does not.
 - The Hugging Face cache keeps real files in a shared store and only links in the model folders. Deleting a model folder does not free disk space, so delete through cache.py.
 - Keep the default preset's cache while the conversation continues. If disk space is insufficient for the next download, delete caches of the other presets first.

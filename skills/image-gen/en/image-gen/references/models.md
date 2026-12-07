@@ -84,7 +84,7 @@ Write the generation setting item of the pre-generation questions in SKILL.md by
 
 - In the choices, state for each setting the step count or quantization level, the estimated time per image from probe.py (marked as an estimate), and the first download size, and mark the setting probe.py recommends with "(recommended)".
 - In the custom input choice, state the values that can be set and an example answer. If probe.py prints a custom suggestion (`custom_suggestion`), state the suggested combination with its estimated time and mark it with "(recommended)".
-- If the model choice item is in the same question, state the times of every offered model whose two settings differ. If the recommended setting differs by model, state which setting each model recommends in the choice descriptions.
+- If the model choice item is in the same question, state the times of every offered model whose two settings differ. If the recommended setting differs by model, replace the single "(recommended)" with the models that get each setting, as in "(recommended for Standard)" or "(recommended for Precise and High quality)". Time per image and memory requirements differ by preset, so the recommendation is decided per preset.
 - In the model choices, state each model's time per image and first download size in the generation setting probe.py recommends for that model.
 - When the generation setting is not asked (only Light or Flat will be used, or the default setting lacks memory), record `optimized`. If it was not asked for lack of memory, give the reason in one line after the first line of the question.
 - If the request already names a step count or quantization level, do not ask the item and record it as custom input.
@@ -133,6 +133,13 @@ If a model choice condition applies, put model choice at the number before the g
 >    a) Optimized setting: Standard in 3 steps, Precise and High quality with 4-bit quantized files. Per image, Standard about 10 seconds, Precise about 5 minutes 40 seconds, High quality about 12 minutes 30 seconds
 >    b) Default setting (recommended): Standard in 15 steps, the model publisher's default, Precise and High quality with 8-bit quantized files. Per image, Standard about 35 seconds, Precise about 5 minutes 30 seconds, High quality about 11 minutes 30 seconds. On the first run Precise downloads about 8.8GB and High quality about 11.1GB
 >    c) Custom input: set the step count, guidance, or loading precision for Standard, and the step count, quantization level, or memory mapping for Precise and High quality. Values you leave out follow the default setting (example: 12-c 8-bit, 6 steps)
+
+Example of the generation setting item when the recommendation differs by model (a CPU without native bfloat16 instructions where only Standard misses the time condition):
+
+> 12. [Generation setting] Sets the step count and the way weights are loaded for the same model. Times are estimates for this runtime environment, and the recommended setting differs by model.
+>    a) Optimized setting: Standard in 3 steps, Precise and High quality with 4-bit quantized files. Per image, Standard about 20 seconds, Precise about 5 minutes 20 seconds, High quality about 12 minutes
+>    b) Default setting (recommended for Precise and High quality): Standard in 15 steps, Precise and High quality with 8-bit quantized files. Per image, Standard about 1 minute 25 seconds, Precise about 5 minutes, High quality about 11 minutes. On the first run Precise downloads about 8.8GB and High quality about 11.1GB
+>    c) Custom input (recommended for Standard): for Standard I suggest 10 steps, which fit within 1 minute per image (about 55 seconds). You can set other values too (example: 12-c 12 steps)
 
 The times in the examples illustrate the format only. Use probe.py's estimates in actual questions.
 

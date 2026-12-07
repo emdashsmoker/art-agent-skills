@@ -99,11 +99,12 @@ Custom input changes only the values the user names and takes the rest from the 
 | Guidance | `guidance` | Standard, Light, Flat | 0-20 |
 | Loading precision | `dtype` | Standard, Light, Flat | `fp32`, `bf16` |
 | Quantization level | `quant` | Precise, High quality | `q4`, `q8` |
+| Memory mapping | `mmap` | Precise, High quality | `on`, `off` |
 
 - After the answer arrives, map the values to keys and record them, as in `--gen-custom "steps=8,guidance=2"`. If the record holds a key that does not apply to the preset, the generation script stops with exit code 2.
 - Before generating, compute the estimated time per image and whether memory suffices with `PY scripts/probe.py --estimate --custom "steps=8" --custom-preset dreamshaper-8-lcm`, and report it in one line.
 - Values the model card does not give are not guaranteed to work, so mention it in one line when the chosen values include one. Light requires 1 step and guidance 0 by its model card, and Precise and High quality are distilled for their fixed step counts.
-- Memory mapping is not part of custom input. Turning it off copies the weights into RAM and ends the run on machines with little memory.
+- Memory mapping stays on unless named. Turning it off loads all weights into memory, so the run can end when memory runs short, and every run adds the time to read the weights. Offer off only when `mmap_off_fits_memory` from probe.py is true. If memory is below the requirement in the engine preset section, the generation script stops with exit code 6.
 - A custom suggestion changes only the step count and takes the other values from the default setting.
 
 ### Question examples
@@ -131,7 +132,7 @@ If a model choice condition applies, put model choice at the number before the g
 > 12. [Generation setting] Sets the step count and the way weights are loaded for the same model. Times are estimates for this runtime environment.
 >    a) Optimized setting: Standard in 3 steps, Precise and High quality with 4-bit quantized files. Per image, Standard about 10 seconds, Precise about 5 minutes 40 seconds, High quality about 12 minutes 30 seconds
 >    b) Default setting (recommended): Standard in 15 steps, the model publisher's default, Precise and High quality with 8-bit quantized files. Per image, Standard about 35 seconds, Precise about 5 minutes 30 seconds, High quality about 11 minutes 30 seconds. On the first run Precise downloads about 8.8GB and High quality about 11.1GB
->    c) Custom input: set the step count, guidance, or loading precision for Standard, and the step count or quantization level for Precise and High quality. Values you leave out follow the default setting (example: 12-c 8-bit, 6 steps)
+>    c) Custom input: set the step count, guidance, or loading precision for Standard, and the step count, quantization level, or memory mapping for Precise and High quality. Values you leave out follow the default setting (example: 12-c 8-bit, 6 steps)
 
 The times in the examples illustrate the format only. Use probe.py's estimates in actual questions.
 
@@ -151,7 +152,8 @@ The precise and high-quality presets run models with billions of parameters with
 - Model files: the diffusion model, the text encoder (Qwen3 4B as GGUF, Q4_K_M for 4-bit, Q8_0 for 8-bit), and the VAE, each downloaded from its official publisher at a pinned revision. Both presets at the same quantization level use the same text encoder file (about 2.5GB for 4-bit, about 4.3GB for 8-bit). After one preset is downloaded, the first download of the other is smaller by that amount.
 - Generation setting: the step count and cfg are the same in the optimized and default settings, and only the quantization level differs. 8-bit files have smaller quantization error against the original weights than 4-bit files. In a test with the same prompt and seed, the composition and shapes were the same in both settings, and only details such as fabric patterns, faces, and fingers changed. The difference in time per image depends on the CPU, so compare the estimates from probe.py.
 - Memory requirement of the 8-bit files: 7.0GB for Precise and 8.0GB for High quality (total memory). Each is the peak memory of one image plus 0.5GB, rounded up. The requirement applies to the default setting and to custom input with `quant=q8`. If total memory is below the requirement, generate_sdcpp.py stops with exit code 6. When the 8-bit files cannot stay in memory, they are read from disk again at every step and generation slows down sharply. 4-bit files keep running below their peak memory through memory mapping, more slowly, so they have no requirement.
-- Settings: the step count and cfg are fixed at the values in the table. Both models are distilled to generate in few steps without guidance. Custom input can change the step count, but a count other than the distilled one is not guaranteed to work. Memory mapping (`--mmap`) and tiled VAE decoding are fixed in every generation setting. Without memory mapping the weights are copied into RAM and machines with little memory run out of it.
+- Memory requirement with memory mapping off: total memory of 7.0GB (4-bit) and 10.0GB (8-bit) for Precise, 7.0GB (4-bit) and 12.0GB (8-bit) for High quality. Each is the peak memory of one image with the weights loaded into memory plus 0.5GB, rounded up. If total memory is below the requirement, generate_sdcpp.py stops with exit code 6.
+- Settings: the step count and cfg are fixed at the values in the table. Both models are distilled to generate in few steps without guidance. Custom input can change the step count, but a count other than the distilled one is not guaranteed to work. Memory mapping (`--mmap`) is on by default and can be turned off with `mmap=off` in custom input. Tiled VAE decoding is fixed in every generation setting.
 - Size: 384x512 by default, 512x704 pixels at most. Step time grows with pixel count, so produce larger sizes with final upscaling.
 - Prompt: accepts natural sentences as they are. No 77-token limit, no negative prompt.
 - If the result is filled with a single color, it stops with exit code 7. Files quantized in other layouts can produce white images without any error, so use only the pinned files.

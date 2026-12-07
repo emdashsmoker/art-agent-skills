@@ -20,7 +20,7 @@ import time
 import urllib.request
 
 from common import (CACHE_ROOT, CUSTOM, DIFFUSERS_CUSTOM_KEYS, DIFFUSERS_SETTING_VALUES, ENGINE_8BIT_MEMORY_GB,
-                    ENGINE_CUSTOM_KEYS, ENGINE_STEPS, MEMORY_REQUIREMENTS_GB, MODEL_DEFAULT, OPTIMIZED, SETTING_QUANT,
+                    ENGINE_CUSTOM_KEYS, ENGINE_NO_MMAP_MEMORY_GB, ENGINE_STEPS, MEMORY_REQUIREMENTS_GB, MODEL_DEFAULT, OPTIMIZED, SETTING_QUANT,
                     parse_gen_custom)
 
 HUB_URL = "https://huggingface.co"
@@ -188,17 +188,19 @@ def work_basis(weights, native):
     return ("bf16_native" if native else "bf16"), "bf16"
 
 
-def memory_need_gb(preset, weights):
+def memory_need_gb(preset, weights, mmap="on"):
     if preset in MEMORY_REQUIREMENTS_GB:
         return MEMORY_REQUIREMENTS_GB[preset][weights]
+    if mmap == "off":
+        return ENGINE_NO_MMAP_MEMORY_GB[preset][weights]
     # WHY: 4-bit files run through memory mapping below their peak memory, so they have no minimum
     return ENGINE_8BIT_MEMORY_GB[preset] if weights == "q8" else 0.0
 
 
-def fits_memory(preset, weights):
+def fits_memory(preset, weights, mmap="on"):
     """WHY: unknown memory counts as too small, so a heavier setting is never recommended blindly."""
     ram = total_ram_gb()
-    return ram is not None and ram >= memory_need_gb(preset, weights)
+    return ram is not None and ram >= memory_need_gb(preset, weights, mmap)
 
 
 def setting_estimate(preset, gen_setting, gflops, native):
@@ -208,8 +210,12 @@ def setting_estimate(preset, gen_setting, gflops, native):
     else:
         weights = SETTING_QUANT[gen_setting]
     basis, speed = work_basis(weights, native)
-    return {"seconds": round(WORK_GFLOP_PER_IMAGE[preset][gen_setting][basis] / gflops[speed]), "weights": weights,
-            "fits_memory": fits_memory(preset, weights)}
+    result = {"seconds": round(WORK_GFLOP_PER_IMAGE[preset][gen_setting][basis] / gflops[speed]), "weights": weights,
+              "fits_memory": fits_memory(preset, weights)}
+    if preset not in MEMORY_REQUIREMENTS_GB:
+        # WHY: tells whether a custom input with mmap=off is reasonable on this machine
+        result["mmap_off_fits_memory"] = fits_memory(preset, weights, "off")
+    return result
 
 
 def guidance_passes(guidance):
@@ -242,7 +248,8 @@ def custom_estimate(preset, custom, gflops, native):
         fixed = 0.0 if preset in DIFFUSERS_SETTING_VALUES else min(ENGINE_FIXED_GFLOP, high_work)
         per_step = (high_work - fixed) / high_steps
     work = fixed + per_step * custom.get("steps", high_steps) * pass_ratio
-    return {"seconds": round(work / gflops[speed]), "weights": weights, "fits_memory": fits_memory(preset, weights)}
+    return {"seconds": round(work / gflops[speed]), "weights": weights,
+            "fits_memory": fits_memory(preset, weights, custom.get("mmap", "on"))}
 
 
 def recommended_setting(optimized, default):

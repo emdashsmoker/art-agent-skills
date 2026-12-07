@@ -8,7 +8,7 @@ HOW: SD 1.5 family presets run through diffusers. The engine presets (FLUX.2 [kl
      Both backends yield plain PIL images, so size fitting, saving and checks are shared.
      --gen-setting picks the tuned values that shorten CPU time (optimized), the model publisher's
      default steps with 8-bit files (default), or custom values given with --steps, --guidance,
-     --dtype, and --quant on top of the default setting (custom). --check measures this machine and
+     --dtype, --quant, and --mmap on top of the default setting (custom). --check measures this machine and
      prints the setting recommended for each preset without generating.
      Generation uses the preset's native size; a different --width/--height is met by cropping
      to that ratio and resizing, which adds no detail.
@@ -83,7 +83,8 @@ ENGINE_CFG_SCALE = 1.0
 # "settings" holds the steps and guidance of the optimized and default settings. "ram_gb" is the total RAM
 # needed in float32 and in bfloat16 (diffusers), or with the 8-bit files of an engine preset: the peak memory
 # of one image plus 0.5GB, rounded up. 4-bit files are read through memory mapping and keep running below
-# their peak, more slowly, so they have no minimum.
+# their peak, more slowly, so they have no minimum. "ram_gb_no_mmap" is the total RAM an engine preset needs
+# with memory mapping turned off, by quantization level, measured the same way.
 PRESETS = {
     "dreamshaper-8-lcm": {
         "backend": "diffusers", "model_id": "Lykon/dreamshaper-8-lcm",
@@ -118,6 +119,7 @@ PRESETS = {
             "q8": model_file("unsloth/FLUX.2-klein-4B-GGUF", "flux-2-klein-4b-Q8_0.gguf", FLUX2_REVISION, 4.3),
         },
         "ram_gb": {"q8": 7.0},
+        "ram_gb_no_mmap": {"q4": 7.0, "q8": 10.0},
         "vae": model_file("black-forest-labs/FLUX.2-klein-4B", "vae/diffusion_pytorch_model.safetensors",
                           "e7b7dc27f91deacad38e78976d1f2b499d76a294", 0.2),
     },
@@ -130,6 +132,7 @@ PRESETS = {
             "q8": model_file("leejet/Z-Image-Turbo-GGUF", "z_image_turbo-Q8_0.gguf", Z_IMAGE_REVISION, 6.6),
         },
         "ram_gb": {"q8": 8.0},
+        "ram_gb_no_mmap": {"q4": 7.0, "q8": 12.0},
         "vae": model_file("Tongyi-MAI/Z-Image-Turbo", "vae/diffusion_pytorch_model.safetensors",
                           "f332072aa78be7aecdf3ee76d5c247082da564a6", 0.2),
     },
@@ -219,6 +222,12 @@ def check_memory(preset, requirement):
         fail(EXIT_RESOURCE, "total RAM %.1fGB is below %.1fGB for this preset and setting" % (ram, need))
 
 
+def check_memory_no_mmap(preset, quant):
+    ram, need = total_ram_gb(), preset["ram_gb_no_mmap"][quant]
+    if ram is not None and ram < need:
+        fail(EXIT_RESOURCE, "total RAM %.1fGB is below %.1fGB with memory mapping off, keep --mmap on" % (ram, need))
+
+
 def free_disk_gb():
     root = CACHE_ROOT if CACHE_ROOT.exists() else CACHE_ROOT.parent
     root.mkdir(parents=True, exist_ok=True)
@@ -284,11 +293,14 @@ def work_basis(weights, native):
     return ("bf16_native" if native else "bf16"), "bf16"
 
 
-def fits_memory(name, weights):
+def fits_memory(name, weights, mmap="on"):
     """WHY: unknown memory counts as too small, so a heavier setting is never recommended blindly."""
     preset, ram = PRESETS[name], total_ram_gb()
-    # WHY: 4-bit files run through memory mapping below their peak memory, so they have no minimum
-    need = preset["ram_gb"].get(weights, 0.0)
+    if mmap == "off":
+        need = preset["ram_gb_no_mmap"][weights]
+    else:
+        # WHY: 4-bit files run through memory mapping below their peak memory, so they have no minimum
+        need = preset["ram_gb"].get(weights, 0.0)
     return ram is not None and ram >= need
 
 
@@ -297,8 +309,12 @@ def setting_estimate(name, gen_setting, gflops, native):
     preset = PRESETS[name]
     weights = pick_dtype(preset, "auto") if preset["backend"] == "diffusers" else SETTING_QUANT[gen_setting]
     basis, speed = work_basis(weights, native)
-    return {"seconds": round(WORK_GFLOP_PER_IMAGE[name][gen_setting][basis] / gflops[speed]), "weights": weights,
-            "fits_memory": fits_memory(name, weights)}
+    result = {"seconds": round(WORK_GFLOP_PER_IMAGE[name][gen_setting][basis] / gflops[speed]), "weights": weights,
+              "fits_memory": fits_memory(name, weights)}
+    if preset["backend"] == "sdcpp":
+        # WHY: tells whether a custom input with --mmap off is reasonable on this machine
+        result["mmap_off_fits_memory"] = fits_memory(name, weights, "off")
+    return result
 
 
 def guidance_passes(guidance):
@@ -332,7 +348,8 @@ def custom_estimate(name, custom, gflops, native):
         fixed = 0.0 if preset["backend"] == "diffusers" else min(ENGINE_FIXED_GFLOP, high_work)
         per_step = (high_work - fixed) / high_steps
     work = fixed + per_step * custom.get("steps", high_steps) * pass_ratio
-    return {"seconds": round(work / gflops[speed]), "weights": weights, "fits_memory": fits_memory(name, weights)}
+    return {"seconds": round(work / gflops[speed]), "weights": weights,
+            "fits_memory": fits_memory(name, weights, custom.get("mmap", "on"))}
 
 
 def recommended_setting(optimized, default):
@@ -391,16 +408,16 @@ def check_machine(custom_request=None):
 
 def custom_values(preset, args):
     """Values named on the command line for --gen-setting custom; stops when a value does not fit the preset."""
-    named = {"steps": args.steps, "guidance": args.guidance, "quant": args.quant,
+    named = {"steps": args.steps, "guidance": args.guidance, "quant": args.quant, "mmap": args.mmap,
              "dtype": None if args.dtype == "auto" else args.dtype}
     named = {key: value for key, value in named.items() if value is not None}
-    allowed = ("steps", "guidance", "dtype") if preset["backend"] == "diffusers" else ("steps", "quant")
+    allowed = ("steps", "guidance", "dtype") if preset["backend"] == "diffusers" else ("steps", "quant", "mmap")
     unused = sorted(key for key in named if key not in allowed)
     if unused:
         fail(EXIT_ARGUMENT, "%s does not take %s in a custom setting, it takes %s"
              % (args.preset, ", ".join(unused), ", ".join(allowed)))
     if args.gen_setting == CUSTOM and not named:
-        fail(EXIT_ARGUMENT, "--gen-setting custom needs at least one of --steps, --guidance, --dtype, --quant")
+        fail(EXIT_ARGUMENT, "--gen-setting custom needs at least one of --steps, --guidance, --dtype, --quant, --mmap")
     return named
 
 
@@ -412,7 +429,7 @@ def resolve_values(preset, args):
     if preset["backend"] == "diffusers":
         values = dict(preset["settings"][base], dtype=args.dtype)
     else:
-        values = {"steps": preset["steps"], "quant": SETTING_QUANT[base]}
+        values = {"steps": preset["steps"], "quant": SETTING_QUANT[base], "mmap": "on"}
     values.update(custom)
     return values
 
@@ -540,7 +557,10 @@ def render_with_sdcpp(preset, args, values):
     """Yield (seed, image, seconds); the engine renders one image per process."""
     from PIL import Image
 
-    if values["quant"] == "q8":
+    if values["mmap"] == "off":
+        # WHY: without memory mapping the weights are copied into RAM and the run is ended when they do not fit
+        check_memory_no_mmap(preset, values["quant"])
+    elif values["quant"] == "q8":
         # WHY: 8-bit files that cannot stay in memory are read from disk again at every step, which slows generation sharply
         check_memory(preset, "q8")
     engine = engine_for_this_platform()
@@ -555,9 +575,11 @@ def render_with_sdcpp(preset, args, values):
         command = [str(binary), "--diffusion-model", models["diffusion"], "--llm", models["llm"], "--vae", models["vae"],
                    "-p", args.prompt, "--cfg-scale", str(ENGINE_CFG_SCALE), "--steps", str(values["steps"]),
                    "-W", str(preset["width"]), "-H", str(preset["height"]), "--seed", str(seed),
-                   # WHY: without --mmap the weights are copied into RAM and small machines run out of memory
-                   "--mmap", "--diffusion-fa", "--vae-tiling",
+                   "--diffusion-fa", "--vae-tiling",
                    "-t", str(args.threads or os.cpu_count() or 1), "-o", str(scratch)]
+        if values["mmap"] == "on":
+            # WHY: without --mmap the weights are copied into RAM and small machines run out of memory
+            command.append("--mmap")
         started = time.time()
         if subprocess.call(command, env=environment) != 0 or not scratch.is_file():
             fail(EXIT_INVALID_OUTPUT, "engine run failed")
@@ -664,10 +686,11 @@ def parse_arguments(argv):
     parser.add_argument("--gen-setting", dest="gen_setting", default=OPTIMIZED, choices=GEN_SETTINGS,
                         help="optimized (used when omitted): tuned steps and 4-bit files, default: the model "
                              "publisher's default steps and 8-bit files, custom: the default setting changed by "
-                             "--steps, --guidance, --dtype, --quant")
+                             "--steps, --guidance, --dtype, --quant, --mmap")
     parser.add_argument("--steps", type=custom_steps, help="custom setting: step count")
     parser.add_argument("--guidance", type=custom_guidance, help="custom setting: guidance, SD 1.5 family presets")
     parser.add_argument("--quant", choices=QUANT_LEVELS, help="custom setting: quantization level, engine presets")
+    parser.add_argument("--mmap", choices=("on", "off"), help="custom setting: memory mapping, engine presets (on when omitted)")
     parser.add_argument("--dtype", default="auto", choices=["auto", "fp32", "bf16"],
                         help="SD 1.5 family presets, a custom value in the custom setting")
     parser.add_argument("--threads", type=int, default=0, help="0 uses all logical cores")
@@ -684,8 +707,8 @@ def validate(args):
         fail(EXIT_ARGUMENT, "--width and --height must be positive")
     if args.count < 1:
         fail(EXIT_ARGUMENT, "--count must be 1 or more")
-    if args.gen_setting != CUSTOM and (args.steps or args.guidance is not None or args.quant):
-        fail(EXIT_ARGUMENT, "--steps, --guidance, and --quant go with --gen-setting custom")
+    if args.gen_setting != CUSTOM and (args.steps or args.guidance is not None or args.quant or args.mmap):
+        fail(EXIT_ARGUMENT, "--steps, --guidance, --quant, and --mmap go with --gen-setting custom")
     if not (0.0 <= args.anchor_x <= 1.0 and 0.0 <= args.anchor_y <= 1.0):
         fail(EXIT_ARGUMENT, "--anchor-x and --anchor-y must be within 0.0-1.0")
 

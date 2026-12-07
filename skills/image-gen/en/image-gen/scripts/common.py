@@ -74,11 +74,17 @@ ENGINE_8BIT_MEMORY_GB = {
     "z-image-turbo": 8.0,
 }
 
-# Values the custom setting may change. Memory mapping of the engine presets is not among them because
-# turning it off copies the weights into RAM and ends the run on machines with little memory.
+# Values the custom setting may change. Memory mapping (engine presets) stays on unless the user turns it off.
 DIFFUSERS_CUSTOM_KEYS = ("steps", "guidance", "dtype")
-ENGINE_CUSTOM_KEYS = ("steps", "quant")
+ENGINE_CUSTOM_KEYS = ("steps", "quant", "mmap")
 DTYPES = ("fp32", "bf16")
+MMAP_CHOICES = ("on", "off")
+# Total RAM (GB) the engine presets need with memory mapping turned off, by quantization level: the peak memory
+# of one image with the weights copied into RAM plus 0.5GB, rounded up.
+ENGINE_NO_MMAP_MEMORY_GB = {
+    "flux2-klein-4b": {"q4": 7.0, "q8": 10.0},
+    "z-image-turbo": {"q4": 7.0, "q8": 12.0},
+}
 # WHY: bounds that stop a typo such as an extra zero from starting a run of hours
 MAX_CUSTOM_STEPS = 50
 MAX_CUSTOM_GUIDANCE = 20.0
@@ -120,7 +126,7 @@ def parse_gen_custom(text):
     for item in filter(None, (part.strip() for part in text.split(","))):
         key, separator, raw = (piece.strip() for piece in item.partition("="))
         if not separator or key not in DIFFUSERS_CUSTOM_KEYS + ENGINE_CUSTOM_KEYS:
-            raise ValueError("unknown item %r, use key=value with steps, guidance, dtype, or quant" % item)
+            raise ValueError("unknown item %r, use key=value with steps, guidance, dtype, quant, or mmap" % item)
         if key in values:
             raise ValueError("%s is given twice" % key)
         values[key] = parse_custom_value(key, raw)
@@ -139,13 +145,13 @@ def parse_custom_value(key, raw):
             value = float(raw)
             if 0.0 <= value <= MAX_CUSTOM_GUIDANCE:
                 return value
-        elif raw in {"dtype": DTYPES, "quant": QUANT_LEVELS}[key]:
+        elif raw in {"dtype": DTYPES, "quant": QUANT_LEVELS, "mmap": MMAP_CHOICES}[key]:
             return raw
     except ValueError:
         pass
     limits = {"steps": "a whole number within 1-%d" % MAX_CUSTOM_STEPS,
               "guidance": "a number within 0-%g" % MAX_CUSTOM_GUIDANCE,
-              "dtype": " or ".join(DTYPES), "quant": " or ".join(QUANT_LEVELS)}
+              "dtype": " or ".join(DTYPES), "quant": " or ".join(QUANT_LEVELS), "mmap": " or ".join(MMAP_CHOICES)}
     raise ValueError("%s=%s is invalid, use %s" % (key, raw, limits[key]))
 
 

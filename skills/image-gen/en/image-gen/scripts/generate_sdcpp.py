@@ -24,7 +24,7 @@ import time
 import urllib.request
 import zipfile
 
-from common import (CACHE_ROOT, CUSTOM, ENGINE_8BIT_MEMORY_GB, ENGINE_CUSTOM_KEYS, ENGINE_STEPS,
+from common import (CACHE_ROOT, CUSTOM, ENGINE_8BIT_MEMORY_GB, ENGINE_CUSTOM_KEYS, ENGINE_NO_MMAP_MEMORY_GB, ENGINE_STEPS,
                     EXIT_INTEGRITY_FAILURE, EXIT_INVALID_OUTPUT, EXIT_MISSING_DEPENDENCY, EXIT_QUERY_OR_ARGUMENT,
                     EXIT_RESOURCE_SHORTAGE, EXIT_UNSUPPORTED_PLATFORM, MODEL_DEFAULT, SETTING_QUANT,
                     check_custom_keys, fail, load_preflight, log, recorded_gen_setting)
@@ -119,20 +119,31 @@ def ensure_engine():
 def resolve_values(preset_name, gen_setting, custom):
     """Step count and quantization level of the chosen generation setting."""
     if gen_setting != CUSTOM:
-        return {"steps": ENGINE_STEPS[preset_name], "quant": SETTING_QUANT[gen_setting]}
+        return {"steps": ENGINE_STEPS[preset_name], "quant": SETTING_QUANT[gen_setting], "mmap": "on"}
     check_custom_keys(custom, ENGINE_CUSTOM_KEYS, preset_name)
     # WHY: a custom setting changes only the values the user named, the rest follow the default setting
-    values = {"steps": ENGINE_STEPS[preset_name], "quant": SETTING_QUANT[MODEL_DEFAULT]}
+    values = {"steps": ENGINE_STEPS[preset_name], "quant": SETTING_QUANT[MODEL_DEFAULT], "mmap": "on"}
     values.update(custom)
     return values
 
 
-def check_8bit_memory(preset_name):
-    """WHY: 8-bit files that cannot stay in memory are read from disk again at every step, which slows generation sharply."""
-    ram, need = total_ram_gb(), ENGINE_8BIT_MEMORY_GB[preset_name]
+def check_memory(preset_name, values):
+    """Stop before a run that does not fit memory.
+
+    WHY: without memory mapping the weights are copied into RAM and the run is ended when they do not fit.
+         With memory mapping, 8-bit files that cannot stay in memory are read from disk again at every step,
+         which slows generation sharply. 4-bit files with memory mapping run in less memory, more slowly.
+    """
+    ram = total_ram_gb()
+    if values["mmap"] == "off":
+        need, advice = ENGINE_NO_MMAP_MEMORY_GB[preset_name][values["quant"]], "keep memory mapping on"
+    elif values["quant"] == "q8":
+        need, advice = ENGINE_8BIT_MEMORY_GB[preset_name], "offer the optimized setting"
+    else:
+        return
     if ram is not None and ram < need:
-        fail(EXIT_RESOURCE_SHORTAGE, "total RAM %.1fGB is below %.1fGB for the 8-bit files of %s, "
-             "offer the optimized setting" % (ram, need, preset_name))
+        fail(EXIT_RESOURCE_SHORTAGE, "total RAM %.1fGB is below %.1fGB for %s with quant=%s and mmap=%s, %s"
+             % (ram, need, preset_name, values["quant"], values["mmap"], advice))
 
 
 def ensure_models(preset_name, quant):
@@ -175,23 +186,24 @@ def main(argv=None):
         fail(EXIT_QUERY_OR_ARGUMENT, "out_path must end with .png")
     gen_setting, custom = recorded_gen_setting(load_preflight(args.out_path))
     values = resolve_values(args.preset, gen_setting, custom)
-    if values["quant"] == "q8":
-        check_8bit_memory(args.preset)
+    check_memory(args.preset, values)
     binary = ensure_engine()
     models = ensure_models(args.preset, values["quant"])
     command = [str(binary), "--diffusion-model", models["diffusion"], "--llm", models["llm"], "--vae", models["vae"],
                "-p", args.prompt, "--cfg-scale", str(CFG_SCALE), "--steps", str(values["steps"]),
                "-W", str(args.size[0]), "-H", str(args.size[1]), "--seed", str(args.seed),
-               # WHY: without --mmap the weights are copied into RAM and small machines run out of memory
-               "--mmap", "--diffusion-fa", "--vae-tiling",
+               "--diffusion-fa", "--vae-tiling",
                "-t", str(args.threads or os.cpu_count() or 1), "-o", args.out_path]
+    if values["mmap"] == "on":
+        # WHY: without --mmap the weights are copied into RAM and small machines run out of memory
+        command.append("--mmap")
     environment = dict(os.environ, LD_LIBRARY_PATH=str(ENGINE_DIR) + os.pathsep + os.environ.get("LD_LIBRARY_PATH", ""))
     started = time.time()
     if subprocess.call(command, env=environment) != 0 or not os.path.isfile(args.out_path):
         fail(EXIT_INVALID_OUTPUT, "engine run failed")
     check_not_blank(args.out_path)
     print(json.dumps({"path": args.out_path, "prompt": args.prompt, "seed": args.seed, "preset": args.preset,
-                      "gen_setting": gen_setting, "steps": values["steps"], "quant": values["quant"],
+                      "gen_setting": gen_setting, "steps": values["steps"], "quant": values["quant"], "mmap": values["mmap"],
                       "size": "%dx%d" % args.size,
                       "seconds": round(time.time() - started, 1)}, ensure_ascii=False))
     return 0

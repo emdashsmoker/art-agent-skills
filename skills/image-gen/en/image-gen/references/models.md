@@ -100,11 +100,13 @@ Custom input changes only the values the user names and takes the rest from the 
 | Loading precision | `dtype` | Standard, Light, Flat | `fp32`, `bf16` |
 | Quantization level | `quant` | Precise, High quality | `q4`, `q8` |
 | Memory mapping | `mmap` | Precise, High quality | `on`, `off` |
+| Text encoder quantization | `text_encoder` | Precise, High quality | `q4`, `q8` |
 
 - After the answer arrives, map the values to keys and record them, as in `--gen-custom "steps=8,guidance=2"`. If the record holds a key that does not apply to the preset, the generation script stops with exit code 2.
 - Before generating, compute the estimated time per image and whether memory suffices with `PY scripts/probe.py --estimate --custom "steps=8" --custom-preset dreamshaper-8-lcm`, and report it in one line.
 - Values the model card does not give are not guaranteed to work, so mention it in one line when the chosen values include one. Light requires 1 step and guidance 0 by its model card, and Precise and High quality are distilled for their fixed step counts.
 - Memory mapping stays on unless named. Turning it off loads all weights into memory, so the run can end when memory runs short, and every run adds the time to read the weights. Offer off only when `mmap_off_fits_memory` from probe.py is true. If memory is below the requirement in the engine preset section, the generation script stops with exit code 6.
+- The text encoder quantization (`text_encoder`) follows `quant` unless named, and that default should be kept. Changing it can alter how details of the prompt are read, so consider `text_encoder=q4` conservatively, only when memory or disk is very short and no other adjustment works. A combination whose level differs from the diffusion model uses the memory requirement of the higher level.
 - A custom suggestion changes only the step count and takes the other values from the default setting.
 
 ### Question examples

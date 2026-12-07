@@ -21,7 +21,7 @@ import urllib.request
 
 from common import (CACHE_ROOT, CUSTOM, DIFFUSERS_CUSTOM_KEYS, DIFFUSERS_SETTING_VALUES, ENGINE_8BIT_MEMORY_GB,
                     ENGINE_CUSTOM_KEYS, ENGINE_NO_MMAP_MEMORY_GB, ENGINE_STEPS, MEMORY_REQUIREMENTS_GB, MODEL_DEFAULT, OPTIMIZED, SETTING_QUANT,
-                    parse_gen_custom)
+                    higher_quant, parse_gen_custom)
 
 HUB_URL = "https://huggingface.co"
 HUB_TIMEOUT_SECONDS = 10
@@ -188,19 +188,19 @@ def work_basis(weights, native):
     return ("bf16_native" if native else "bf16"), "bf16"
 
 
-def memory_need_gb(preset, weights, mmap="on"):
+def memory_need_gb(preset, weights, mmap="on", text_encoder=None):
     if preset in MEMORY_REQUIREMENTS_GB:
         return MEMORY_REQUIREMENTS_GB[preset][weights]
     if mmap == "off":
-        return ENGINE_NO_MMAP_MEMORY_GB[preset][weights]
+        return ENGINE_NO_MMAP_MEMORY_GB[preset][higher_quant(weights, text_encoder or weights)]
     # WHY: 4-bit files run through memory mapping below their peak memory, so they have no minimum
     return ENGINE_8BIT_MEMORY_GB[preset] if weights == "q8" else 0.0
 
 
-def fits_memory(preset, weights, mmap="on"):
+def fits_memory(preset, weights, mmap="on", text_encoder=None):
     """WHY: unknown memory counts as too small, so a heavier setting is never recommended blindly."""
     ram = total_ram_gb()
-    return ram is not None and ram >= memory_need_gb(preset, weights, mmap)
+    return ram is not None and ram >= memory_need_gb(preset, weights, mmap, text_encoder)
 
 
 def setting_estimate(preset, gen_setting, gflops, native):
@@ -249,7 +249,7 @@ def custom_estimate(preset, custom, gflops, native):
         per_step = (high_work - fixed) / high_steps
     work = fixed + per_step * custom.get("steps", high_steps) * pass_ratio
     return {"seconds": round(work / gflops[speed]), "weights": weights,
-            "fits_memory": fits_memory(preset, weights, custom.get("mmap", "on"))}
+            "fits_memory": fits_memory(preset, weights, custom.get("mmap", "on"), custom.get("text_encoder"))}
 
 
 def recommended_setting(optimized, default):

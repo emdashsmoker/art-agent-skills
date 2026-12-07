@@ -8,7 +8,7 @@ HOW: SD 1.5 family presets run through diffusers. The engine presets (FLUX.2 [kl
      Both backends yield plain PIL images, so size fitting, saving and checks are shared.
      --gen-setting picks the tuned values that shorten CPU time (optimized), the model publisher's
      default steps with 8-bit files (default), or custom values given with --steps, --guidance,
-     --dtype, --quant, and --mmap on top of the default setting (custom). --check measures this machine and
+     --dtype, --quant, --mmap, and --text-encoder on top of the default setting (custom). --check measures this machine and
      prints the setting recommended for each preset without generating.
      Generation uses the preset's native size; a different --width/--height is met by cropping
      to that ratio and resizing, which adds no detail.
@@ -293,11 +293,16 @@ def work_basis(weights, native):
     return ("bf16_native" if native else "bf16"), "bf16"
 
 
-def fits_memory(name, weights, mmap="on"):
+def higher_quant(*levels):
+    """The higher quantization level, used where a mixed combination has no measured memory requirement."""
+    return max(levels, key=QUANT_LEVELS.index)
+
+
+def fits_memory(name, weights, mmap="on", text_encoder=None):
     """WHY: unknown memory counts as too small, so a heavier setting is never recommended blindly."""
     preset, ram = PRESETS[name], total_ram_gb()
     if mmap == "off":
-        need = preset["ram_gb_no_mmap"][weights]
+        need = preset["ram_gb_no_mmap"][higher_quant(weights, text_encoder or weights)]
     else:
         # WHY: 4-bit files run through memory mapping below their peak memory, so they have no minimum
         need = preset["ram_gb"].get(weights, 0.0)
@@ -349,7 +354,7 @@ def custom_estimate(name, custom, gflops, native):
         per_step = (high_work - fixed) / high_steps
     work = fixed + per_step * custom.get("steps", high_steps) * pass_ratio
     return {"seconds": round(work / gflops[speed]), "weights": weights,
-            "fits_memory": fits_memory(name, weights, custom.get("mmap", "on"))}
+            "fits_memory": fits_memory(name, weights, custom.get("mmap", "on"), custom.get("text_encoder"))}
 
 
 def recommended_setting(optimized, default):
@@ -409,15 +414,17 @@ def check_machine(custom_request=None):
 def custom_values(preset, args):
     """Values named on the command line for --gen-setting custom; stops when a value does not fit the preset."""
     named = {"steps": args.steps, "guidance": args.guidance, "quant": args.quant, "mmap": args.mmap,
-             "dtype": None if args.dtype == "auto" else args.dtype}
+             "text_encoder": args.text_encoder, "dtype": None if args.dtype == "auto" else args.dtype}
     named = {key: value for key, value in named.items() if value is not None}
-    allowed = ("steps", "guidance", "dtype") if preset["backend"] == "diffusers" else ("steps", "quant", "mmap")
+    allowed = (("steps", "guidance", "dtype") if preset["backend"] == "diffusers"
+               else ("steps", "quant", "mmap", "text_encoder"))
     unused = sorted(key for key in named if key not in allowed)
     if unused:
         fail(EXIT_ARGUMENT, "%s does not take %s in a custom setting, it takes %s"
              % (args.preset, ", ".join(unused), ", ".join(allowed)))
     if args.gen_setting == CUSTOM and not named:
-        fail(EXIT_ARGUMENT, "--gen-setting custom needs at least one of --steps, --guidance, --dtype, --quant, --mmap")
+        fail(EXIT_ARGUMENT, "--gen-setting custom needs at least one of --steps, --guidance, --dtype, --quant, "
+             "--mmap, --text-encoder")
     return named
 
 
@@ -431,6 +438,9 @@ def resolve_values(preset, args):
     else:
         values = {"steps": preset["steps"], "quant": SETTING_QUANT[base], "mmap": "on"}
     values.update(custom)
+    if preset["backend"] == "sdcpp":
+        # WHY: the text encoder follows the quantization level unless the user names it
+        values.setdefault("text_encoder", values["quant"])
     return values
 
 
@@ -525,13 +535,13 @@ def ensure_engine(engine):
     return binary
 
 
-def ensure_engine_models(preset, quant):
+def ensure_engine_models(preset, quant, text_encoder):
     """Paths of the three model files by engine role, downloaded when missing."""
     try:
         from huggingface_hub import hf_hub_download, try_to_load_from_cache
     except ImportError:
         fail(EXIT_DEPENDENCY, "huggingface_hub missing in the skill environment")
-    files = {"diffusion": preset["diffusion"][quant], "llm": TEXT_ENCODERS[quant], "vae": preset["vae"]}
+    files = {"diffusion": preset["diffusion"][quant], "llm": TEXT_ENCODERS[text_encoder], "vae": preset["vae"]}
     # WHY: a file shared with another preset may be cached already, only missing files need disk space
     missing_gb = sum(item["size_gb"] for item in files.values()
                      if not isinstance(try_to_load_from_cache(item["repository"], item["name"],
@@ -559,13 +569,13 @@ def render_with_sdcpp(preset, args, values):
 
     if values["mmap"] == "off":
         # WHY: without memory mapping the weights are copied into RAM and the run is ended when they do not fit
-        check_memory_no_mmap(preset, values["quant"])
+        check_memory_no_mmap(preset, higher_quant(values["quant"], values["text_encoder"]))
     elif values["quant"] == "q8":
         # WHY: 8-bit files that cannot stay in memory are read from disk again at every step, which slows generation sharply
         check_memory(preset, "q8")
     engine = engine_for_this_platform()
     binary = ensure_engine(engine)
-    models = ensure_engine_models(preset, values["quant"])
+    models = ensure_engine_models(preset, values["quant"], values["text_encoder"])
     variable = engine["library_path_variable"]
     environment = dict(os.environ)
     environment[variable] = str(ENGINE_DIR) + os.pathsep + os.environ.get(variable, "")
@@ -686,11 +696,13 @@ def parse_arguments(argv):
     parser.add_argument("--gen-setting", dest="gen_setting", default=OPTIMIZED, choices=GEN_SETTINGS,
                         help="optimized (used when omitted): tuned steps and 4-bit files, default: the model "
                              "publisher's default steps and 8-bit files, custom: the default setting changed by "
-                             "--steps, --guidance, --dtype, --quant, --mmap")
+                             "--steps, --guidance, --dtype, --quant, --mmap, --text-encoder")
     parser.add_argument("--steps", type=custom_steps, help="custom setting: step count")
     parser.add_argument("--guidance", type=custom_guidance, help="custom setting: guidance, SD 1.5 family presets")
     parser.add_argument("--quant", choices=QUANT_LEVELS, help="custom setting: quantization level, engine presets")
     parser.add_argument("--mmap", choices=("on", "off"), help="custom setting: memory mapping, engine presets (on when omitted)")
+    parser.add_argument("--text-encoder", dest="text_encoder", choices=QUANT_LEVELS,
+                        help="custom setting: text encoder quantization, engine presets (follows --quant when omitted)")
     parser.add_argument("--dtype", default="auto", choices=["auto", "fp32", "bf16"],
                         help="SD 1.5 family presets, a custom value in the custom setting")
     parser.add_argument("--threads", type=int, default=0, help="0 uses all logical cores")
@@ -707,8 +719,9 @@ def validate(args):
         fail(EXIT_ARGUMENT, "--width and --height must be positive")
     if args.count < 1:
         fail(EXIT_ARGUMENT, "--count must be 1 or more")
-    if args.gen_setting != CUSTOM and (args.steps or args.guidance is not None or args.quant or args.mmap):
-        fail(EXIT_ARGUMENT, "--steps, --guidance, --quant, and --mmap go with --gen-setting custom")
+    if args.gen_setting != CUSTOM and (args.steps or args.guidance is not None or args.quant or args.mmap
+                                       or args.text_encoder):
+        fail(EXIT_ARGUMENT, "--steps, --guidance, --quant, --mmap, and --text-encoder go with --gen-setting custom")
     if not (0.0 <= args.anchor_x <= 1.0 and 0.0 <= args.anchor_y <= 1.0):
         fail(EXIT_ARGUMENT, "--anchor-x and --anchor-y must be within 0.0-1.0")
 

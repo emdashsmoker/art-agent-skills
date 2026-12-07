@@ -27,7 +27,7 @@ import zipfile
 from common import (CACHE_ROOT, CUSTOM, ENGINE_8BIT_MEMORY_GB, ENGINE_CUSTOM_KEYS, ENGINE_NO_MMAP_MEMORY_GB, ENGINE_STEPS,
                     EXIT_INTEGRITY_FAILURE, EXIT_INVALID_OUTPUT, EXIT_MISSING_DEPENDENCY, EXIT_QUERY_OR_ARGUMENT,
                     EXIT_RESOURCE_SHORTAGE, EXIT_UNSUPPORTED_PLATFORM, MODEL_DEFAULT, SETTING_QUANT,
-                    check_custom_keys, fail, load_preflight, log, recorded_gen_setting)
+                    check_custom_keys, fail, higher_quant, load_preflight, log, recorded_gen_setting)
 from probe import total_ram_gb
 
 ENGINE_TAG = "master-881-17860c0"
@@ -119,11 +119,14 @@ def ensure_engine():
 def resolve_values(preset_name, gen_setting, custom):
     """Step count and quantization level of the chosen generation setting."""
     if gen_setting != CUSTOM:
-        return {"steps": ENGINE_STEPS[preset_name], "quant": SETTING_QUANT[gen_setting], "mmap": "on"}
+        quant = SETTING_QUANT[gen_setting]
+        return {"steps": ENGINE_STEPS[preset_name], "quant": quant, "mmap": "on", "text_encoder": quant}
     check_custom_keys(custom, ENGINE_CUSTOM_KEYS, preset_name)
-    # WHY: a custom setting changes only the values the user named, the rest follow the default setting
+    # WHY: a custom setting changes only the values the user named, the rest follow the default setting,
+    #      and the text encoder follows quant unless the user names it
     values = {"steps": ENGINE_STEPS[preset_name], "quant": SETTING_QUANT[MODEL_DEFAULT], "mmap": "on"}
     values.update(custom)
+    values.setdefault("text_encoder", values["quant"])
     return values
 
 
@@ -136,7 +139,8 @@ def check_memory(preset_name, values):
     """
     ram = total_ram_gb()
     if values["mmap"] == "off":
-        need, advice = ENGINE_NO_MMAP_MEMORY_GB[preset_name][values["quant"]], "keep memory mapping on"
+        level = higher_quant(values["quant"], values["text_encoder"])
+        need, advice = ENGINE_NO_MMAP_MEMORY_GB[preset_name][level], "keep memory mapping on"
     elif values["quant"] == "q8":
         need, advice = ENGINE_8BIT_MEMORY_GB[preset_name], "offer the optimized setting"
     else:
@@ -146,14 +150,14 @@ def check_memory(preset_name, values):
              % (ram, need, preset_name, values["quant"], values["mmap"], advice))
 
 
-def ensure_models(preset_name, quant):
+def ensure_models(preset_name, quant, text_encoder):
     """Paths of the three model files by engine role, downloaded when missing."""
     try:
         from huggingface_hub import hf_hub_download, try_to_load_from_cache
     except ImportError:
         fail(EXIT_MISSING_DEPENDENCY, "huggingface_hub missing in the skill environment")
     preset = PRESETS[preset_name]
-    files = {"diffusion": preset["diffusion"][quant], "llm": TEXT_ENCODERS[quant], "vae": preset["vae"]}
+    files = {"diffusion": preset["diffusion"][quant], "llm": TEXT_ENCODERS[text_encoder], "vae": preset["vae"]}
     # WHY: a file shared with another preset may be cached already, only missing files need disk space
     missing_gb = sum(item["size_gb"] for item in files.values()
                      if not isinstance(try_to_load_from_cache(item["repository"], item["name"],
@@ -188,7 +192,7 @@ def main(argv=None):
     values = resolve_values(args.preset, gen_setting, custom)
     check_memory(args.preset, values)
     binary = ensure_engine()
-    models = ensure_models(args.preset, values["quant"])
+    models = ensure_models(args.preset, values["quant"], values["text_encoder"])
     command = [str(binary), "--diffusion-model", models["diffusion"], "--llm", models["llm"], "--vae", models["vae"],
                "-p", args.prompt, "--cfg-scale", str(CFG_SCALE), "--steps", str(values["steps"]),
                "-W", str(args.size[0]), "-H", str(args.size[1]), "--seed", str(args.seed),
@@ -204,6 +208,7 @@ def main(argv=None):
     check_not_blank(args.out_path)
     print(json.dumps({"path": args.out_path, "prompt": args.prompt, "seed": args.seed, "preset": args.preset,
                       "gen_setting": gen_setting, "steps": values["steps"], "quant": values["quant"], "mmap": values["mmap"],
+                      "text_encoder": values["text_encoder"],
                       "size": "%dx%d" % args.size,
                       "seconds": round(time.time() - started, 1)}, ensure_ascii=False))
     return 0

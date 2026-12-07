@@ -76,11 +76,12 @@ ENGINE_8BIT_MEMORY_GB = {
 
 # Values the custom setting may change. Memory mapping (engine presets) stays on unless the user turns it off.
 DIFFUSERS_CUSTOM_KEYS = ("steps", "guidance", "dtype")
-ENGINE_CUSTOM_KEYS = ("steps", "quant", "mmap")
+ENGINE_CUSTOM_KEYS = ("steps", "quant", "mmap", "text_encoder")
 DTYPES = ("fp32", "bf16")
 MMAP_CHOICES = ("on", "off")
 # Total RAM (GB) the engine presets need with memory mapping turned off, by quantization level: the peak memory
 # of one image with the weights copied into RAM plus 0.5GB, rounded up.
+# WHY: a text encoder level different from quant was not measured, so the higher of the two levels applies
 ENGINE_NO_MMAP_MEMORY_GB = {
     "flux2-klein-4b": {"q4": 7.0, "q8": 10.0},
     "z-image-turbo": {"q4": 7.0, "q8": 12.0},
@@ -126,7 +127,8 @@ def parse_gen_custom(text):
     for item in filter(None, (part.strip() for part in text.split(","))):
         key, separator, raw = (piece.strip() for piece in item.partition("="))
         if not separator or key not in DIFFUSERS_CUSTOM_KEYS + ENGINE_CUSTOM_KEYS:
-            raise ValueError("unknown item %r, use key=value with steps, guidance, dtype, quant, or mmap" % item)
+            raise ValueError("unknown item %r, use key=value with steps, guidance, dtype, quant, mmap, or text_encoder"
+                             % item)
         if key in values:
             raise ValueError("%s is given twice" % key)
         values[key] = parse_custom_value(key, raw)
@@ -145,14 +147,20 @@ def parse_custom_value(key, raw):
             value = float(raw)
             if 0.0 <= value <= MAX_CUSTOM_GUIDANCE:
                 return value
-        elif raw in {"dtype": DTYPES, "quant": QUANT_LEVELS, "mmap": MMAP_CHOICES}[key]:
+        elif raw in {"dtype": DTYPES, "quant": QUANT_LEVELS, "mmap": MMAP_CHOICES, "text_encoder": QUANT_LEVELS}[key]:
             return raw
     except ValueError:
         pass
     limits = {"steps": "a whole number within 1-%d" % MAX_CUSTOM_STEPS,
               "guidance": "a number within 0-%g" % MAX_CUSTOM_GUIDANCE,
-              "dtype": " or ".join(DTYPES), "quant": " or ".join(QUANT_LEVELS), "mmap": " or ".join(MMAP_CHOICES)}
+              "dtype": " or ".join(DTYPES), "quant": " or ".join(QUANT_LEVELS), "mmap": " or ".join(MMAP_CHOICES),
+              "text_encoder": " or ".join(QUANT_LEVELS)}
     raise ValueError("%s=%s is invalid, use %s" % (key, raw, limits[key]))
+
+
+def higher_quant(*levels):
+    """The higher quantization level, used where a mixed combination has no measured memory requirement."""
+    return max(levels, key=QUANT_LEVELS.index)
 
 
 def recorded_gen_setting(record):

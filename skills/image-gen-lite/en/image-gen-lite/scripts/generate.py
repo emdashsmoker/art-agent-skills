@@ -120,7 +120,8 @@ ENGINE_CFG_SCALE = 1.0
 # extra total RAM per megapixel above the optimized resolution, the growth of the peak memory of generation
 # between sizes. "time_scale" holds (pixel count, seconds per image relative to the optimized resolution) from one
 # calibration CPU, applied to every weight column and generation setting, linear between the points and along the
-# nearest segment beyond. Engine points above 1MP come from a later series of runs, scaled to meet the 1MP point.
+# nearest segment beyond. Points timed in separate runs are scaled to meet
+# at a size both runs timed, because the speed of one machine drifts between runs.
 PRESETS = {
     "dreamshaper-8-lcm": {
         "backend": "diffusers", "model_id": "Lykon/dreamshaper-8-lcm",

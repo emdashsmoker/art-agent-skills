@@ -58,13 +58,13 @@ ENGINE_FIXED_GFLOP = 25600
 RECOMMEND_MAX_SECONDS = 60
 RECOMMEND_MAX_TIME_RATIO = 1.5
 DEFAULT_CUSTOM_PRESET = "dreamshaper-8-lcm"
-# WHY: seconds per image grow faster than the pixel count where attention dominates, so each preset keeps its
-#      measured curve: (pixel count, seconds relative to the optimized resolution) from one calibration CPU,
-#      applied to every weight column and generation setting. The engine presets were timed with 4-bit files,
-#      a stage at a time from the engine log, and evaluated at their step count. Points above 1MP come from a
-#      later series of runs, scaled so that its 1MP point meets the 1MP point here. Linear between the points and along the
-#      nearest segment beyond them. To recalibrate, time one image at each size on one machine and divide
-#      by the time at the optimized resolution.
+# WHY: seconds per image do not follow the pixel count alone, attention and tiled decoding grow differently by
+#      model, so each preset keeps its measured curve: (pixel count, seconds relative to the optimized resolution)
+#      from one calibration CPU, applied to every weight column and generation setting. The engine presets were
+#      timed with 4-bit files, a stage at a time from the engine log, and evaluated at their step count. Points
+#      timed in separate runs are scaled to meet at a size both runs timed, because the speed of one machine
+#      drifts between runs. Linear between the points and along the nearest segment beyond them. To recalibrate,
+#      time one image at each size on one machine and divide by the time at the optimized resolution.
 RESOLUTION_TIME_SCALE = {
     "dreamshaper-8-lcm": ((384 * 384, 0.55), (512 * 512, 1.0), (640 * 640, 1.64), (768 * 768, 2.53),
                           (768 * 1024, 3.92)),

@@ -158,9 +158,7 @@ The generation resolution is the pixel size the model draws. It is the size befo
 | `z-image-turbo` High quality | about 0.2MP (384x512 at 3:4) | about 1MP (1024x1024 at 1:1) | The model card example 1024x1024, within the 1k-1.5k generation range the technical report states |
 
 - Diffusion models compose shapes for the amount of spatial information they learned at the training resolution. Below it, parts of the subject tend to be left out, and above it, the subject or body parts tend to repeat. The default resolution is the training resolution, so its shapes are the most stable.
-- In a test that compared full-body framing of a person across sizes, Standard and Flat cut the head off at the top of the frame at 384x384. At 768x768, Standard, Light, and Flat all drew the same person twice or twisted the torso. 512x512 showed both effects the least.
-- In the same test, Standard generated at portrait sizes (512x768, 768x1024) drew no duplicate person. At landscape sizes (768x512, 1024x576) and square sizes (768x768, 1024x1024), the person repeated.
-- In the same test, Precise and High quality drew the face and hands small at the optimized resolution, which blurred the eyes and the edges of the fingers. At the default resolution, the eyes, skin texture, and finger edges were sharp, and the face was rendered with an even balance between its left and right sides.
+- In the same composition, more pixels go to parts drawn small, such as the face, hands, and feet, as the pixel count grows. The default resolution of Precise and High quality can draw these parts in finer detail than the optimized resolution, at a longer time per image and a larger memory use.
 - Standard and Light have one resolution. A request that uses only these models records `optimized` without asking about the generation resolution.
 
 ### Ratio
@@ -183,16 +181,9 @@ The generation resolution is the pixel size the model draws. It is the size befo
 
 ### Memory requirements
 
-A generation resolution above the optimized resolution adds working memory during generation. The memory requirement is the requirement at the optimized resolution (the precision section and the engine preset section) plus the increase below, rounded up to 0.5GB. Sizes below the optimized resolution keep the requirement of the optimized resolution.
+A generation resolution above the optimized resolution adds working memory during generation. The memory requirement is the requirement at the optimized resolution (the precision section and the engine preset section) plus the increase per megapixel, rounded up to 0.5GB. Sizes below the optimized resolution keep the requirement of the optimized resolution.
 
-| Preset | Increase per megapixel |
-|---|---|
-| Standard | float32 3.9GB, bfloat16 2.78GB |
-| Light | float32 1.11GB, bfloat16 0.93GB |
-| Flat | float32 4.05GB, bfloat16 2.6GB |
-| Precise | 0.64GB (for every quantization level and memory mapping choice) |
-| High quality | 0.46GB (for every quantization level and memory mapping choice) |
-
+- The increase per megapixel of each preset and loading precision is recorded in `DIFFUSERS_MEMORY_GB_PER_MEGAPIXEL` and `ENGINE_MEMORY_GB_PER_MEGAPIXEL` of common.py. Whether a runtime environment meets the requirement is judged by `fits_memory` in the probe.py output.
 - The increase is the difference in peak memory during generation between sizes, measured with one image per size on one runtime environment, divided by the difference in pixel count. The growth is uneven between sizes, so the largest value measured up to the document limit of each model is used.
 - Precise and High quality with 4-bit files and memory mapping have no requirement at the optimized resolution, and the increase alone applies at larger resolutions.
 - When total memory is below the requirement, the generation scripts stop with exit code 6.

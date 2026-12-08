@@ -124,11 +124,13 @@ CUSTOM_MAX_PIXELS = ENGINE_MAX_PIXELS
 # Extra total RAM (GB) per megapixel above the optimized resolution: the growth of the peak memory of generation
 # between sizes, applied on top of each requirement above. Below the optimized resolution the requirement stays.
 DIFFUSERS_MEMORY_GB_PER_MEGAPIXEL = {
-    "dreamshaper-8-lcm": {"fp32": 3.9, "bf16": None},
+    "dreamshaper-8-lcm": {"fp32": 3.9, "bf16": 2.78},
     "sdxs": {"fp32": 1.11, "bf16": 0.93},
     "tiny-sd": {"fp32": 4.05, "bf16": 2.6},
 }
-ENGINE_MEMORY_GB_PER_MEGAPIXEL = {"flux2-klein-4b": None, "z-image-turbo": None}
+# WHY: the engine keeps working memory small with flash attention and tiled VAE decoding, the measured growth
+#      applies to every quantization level and memory mapping choice
+ENGINE_MEMORY_GB_PER_MEGAPIXEL = {"flux2-klein-4b": 0.54, "z-image-turbo": 0.1}
 MEMORY_STEP_GB = 0.5
 
 

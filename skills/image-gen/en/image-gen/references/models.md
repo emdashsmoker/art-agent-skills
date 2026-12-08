@@ -158,7 +158,8 @@ The generation resolution is the pixel size the model draws. It is the size befo
 | `z-image-turbo` High quality | about 0.2MP (384x512 at 3:4) | about 1MP (1024x1024 at 1:1) | The model card example 1024x1024, within the 1k-1.5k generation range the technical report states |
 
 - Diffusion models compose shapes for the amount of spatial information they learned at the training resolution. Below it, parts of the subject tend to be left out, and above it, the subject or body parts tend to repeat. The default resolution is the training resolution, so its shapes are the most stable.
-<<QUALITY_NOTES>>
+- In a test that compared full-body framing of a person across sizes, Standard and Flat cut the head off at the top of the frame at 384x384. At 768x768, Standard, Light, and Flat all drew the same person twice or twisted the torso. 512x512 showed both effects the least.
+- In the same test, Precise and High quality drew the face and hands small at the optimized resolution, which blurred the eyes and the edges of the fingers. At the default resolution, the eyes, skin texture, and finger edges were sharp, and the face was rendered with an even balance between its left and right sides.
 - Standard and Light have one resolution. A request that uses only these models records `optimized` without asking about the generation resolution.
 
 ### Ratio
@@ -181,7 +182,13 @@ The generation resolution is the pixel size the model draws. It is the size befo
 
 A generation resolution above the optimized resolution adds working memory during generation. The memory requirement is the requirement at the optimized resolution (the precision section and the engine preset section) plus the increase below, rounded up to 0.5GB. Sizes below the optimized resolution keep the requirement of the optimized resolution.
 
-<<MEMORY_TABLE>>
+| Preset | Increase per megapixel |
+|---|---|
+| Standard | float32 3.9GB, bfloat16 2.78GB |
+| Light | float32 1.11GB, bfloat16 0.93GB |
+| Flat | float32 4.05GB, bfloat16 2.6GB |
+| Precise | 0.54GB (for every quantization level and memory mapping choice) |
+| High quality | 0.1GB (for every quantization level and memory mapping choice) |
 
 - The increase is the difference in peak memory during generation between sizes, measured with one image per size on one runtime environment, divided by the difference in pixel count.
 - Precise and High quality with 4-bit files and memory mapping have no requirement at the optimized resolution, and the increase alone applies at larger resolutions.
@@ -191,7 +198,8 @@ A generation resolution above the optimized resolution adds working memory durin
 
 - The estimated time per image at a resolution is the estimate at the optimized resolution multiplied by the time scale (`time_scale`).
 - The time scale is the measured time per image at each size divided by the time at the optimized resolution, recorded per preset in `RESOLUTION_TIME_SCALE` of probe.py. Sizes between the measured ones are interpolated linearly.
-<<TIME_NOTES>>
+- The time scale is larger or smaller than the pixel count ratio depending on the model architecture, so the measured value is used.
+- The time scale of Precise and High quality was measured with 4-bit files, and the same scale applies to the other quantization level and to the step counts of custom input.
 - The estimated time per image of a chosen combination of generation setting and generation resolution is the estimate of that generation setting in the probe.py output multiplied by the `time_scale` of that resolution.
 
 ### Recommended generation resolution
@@ -214,9 +222,32 @@ Write the generation resolution item of the pre-generation questions in SKILL.md
 - In the custom input choice, state how to name a size and an example answer. If probe.py prints a custom suggestion, add the suggested size with its estimated time and mark it "(recommended)".
 - If the model choice item is in the same question, state the sizes and times of every offered model whose two resolutions differ. If the recommended resolution differs by model, mark each choice with the models it is recommended for, in the same way as the generation setting question.
 - When the generation resolution is not asked (only Standard or Light will be used, or the default resolution lacks memory), record `optimized`. If it was not asked for lack of memory, give the reason in one line after the first line of the question.
-- If the request already names a generation size, record it as custom input without asking. A request that names only the target size of the delivery, such as a banner or cover format, does not name a generation size.
+- If the request already names a generation size, record it as custom input without asking. For a request that names only the target size of the delivery, such as a banner or cover format, ask the generation resolution item.
 
-<<QUESTION_EXAMPLES>>
+### Generation resolution question examples
+
+Example for a request where the user said quality comes first, so the High quality model is set (continues after item 11, the generation setting, of the question example in SKILL.md):
+
+> 12. [Generation resolution] This sets the pixel size the model draws. The composition changes with the size even with the same seed. Times are based on the generation setting recommended in item 11 and are estimates for this runtime environment.
+>    a) Optimized resolution (recommended): generates at about 0.2MP (384x512 at 3:4). About 11 minutes 30 seconds per image, and the face and hands are drawn small, so details can be blurry
+>    b) Default resolution: generates at about 1MP (880x1184 at 3:4), the training resolution of the model. About 1 hour 16 minutes per image, with sharp eyes, fingers, and skin texture
+>    c) Custom: name one side or width x height. Only the pixel count is used, and the ratio follows the target format (example: 12-c 768x768)
+
+Example for a flat vector request with objects only, where model choice (Flat, Light) is asked as item 8 after the first seven items. The two models have the same generation settings, so the generation setting item is skipped and the generation resolution takes the number right after model choice:
+
+> 9. [Generation resolution] This sets the pixel size the model draws. The composition changes with the size even with the same seed. Light has one resolution, 512x512. Times are estimates for this runtime environment.
+>    a) Optimized resolution: Flat generates at 384x384. About 10 seconds per image, and the head of a person is often cut off at the top of the frame
+>    b) Default resolution (recommended): Flat generates at 512x512, its training resolution. About 17 seconds per image
+>    c) Custom: name one side of a square. It is rounded to a multiple of 64 within 256-768 (example: 9-c 640)
+
+A request with a person that meets a model choice condition puts the generation resolution after model choice and the generation setting. Example continuing items 11 and 12 of the generation setting question section:
+
+> 13. [Generation resolution] This sets the pixel size the model draws. The composition changes with the size even with the same seed. Standard has one resolution, 512x512. Times are based on the generation setting recommended in item 12 and are estimates for this runtime environment.
+>    a) Optimized resolution (recommended): Precise and High quality generate at about 0.2MP (384x512 at 3:4). Per image, Precise about 5 minutes 30 seconds, High quality about 11 minutes 30 seconds
+>    b) Default resolution: Precise and High quality generate at about 1MP (880x1184 at 3:4), their training resolution. Per image, Precise about 25 minutes, High quality about 1 hour 16 minutes, with sharp eyes, fingers, and skin texture
+>    c) Custom: name one side or width x height. For Precise and High quality, only the pixel count is used, and the ratio follows the target format (example: 13-c 768x768)
+
+The times in the examples illustrate the format only. Use probe.py's estimates in actual questions.
 
 ## Engine presets (Precise, High quality)
 

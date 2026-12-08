@@ -1,6 +1,6 @@
 """Final upscaling: 4x super-resolution once, then downscale to the target size.
 
-WHY: generation is 512px or smaller, so trimming and larger target sizes need enlargement.
+WHY: trimming and target sizes larger than the generation size need enlargement.
      Plain enlargement only adds pixels. A 4x super-resolution pass followed by a
      downscale replaces every enlargement step. Run it once on the adopted image,
      after defect handling and trimming, so it never runs on its own output or on discarded tries.

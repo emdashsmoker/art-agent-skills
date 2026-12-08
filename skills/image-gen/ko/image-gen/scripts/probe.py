@@ -58,16 +58,17 @@ RECOMMEND_MAX_SECONDS = 60
 RECOMMEND_MAX_TIME_RATIO = 1.5
 DEFAULT_CUSTOM_PRESET = "dreamshaper-8-lcm"
 # WHY: seconds per image grow faster than the pixel count where attention dominates, so each preset keeps its
-#      measured curve: (pixel count, seconds relative to the optimized resolution) with the default setting,
-#      from one calibration CPU, applied to every weight column. Linear between the points and along the
+#      measured curve: (pixel count, seconds relative to the optimized resolution) from one calibration CPU,
+#      applied to every weight column and generation setting. The engine presets were timed with 4-bit files,
+#      a stage at a time from the engine log, and evaluated at their step count. Linear between the points and along the
 #      nearest segment beyond them. To recalibrate, time one image at each size on one machine and divide
 #      by the time at the optimized resolution.
 RESOLUTION_TIME_SCALE = {
     "dreamshaper-8-lcm": ((384 * 384, 0.55), (512 * 512, 1.0), (640 * 640, 1.64), (768 * 768, 2.53)),
     "sdxs": ((384 * 384, 0.61), (512 * 512, 1.0), (640 * 640, 1.6), (768 * 768, 2.25)),
     "tiny-sd": ((384 * 384, 1.0), (512 * 512, 1.74), (640 * 640, 2.81), (768 * 768, 4.59)),
-    "flux2-klein-4b": None,
-    "z-image-turbo": None,
+    "flux2-klein-4b": ((384 * 512, 1.0), (720 * 720, 2.37), (1024 * 1024, 4.65)),
+    "z-image-turbo": ((384 * 512, 1.0), (720 * 720, 2.67), (1024 * 1024, 6.65)),
 }
 # WHY: a custom suggestion walks from the default size toward the optimized size in these steps of edge length
 SUGGESTION_EDGE_STEP = 64

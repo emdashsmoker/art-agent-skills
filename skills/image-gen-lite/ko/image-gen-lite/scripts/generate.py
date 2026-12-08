@@ -111,8 +111,9 @@ ENGINE_CFG_SCALE = 1.0
 # their peak, more slowly, so they have no minimum. "ram_gb_no_mmap" is the total RAM an engine preset needs
 # with memory mapping turned off, by quantization level, measured the same way. "ram_gb_per_megapixel" is the
 # extra total RAM per megapixel above the optimized resolution, the growth of the peak memory of generation
-# between sizes. "time_scale" holds (pixel count, seconds per image relative to the optimized resolution) with
-# the default setting from one calibration CPU, linear between the points and along the nearest segment beyond.
+# between sizes. "time_scale" holds (pixel count, seconds per image relative to the optimized resolution) from one
+# calibration CPU, applied to every weight column and generation setting, linear between the points and along the
+# nearest segment beyond.
 PRESETS = {
     "dreamshaper-8-lcm": {
         "backend": "diffusers", "model_id": "Lykon/dreamshaper-8-lcm",
@@ -121,7 +122,7 @@ PRESETS = {
         #      for few steps; default is the model card example
         "settings": {OPTIMIZED: {"steps": 3, "guidance": 1.5}, MODEL_DEFAULT: {"steps": 15, "guidance": 2.0}},
         "ram_gb": {"fp32": 6.0, "bf16": 3.5},
-        "ram_gb_per_megapixel": {"fp32": 3.9, "bf16": None},
+        "ram_gb_per_megapixel": {"fp32": 3.9, "bf16": 2.78},
         "time_scale": ((384 * 384, 0.55), (512 * 512, 1.0), (640 * 640, 1.64), (768 * 768, 2.53)),
     },
     "sdxs": {
@@ -155,8 +156,8 @@ PRESETS = {
         },
         "ram_gb": {"q8": 7.0},
         "ram_gb_no_mmap": {"q4": 7.0, "q8": 10.0},
-        "ram_gb_per_megapixel": None,
-        "time_scale": None,
+        "ram_gb_per_megapixel": 0.54,
+        "time_scale": ((384 * 512, 1.0), (720 * 720, 2.37), (1024 * 1024, 4.65)),
         "vae": model_file("black-forest-labs/FLUX.2-klein-4B", "vae/diffusion_pytorch_model.safetensors",
                           "e7b7dc27f91deacad38e78976d1f2b499d76a294", 0.2),
     },
@@ -170,8 +171,8 @@ PRESETS = {
         },
         "ram_gb": {"q8": 8.0},
         "ram_gb_no_mmap": {"q4": 7.0, "q8": 12.0},
-        "ram_gb_per_megapixel": None,
-        "time_scale": None,
+        "ram_gb_per_megapixel": 0.1,
+        "time_scale": ((384 * 512, 1.0), (720 * 720, 2.67), (1024 * 1024, 6.65)),
         "vae": model_file("Tongyi-MAI/Z-Image-Turbo", "vae/diffusion_pytorch_model.safetensors",
                           "f332072aa78be7aecdf3ee76d5c247082da564a6", 0.2),
     },

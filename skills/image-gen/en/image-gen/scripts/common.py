@@ -6,6 +6,7 @@ HOW: import this module first. It points the Hugging Face cache at a folder owne
      this skill, so deleting skill caches never touches models used by other tools.
 """
 import json
+import math
 import os
 import sys
 from pathlib import Path
@@ -89,6 +90,48 @@ ENGINE_NO_MMAP_MEMORY_GB = {
 # WHY: bounds that stop a typo such as an extra zero from starting a run of hours
 MAX_CUSTOM_STEPS = 50
 MAX_CUSTOM_GUIDANCE = 20.0
+
+# WHY: the generation resolution is asked apart from the generation setting because it changes the composition
+#      as well as the time, the same seed at another size gives another picture. Its answers use the same three
+#      names: optimized keeps the tuned size, default is the training resolution of the model, custom is the
+#      size the user names.
+RESOLUTIONS = GEN_SETTINGS
+# Square edge of the SD 1.5 family presets. Their training images were square 512x512 crops, so they generate
+# square images and other ratios are cut from the square. Sources: references/models.md.
+DIFFUSERS_EDGES = {
+    "dreamshaper-8-lcm": {OPTIMIZED: 512, MODEL_DEFAULT: 512},
+    "sdxs": {OPTIMIZED: 512, MODEL_DEFAULT: 512},
+    # WHY: the model card trains at 512, the optimized edge keeps the tuned CPU time
+    "tiny-sd": {OPTIMIZED: 384, MODEL_DEFAULT: 512},
+}
+# WHY: objects come out incomplete below the training edge and repeat above it, the range keeps custom edges
+#      near it. Multiples of 64 keep the latent divisible through every down-sampling of the U-Net.
+DIFFUSERS_EDGE_RANGE = (256, 768)
+DIFFUSERS_EDGE_MULTIPLE = 64
+# Pixel count of the engine presets. Both models were trained on several aspect ratios, so they generate at the
+# ratio of the target and the resolution sets only the pixel count. Optimized keeps the pixel count of 384x512,
+# default is the 1024x1024 of the model card examples.
+ENGINE_PIXELS = {OPTIMIZED: 384 * 512, MODEL_DEFAULT: 1024 * 1024}
+ENGINE_SIDE_MULTIPLE = 16
+ENGINE_MIN_SIDE = 256
+ENGINE_MAX_PIXELS = 1024 * 1024
+# WHY: the model documents give no ratio range, so generation stays within 1:2-2:1 and wider targets are cut
+ENGINE_MAX_RATIO = 2.0
+# WHY: the ratio used before the resolution answer existed, kept when the request has no target ratio
+ENGINE_DEFAULT_RATIO = (3, 4)
+CUSTOM_MIN_PIXELS = 256 * 256
+CUSTOM_MAX_PIXELS = ENGINE_MAX_PIXELS
+# Extra total RAM (GB) per megapixel above the optimized resolution: the growth of the peak memory of generation
+# between sizes, applied on top of each requirement above. Below the optimized resolution the requirement stays.
+DIFFUSERS_MEMORY_GB_PER_MEGAPIXEL = {
+    "dreamshaper-8-lcm": {"fp32": 3.9, "bf16": 2.78},
+    "sdxs": {"fp32": 1.11, "bf16": 0.93},
+    "tiny-sd": {"fp32": 4.05, "bf16": 2.6},
+}
+# WHY: the engine keeps working memory small with flash attention and tiled VAE decoding, the measured growth
+#      applies to every quantization level and memory mapping choice
+ENGINE_MEMORY_GB_PER_MEGAPIXEL = {"flux2-klein-4b": 0.54, "z-image-turbo": 0.1}
+MEMORY_STEP_GB = 0.5
 
 
 def log(message):
@@ -174,6 +217,120 @@ def recorded_gen_setting(record):
         fail(EXIT_QUERY_OR_ARGUMENT, "preflight.json has no generation setting answer, "
              "ask the user and rerun preflight.py with --gen-setting")
     return setting, record.get("gen_custom") or {}
+
+
+def parse_resolution_custom(text):
+    """'768' or '1024x576' -> (width, height). Raises ValueError that names the problem."""
+    parts = text.lower().replace(" ", "").split("x")
+    try:
+        width, height = (int(parts[0]), int(parts[0])) if len(parts) == 1 else (int(parts[0]), int(parts[1]))
+    except (ValueError, IndexError):
+        raise ValueError("size %r is invalid, use one number such as 768 or WxH such as 1024x576" % text)
+    if len(parts) > 2 or width <= 0 or height <= 0:
+        raise ValueError("size %r is invalid, use one number such as 768 or WxH such as 1024x576" % text)
+    if not CUSTOM_MIN_PIXELS <= width * height <= CUSTOM_MAX_PIXELS:
+        raise ValueError("size %dx%d is outside %d-%d pixels in total" % (width, height, CUSTOM_MIN_PIXELS,
+                                                                          CUSTOM_MAX_PIXELS))
+    return width, height
+
+
+def recorded_resolution(record):
+    """The generation resolution the user chose and its custom size, stop when the record has none.
+
+    WHY: the resolution changes the composition and the waiting time, so a run without the user's answer
+         must not fall back to a size silently.
+    """
+    resolution = record.get("resolution")
+    if resolution not in RESOLUTIONS:
+        fail(EXIT_QUERY_OR_ARGUMENT, "preflight.json has no generation resolution answer, "
+             "ask the user and rerun preflight.py with --resolution")
+    custom = record.get("resolution_custom")
+    return resolution, (custom["width"], custom["height"]) if custom else None
+
+
+def diffusers_edge(preset_name, resolution, custom_size):
+    """Square edge of an SD 1.5 family preset. A custom size keeps its pixel count in a square.
+
+    Raises ValueError when the custom edge falls outside the range of these presets.
+    """
+    if resolution != CUSTOM:
+        return DIFFUSERS_EDGES[preset_name][resolution]
+    width, height = custom_size
+    edge = round((width * height) ** 0.5 / DIFFUSERS_EDGE_MULTIPLE) * DIFFUSERS_EDGE_MULTIPLE
+    low, high = DIFFUSERS_EDGE_RANGE
+    if not low <= edge <= high:
+        raise ValueError("%s generates square images with an edge of %d-%d, %dx%d gives an edge of %d"
+                         % (preset_name, low, high, width, height, edge))
+    return edge
+
+
+def clamp_ratio(ratio):
+    """Ratio as a float within 1:ENGINE_MAX_RATIO and ENGINE_MAX_RATIO:1."""
+    value = ratio[0] / ratio[1]
+    return min(max(value, 1 / ENGINE_MAX_RATIO), ENGINE_MAX_RATIO)
+
+
+def engine_size(pixels, ratio):
+    """Width and height in multiples of 16 near the pixel count at the ratio, never above ENGINE_MAX_PIXELS."""
+    value = clamp_ratio(ratio)
+    step = ENGINE_SIDE_MULTIPLE
+    width = max(ENGINE_MIN_SIDE, round((pixels * value) ** 0.5 / step) * step)
+    height = max(ENGINE_MIN_SIDE, round((pixels / value) ** 0.5 / step) * step)
+    while width * height > ENGINE_MAX_PIXELS:
+        if width >= height:
+            width -= step
+        else:
+            height -= step
+    return width, height
+
+
+def engine_pixels(resolution, custom_size):
+    """Pixel count of an engine preset: the pixel count of the setting, or of the custom size."""
+    if resolution == CUSTOM:
+        return custom_size[0] * custom_size[1]
+    return ENGINE_PIXELS[resolution]
+
+
+def extra_megapixels(pixels, optimized_pixels):
+    return max(0, pixels - optimized_pixels) / 1e6
+
+
+def round_up_memory(gigabytes):
+    return math.ceil(round(gigabytes, 3) / MEMORY_STEP_GB) * MEMORY_STEP_GB
+
+
+def diffusers_memory_gb(preset_name, weights, edge):
+    """Total RAM (GB) an SD 1.5 family preset needs at this square edge, weights fp32 or bf16."""
+    extra = extra_megapixels(edge * edge, DIFFUSERS_EDGES[preset_name][OPTIMIZED] ** 2)
+    return round_up_memory(MEMORY_REQUIREMENTS_GB[preset_name][weights]
+                           + extra * DIFFUSERS_MEMORY_GB_PER_MEGAPIXEL[preset_name][weights])
+
+
+def engine_memory_gb(preset_name, quant, mmap, text_encoder, pixels):
+    """Total RAM (GB) an engine preset needs at this pixel count, 0.0 where no minimum applies.
+
+    WHY: 4-bit files with memory mapping keep running below their peak, more slowly, so only the working
+         memory added by a larger size counts for them.
+    """
+    if mmap == "off":
+        base = ENGINE_NO_MMAP_MEMORY_GB[preset_name][higher_quant(quant, text_encoder)]
+    elif quant == "q8":
+        base = ENGINE_8BIT_MEMORY_GB[preset_name]
+    else:
+        base = 0.0
+    extra = extra_megapixels(pixels, ENGINE_PIXELS[OPTIMIZED]) * ENGINE_MEMORY_GB_PER_MEGAPIXEL[preset_name]
+    return round_up_memory(base + extra) if base + extra else 0.0
+
+
+def parse_ratio(text):
+    """'16:9' -> (16, 9). Raises ValueError that names the problem."""
+    try:
+        unit_w, unit_h = (int(part) for part in text.split(":"))
+    except ValueError:
+        raise ValueError("ratio must be W:H with positive whole numbers, for example 16:9")
+    if unit_w <= 0 or unit_h <= 0:
+        raise ValueError("ratio must be W:H with positive whole numbers, for example 16:9")
+    return unit_w, unit_h
 
 
 def check_custom_keys(custom, allowed, preset_name):

@@ -27,6 +27,43 @@ Changelog rules
 - (Push) Commit on top of the latest main and push directly to main.
 -->
 
+## 2026-12-08
+
+### image-gen
+- Added a generation resolution item to the pre-generation questions that chooses the optimized resolution, the default resolution, or custom input, asked apart from the generation setting (#88)
+- Changed Precise and High quality to generate at the target ratio set with generate_sdcpp.py --ratio, which replaces --size, with the pixel count of the generation resolution (#88)
+- Added per-resolution time estimates, memory checks, recommended resolutions, and custom size suggestions to probe.py --estimate (#88)
+- Added custom portrait sizes of Standard up to a height of 1024, as its model card states (#88)
+- Added custom engine sizes up to the model document limits, 4MP for Precise and the 1536x1536 equivalent for High quality (#88)
+- Added memory checks that stop a run with exit code 6 when total memory is below the requirement of the generation size (#88)
+- Action needed: rerun preflight.py with --resolution in output folders recorded before this change, because the generation scripts stop with exit code 2 on a record without a generation resolution (#88)
+
+* 생성 설정과 별도로 최적화 해상도, 기본값 해상도, 직접 입력 중 하나를 고르는 생성 해상도 항목 추가 (#88)
+* 정밀과 고품질의 생성 크기를 생성 해상도의 화소 수와 generate_sdcpp.py --ratio의 목표 비율로 정하는 방식으로 변경 (#88)
+* probe.py --estimate에 생성 해상도별 예상 시간, 메모리 충족 여부, 권장 해상도, 직접 입력 크기 제안 추가 (#88)
+* 모델 카드 안내에 따른 표준 프리셋의 세로 1024 이하 세로형 직접 입력 추가 (#88)
+* 모델 문서 기준의 엔진 프리셋 직접 입력 상한(정밀 4MP, 고품질 1536x1536 상당) 추가 (#88)
+* 생성 크기의 메모리 요건 미달 시 종료 코드 6으로 실행을 중단하는 메모리 검사 추가 (#88)
+* 생성 해상도 기록이 없는 기존 출력 폴더의 preflight.py --resolution 재실행 필요 (#88)
+
+### image-gen-addon-codeformer
+- Changed the numbering rule so that the item numbers cited in the time notes of other items also follow the added strength item (#88)
+
+* 다른 항목의 시간 기준 안내에 기재된 항목 번호도 강도 항목 추가에 맞춰 조정하는 번호 규칙 변경 (#88)
+
+### image-gen-lite
+- Added a generation resolution item right after the generation setting, set with generate.py --resolution and --resolution-size (#88)
+- Changed Precise and High quality to generate at the ratio of --width and --height with the pixel count of the generation resolution (#88)
+- Added per-resolution time estimates, memory checks, and recommended resolutions to generate.py --check (#88)
+- Added custom portrait sizes of Standard up to a height of 1024, as its model card states (#88)
+- Added custom engine sizes up to the model document limits, 4MP for Precise and the 1536x1536 equivalent for High quality (#88)
+
+* 생성 설정 바로 뒤에 generate.py --resolution, --resolution-size로 지정하는 생성 해상도 항목 추가 (#88)
+* 정밀과 고품질의 생성 크기를 생성 해상도의 화소 수와 --width, --height의 비율로 정하는 방식으로 변경 (#88)
+* generate.py --check에 생성 해상도별 예상 시간, 메모리 충족 여부, 권장 해상도 추가 (#88)
+* 모델 카드 안내에 따른 표준 프리셋의 세로 1024 이하 세로형 직접 입력 추가 (#88)
+* 모델 문서 기준의 엔진 프리셋 직접 입력 상한(정밀 4MP, 고품질 1536x1536 상당) 추가 (#88)
+
 ## 2026-12-07
 
 ### cel-glow-atelier

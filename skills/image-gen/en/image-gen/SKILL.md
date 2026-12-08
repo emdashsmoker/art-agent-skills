@@ -123,8 +123,8 @@ A preset is a combination of a model and fixed settings. Change the style throug
 | `dreamshaper-8-lcm` | Standard, default | Photographic, illustration, painting, watercolor | 512x512, 512x512 | about 4.3GB |
 | `sdxs` | Light, fastest | General styles, simpler detail | 512x512, 512x512 | about 2.1GB |
 | `tiny-sd` | Flat | Flat vector with solid fills, watercolor with paint bleed | 384x384, 512x512 | about 1.1GB |
-| `flux2-klein-4b` | Precise | Natural-language instructions, the most accurate anatomy and object structure | about 0.2MP, about 1MP | about 5.2GB |
-| `z-image-turbo` | High quality, slowest | Photographic, the most realistic texture and fine detail of people and objects | about 0.2MP, about 1MP | about 6.4GB |
+| `flux2-klein-4b` | Precise | Natural-language instructions, the most accurate anatomy and object structure | about 0.2MP (384x512 equivalent), about 1MP (1024x1024 equivalent) | about 5.2GB |
+| `z-image-turbo` | High quality, slowest | Photographic, the most realistic texture and fine detail of people and objects | about 0.2MP (384x512 equivalent), about 1MP (1024x1024 equivalent) | about 6.4GB |
 
 - With no style or quality requirement, use Standard.
 - Standard produces broken shapes with flat vector keywords. Use Flat or Light for flat vector requests.

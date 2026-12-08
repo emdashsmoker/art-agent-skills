@@ -115,7 +115,8 @@ def pick_dtype(fp32_min_ram_gb, requested="auto"):
 
     WHY: bfloat16 halves weight memory but is emulated, and several times slower, on CPUs
          without native bfloat16 instructions. Use it when the CPU has them, or when float32 does not fit.
-         Images in bfloat16 and float32 looked alike in a side-by-side test, so precision follows the machine.
+         bfloat16 keeps the exponent range of float32 and lowers only the mantissa precision, so images differ
+         little and precision follows the machine.
     """
     if requested in ("fp32", "bf16"):
         return requested

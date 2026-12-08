@@ -252,8 +252,8 @@ def native_bf16_supported():
 def pick_dtype(preset, requested, pixels=None):
     """bfloat16 halves weight memory but is emulated, and several times slower, on CPUs without
     native bfloat16 instructions. Use it when the CPU has them, or when float32 does not fit at this size.
-    Images in bfloat16 and float32 looked alike in a side-by-side test, so both generation settings
-    follow the machine."""
+    bfloat16 keeps the exponent range of float32 and lowers only the mantissa precision, so images differ
+    little and both generation settings follow the machine."""
     if requested in ("fp32", "bf16"):
         return requested
     if native_bf16_supported():

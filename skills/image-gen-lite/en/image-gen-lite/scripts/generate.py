@@ -120,7 +120,7 @@ ENGINE_CFG_SCALE = 1.0
 # extra total RAM per megapixel above the optimized resolution, the growth of the peak memory of generation
 # between sizes. "time_scale" holds (pixel count, seconds per image relative to the optimized resolution) from one
 # calibration CPU, applied to every weight column and generation setting, linear between the points and along the
-# nearest segment beyond.
+# nearest segment beyond. Engine points above 1MP come from a later series of runs, scaled to meet the 1MP point.
 PRESETS = {
     "dreamshaper-8-lcm": {
         "backend": "diffusers", "model_id": "Lykon/dreamshaper-8-lcm",
@@ -163,8 +163,8 @@ PRESETS = {
         },
         "ram_gb": {"q8": 7.0},
         "ram_gb_no_mmap": {"q4": 7.0, "q8": 10.0},
-        "ram_gb_per_megapixel": 0.54,
-        "time_scale": ((384 * 512, 1.0), (720 * 720, 2.37), (1024 * 1024, 4.65)),
+        "ram_gb_per_megapixel": 0.64,
+        "time_scale": ((384 * 512, 1.0), (720 * 720, 2.37), (1024 * 1024, 4.65), (1440 * 1440, 10.22), (2048 * 2048, 25.5)),
         "vae": model_file("black-forest-labs/FLUX.2-klein-4B", "vae/diffusion_pytorch_model.safetensors",
                           "e7b7dc27f91deacad38e78976d1f2b499d76a294", 0.2),
     },
@@ -178,8 +178,8 @@ PRESETS = {
         },
         "ram_gb": {"q8": 8.0},
         "ram_gb_no_mmap": {"q4": 7.0, "q8": 12.0},
-        "ram_gb_per_megapixel": 0.1,
-        "time_scale": ((384 * 512, 1.0), (720 * 720, 2.67), (1024 * 1024, 6.65)),
+        "ram_gb_per_megapixel": 0.46,
+        "time_scale": ((384 * 512, 1.0), (720 * 720, 2.67), (1024 * 1024, 6.65), (1280 * 1280, 11.01), (1536 * 1536, 19.75)),
         "vae": model_file("Tongyi-MAI/Z-Image-Turbo", "vae/diffusion_pytorch_model.safetensors",
                           "f332072aa78be7aecdf3ee76d5c247082da564a6", 0.2),
     },

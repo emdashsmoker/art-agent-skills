@@ -190,10 +190,10 @@ A generation resolution above the optimized resolution adds working memory durin
 | Standard | float32 3.9GB, bfloat16 2.78GB |
 | Light | float32 1.11GB, bfloat16 0.93GB |
 | Flat | float32 4.05GB, bfloat16 2.6GB |
-| Precise | 0.54GB (for every quantization level and memory mapping choice) |
-| High quality | 0.1GB (for every quantization level and memory mapping choice) |
+| Precise | 0.64GB (for every quantization level and memory mapping choice) |
+| High quality | 0.46GB (for every quantization level and memory mapping choice) |
 
-- The increase is the difference in peak memory during generation between sizes, measured with one image per size on one runtime environment, divided by the difference in pixel count.
+- The increase is the difference in peak memory during generation between sizes, measured with one image per size on one runtime environment, divided by the difference in pixel count. The growth is uneven between sizes, so the largest value measured up to the document limit of each model is used.
 - Precise and High quality with 4-bit files and memory mapping have no requirement at the optimized resolution, and the increase alone applies at larger resolutions.
 - When total memory is below the requirement, the generation scripts stop with exit code 6.
 

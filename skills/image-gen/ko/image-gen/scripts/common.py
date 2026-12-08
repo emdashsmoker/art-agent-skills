@@ -136,8 +136,9 @@ DIFFUSERS_MEMORY_GB_PER_MEGAPIXEL = {
     "tiny-sd": {"fp32": 4.05, "bf16": 2.6},
 }
 # WHY: the engine keeps working memory small with flash attention and tiled VAE decoding, the measured growth
-#      applies to every quantization level and memory mapping choice
-ENGINE_MEMORY_GB_PER_MEGAPIXEL = {"flux2-klein-4b": 0.54, "z-image-turbo": 0.1}
+#      applies to every quantization level and memory mapping choice. The largest growth measured up to the
+#      document limit of each model is used, growth is uneven between sizes
+ENGINE_MEMORY_GB_PER_MEGAPIXEL = {"flux2-klein-4b": 0.64, "z-image-turbo": 0.46}
 MEMORY_STEP_GB = 0.5
 
 

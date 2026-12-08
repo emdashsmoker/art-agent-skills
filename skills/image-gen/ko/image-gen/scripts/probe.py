@@ -63,9 +63,9 @@ DEFAULT_CUSTOM_PRESET = "dreamshaper-8-lcm"
 #      nearest segment beyond them. To recalibrate, time one image at each size on one machine and divide
 #      by the time at the optimized resolution.
 RESOLUTION_TIME_SCALE = {
-    "dreamshaper-8-lcm": None,
-    "sdxs": None,
-    "tiny-sd": None,
+    "dreamshaper-8-lcm": ((384 * 384, 0.55), (512 * 512, 1.0), (640 * 640, 1.64), (768 * 768, 2.53)),
+    "sdxs": ((384 * 384, 0.61), (512 * 512, 1.0), (640 * 640, 1.6), (768 * 768, 2.25)),
+    "tiny-sd": ((384 * 384, 1.0), (512 * 512, 1.74), (640 * 640, 2.81), (768 * 768, 4.59)),
     "flux2-klein-4b": None,
     "z-image-turbo": None,
 }

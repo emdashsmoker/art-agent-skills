@@ -121,8 +121,8 @@ PRESETS = {
         #      for few steps; default is the model card example
         "settings": {OPTIMIZED: {"steps": 3, "guidance": 1.5}, MODEL_DEFAULT: {"steps": 15, "guidance": 2.0}},
         "ram_gb": {"fp32": 6.0, "bf16": 3.5},
-        "ram_gb_per_megapixel": {"fp32": None, "bf16": None},
-        "time_scale": None,
+        "ram_gb_per_megapixel": {"fp32": 3.9, "bf16": None},
+        "time_scale": ((384 * 384, 0.55), (512 * 512, 1.0), (640 * 640, 1.64), (768 * 768, 2.53)),
     },
     "sdxs": {
         # WHY: one-step distilled model, the model card requires 1 step and guidance 0 in both settings
@@ -130,8 +130,8 @@ PRESETS = {
         "edges": {OPTIMIZED: 512, MODEL_DEFAULT: 512}, "scheduler": None,
         "settings": {OPTIMIZED: {"steps": 1, "guidance": 0.0}, MODEL_DEFAULT: {"steps": 1, "guidance": 0.0}},
         "ram_gb": {"fp32": 3.5, "bf16": 2.5},
-        "ram_gb_per_megapixel": {"fp32": None, "bf16": None},
-        "time_scale": None,
+        "ram_gb_per_megapixel": {"fp32": 1.11, "bf16": 0.93},
+        "time_scale": ((384 * 384, 0.61), (512 * 512, 1.0), (640 * 640, 1.6), (768 * 768, 2.25)),
     },
     "tiny-sd": {
         # WHY: the LCM scheduler collapses shapes on this model, DPM-Solver keeps them stable.
@@ -141,8 +141,8 @@ PRESETS = {
         "edges": {OPTIMIZED: 384, MODEL_DEFAULT: 512}, "scheduler": "dpm",
         "settings": {OPTIMIZED: {"steps": 16, "guidance": 7.5}, MODEL_DEFAULT: {"steps": 16, "guidance": 7.5}},
         "ram_gb": {"fp32": 4.0, "bf16": 3.0},
-        "ram_gb_per_megapixel": {"fp32": None, "bf16": None},
-        "time_scale": None,
+        "ram_gb_per_megapixel": {"fp32": 4.05, "bf16": 2.6},
+        "time_scale": ((384 * 384, 1.0), (512 * 512, 1.74), (640 * 640, 2.81), (768 * 768, 4.59)),
     },
     # WHY: both engine models were trained on several aspect ratios, so they generate at the ratio of the target
     #      and the resolution sets the pixel count (ENGINE_PIXELS)

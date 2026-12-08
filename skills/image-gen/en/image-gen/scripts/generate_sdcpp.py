@@ -8,6 +8,8 @@ HOW: downloads a pinned release binary (SHA-256 checked) and the model files fro
      text encoder and the run code are shared, a preset holds only the values that differ.
      The generation setting recorded in preflight.json picks 4-bit files (optimized) or 8-bit files
      (default); a custom setting may change the step count or the quantization level.
+     The recorded generation resolution sets the pixel count, --ratio sets the shape: both models were
+     trained on several aspect ratios, so the image is generated at the ratio of its target.
      One image per run. Linux x86_64 only, because only that binary is pinned.
 """
 import common  # noqa: F401
@@ -24,10 +26,12 @@ import time
 import urllib.request
 import zipfile
 
-from common import (CACHE_ROOT, CUSTOM, ENGINE_8BIT_MEMORY_GB, ENGINE_CUSTOM_KEYS, ENGINE_NO_MMAP_MEMORY_GB, ENGINE_STEPS,
+from common import (CACHE_ROOT, CUSTOM, ENGINE_CUSTOM_KEYS, ENGINE_DEFAULT_RATIO, ENGINE_MAX_PIXELS, ENGINE_MAX_RATIO,
+                    ENGINE_STEPS,
                     EXIT_INTEGRITY_FAILURE, EXIT_INVALID_OUTPUT, EXIT_MISSING_DEPENDENCY, EXIT_QUERY_OR_ARGUMENT,
                     EXIT_RESOURCE_SHORTAGE, EXIT_UNSUPPORTED_PLATFORM, MODEL_DEFAULT, SETTING_QUANT,
-                    check_custom_keys, fail, higher_quant, load_preflight, log, recorded_gen_setting)
+                    check_custom_keys, clamp_ratio, engine_memory_gb, engine_pixels, engine_size, fail,
+                    load_preflight, log, parse_ratio, recorded_gen_setting, recorded_resolution)
 from probe import total_ram_gb
 
 ENGINE_TAG = "master-881-17860c0"
@@ -73,19 +77,35 @@ PRESETS = {
 # WHY: both presets are distilled to run without guidance, their upstream examples use cfg 1.0
 CFG_SCALE = 1.0
 DISK_MARGIN_GB = 0.3
-# WHY: step time grows with pixel count, the default keeps one image within a practical wait
-DEFAULT_SIZE = (384, 512)
-MAX_PIXELS = 512 * 704
 DEFAULT_SEED = 42
 # WHY: mismatched quantized files can silently return a flat single-colour image
 MIN_PIXEL_STDDEV = 5.0
 
 
-def parse_size(text):
-    width, height = (int(part) for part in text.lower().split("x"))
-    if width % 16 or height % 16 or width * height > MAX_PIXELS:
-        raise argparse.ArgumentTypeError("width and height must be multiples of 16, at most 512x704 pixels in total")
-    return width, height
+def ratio_argument(text):
+    try:
+        return parse_ratio(text)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError(str(error))
+
+
+def generation_size(preset_name, record, ratio_given):
+    """Width and height from the recorded resolution and the ratio of the target.
+
+    WHY: the resolution answer fixes the pixel count. The ratio comes from the target, or from the custom size
+         the user named when no target ratio is given, so the frame matches the use without cutting pixels.
+    """
+    resolution, custom_size = recorded_resolution(record)
+    ratio = ratio_given or (custom_size if custom_size else ENGINE_DEFAULT_RATIO)
+    value = ratio[0] / ratio[1]
+    if clamp_ratio(ratio) != value:
+        log("ratio %d:%d is beyond %g:1, generating at the nearest ratio within it, cut the rest to the target"
+            % (ratio[0], ratio[1], ENGINE_MAX_RATIO))
+    try:
+        pixels = engine_pixels(preset_name, resolution, custom_size)
+    except ValueError as error:
+        fail(EXIT_QUERY_OR_ARGUMENT, "%s. Ask again and rerun preflight.py" % error)
+    return resolution, engine_size(pixels, ratio, ENGINE_MAX_PIXELS[preset_name])
 
 
 def sha256_of(path):
@@ -130,24 +150,25 @@ def resolve_values(preset_name, gen_setting, custom):
     return values
 
 
-def check_memory(preset_name, values):
+def check_memory(preset_name, values, size):
     """Stop before a run that does not fit memory.
 
     WHY: without memory mapping the weights are copied into RAM and the run is ended when they do not fit.
          With memory mapping, 8-bit files that cannot stay in memory are read from disk again at every step,
          which slows generation sharply. 4-bit files with memory mapping run in less memory, more slowly.
+         Larger sizes add working memory to every combination.
     """
     ram = total_ram_gb()
+    need = engine_memory_gb(preset_name, values["quant"], values["mmap"], values["text_encoder"], size[0] * size[1])
     if values["mmap"] == "off":
-        level = higher_quant(values["quant"], values["text_encoder"])
-        need, advice = ENGINE_NO_MMAP_MEMORY_GB[preset_name][level], "keep memory mapping on"
+        advice = "keep memory mapping on or offer a smaller resolution"
     elif values["quant"] == "q8":
-        need, advice = ENGINE_8BIT_MEMORY_GB[preset_name], "offer the optimized setting"
+        advice = "offer the optimized setting or a smaller resolution"
     else:
-        return
+        advice = "offer a smaller resolution"
     if ram is not None and ram < need:
-        fail(EXIT_RESOURCE_SHORTAGE, "total RAM %.1fGB is below %.1fGB for %s with quant=%s and mmap=%s, %s"
-             % (ram, need, preset_name, values["quant"], values["mmap"], advice))
+        fail(EXIT_RESOURCE_SHORTAGE, "total RAM %.1fGB is below %.1fGB for %s at %dx%d with quant=%s and mmap=%s, %s"
+             % (ram, need, preset_name, size[0], size[1], values["quant"], values["mmap"], advice))
 
 
 def ensure_models(preset_name, quant, text_encoder):
@@ -183,19 +204,22 @@ def main(argv=None):
     parser.add_argument("out_path", help="PNG file path")
     parser.add_argument("--preset", required=True, choices=sorted(PRESETS))
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
-    parser.add_argument("--size", type=parse_size, default=DEFAULT_SIZE, help="default 384x512, at most 512x704 pixels")
+    parser.add_argument("--ratio", type=ratio_argument,
+                        help="W:H of the target, default: the custom size the user named, then 3:4")
     parser.add_argument("--threads", type=int, default=0)
     args = parser.parse_args(argv)
     if not args.out_path.lower().endswith(".png"):
         fail(EXIT_QUERY_OR_ARGUMENT, "out_path must end with .png")
-    gen_setting, custom = recorded_gen_setting(load_preflight(args.out_path))
+    record = load_preflight(args.out_path)
+    gen_setting, custom = recorded_gen_setting(record)
     values = resolve_values(args.preset, gen_setting, custom)
-    check_memory(args.preset, values)
+    resolution, size = generation_size(args.preset, record, args.ratio)
+    check_memory(args.preset, values, size)
     binary = ensure_engine()
     models = ensure_models(args.preset, values["quant"], values["text_encoder"])
     command = [str(binary), "--diffusion-model", models["diffusion"], "--llm", models["llm"], "--vae", models["vae"],
                "-p", args.prompt, "--cfg-scale", str(CFG_SCALE), "--steps", str(values["steps"]),
-               "-W", str(args.size[0]), "-H", str(args.size[1]), "--seed", str(args.seed),
+               "-W", str(size[0]), "-H", str(size[1]), "--seed", str(args.seed),
                "--diffusion-fa", "--vae-tiling",
                "-t", str(args.threads or os.cpu_count() or 1), "-o", args.out_path]
     if values["mmap"] == "on":
@@ -208,8 +232,8 @@ def main(argv=None):
     check_not_blank(args.out_path)
     print(json.dumps({"path": args.out_path, "prompt": args.prompt, "seed": args.seed, "preset": args.preset,
                       "gen_setting": gen_setting, "steps": values["steps"], "quant": values["quant"], "mmap": values["mmap"],
-                      "text_encoder": values["text_encoder"],
-                      "size": "%dx%d" % args.size,
+                      "text_encoder": values["text_encoder"], "resolution": resolution,
+                      "size": "%dx%d" % size,
                       "seconds": round(time.time() - started, 1)}, ensure_ascii=False))
     return 0
 

@@ -23,7 +23,7 @@ CodeFormer is distributed under the S-Lab License 1.0. The license allows use an
 
 ### Pre-generation questions
 
-Insert a face restoration strength item right after image-gen's face restoration scope item. The numbers of the following items increase by one. Item numbers cited in the conditions of other items are adjusted in the same way (for example, candidate selection's "Only if item 6 is not a" becomes "Only if item 7 is not a").
+Insert a face restoration strength item right after image-gen's face restoration scope item. The numbers of the following items increase by one. Item numbers cited in the conditions and time notes of other items are adjusted in the same way (for example, candidate selection's "Only if item 6 is not a" becomes "Only if item 7 is not a", and the generation resolution's "based on the generation setting recommended in item 11" becomes "recommended in item 12").
 
 - Ask when a person appears and face restoration can run. Do not ask when face restoration scope is off. Do not ask when the scope is "only on defects" and defect post-processing is "workarounds only", because restoration does not run in that combination.
 - Add the one-line terms of use to this item's description. Selecting a or b counts as consent. c) Do not use is the choice for users who decline or have a commercial purpose.

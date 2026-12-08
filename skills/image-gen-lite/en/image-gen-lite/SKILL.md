@@ -16,7 +16,7 @@ Diffusion models cannot draw text, exact connector lines, numbers, or exact coun
 
 1. Setup: create a dedicated virtual environment for the skill and install the dependencies.
 2. Request type and composition: determine the subject and its composition. For a request with no style specified, choose a recommended style.
-3. Pre-generation questions: check the recommended generation setting with `generate.py --check`, then ask about the model choice, the generation setting, and the optional features at once. For items answered with automatic, decide the values and report them.
+3. Pre-generation questions: check the recommended generation setting and generation resolution with `generate.py --check`, then ask about the model choice, the generation setting, the generation resolution, and the optional features at once. For items answered with automatic, decide the values and report them.
 4. Prompt: write an English prompt.
 5. Generate: run generate.py.
 6. Selection and regeneration: perform only when the candidate multiplier is 2x or more or the regeneration limit is 1 or more.
@@ -106,7 +106,7 @@ If the user specifies a style, follow it. Otherwise, do not ask. Choose one reco
 
 A preset is a combination of a model and fixed settings. Change the style with the prompt and the model with the preset. The step count, guidance, and scheduler are fixed in the script for each generation setting. Many changed values collapse shapes, so keep the fixed values.
 
-| Preset | Role | Suitable styles | Generation size | First download |
+| Preset | Role | Suitable styles | Generation size (optimized resolution) | First download |
 |---|---|---|---|---|
 | `dreamshaper-8-lcm` | Standard | Photographic, illustration, painting, watercolor | 512x512 | about 4.3GB |
 | `sdxs` | Light, fastest | General styles, simpler detail | 512x512 | about 2.1GB |
@@ -135,7 +135,7 @@ The generation setting decides the step count and the way weights are loaded for
 | Precise, High quality | 4-bit quantized files | 8-bit quantized files | Quantization error shrinks, and memory use and download size grow. The first download size is about 8.8GB for Precise and about 11.1GB for High quality |
 | Light, Flat | Model card values or tuned values | Same as the optimized setting | None |
 
-- Standard, Light, and Flat load in float32 or bfloat16 by CPU and memory in both the optimized and default settings. Images generated from the same prompt and seed in both precisions showed no visible difference.
+- Standard, Light, and Flat load in float32 or bfloat16 by CPU and memory in both the optimized and default settings. bfloat16 keeps the exponent range of float32 and lowers only the mantissa precision, so the generated images differ little.
 - `PY scripts/generate.py --check` measures the memory and the CPU matrix-multiply speed of the runtime environment for a few seconds, then prints in JSON the estimated seconds per image by preset and setting, whether memory suffices (`fits_memory`), the recommended setting (`recommended`), and a custom suggestion (`custom_suggestion`).
 - `--check` recommends the default setting when it fits memory and its estimated time per image is either 60 seconds or less or at most 1.5 times the optimized estimate. For a preset whose two settings differ in steps, such as Standard, when the default setting misses that time condition and the optimized setting takes 60 seconds or less, the most steps that fit within 60 seconds are printed as a custom suggestion and custom input (`custom`) is recommended. Otherwise the optimized setting is recommended.
 - Choose the generation setting with `--gen-setting optimized`, `--gen-setting default`, or `--gen-setting custom`. Without it, the optimized setting is used.
@@ -146,21 +146,42 @@ The generation setting decides the step count and the way weights are loaded for
 - The text encoder quantization (`--text-encoder`) follows `--quant` unless named, and that default should be kept. Changing it can alter how details of the prompt are read, so consider `--text-encoder q4` conservatively, only when memory or disk is very short and no other adjustment works. A combination whose level differs from the diffusion model uses the memory requirement of the higher level.
 - Memory mapping stays on unless named. Turning it off loads all weights into memory, so the run can end when memory runs short, and every run adds the time to read the weights. Offer off only when `mmap_off_fits_memory` from `--check` is true. If memory is below the requirement (total memory of 7.0GB (4-bit) and 10.0GB (8-bit) for Precise, 7.0GB (4-bit) and 12.0GB (8-bit) for High quality), the script stops with exit code 6 before generating.
 
+### Generation resolution
+
+The generation resolution is the pixel size the model draws. It is kept apart from the delivery size given with `--width` and `--height`. The same seed gives a different composition at another generation resolution, so it is chosen apart from the generation setting.
+
+| Preset | Optimized resolution (`optimized`) | Default resolution (`default`) | Basis |
+|---|---|---|---|
+| Standard, Light | 512x512 | 512x512 | The training resolution of SD 1.5, 512x512 |
+| Flat | 384x384 | 512x512 | The training resolution 512 of the model card, the optimized resolution is a value tuned to cut CPU time |
+| Precise, High quality | about 0.2MP (384x512 at 3:4) | about 1MP (1024x1024 at 1:1) | The model card example 1024x1024, the optimized resolution is a value tuned to cut CPU time |
+
+- Diffusion models tend to leave out parts of the subject below their training resolution and to repeat the subject or body parts above it. The default resolution is the training resolution, so its shapes are the most stable.
+- In the same composition, more pixels go to parts drawn small, such as the face, hands, and feet, as the pixel count grows. The default resolution of Precise and High quality can draw these parts in finer detail than the optimized resolution, at a longer time per image and a larger memory use.
+- Standard, Light, and Flat generate square images because their training images are square, and other ratios are cropped. The exception is a custom portrait size of Standard. Precise and High quality were trained on several aspect ratios, so they keep the pixel count and generate directly at the ratio of `--width` and `--height`. Without a delivery size they use the ratio of the custom size, and without a custom size 3:4.
+- The model documents give no ratio range, so the generation ratio of Precise and High quality stays within 1:2 to 2:1. Longer formats are generated at the nearest ratio within it and then cropped. Width and height are rounded to multiples of 16.
+- Choose the generation resolution with `--resolution optimized`, `--resolution default`, or `--resolution custom`. Without it, the optimized resolution is used.
+- Custom input names one side or width x height, as in `--resolution custom --resolution-size 768`, and uses its pixel count. Standard, Light, and Flat generate a square of the same pixel count with a side rounded to a multiple of 64, and stop with exit code 2 when the side falls outside 256-768. Standard (DreamShaper 8), whose model card states that versions from 6 on generate directly at a height of 1024, generates a custom size taller than it is wide at that size, with width 256-768 and height up to 1024. Precise and High quality take pixel counts from 256x256 up to the limit the model document states: 4MP (2048x2048) for Precise, the largest output in the FLUX.2 documents, and 1.5k (1536x1536) for High quality, the generation range in its technical report. These limits are the range the models support, and the sizes a runtime environment can afford are judged and reported by the estimated time, whether memory suffices, and the recommended resolution from `--check`. Omissions and repetitions grow more frequent the farther the size is from the training resolution, so mention this in one line when a value other than the training resolution is chosen.
+- `--check` prints, for each preset and based on its recommended generation setting, the size, the estimated seconds per image, the time scale (`time_scale`), whether memory suffices for each resolution, the recommended resolution (`resolution.recommended`), and a custom suggestion (`resolution.custom_suggestion`). The recommendation follows the same criteria as the generation setting, and the custom suggestion is the largest square size that fits within 60 seconds. The sizes of Precise and High quality follow the ratio of `--width` and `--height` when they are added.
+- The estimated time of a chosen combination of generation setting and generation resolution is the estimated seconds of that generation setting multiplied by the `time_scale` of the resolution. The estimate of custom input is printed as `custom_resolution_estimate` when the same values are added, as in `PY scripts/generate.py --check --preset tiny-sd --resolution custom --resolution-size 640`.
+- A larger generation resolution adds working memory during generation. The memory requirement is the requirement of the optimized resolution plus the increase per megapixel (`ram_gb_per_megapixel` in `PRESETS` of generate.py) times the megapixels added above the optimized resolution, rounded up to 0.5GB. When total memory is below the requirement, the script stops with exit code 6 before generating.
+
 ### Model lock
 
 - Change the model used for the first image only with the user's permission within the same conversation. A model change involves gigabytes of downloads, a change in time per image, and a different style and look. All of these fall outside the cost and result the user expected.
-- Change the generation setting after the first image only with the user's permission as well. A change alters the time per image and the rendering, and Precise and High quality download several more gigabytes.
-- Candidate selection and regeneration stay within the chosen model and generation setting and change only the seed.
-- If a preset cannot run, state the cause in one line (insufficient disk, insufficient memory, download error, unsupported operating system) and offer the presets that can run as choices. If the 8-bit files lack memory, include the optimized setting of the same preset among the choices. If no preset can run, explain the reason and stop.
+- Change the generation setting and the generation resolution after the first image only with the user's permission as well. A change of the generation setting alters the time per image and the rendering, and Precise and High quality download several more gigabytes. A change of the generation resolution alters the composition even with the same seed.
+- Candidate selection and regeneration stay within the chosen model, generation setting, and generation resolution and change only the seed.
+- If a preset cannot run, state the cause in one line (insufficient disk, insufficient memory, download error, unsupported operating system) and offer the presets that can run as choices. If the 8-bit files lack memory, include the optimized setting of the same preset among the choices. If a large generation resolution lacks memory, include the optimized resolution of the same preset among the choices. If no preset can run, explain the reason and stop.
 
 ## Pre-generation questions
 
-Before the first generation, ask all applicable items in the table below at once. The model sets the look of the result and the time it takes, and the candidate multiplier and regeneration add checking time, so the user chooses them. Do not ask about the composition or the style. Decide them as the composition and style sections describe.
+Before the first generation, ask all applicable items in the table below at once. The model, the generation setting, and the generation resolution set the look, the composition, and the time of the result, and the candidate multiplier and regeneration add checking time, so the user chooses them. Do not ask about the composition or the style. Decide them as the composition and style sections describe.
 
 | Item | Ask when | Skip when |
 |---|---|---|
 | Model choice | Every request | The user named a model, or said that speed or quality comes first |
 | Generation setting | Every request | The user specified a step count or quantization level (generate with custom input), only Light or Flat will be used, or the default setting does not fit memory |
+| Generation resolution | Every request | The user specified a generation size (generate with custom input), only Standard or Light will be used, or the default resolution does not fit memory |
 | Candidate multiplier | Every request | The user stated a multiplier |
 | Regeneration limit | Every request | The user stated a count or unlimited |
 | Size | The intended use implies a non-square format, such as a banner, cover, or slide background, and no size is given | Never |
@@ -169,9 +190,11 @@ Before the first generation, ask all applicable items in the table below at once
 
 - Omit only the items the user has already answered. Also ask the items that have a recommended option.
 - For a request that puts quality first, use the High quality model. For full-body framing of a person, or when the main subject is an object or prop with a complex, precise shape, use the Precise model, whose shape accuracy is higher. Where neither model can run, use the Standard model.
-- When the user delegates with phrases such as "up to you" or "use the defaults", present the default combination in one line and get confirmation. Example: "Shall I proceed with 1-a, 2-b, 3-a, 4-a?" The defaults are the Standard model, the generation setting `--check` recommends for Standard, a 1x candidate multiplier, and a regeneration limit of 0.
+- When the user delegates with phrases such as "up to you" or "use the defaults", present the default combination in one line and get confirmation. Example: "Shall I proceed with 1-a, 2-b, 3-a, 4-a, 5-a?" The defaults are the Standard model, the generation setting and the generation resolution `--check` recommends for Standard, a 1x candidate multiplier, and a regeneration limit of 0.
 - In the generation setting choices, state for each setting the step count or quantization level, the estimated time per image from `--check` (marked as an estimate), and the first download size, and mark the recommended setting with "(recommended)". In the custom input choice, state the values that can be set and an example answer, and if `--check` prints a custom suggestion, add the suggested combination with its estimated time. If the model choice item is in the same question, state the times of every offered model whose two settings differ. If the recommended setting differs by model, replace the single "(recommended)" with the models that get each setting, as in "(recommended for Standard)" or "(recommended for Precise and High quality)". Time per image and memory requirements differ by preset, so the recommendation is decided per preset.
 - When the generation setting is not asked (only Light or Flat will be used, or the default setting lacks memory), generate in the optimized setting. If the request already names a step count or quantization level, do not ask and generate with custom input. If it was not asked for lack of memory, give the reason in one line after the first line of the question.
+- In the generation resolution choices, state for each resolution the size, the estimated time per image from `--check` (based on the recommended generation setting, marked as an estimate), and the difference in staging, and mark the recommended resolution with "(recommended)". In the item description, add one line saying that the composition changes with the size even with the same seed. In the custom input choice, state how to name a size and an example answer, and if `--check` prints a custom suggestion, add the suggested size with its estimated time. If the model choice item is in the same question, state the sizes and times of every offered model whose two resolutions differ, and if the recommended resolution differs by model, mark it in the same way as the generation setting.
+- When the generation resolution is not asked (only Standard or Light will be used, or the default resolution lacks memory), generate at the optimized resolution. If the request already names a generation size, do not ask and generate with custom input. For a request that names only a delivery size, ask the generation resolution item. If it was not asked for lack of memory, give the reason in one line after the first line of the question.
 - The candidate multiplier is multiplied by the target number of images to set how many images are generated at once. If the multiplier is 2 or more, pick the target number of images after generation as the candidate selection section describes. With automatic, choose from 1x to 3x as the automatic decision section describes. Take custom input as a whole-number multiplier.
 - The regeneration limit is the maximum number of regenerations per target image. If it is 1 or more, check after generation as the regeneration section describes and regenerate only when needed. With automatic, choose from 0 to 3 as the automatic decision section describes. Mark unlimited as not recommended, and follow it if the user chooses it.
 - Word the model choices by carrying over the role, suitable styles, generation size, and first download from the preset table.
@@ -179,17 +202,17 @@ Before the first generation, ask all applicable items in the table below at once
 
 Question format:
 
-- Number only the applicable items from 1 in order, and write choices as a), b), c). If model choice is among the questions, make it item 1 and put the generation setting right after it. Match the item number in each custom-input example answer to the actual item number.
+- Number only the applicable items from 1 in order, and write choices as a), b), c). If model choice is among the questions, make it item 1 and put the generation setting and the generation resolution right after it in this order. Match the item number in each custom-input example answer to the actual item number.
 - Confirm the items left out because the user already specified them in one line after the first line. Example: "As you specified, I will use the Light model and a regeneration limit of 2."
 - For a request with no style specified, report the recommended style and how to change it in one line before the numbered items.
 - Write a numbered list in plain conversation text. Do not use code blocks or tables.
 - Put the answer format and an example answer on the first line.
-- Mark the default of each item with "(default)". In the generation setting item, mark the recommended choice with "(recommended)" in place of "(default)", to keep it apart from the choice named the default setting.
+- Mark the default of each item with "(default)". In the generation setting and generation resolution items, mark the recommended choice with "(recommended)" in place of "(default)", to keep it apart from the choices named the default setting and the default resolution.
 
 Example for a named subject request with objects only and no style specified:
 
-> Before generating, I would like to confirm the items below. Please answer with the item number and choice letter. (Example: 1-a, 2-b, 3-a, 4-a)
-> I will use digital painting, the recommended style. If you want a different style, add it at the end of your answer. (Example: 1-a, 2-b, 3-a, 4-a, watercolor)
+> Before generating, I would like to confirm the items below. Please answer with the item number and choice letter. (Example: 1-a, 2-b, 3-a, 4-a, 5-a)
+> I will use digital painting, the recommended style. If you want a different style, add it at the end of your answer. (Example: 1-a, 2-b, 3-a, 4-a, 5-a, watercolor)
 > 1. [Model choice] The model you will keep using in this conversation. Generation time depends on the runtime environment's CPU, and I will report the measured time after the first image.
 >    a) Standard (DreamShaper 8 LCM) (default): photographic, illustration, painting, and watercolor in general. 512x512, first download about 4.3GB
 >    b) Light (SDXS): fastest. Detail is simpler, and photographic styles also come out like illustrations. 512x512, about 2.1GB
@@ -200,32 +223,36 @@ Example for a named subject request with objects only and no style specified:
 >    a) Optimized setting: Standard in 3 steps, Precise and High quality with 4-bit quantized files. Per image, Standard about 10 seconds, Precise about 5 minutes 40 seconds, High quality about 12 minutes 30 seconds
 >    b) Default setting (recommended): Standard in 15 steps, the model publisher's default, Precise and High quality with 8-bit quantized files. Per image, Standard about 35 seconds, Precise about 5 minutes 30 seconds, High quality about 11 minutes 30 seconds. On the first run Precise downloads about 8.8GB and High quality about 11.1GB
 >    c) Custom input: set the step count, guidance, or loading precision for Standard, Light, and Flat, and the step count, quantization level, or memory mapping for Precise and High quality. Values you leave out follow the default setting (example: 2-c 8 steps)
-> 3. [Candidate multiplier] I generate more candidates than the target number at once, then pick and deliver the images that meet the adoption criteria. With a 1x multiplier and a regeneration limit of 0, the generated results are delivered directly.
+> 3. [Generation resolution] The pixel size the model draws. The composition changes with the size even with the same seed. Standard and Light have one resolution, 512x512. Times are based on the generation setting recommended in item 2 and are estimates for this runtime environment.
+>    a) Optimized resolution (recommended for Precise and High quality): Flat at 384x384, Precise and High quality at 384x512 at 3:4. Per image, Flat about 10 seconds, Precise about 5 minutes 30 seconds, High quality about 11 minutes 30 seconds
+>    b) Default resolution (recommended for Flat): generates at the training resolution of the model. Flat at 512x512, Precise and High quality at 880x1184 at 3:4. Per image, Flat about 17 seconds, Precise about 25 minutes, High quality about 1 hour 16 minutes, with sharper shapes and texture in small parts
+>    c) Custom: name one side or width x height. Only the pixel count is used, and the ratio follows the rules of the preset (example: 3-c 768)
+> 4. [Candidate multiplier] I generate more candidates than the target number at once, then pick and deliver the images that meet the adoption criteria. With a 1x multiplier and a regeneration limit of 0, the generated results are delivered directly.
 >    a) 1x (default): generate only the target number
 >    b) 2x
 >    c) 3x
 >    d) Automatic: raises the multiplier only for defect-prone requests, such as people, animals, visible hands, or crowds. I report the multiplier chosen from 1x to 3x before generation
->    e) Custom: enter a whole-number multiplier (example: 3-e 4)
-> 4. [Regeneration limit] If the check before delivery finds a result that differs from the request or shows defects typical of diffusion models, I regenerate with the same prompt and only a new seed. This is the maximum count per image.
+>    e) Custom: enter a whole-number multiplier (example: 4-e 4)
+> 5. [Regeneration limit] If the check before delivery finds a result that differs from the request or shows defects typical of diffusion models, I regenerate with the same prompt and only a new seed. This is the maximum count per image.
 >    a) 0 (default): deliver the generated result as it is
 >    b) 1
 >    c) 3
 >    d) Automatic: I choose from 0 to 3 based on how defect-prone the subject is, the intended use, and the model speed. I report the chosen count before generation
->    e) Custom: enter a whole-number count (example: 4-e 5)
+>    e) Custom: enter a whole-number count (example: 5-e 5)
 >    f) Unlimited (not recommended): keep generating until the adoption criteria are met, with a one-line progress update every 3 rounds
 
-List the conditional items after these. The numbers in the example below continue from the four items above. If earlier items are skipped, start numbering from 1 again. Example:
+List the conditional items after these. The numbers in the example below continue from the five items above. If earlier items are skipped, start numbering from 1 again. Example:
 
-> 5. [Size] Slide covers usually use a 16:9 ratio. The generation size is 512x512, and a larger size can add blur from enlargement.
+> 6. [Size] Slide covers usually use a 16:9 ratio. The generation size is 512x512, and a larger size can add blur from enlargement.
 >    a) Generation size as is (default): delivered at 512x512
 >    b) 1920x1080 (16:9): cropped to the ratio, then enlarged
->    c) Custom: enter width x height (example: 5-c 1600x900)
-> 6. [Substitution check] Diffusion models cannot draw "growth" directly, so I will draw it as an object.
+>    c) Custom: enter width x height (example: 6-c 1600x900)
+> 7. [Substitution check] Diffusion models cannot draw "growth" directly, so I will draw it as an object.
 >    a) A pot with a sprouting seedling
 >    b) A person seen from behind, climbing stairs
 >    c) Custom: describe the object or scene to draw
 
-- In a runtime environment where the precise and high-quality presets do not run, leave out both choices and reletter the remaining choices from a) in order. Leave out both presets from the generation setting choices as well.
+- In a runtime environment where the precise and high-quality presets do not run, leave out both choices and reletter the remaining choices from a) in order. Leave out both presets from the generation setting and generation resolution choices as well.
 - If the two presets were left out, add "The Precise and High quality models cannot run on this operating system, so they are not among the choices" to the first line of the questions.
 
 ### Automatic decision
@@ -295,6 +322,9 @@ PY scripts/generate.py --gen-setting default --prompt "a lighthouse on a rocky c
 # Custom input on the Standard preset (8 steps, the other values from the default setting)
 PY scripts/generate.py --gen-setting custom --steps 8 --prompt "a lighthouse on a rocky coast at dusk, photorealistic" --out ./outputs --name lighthouse_8
 
+# Default resolution of the flat preset (512x512)
+PY scripts/generate.py --preset tiny-sd --resolution default --prompt "flat vector illustration of a single lighthouse, muted blue palette, plain background" --out ./outputs --name lighthouse_flat
+
 # Three images of one prompt (target 1, candidate multiplier 3x), the model loads once and the seed increases by 1
 PY scripts/generate.py --preset sdxs --prompt "a stone staircase, digital painting, soft light, plain background" --out ./outputs --name stairs --count 3
 
@@ -302,14 +332,14 @@ PY scripts/generate.py --preset sdxs --prompt "a stone staircase, digital painti
 setsid nohup PY scripts/generate.py --preset flux2-klein-4b --prompt "an adult woman in a black coat standing on a city street at night, photorealistic" --out ./outputs --name street > ./outputs/street.log 2>&1 < /dev/null &
 ```
 
-- Generation always uses the preset's fixed size. Generating at another size stretches or squashes the subject along the long side.
-- When `--width` and `--height` are given together, the result is cropped to that ratio and then resized to that size. Enlarging adds only pixels and no detail, so when delivering at a size larger than the generation size, also mention at delivery that blur may appear.
+- Generation follows the size and ratio rules of the generation resolution section. Generating Standard, Light, or Flat as a rectangle repeats or stretches the subject.
+- When `--width` and `--height` are given together, the result is cropped to that ratio and then resized to that size. Precise and High quality generate at that ratio, so only the rounding to multiples of 16 is cropped. Enlarging adds only pixels and no detail, so when delivering at a size larger than the generation size, also mention at delivery that blur may appear.
 - `--anchor-x` and `--anchor-y` set the crop anchor: 0.0 is left and top, 0.5 is the center, and 1.0 is right and bottom. Choose the anchor by the target ratio. In tall or near-square formats, keep the top of an upright subject such as a person, a tower, or a lighthouse with `--anchor-y 0.0`. In formats at least twice as wide as they are tall, half or more of the height is cut away, so an upright subject cannot fit whole. In that case, add an expression that keeps the subject small, such as `wide shot` or `in the distance`, to the prompt and start from `--anchor-y 0.4`. The model often places the horizon near the middle of the frame, so at this value the horizon lands slightly below the middle of the cropped frame. The actual horizon position is unknown before generation, so in settings where results are opened, adjust after viewing the result.
 - Open a cropped result only when candidate selection or regeneration is on. If the subject was cut off, run again with the same seed and only a different anchor, writing to the same file with `--overwrite`. The model output stays the same and only the crop position changes, so count this separately from regenerations.
-- Without a size, the image is saved at the preset's generation size.
+- Without a size, the image is saved at the size of the generation resolution.
 - Generate several images with `--count`. Calling the script repeatedly adds model loading time to each call. If each target image has a different prompt, run once per prompt and set `--count` to the candidate multiplier.
 - If a file exists at the same path, the new file is saved with a number appended. Use `--overwrite` only when overwriting is intended.
-- stdout prints one JSON line per image with the path, prompt, seed, preset, generation setting, size, and seconds taken. Progress messages and warnings go to stderr. The warning that needs action is the 77-token overflow warning that starts with `WARNING: prompt has`.
+- stdout prints one JSON line per image with the path, prompt, seed, preset, generation setting, generation resolution and generation size, size, and seconds taken. Progress messages and warnings go to stderr. The warning that needs action is the 77-token overflow warning that starts with `WARNING: prompt has`.
 - If the script exits with code 7 (automatic check failed), raise the seed by 1 and run again. No result image exists in this case, so count it separately from regenerations.
 - For a background run of the precise or high-quality preset, confirm completion from the step progress display in the log (`1/4` to `4/4` for Precise, `1/8` to `8/8` for High quality) and the JSON on the last line. Do not run it at the same time as another generation process. Running them together can end in termination for lack of memory.
 
@@ -348,7 +378,7 @@ If the regeneration limit is 1 or more, check by the adoption criteria before de
 
 - Name files in lowercase English with underscores that describe the content, for example `lighthouse_watercolor.png`.
 - If the environment has a way to present files, use it. Otherwise give the absolute path.
-- Record the reproduction details: prompt, seed, preset, generation setting, and size.
+- Record the reproduction details: prompt, seed, preset, generation setting, generation resolution and generation size, and size. The same seed gives a different image at another generation size.
 - If the prompt replaced or described a word the model may not recognize, report the original word with the expression used.
 - If a message request was drawn through substitution, report the substituted object.
 - If the image was cropped to a requested size, report the crop direction and the anchor.
@@ -376,7 +406,7 @@ If the regeneration limit is 1 or more, check by the adoption criteria before de
 | Exit code 3 | Model or engine download failed | Check the network and run again. If it fails repeatedly, explain the reason and stop |
 | Exit code 4 | Missing dependency | Return to setup |
 | Exit code 5 | Saving the result file failed (no write permission, insufficient disk space) | Check write permission and free disk space at the save path, then run again |
-| Exit code 6 | Insufficient memory or disk | Clean up as the resources and cache section describes, or offer a lighter preset. If the 8-bit files lack memory, include the optimized setting among the choices |
+| Exit code 6 | Insufficient memory or disk | Clean up as the resources and cache section describes, or offer a lighter preset. If the 8-bit files lack memory, include the optimized setting among the choices, and if a large generation resolution lacks memory, include the optimized resolution |
 | Exit code 7 | Output check failed | Raise the seed by 1 and run again |
 | Exit code 8 | Engine file hash mismatch, the damaged file is deleted automatically | Run again to download a fresh copy. If it fails repeatedly, leave the precise and high-quality presets out of the choices |
 | Exit code 9 | The operating system cannot run the precise and high-quality presets | Offer other presets |

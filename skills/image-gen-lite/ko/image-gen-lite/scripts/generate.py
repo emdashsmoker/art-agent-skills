@@ -67,6 +67,10 @@ RESOLUTIONS = GEN_SETTINGS
 #      of the SD 1.5 family near it. Multiples of 64 keep the latent divisible through every down-sampling.
 DIFFUSERS_EDGE_RANGE = (256, 768)
 DIFFUSERS_EDGE_MULTIPLE = 64
+# WHY: the DreamShaper model card states that versions from 6 on generate directly at a height of 1024, so Standard
+#      takes a custom portrait size up to that height as it is. Other shapes and presets follow the square rule.
+PORTRAIT_PRESETS = ("dreamshaper-8-lcm",)
+PORTRAIT_MAX_HEIGHT = 1024
 # Pixel count of the engine presets: optimized keeps 384x512, default is the 1024x1024 of the model card examples
 ENGINE_PIXELS = {OPTIMIZED: 384 * 512, MODEL_DEFAULT: 1024 * 1024}
 ENGINE_SIDE_MULTIPLE = 16
@@ -123,7 +127,7 @@ PRESETS = {
         "settings": {OPTIMIZED: {"steps": 3, "guidance": 1.5}, MODEL_DEFAULT: {"steps": 15, "guidance": 2.0}},
         "ram_gb": {"fp32": 6.0, "bf16": 3.5},
         "ram_gb_per_megapixel": {"fp32": 3.9, "bf16": 2.78},
-        "time_scale": ((384 * 384, 0.55), (512 * 512, 1.0), (640 * 640, 1.64), (768 * 768, 2.53)),
+        "time_scale": ((384 * 384, 0.55), (512 * 512, 1.0), (640 * 640, 1.64), (768 * 768, 2.53), (768 * 1024, 3.92)),
     },
     "sdxs": {
         # WHY: one-step distilled model, the model card requires 1 step and guidance 0 in both settings
@@ -457,17 +461,27 @@ def parse_resolution_size(text):
     return width, height
 
 
-def diffusers_edge(name, resolution, custom_size):
-    """Square edge of an SD 1.5 family preset, a custom size keeps its pixel count in a square."""
+def diffusers_size(name, resolution, custom_size):
+    """Width and height of an SD 1.5 family preset: a square edge, or a custom portrait size of PORTRAIT_PRESETS.
+    A custom size of another shape keeps its pixel count in a square."""
     preset = PRESETS[name]
     if resolution != CUSTOM:
-        return preset["edges"][resolution]
-    edge = round((custom_size[0] * custom_size[1]) ** 0.5 / DIFFUSERS_EDGE_MULTIPLE) * DIFFUSERS_EDGE_MULTIPLE
+        edge = preset["edges"][resolution]
+        return edge, edge
+    width, height = custom_size
+    step = DIFFUSERS_EDGE_MULTIPLE
     low, high = DIFFUSERS_EDGE_RANGE
+    if name in PORTRAIT_PRESETS and height > width:
+        size = (round(width / step) * step, round(height / step) * step)
+        if not (low <= size[0] <= high and size[0] <= size[1] <= PORTRAIT_MAX_HEIGHT):
+            fail(EXIT_ARGUMENT, "%s takes portrait sizes with a width of %d-%d and a height up to %d, %dx%d gives %dx%d"
+                 % (name, low, high, PORTRAIT_MAX_HEIGHT, width, height, size[0], size[1]))
+        return size
+    edge = round((width * height) ** 0.5 / step) * step
     if not low <= edge <= high:
         fail(EXIT_ARGUMENT, "%s generates square images with an edge of %d-%d, %dx%d gives an edge of %d"
-             % (name, low, high, custom_size[0], custom_size[1], edge))
-    return edge
+             % (name, low, high, width, height, edge))
+    return edge, edge
 
 
 def engine_size(pixels, ratio):
@@ -487,8 +501,7 @@ def engine_size(pixels, ratio):
 def generation_size(name, resolution, custom_size, ratio):
     """Width and height a resolution choice generates. ratio applies to the engine presets only."""
     if PRESETS[name]["backend"] == "diffusers":
-        edge = diffusers_edge(name, resolution, custom_size)
-        return edge, edge
+        return diffusers_size(name, resolution, custom_size)
     pixels = custom_size[0] * custom_size[1] if resolution == CUSTOM else ENGINE_PIXELS[resolution]
     return engine_size(pixels, ratio)
 

@@ -108,6 +108,10 @@ DIFFUSERS_EDGES = {
 #      near it. Multiples of 64 keep the latent divisible through every down-sampling of the U-Net.
 DIFFUSERS_EDGE_RANGE = (256, 768)
 DIFFUSERS_EDGE_MULTIPLE = 64
+# WHY: the DreamShaper model card states that versions from 6 on generate directly at a height of 1024, so Standard
+#      takes a custom portrait size up to that height as it is. Other shapes and presets follow the square rule.
+PORTRAIT_PRESETS = ("dreamshaper-8-lcm",)
+PORTRAIT_MAX_HEIGHT = 1024
 # Pixel count of the engine presets. Both models were trained on several aspect ratios, so they generate at the
 # ratio of the target and the resolution sets only the pixel count. Optimized keeps the pixel count of 384x512,
 # default is the 1024x1024 of the model card examples.
@@ -248,20 +252,29 @@ def recorded_resolution(record):
     return resolution, (custom["width"], custom["height"]) if custom else None
 
 
-def diffusers_edge(preset_name, resolution, custom_size):
-    """Square edge of an SD 1.5 family preset. A custom size keeps its pixel count in a square.
+def diffusers_size(preset_name, resolution, custom_size):
+    """Width and height of an SD 1.5 family preset: a square edge, or a custom portrait size of PORTRAIT_PRESETS.
 
-    Raises ValueError when the custom edge falls outside the range of these presets.
+    A custom size of another shape keeps its pixel count in a square.
+    Raises ValueError when the custom size falls outside the range of the preset.
     """
     if resolution != CUSTOM:
-        return DIFFUSERS_EDGES[preset_name][resolution]
+        edge = DIFFUSERS_EDGES[preset_name][resolution]
+        return edge, edge
     width, height = custom_size
-    edge = round((width * height) ** 0.5 / DIFFUSERS_EDGE_MULTIPLE) * DIFFUSERS_EDGE_MULTIPLE
+    step = DIFFUSERS_EDGE_MULTIPLE
     low, high = DIFFUSERS_EDGE_RANGE
+    if preset_name in PORTRAIT_PRESETS and height > width:
+        size = (round(width / step) * step, round(height / step) * step)
+        if not (low <= size[0] <= high and size[0] <= size[1] <= PORTRAIT_MAX_HEIGHT):
+            raise ValueError("%s takes portrait sizes with a width of %d-%d and a height up to %d, %dx%d gives %dx%d"
+                             % (preset_name, low, high, PORTRAIT_MAX_HEIGHT, width, height, size[0], size[1]))
+        return size
+    edge = round((width * height) ** 0.5 / step) * step
     if not low <= edge <= high:
         raise ValueError("%s generates square images with an edge of %d-%d, %dx%d gives an edge of %d"
                          % (preset_name, low, high, width, height, edge))
-    return edge
+    return edge, edge
 
 
 def clamp_ratio(ratio):
@@ -299,9 +312,9 @@ def round_up_memory(gigabytes):
     return math.ceil(round(gigabytes, 3) / MEMORY_STEP_GB) * MEMORY_STEP_GB
 
 
-def diffusers_memory_gb(preset_name, weights, edge):
-    """Total RAM (GB) an SD 1.5 family preset needs at this square edge, weights fp32 or bf16."""
-    extra = extra_megapixels(edge * edge, DIFFUSERS_EDGES[preset_name][OPTIMIZED] ** 2)
+def diffusers_memory_gb(preset_name, weights, pixels):
+    """Total RAM (GB) an SD 1.5 family preset needs at this pixel count, weights fp32 or bf16."""
+    extra = extra_megapixels(pixels, DIFFUSERS_EDGES[preset_name][OPTIMIZED] ** 2)
     return round_up_memory(MEMORY_REQUIREMENTS_GB[preset_name][weights]
                            + extra * DIFFUSERS_MEMORY_GB_PER_MEGAPIXEL[preset_name][weights])
 

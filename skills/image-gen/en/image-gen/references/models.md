@@ -159,12 +159,13 @@ The generation resolution is the pixel size the model draws. It is the size befo
 
 - Diffusion models compose shapes for the amount of spatial information they learned at the training resolution. Below it, parts of the subject tend to be left out, and above it, the subject or body parts tend to repeat. The default resolution is the training resolution, so its shapes are the most stable.
 - In a test that compared full-body framing of a person across sizes, Standard and Flat cut the head off at the top of the frame at 384x384. At 768x768, Standard, Light, and Flat all drew the same person twice or twisted the torso. 512x512 showed both effects the least.
+- In the same test, Standard generated at portrait sizes (512x768, 768x1024) drew no duplicate person. At landscape sizes (768x512, 1024x576) and square sizes (768x768, 1024x1024), the person repeated.
 - In the same test, Precise and High quality drew the face and hands small at the optimized resolution, which blurred the eyes and the edges of the fingers. At the default resolution, the eyes, skin texture, and finger edges were sharp, and the face was rendered with an even balance between its left and right sides.
 - Standard and Light have one resolution. A request that uses only these models records `optimized` without asking about the generation resolution.
 
 ### Ratio
 
-- The training images of Standard, Light, and Flat (the SD 1.5 family) are 512x512 images cropped to a square. This family generates square images, and other ratios are cropped after generation. Rectangular generation repeats the subject or stretches the body along the long side.
+- The training images of Standard, Light, and Flat (the SD 1.5 family) are 512x512 images cropped to a square. This family generates square images, and other ratios are cropped after generation. Rectangular generation repeats the subject or stretches the body along the long side. The exception is the portrait size of Standard in the custom input section.
 - Precise and High quality were trained on several aspect ratios. generate_sdcpp.py keeps the pixel count of the generation resolution, sets width and height at the ratio of `--ratio`, and rounds them to multiples of 16.
 - Set `--ratio` to the ratio of the target format. Without a target format, the ratio of the custom size is used, and without a custom size, 3:4.
 - The model documents give no ratio range, so the generation ratio stays within 1:2 to 2:1. Longer target formats are generated at the nearest ratio within it and then cropped.
@@ -173,6 +174,7 @@ The generation resolution is the pixel size the model draws. It is the size befo
 
 - The pixel count of the size the user names becomes the generation resolution. A single side such as `768` means a square of that side.
 - Standard, Light, and Flat generate a square of the same pixel count with a side rounded to a multiple of 64. When the side falls outside 256-768, generate.py stops with exit code 2.
+- Standard (DreamShaper 8) generates a custom size taller than it is wide at that size. Its model card states that versions from 6 on generate directly at a height of 1024, so width 256-768 and height up to 1024 are rounded to multiples of 64. Landscape and square custom sizes follow the square rule above.
 - Precise and High quality apply the pixel count of the named size to the target ratio. Pixel counts from 256x256 to 1024x1024 can be named.
 - Omissions and repetitions grow more frequent the farther the size is from the training resolution, so mention this in one line when a value other than the training resolution is chosen.
 - Record the answer as in `--resolution custom --resolution-custom 768`.

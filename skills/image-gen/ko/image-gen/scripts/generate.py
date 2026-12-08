@@ -2,8 +2,9 @@
 
 WHY: one command must cover model loading, square generation, cropping to the target
      ratio, and output checks, so every session produces the same result from the same inputs.
-HOW: generation is always square, these presets were trained on square crops and repeat or
-     stretch subjects in other shapes. The recorded generation resolution sets the edge. When
+HOW: generation is square, these presets were trained on square crops and repeat or stretch
+     subjects in other shapes. The recorded generation resolution sets the edge, and Standard
+     also takes a custom portrait size up to the height its model card states. When
      final upscaling is chosen, the output keeps the working size and only the target ratio,
      finalize.py later upscales once. When it is not chosen, the output is resized here.
 """
@@ -19,7 +20,7 @@ from pathlib import Path
 
 from common import (CUSTOM, DIFFUSERS_CUSTOM_KEYS, DIFFUSERS_SETTING_VALUES, EXIT_MISSING_DEPENDENCY,
                     EXIT_QUERY_OR_ARGUMENT, EXIT_RESOURCE_SHORTAGE, EXIT_WRITE_FAILURE,
-                    MODEL_DEFAULT, check_custom_keys, diffusers_edge, diffusers_memory_gb, fail, load_preflight, log,
+                    MODEL_DEFAULT, check_custom_keys, diffusers_memory_gb, diffusers_size, fail, load_preflight, log,
                     recorded_gen_setting, recorded_resolution, verify_image)
 from probe import pick_dtype, total_ram_gb
 
@@ -52,31 +53,31 @@ def resolve_values(preset_name, gen_setting, custom):
     return values
 
 
-def choose_dtype(preset_name, requested, edge):
+def choose_dtype(preset_name, requested, size):
     import torch
 
-    # WHY: a larger edge needs more memory, float32 is picked only when it fits at this edge
-    fp32_need = diffusers_memory_gb(preset_name, "fp32", edge)
+    # WHY: a larger size needs more memory, float32 is picked only when it fits at this size
+    fp32_need = diffusers_memory_gb(preset_name, "fp32", size[0] * size[1])
     return {"fp32": torch.float32, "bf16": torch.bfloat16}[pick_dtype(fp32_need, requested)]
 
 
-def generation_edge(preset_name, record):
-    """Square edge of the recorded generation resolution, stop when a custom size does not fit these presets."""
+def generation_size(preset_name, record):
+    """Width and height of the recorded generation resolution, stop when a custom size does not fit the preset."""
     resolution, custom_size = recorded_resolution(record)
     try:
-        return resolution, diffusers_edge(preset_name, resolution, custom_size)
+        return resolution, diffusers_size(preset_name, resolution, custom_size)
     except ValueError as error:
         fail(EXIT_QUERY_OR_ARGUMENT, "%s. Ask again and rerun preflight.py" % error)
 
 
-def check_memory(preset_name, dtype, edge):
+def check_memory(preset_name, dtype, size):
     import torch
 
     ram = total_ram_gb()
-    need = diffusers_memory_gb(preset_name, "fp32" if dtype == torch.float32 else "bf16", edge)
+    need = diffusers_memory_gb(preset_name, "fp32" if dtype == torch.float32 else "bf16", size[0] * size[1])
     if ram is not None and ram < need:
         fail(EXIT_RESOURCE_SHORTAGE, "total RAM %.1fGB is below %.1fGB for this preset at %dx%d"
-             % (ram, need, edge, edge))
+             % (ram, need, size[0], size[1]))
 
 
 def load_pipeline(preset, dtype, threads):
@@ -150,7 +151,7 @@ def save(image, destination, image_format):
         fail(EXIT_WRITE_FAILURE, "could not save %s (%s)" % (destination, error))
 
 
-def shape_output(image, args, edge, defer_upscaling):
+def shape_output(image, args, size, defer_upscaling):
     """Apply the target size rule and return the image with its expected size."""
     from PIL import Image
 
@@ -158,9 +159,10 @@ def shape_output(image, args, edge, defer_upscaling):
         shaped = crop_to_ratio(image, args.width, args.height, args.anchor_x, args.anchor_y,
                                allow_upscale=not defer_upscaling)
         return shaped, shaped.size
-    if not defer_upscaling and edge < MIN_EDGE_WITHOUT_UPSCALING:
-        edge = MIN_EDGE_WITHOUT_UPSCALING
-        return image.resize((edge, edge), Image.LANCZOS), (edge, edge)
+    if not defer_upscaling and min(size) < MIN_EDGE_WITHOUT_UPSCALING:
+        scale = MIN_EDGE_WITHOUT_UPSCALING / min(size)
+        enlarged = (round(size[0] * scale), round(size[1] * scale))
+        return image.resize(enlarged, Image.LANCZOS), enlarged
     return image, image.size
 
 
@@ -203,16 +205,16 @@ def main(argv=None):
     preset = PRESETS[preset_name]
     gen_setting, custom = recorded_gen_setting(record)
     values = resolve_values(preset_name, gen_setting, custom)
-    resolution, edge = generation_edge(preset_name, record)
+    resolution, size = generation_size(preset_name, record)
     # WHY: an explicit --dtype on the command line overrides the recorded custom value
-    dtype = choose_dtype(preset_name, args.dtype if args.dtype != "auto" else values["dtype"], edge)
-    check_memory(preset_name, dtype, edge)
+    dtype = choose_dtype(preset_name, args.dtype if args.dtype != "auto" else values["dtype"], size)
+    check_memory(preset_name, dtype, size)
     defer_upscaling = record["enhance"] != "none"
     started = time.time()
     pipe = load_pipeline(preset, dtype, args.threads)
     log("preset=%s setting=%s steps=%d guidance=%g dtype=%s resolution=%s %dx%d loaded in %.1fs, "
         "prompts stay on this machine" % (preset_name, gen_setting, values["steps"], values["guidance"],
-                                          str(dtype).replace("torch.", ""), resolution, edge, edge,
+                                          str(dtype).replace("torch.", ""), resolution, size[0], size[1],
                                           time.time() - started))
     warn_if_truncated(pipe, args.prompt)
     import torch
@@ -222,17 +224,17 @@ def main(argv=None):
         seed = args.seed + index
         started = time.time()
         image = pipe(args.prompt, num_inference_steps=values["steps"], guidance_scale=values["guidance"],
-                     height=edge, width=edge,
+                     height=size[1], width=size[0],
                      generator=torch.Generator().manual_seed(seed)).images[0]
         seconds = time.time() - started
-        image, expected = shape_output(image, args, edge, defer_upscaling)
+        image, expected = shape_output(image, args, size, defer_upscaling)
         destination = output_path(args.out, basename, args.format, index, args.count, args.overwrite)
         save(image, destination, args.format)
         verify_image(destination, args.format, expected)
         print(json.dumps({"path": str(destination), "prompt": args.prompt, "seed": seed, "preset": preset_name,
                           "gen_setting": gen_setting, "steps": values["steps"], "guidance": values["guidance"],
                           "dtype": str(dtype).replace("torch.", ""), "resolution": resolution,
-                          "generation_size": "%dx%d" % (edge, edge), "size": "%dx%d" % expected,
+                          "generation_size": "%dx%d" % size, "size": "%dx%d" % expected,
                           "seconds": round(seconds, 1), "final_upscaling": record["enhance"]}, ensure_ascii=False))
     if defer_upscaling:
         log("Outputs are working size. After defect handling and trimming, run finalize.py once on the adopted image.")

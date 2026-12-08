@@ -21,8 +21,8 @@ import urllib.request
 
 from common import (CACHE_ROOT, CUSTOM, DIFFUSERS_CUSTOM_KEYS, DIFFUSERS_EDGE_MULTIPLE, DIFFUSERS_EDGES,
                     DIFFUSERS_SETTING_VALUES, ENGINE_CUSTOM_KEYS, ENGINE_DEFAULT_RATIO, ENGINE_PIXELS, ENGINE_STEPS,
-                    MEMORY_REQUIREMENTS_GB, MODEL_DEFAULT, OPTIMIZED, SETTING_QUANT, diffusers_edge,
-                    diffusers_memory_gb, engine_memory_gb, engine_pixels, engine_size, parse_gen_custom, parse_ratio,
+                    MEMORY_REQUIREMENTS_GB, MODEL_DEFAULT, OPTIMIZED, SETTING_QUANT, diffusers_memory_gb,
+                    diffusers_size, engine_memory_gb, engine_pixels, engine_size, parse_gen_custom, parse_ratio,
                     parse_resolution_custom)
 
 HUB_URL = "https://huggingface.co"
@@ -64,7 +64,8 @@ DEFAULT_CUSTOM_PRESET = "dreamshaper-8-lcm"
 #      nearest segment beyond them. To recalibrate, time one image at each size on one machine and divide
 #      by the time at the optimized resolution.
 RESOLUTION_TIME_SCALE = {
-    "dreamshaper-8-lcm": ((384 * 384, 0.55), (512 * 512, 1.0), (640 * 640, 1.64), (768 * 768, 2.53)),
+    "dreamshaper-8-lcm": ((384 * 384, 0.55), (512 * 512, 1.0), (640 * 640, 1.64), (768 * 768, 2.53),
+                          (768 * 1024, 3.92)),
     "sdxs": ((384 * 384, 0.61), (512 * 512, 1.0), (640 * 640, 1.6), (768 * 768, 2.25)),
     "tiny-sd": ((384 * 384, 1.0), (512 * 512, 1.74), (640 * 640, 2.81), (768 * 768, 4.59)),
     "flux2-klein-4b": ((384 * 512, 1.0), (720 * 720, 2.37), (1024 * 1024, 4.65)),
@@ -214,7 +215,7 @@ def optimized_pixels(preset):
 def memory_need_gb(preset, weights, mmap="on", text_encoder=None, pixels=None):
     pixels = pixels or optimized_pixels(preset)
     if preset in MEMORY_REQUIREMENTS_GB:
-        return diffusers_memory_gb(preset, weights, round(pixels ** 0.5))
+        return diffusers_memory_gb(preset, weights, pixels)
     return engine_memory_gb(preset, weights, mmap, text_encoder or weights, pixels)
 
 
@@ -309,24 +310,18 @@ def time_scale(preset, pixels):
     return max(scale, 0.0)
 
 
-def generation_pixels(preset, resolution, custom_size=None):
-    """Pixel count a resolution answer generates. Raises ValueError for a custom edge out of range."""
+def generation_dims(preset, resolution, custom_size, ratio):
+    """Width and height a resolution answer generates. Raises ValueError for a custom size out of range."""
     if preset in DIFFUSERS_EDGES:
-        return diffusers_edge(preset, resolution, custom_size) ** 2
-    return engine_pixels(resolution, custom_size)
+        return diffusers_size(preset, resolution, custom_size)
+    return engine_size(engine_pixels(resolution, custom_size), ratio)
 
 
-def generation_dims(preset, pixels, ratio):
-    if preset in DIFFUSERS_EDGES:
-        edge = round(pixels ** 0.5)
-        return edge, edge
-    return engine_size(pixels, ratio)
-
-
-def resolution_estimate(preset, base, pixels, ratio):
-    """Seconds per image and memory at this pixel count, for the generation setting values in base."""
+def resolution_estimate(preset, base, dims):
+    """Seconds per image and memory at this size, for the generation setting values in base."""
+    pixels = dims[0] * dims[1]
     scale = time_scale(preset, pixels)
-    return {"size": "%dx%d" % generation_dims(preset, pixels, ratio), "pixels": pixels,
+    return {"size": "%dx%d" % dims, "pixels": pixels,
             "time_scale": round(scale, 2), "seconds": round(base["seconds"] * scale),
             "fits_memory": fits_memory(preset, base["weights"], base.get("mmap", "on"), base.get("text_encoder"),
                                        pixels)}
@@ -353,7 +348,7 @@ def resolution_suggestion(preset, block, base, ratio):
     step = DIFFUSERS_EDGE_MULTIPLE if preset in DIFFUSERS_EDGES else SUGGESTION_EDGE_STEP
     edge = round(high ** 0.5) - step
     while edge * edge > low:
-        estimate_for_edge = resolution_estimate(preset, base, edge * edge, ratio)
+        estimate_for_edge = resolution_estimate(preset, base, generation_dims(preset, CUSTOM, (edge, edge), ratio))
         if estimate_for_edge["seconds"] <= RECOMMEND_MAX_SECONDS and estimate_for_edge["fits_memory"]:
             return {"custom": {"width": edge, "height": edge}, "size": estimate_for_edge["size"],
                     "seconds": estimate_for_edge["seconds"]}
@@ -364,7 +359,7 @@ def resolution_suggestion(preset, block, base, ratio):
 def resolution_block(preset, settings, ratio):
     """Both resolutions with the recommended generation setting, the recommended resolution, a custom suggestion."""
     base = recommended_base(settings)
-    block = {name: resolution_estimate(preset, base, generation_pixels(preset, name), ratio)
+    block = {name: resolution_estimate(preset, base, generation_dims(preset, name, None, ratio))
              for name in (OPTIMIZED, MODEL_DEFAULT)}
     block["recommended"] = recommended_setting(block[OPTIMIZED], block[MODEL_DEFAULT])
     block["custom_suggestion"] = resolution_suggestion(preset, block, base, ratio)
@@ -406,8 +401,8 @@ def estimate(report, custom_request=None, resolution_request=None, ratio=ENGINE_
         if custom_request:
             base = dict(result["custom_estimate"], mmap=custom_request[1].get("mmap", "on"),
                         text_encoder=custom_request[1].get("text_encoder"))
-        pixels = generation_pixels(preset, CUSTOM, resolution_request[1])
-        result["custom_resolution_estimate"] = dict(resolution_estimate(preset, base, pixels, ratio), preset=preset)
+        dims = generation_dims(preset, CUSTOM, resolution_request[1], ratio)
+        result["custom_resolution_estimate"] = dict(resolution_estimate(preset, base, dims), preset=preset)
     result["note"] = "estimate only, report it as an estimate and replace it with the measured time of the first image"
     return result
 
@@ -431,7 +426,7 @@ def main(argv=None):
         if args.custom_resolution:
             resolution_request = (args.custom_preset, parse_resolution_custom(args.custom_resolution))
             # WHY: an SD 1.5 family edge out of range is reported here, before a long run
-            generation_pixels(args.custom_preset, CUSTOM, resolution_request[1])
+            generation_dims(args.custom_preset, CUSTOM, resolution_request[1], ratio)
     except ValueError as error:
         parser.error(str(error))
     if custom_request:

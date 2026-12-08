@@ -287,7 +287,7 @@ PY scripts/preflight.py --out ./outputs --subject other --display available --en
 - `--upfront-workaround`는 미사용이 `off`, 최적화가 `optimize`, 최대 우회가 `max`다.
 - `--regen-scale`은 재생성 상한 배수다. 1배부터 3배는 `1`부터 `3`, 직접 입력은 입력한 정수, 자동은 `auto`, 무제한은 `unlimited`다. `auto`면 결정한 배수(1 이상의 정수)를 `--regen-scale-resolved`에, 근거 한 줄을 `--regen-scale-reason`에 기재한다.
 - 후보 선택과 여분 후보 보정은 정해진 배수가 2 이상일 때만 필요하다. 사용하지 않는 항목은 null로 기록된다. 이후 단계는 `candidates_resolved`, `spare_finish_resolved`, `regen_scale_resolved`에 기록된 값을 사용한다.
-- `--gen-setting`은 최적화 설정이 `optimized`, 기본값 설정이 `default`, 직접 입력이 `custom`이다. 직접 입력은 `--gen-custom "steps=8"`처럼 사용자가 지정한 값만 기록한다. 생성 스크립트는 이 기록으로 스텝 수, guidance, 적재 정밀도, 양자화 파일, 메모리 매핑을 정하고, 기록에 값이 없으면 종료 코드 2로 중단된다. `--resolution`도 같은 세 값을 사용하며, 직접 입력은 `--resolution-custom 768`이나 `--resolution-custom 1024x576`처럼 사용자가 지정한 크기를 기록한다. 질의하지 않은 생성 해상도는 `optimized`로 기록한다.
+- `--gen-setting`은 최적화 설정이 `optimized`, 기본값 설정이 `default`, 직접 입력이 `custom`이다. 직접 입력은 `--gen-custom "steps=8"`처럼 사용자가 지정한 값만 기록한다. 생성 스크립트는 이 기록으로 스텝 수, guidance, 적재 정밀도, 양자화 파일, 메모리 매핑을 정하고, 기록에 값이 없으면 종료 코드 2로 중단된다. `--resolution`도 같은 세 값을 사용하며, 직접 입력은 `--resolution-custom 768`이나 `--resolution-custom 1024x576`처럼 사용자가 지정한 크기를 기록한다.
 - `--user-reply`에는 사용자 답변을 그대로 기재한다.
 - 같은 대화의 다음 생성은 같은 출력 폴더의 기록을 그대로 사용한다. 사용자가 선택을 변경하거나 인물 등장 여부가 달라지면 preflight.py를 다시 실행한다.
 - 화풍이 사진풍이나 수채화로 새로 변경되면 화질 보정 항목만 다시 질의한다. 화풍이 사진풍과 비사진 화풍 사이에서 전환되면 얼굴 복원 범위 항목만 다시 질의한다.

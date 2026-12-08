@@ -75,13 +75,16 @@ PORTRAIT_MAX_HEIGHT = 1024
 ENGINE_PIXELS = {OPTIMIZED: 384 * 512, MODEL_DEFAULT: 1024 * 1024}
 ENGINE_SIDE_MULTIPLE = 16
 ENGINE_MIN_SIDE = 256
-ENGINE_MAX_PIXELS = 1024 * 1024
+# WHY: the largest pixel count each model document states, independent of the machine: the FLUX.2 documents state
+#      output up to 4MP, the Z-Image technical report states generation up to the 1k-1.5k range. Time and memory
+#      on a given machine are judged by --check and the memory check, not by this bound.
+ENGINE_MAX_PIXELS = {"flux2-klein-4b": 2048 * 2048, "z-image-turbo": 1536 * 1536}
 # WHY: the model documents give no ratio range, so generation stays within 1:2-2:1 and wider targets are cut
 ENGINE_MAX_RATIO = 2.0
 # WHY: the ratio used before the resolution choice existed, kept when the request has no target size
 ENGINE_DEFAULT_RATIO = (3, 4)
 CUSTOM_MIN_PIXELS = 256 * 256
-CUSTOM_MAX_PIXELS = ENGINE_MAX_PIXELS
+CUSTOM_MAX_PIXELS = max(ENGINE_MAX_PIXELS.values())
 MEMORY_STEP_GB = 0.5
 DEFAULT_SEED = 42
 JPEG_QUALITY = 92
@@ -484,13 +487,13 @@ def diffusers_size(name, resolution, custom_size):
     return edge, edge
 
 
-def engine_size(pixels, ratio):
+def engine_size(pixels, ratio, max_pixels):
     """Width and height in multiples of 16 near the pixel count at the ratio, the ratio within 1:2-2:1."""
     value = min(max(ratio[0] / ratio[1], 1 / ENGINE_MAX_RATIO), ENGINE_MAX_RATIO)
     step = ENGINE_SIDE_MULTIPLE
     width = max(ENGINE_MIN_SIDE, round((pixels * value) ** 0.5 / step) * step)
     height = max(ENGINE_MIN_SIDE, round((pixels / value) ** 0.5 / step) * step)
-    while width * height > ENGINE_MAX_PIXELS:
+    while width * height > max_pixels:
         if width >= height:
             width -= step
         else:
@@ -503,7 +506,10 @@ def generation_size(name, resolution, custom_size, ratio):
     if PRESETS[name]["backend"] == "diffusers":
         return diffusers_size(name, resolution, custom_size)
     pixels = custom_size[0] * custom_size[1] if resolution == CUSTOM else ENGINE_PIXELS[resolution]
-    return engine_size(pixels, ratio)
+    if pixels > ENGINE_MAX_PIXELS[name]:
+        fail(EXIT_ARGUMENT, "%s takes up to %d pixels in total, %dx%d has %d"
+             % (name, ENGINE_MAX_PIXELS[name], custom_size[0], custom_size[1], pixels))
+    return engine_size(pixels, ratio, ENGINE_MAX_PIXELS[name])
 
 
 def time_scale(name, pixels):

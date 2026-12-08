@@ -20,7 +20,8 @@ import time
 import urllib.request
 
 from common import (CACHE_ROOT, CUSTOM, DIFFUSERS_CUSTOM_KEYS, DIFFUSERS_EDGE_MULTIPLE, DIFFUSERS_EDGES,
-                    DIFFUSERS_SETTING_VALUES, ENGINE_CUSTOM_KEYS, ENGINE_DEFAULT_RATIO, ENGINE_PIXELS, ENGINE_STEPS,
+                    DIFFUSERS_SETTING_VALUES, ENGINE_CUSTOM_KEYS, ENGINE_DEFAULT_RATIO, ENGINE_MAX_PIXELS, ENGINE_PIXELS,
+                    ENGINE_STEPS,
                     MEMORY_REQUIREMENTS_GB, MODEL_DEFAULT, OPTIMIZED, SETTING_QUANT, diffusers_memory_gb,
                     diffusers_size, engine_memory_gb, engine_pixels, engine_size, parse_gen_custom, parse_ratio,
                     parse_resolution_custom)
@@ -314,7 +315,7 @@ def generation_dims(preset, resolution, custom_size, ratio):
     """Width and height a resolution answer generates. Raises ValueError for a custom size out of range."""
     if preset in DIFFUSERS_EDGES:
         return diffusers_size(preset, resolution, custom_size)
-    return engine_size(engine_pixels(resolution, custom_size), ratio)
+    return engine_size(engine_pixels(preset, resolution, custom_size), ratio, ENGINE_MAX_PIXELS[preset])
 
 
 def resolution_estimate(preset, base, dims):

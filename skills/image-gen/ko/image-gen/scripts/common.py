@@ -118,13 +118,16 @@ PORTRAIT_MAX_HEIGHT = 1024
 ENGINE_PIXELS = {OPTIMIZED: 384 * 512, MODEL_DEFAULT: 1024 * 1024}
 ENGINE_SIDE_MULTIPLE = 16
 ENGINE_MIN_SIDE = 256
-ENGINE_MAX_PIXELS = 1024 * 1024
+# WHY: the largest pixel count each model document states, independent of the machine: the FLUX.2 documents state
+#      output up to 4MP, the Z-Image technical report states generation up to the 1k-1.5k range. Time and memory
+#      on a given machine are judged by the estimates and the memory check, not by this bound.
+ENGINE_MAX_PIXELS = {"flux2-klein-4b": 2048 * 2048, "z-image-turbo": 1536 * 1536}
 # WHY: the model documents give no ratio range, so generation stays within 1:2-2:1 and wider targets are cut
 ENGINE_MAX_RATIO = 2.0
 # WHY: the ratio used before the resolution answer existed, kept when the request has no target ratio
 ENGINE_DEFAULT_RATIO = (3, 4)
 CUSTOM_MIN_PIXELS = 256 * 256
-CUSTOM_MAX_PIXELS = ENGINE_MAX_PIXELS
+CUSTOM_MAX_PIXELS = max(ENGINE_MAX_PIXELS.values())
 # Extra total RAM (GB) per megapixel above the optimized resolution: the growth of the peak memory of generation
 # between sizes, applied on top of each requirement above. Below the optimized resolution the requirement stays.
 DIFFUSERS_MEMORY_GB_PER_MEGAPIXEL = {
@@ -283,13 +286,13 @@ def clamp_ratio(ratio):
     return min(max(value, 1 / ENGINE_MAX_RATIO), ENGINE_MAX_RATIO)
 
 
-def engine_size(pixels, ratio):
-    """Width and height in multiples of 16 near the pixel count at the ratio, never above ENGINE_MAX_PIXELS."""
+def engine_size(pixels, ratio, max_pixels):
+    """Width and height in multiples of 16 near the pixel count at the ratio, never above max_pixels."""
     value = clamp_ratio(ratio)
     step = ENGINE_SIDE_MULTIPLE
     width = max(ENGINE_MIN_SIDE, round((pixels * value) ** 0.5 / step) * step)
     height = max(ENGINE_MIN_SIDE, round((pixels / value) ** 0.5 / step) * step)
-    while width * height > ENGINE_MAX_PIXELS:
+    while width * height > max_pixels:
         if width >= height:
             width -= step
         else:
@@ -297,11 +300,18 @@ def engine_size(pixels, ratio):
     return width, height
 
 
-def engine_pixels(resolution, custom_size):
-    """Pixel count of an engine preset: the pixel count of the setting, or of the custom size."""
-    if resolution == CUSTOM:
-        return custom_size[0] * custom_size[1]
-    return ENGINE_PIXELS[resolution]
+def engine_pixels(preset_name, resolution, custom_size):
+    """Pixel count of an engine preset: the pixel count of the setting, or of the custom size.
+
+    Raises ValueError when a custom size is above the largest pixel count the model document states.
+    """
+    if resolution != CUSTOM:
+        return ENGINE_PIXELS[resolution]
+    pixels, limit = custom_size[0] * custom_size[1], ENGINE_MAX_PIXELS[preset_name]
+    if pixels > limit:
+        raise ValueError("%s takes up to %d pixels in total, %dx%d has %d" % (preset_name, limit, custom_size[0],
+                                                                            custom_size[1], pixels))
+    return pixels
 
 
 def extra_megapixels(pixels, optimized_pixels):

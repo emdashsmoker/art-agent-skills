@@ -26,7 +26,8 @@ import time
 import urllib.request
 import zipfile
 
-from common import (CACHE_ROOT, CUSTOM, ENGINE_CUSTOM_KEYS, ENGINE_DEFAULT_RATIO, ENGINE_MAX_RATIO, ENGINE_STEPS,
+from common import (CACHE_ROOT, CUSTOM, ENGINE_CUSTOM_KEYS, ENGINE_DEFAULT_RATIO, ENGINE_MAX_PIXELS, ENGINE_MAX_RATIO,
+                    ENGINE_STEPS,
                     EXIT_INTEGRITY_FAILURE, EXIT_INVALID_OUTPUT, EXIT_MISSING_DEPENDENCY, EXIT_QUERY_OR_ARGUMENT,
                     EXIT_RESOURCE_SHORTAGE, EXIT_UNSUPPORTED_PLATFORM, MODEL_DEFAULT, SETTING_QUANT,
                     check_custom_keys, clamp_ratio, engine_memory_gb, engine_pixels, engine_size, fail,
@@ -88,7 +89,7 @@ def ratio_argument(text):
         raise argparse.ArgumentTypeError(str(error))
 
 
-def generation_size(record, ratio_given):
+def generation_size(preset_name, record, ratio_given):
     """Width and height from the recorded resolution and the ratio of the target.
 
     WHY: the resolution answer fixes the pixel count. The ratio comes from the target, or from the custom size
@@ -100,7 +101,11 @@ def generation_size(record, ratio_given):
     if clamp_ratio(ratio) != value:
         log("ratio %d:%d is beyond %g:1, generating at the nearest ratio within it, cut the rest to the target"
             % (ratio[0], ratio[1], ENGINE_MAX_RATIO))
-    return resolution, engine_size(engine_pixels(resolution, custom_size), ratio)
+    try:
+        pixels = engine_pixels(preset_name, resolution, custom_size)
+    except ValueError as error:
+        fail(EXIT_QUERY_OR_ARGUMENT, "%s. Ask again and rerun preflight.py" % error)
+    return resolution, engine_size(pixels, ratio, ENGINE_MAX_PIXELS[preset_name])
 
 
 def sha256_of(path):
@@ -208,7 +213,7 @@ def main(argv=None):
     record = load_preflight(args.out_path)
     gen_setting, custom = recorded_gen_setting(record)
     values = resolve_values(args.preset, gen_setting, custom)
-    resolution, size = generation_size(record, args.ratio)
+    resolution, size = generation_size(args.preset, record, args.ratio)
     check_memory(args.preset, values, size)
     binary = ensure_engine()
     models = ensure_models(args.preset, values["quant"], values["text_encoder"])

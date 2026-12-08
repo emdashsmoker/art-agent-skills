@@ -12,7 +12,8 @@ import json
 import os
 import sys
 
-from common import CUSTOM, EXIT_OK, EXIT_QUERY_OR_ARGUMENT, GEN_SETTINGS, PREFLIGHT_FILENAME, parse_gen_custom
+from common import (CUSTOM, EXIT_OK, EXIT_QUERY_OR_ARGUMENT, GEN_SETTINGS, PREFLIGHT_FILENAME, RESOLUTIONS,
+                    parse_gen_custom, parse_resolution_custom)
 
 AUTO = "auto"
 UNLIMITED = "unlimited"
@@ -43,6 +44,7 @@ CHOICES = {
     "spare_finish": SPARE_FINISH_DECISIONS + [AUTO],
     "upfront_workaround": ["off", "optimize", "max"],
     "gen_setting": list(GEN_SETTINGS),
+    "resolution": list(RESOLUTIONS),
 }
 
 QUERY_LABELS = {
@@ -61,6 +63,8 @@ QUERY_LABELS = {
                    "(a whole number of 1 or more, auto, or unlimited)",
     "gen_setting": "generation setting (optimized = tuned steps and 4-bit files, default = the model publisher's "
                    "default steps and 8-bit files, custom = values the user names, given with --gen-custom)",
+    "resolution": "generation resolution (optimized = tuned size, default = the training resolution of the model, "
+                  "custom = the size the user names, given with --resolution-custom)",
 }
 
 # WHY: these answers show images to the user and wait for a choice, which needs a way to display images
@@ -129,7 +133,8 @@ def resolved_value(args, name):
 
 def required_items(args, multiplier):
     """Items the user must answer for this request."""
-    # WHY: generation is 512px or smaller, so enlargement loss always happens, ask upscaling every time
+    # WHY: trimming cuts pixels away and most generation sizes stay below the target size, so enlargement
+    #      loss happens in most requests, ask upscaling every time
     # WHY: cropping and ratio changes are a matter of taste, ask trimming every time
     # WHY: whether to spend time on extra candidates is a matter of taste, ask the multiplier every time
     # WHY: how much of the literal request to trade for fewer defects in the first prompt is a matter of taste,
@@ -138,7 +143,9 @@ def required_items(args, multiplier):
     #      so ask the regeneration limit multiplier every time, with no default
     # WHY: steps and weight precision trade waiting time for fidelity to the published model, and the
     #      affordable trade depends on this machine, so ask the generation setting every time
-    items = ["enhance", "trim", "candidates", "upfront_workaround", "regen_scale", "gen_setting"]
+    # WHY: the generation resolution changes the composition and the waiting time, so every record holds it,
+    #      the agent records optimized when the models in use have one resolution and the item is not asked
+    items = ["enhance", "trim", "candidates", "upfront_workaround", "regen_scale", "gen_setting", "resolution"]
     face_scope = None
     if args.subject in (Subject.PERSON.value, Subject.PRECISE_OBJECT.value):
         items.append("postfix")
@@ -165,12 +172,25 @@ def custom_answer(text):
 
 
 def custom_problems(args):
-    """--gen-custom goes with --gen-setting custom and only with it."""
+    """--gen-custom goes with --gen-setting custom and only with it, --resolution-custom with --resolution custom."""
+    problems = []
     if args.gen_setting == CUSTOM and not args.gen_custom:
-        return ["--gen-setting custom needs --gen-custom, the values the user named (for example steps=6)"]
+        problems.append("--gen-setting custom needs --gen-custom, the values the user named (for example steps=6)")
     if args.gen_setting != CUSTOM and args.gen_custom:
-        return ["--gen-custom goes only with --gen-setting custom"]
-    return []
+        problems.append("--gen-custom goes only with --gen-setting custom")
+    if args.resolution == CUSTOM and not args.resolution_custom:
+        problems.append("--resolution custom needs --resolution-custom, the size the user named (for example 768)")
+    if args.resolution != CUSTOM and args.resolution_custom:
+        problems.append("--resolution-custom goes only with --resolution custom")
+    return problems
+
+
+def resolution_custom_answer(text):
+    """The custom generation resolution, checked here so a typo never reaches a long run."""
+    try:
+        return parse_resolution_custom(text)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError(str(error))
 
 
 def parse_arguments(argv):
@@ -199,6 +219,8 @@ def parse_arguments(argv):
                         help="with --regen-scale auto: one-line reason for the decided multiplier")
     parser.add_argument("--gen-custom", dest="gen_custom", type=custom_answer,
                         help="with --gen-setting custom: key=value pairs of steps, guidance, dtype, quant")
+    parser.add_argument("--resolution-custom", dest="resolution_custom", type=resolution_custom_answer,
+                        help="with --resolution custom: the size the user named, one number or WxH")
     parser.add_argument("--spare-finish-resolved", dest="spare_finish_resolved", choices=SPARE_FINISH_DECISIONS,
                         help="with --spare-finish auto: the choice the agent decided")
     parser.add_argument("--spare-finish-reason", dest="spare_finish_reason",
@@ -232,7 +254,7 @@ def main(argv=None):
         return refuse("Incomplete regeneration limit multiplier record:", problems)
     problems = custom_problems(args)
     if problems:
-        return refuse("Incomplete generation setting record:", problems)
+        return refuse("Incomplete generation setting or resolution record:", problems)
     spare_needed = "spare_finish" in needed
     problems = auto_problems(args, "spare_finish") if spare_needed else []
     if problems:
@@ -253,6 +275,8 @@ def main(argv=None):
         "regen_scale_resolved": resolved_value(args, "regen_scale"),
         "regen_scale_reason": args.regen_scale_reason,
         "gen_custom": args.gen_custom,
+        "resolution_custom": (dict(zip(("width", "height"), args.resolution_custom))
+                              if args.resolution_custom else None),
     })
     os.makedirs(args.out, exist_ok=True)
     with open(os.path.join(args.out, PREFLIGHT_FILENAME), "w", encoding="utf-8") as handle:

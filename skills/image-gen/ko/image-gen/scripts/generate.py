@@ -2,8 +2,9 @@
 
 WHY: one command must cover model loading, square generation, cropping to the target
      ratio, and output checks, so every session produces the same result from the same inputs.
-HOW: generation is always square (non-square generation stretches subjects). When final
-     upscaling is chosen, the output keeps the working size and only the target ratio,
+HOW: generation is always square, these presets were trained on square crops and repeat or
+     stretch subjects in other shapes. The recorded generation resolution sets the edge. When
+     final upscaling is chosen, the output keeps the working size and only the target ratio,
      finalize.py later upscales once. When it is not chosen, the output is resized here.
 """
 import common  # noqa: F401  (sets the skill-owned cache before any Hugging Face import)
@@ -17,24 +18,26 @@ import time
 from pathlib import Path
 
 from common import (CUSTOM, DIFFUSERS_CUSTOM_KEYS, DIFFUSERS_SETTING_VALUES, EXIT_MISSING_DEPENDENCY,
-                    EXIT_QUERY_OR_ARGUMENT, EXIT_RESOURCE_SHORTAGE, EXIT_WRITE_FAILURE, MEMORY_REQUIREMENTS_GB,
-                    MODEL_DEFAULT, check_custom_keys, fail, load_preflight, log, recorded_gen_setting, verify_image)
+                    EXIT_QUERY_OR_ARGUMENT, EXIT_RESOURCE_SHORTAGE, EXIT_WRITE_FAILURE,
+                    MODEL_DEFAULT, check_custom_keys, diffusers_edge, diffusers_memory_gb, fail, load_preflight, log,
+                    recorded_gen_setting, recorded_resolution, verify_image)
 from probe import pick_dtype, total_ram_gb
 
 DEFAULT_PRESET = "dreamshaper-8-lcm"
 DEFAULT_SEED = 42
 JPEG_QUALITY = 92
 SAFE_NAME_PATTERN = re.compile(r"[^\w.-]+")
-# WHY: 384px output is too small for most uses when no final upscaling follows
+# WHY: output below 512px is too small for most uses when no final upscaling follows
 MIN_EDGE_WITHOUT_UPSCALING = 512
 
 # Values come from each model card or from the author's tuning, see references/models.md.
-# Steps and guidance of each generation setting are in common.DIFFUSERS_SETTING_VALUES.
+# Steps and guidance of each generation setting are in common.DIFFUSERS_SETTING_VALUES,
+# the square edge of each generation resolution in common.DIFFUSERS_EDGES.
 PRESETS = {
-    "dreamshaper-8-lcm": {"model_id": "Lykon/dreamshaper-8-lcm", "size": 512, "scheduler": "lcm"},
-    "sdxs": {"model_id": "IDKiro/sdxs-512-dreamshaper", "size": 512, "scheduler": None},
+    "dreamshaper-8-lcm": {"model_id": "Lykon/dreamshaper-8-lcm", "scheduler": "lcm"},
+    "sdxs": {"model_id": "IDKiro/sdxs-512-dreamshaper", "scheduler": None},
     # WHY: the LCM scheduler collapses shapes on this model, DPM-Solver keeps them stable
-    "tiny-sd": {"model_id": "segmind/tiny-sd", "size": 384, "scheduler": "dpm"},
+    "tiny-sd": {"model_id": "segmind/tiny-sd", "scheduler": "dpm"},
 }
 
 
@@ -49,20 +52,31 @@ def resolve_values(preset_name, gen_setting, custom):
     return values
 
 
-def choose_dtype(preset_name, requested):
+def choose_dtype(preset_name, requested, edge):
     import torch
 
-    fp32_need = MEMORY_REQUIREMENTS_GB[preset_name]["fp32"]
+    # WHY: a larger edge needs more memory, float32 is picked only when it fits at this edge
+    fp32_need = diffusers_memory_gb(preset_name, "fp32", edge)
     return {"fp32": torch.float32, "bf16": torch.bfloat16}[pick_dtype(fp32_need, requested)]
 
 
-def check_memory(preset_name, dtype):
+def generation_edge(preset_name, record):
+    """Square edge of the recorded generation resolution, stop when a custom size does not fit these presets."""
+    resolution, custom_size = recorded_resolution(record)
+    try:
+        return resolution, diffusers_edge(preset_name, resolution, custom_size)
+    except ValueError as error:
+        fail(EXIT_QUERY_OR_ARGUMENT, "%s. Ask again and rerun preflight.py" % error)
+
+
+def check_memory(preset_name, dtype, edge):
     import torch
 
     ram = total_ram_gb()
-    need = MEMORY_REQUIREMENTS_GB[preset_name]["fp32" if dtype == torch.float32 else "bf16"]
+    need = diffusers_memory_gb(preset_name, "fp32" if dtype == torch.float32 else "bf16", edge)
     if ram is not None and ram < need:
-        fail(EXIT_RESOURCE_SHORTAGE, "total RAM %.1fGB is below %.1fGB for this preset" % (ram, need))
+        fail(EXIT_RESOURCE_SHORTAGE, "total RAM %.1fGB is below %.1fGB for this preset at %dx%d"
+             % (ram, need, edge, edge))
 
 
 def load_pipeline(preset, dtype, threads):
@@ -136,7 +150,7 @@ def save(image, destination, image_format):
         fail(EXIT_WRITE_FAILURE, "could not save %s (%s)" % (destination, error))
 
 
-def shape_output(image, args, preset, defer_upscaling):
+def shape_output(image, args, edge, defer_upscaling):
     """Apply the target size rule and return the image with its expected size."""
     from PIL import Image
 
@@ -144,7 +158,7 @@ def shape_output(image, args, preset, defer_upscaling):
         shaped = crop_to_ratio(image, args.width, args.height, args.anchor_x, args.anchor_y,
                                allow_upscale=not defer_upscaling)
         return shaped, shaped.size
-    if not defer_upscaling and preset["size"] < MIN_EDGE_WITHOUT_UPSCALING:
+    if not defer_upscaling and edge < MIN_EDGE_WITHOUT_UPSCALING:
         edge = MIN_EDGE_WITHOUT_UPSCALING
         return image.resize((edge, edge), Image.LANCZOS), (edge, edge)
     return image, image.size
@@ -189,15 +203,17 @@ def main(argv=None):
     preset = PRESETS[preset_name]
     gen_setting, custom = recorded_gen_setting(record)
     values = resolve_values(preset_name, gen_setting, custom)
+    resolution, edge = generation_edge(preset_name, record)
     # WHY: an explicit --dtype on the command line overrides the recorded custom value
-    dtype = choose_dtype(preset_name, args.dtype if args.dtype != "auto" else values["dtype"])
-    check_memory(preset_name, dtype)
+    dtype = choose_dtype(preset_name, args.dtype if args.dtype != "auto" else values["dtype"], edge)
+    check_memory(preset_name, dtype, edge)
     defer_upscaling = record["enhance"] != "none"
     started = time.time()
     pipe = load_pipeline(preset, dtype, args.threads)
-    log("preset=%s setting=%s steps=%d guidance=%g dtype=%s loaded in %.1fs, prompts stay on this machine"
-        % (preset_name, gen_setting, values["steps"], values["guidance"], str(dtype).replace("torch.", ""),
-           time.time() - started))
+    log("preset=%s setting=%s steps=%d guidance=%g dtype=%s resolution=%s %dx%d loaded in %.1fs, "
+        "prompts stay on this machine" % (preset_name, gen_setting, values["steps"], values["guidance"],
+                                          str(dtype).replace("torch.", ""), resolution, edge, edge,
+                                          time.time() - started))
     warn_if_truncated(pipe, args.prompt)
     import torch
 
@@ -206,16 +222,17 @@ def main(argv=None):
         seed = args.seed + index
         started = time.time()
         image = pipe(args.prompt, num_inference_steps=values["steps"], guidance_scale=values["guidance"],
-                     height=preset["size"], width=preset["size"],
+                     height=edge, width=edge,
                      generator=torch.Generator().manual_seed(seed)).images[0]
         seconds = time.time() - started
-        image, expected = shape_output(image, args, preset, defer_upscaling)
+        image, expected = shape_output(image, args, edge, defer_upscaling)
         destination = output_path(args.out, basename, args.format, index, args.count, args.overwrite)
         save(image, destination, args.format)
         verify_image(destination, args.format, expected)
         print(json.dumps({"path": str(destination), "prompt": args.prompt, "seed": seed, "preset": preset_name,
                           "gen_setting": gen_setting, "steps": values["steps"], "guidance": values["guidance"],
-                          "dtype": str(dtype).replace("torch.", ""), "size": "%dx%d" % expected,
+                          "dtype": str(dtype).replace("torch.", ""), "resolution": resolution,
+                          "generation_size": "%dx%d" % (edge, edge), "size": "%dx%d" % expected,
                           "seconds": round(seconds, 1), "final_upscaling": record["enhance"]}, ensure_ascii=False))
     if defer_upscaling:
         log("Outputs are working size. After defect handling and trimming, run finalize.py once on the adopted image.")

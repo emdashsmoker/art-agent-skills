@@ -9,13 +9,16 @@ HOW: SD 1.5 family presets run through diffusers. The engine presets (FLUX.2 [kl
      --gen-setting picks the tuned values that shorten CPU time (optimized), the model publisher's
      default steps with 8-bit files (default), or custom values given with --steps, --guidance,
      --dtype, --quant, --mmap, and --text-encoder on top of the default setting (custom). --check measures this machine and
-     prints the setting recommended for each preset without generating.
-     Generation uses the preset's native size; a different --width/--height is met by cropping
-     to that ratio and resizing, which adds no detail.
+     prints the setting and the generation resolution recommended for each preset without generating.
+     --resolution picks the tuned size (optimized), the training resolution of the model (default), or the size
+     given with --resolution-size (custom). The SD 1.5 family generates square images because it was trained on
+     square crops; the engine presets generate at the ratio of --width/--height because they were trained on
+     several ratios. A different --width/--height is met by cropping to that ratio and resizing, which adds no detail.
 """
 import argparse
 import hashlib
 import json
+import math
 import os
 import platform
 import re
@@ -55,6 +58,27 @@ QUANT_SETTING = {quant: setting for setting, quant in SETTING_QUANT.items()}
 # WHY: bounds that stop a typo such as an extra zero from starting a run of hours
 MAX_CUSTOM_STEPS = 50
 MAX_CUSTOM_GUIDANCE = 20.0
+# WHY: the generation resolution is chosen apart from the generation setting because it changes the composition
+#      as well as the time, the same seed at another size gives another picture. Its choices use the same three
+#      names: optimized keeps the tuned size, default is the training resolution of the model, custom is the
+#      size the user names.
+RESOLUTIONS = GEN_SETTINGS
+# WHY: objects come out incomplete below the training edge and repeat above it, the range keeps custom edges
+#      of the SD 1.5 family near it. Multiples of 64 keep the latent divisible through every down-sampling.
+DIFFUSERS_EDGE_RANGE = (256, 768)
+DIFFUSERS_EDGE_MULTIPLE = 64
+# Pixel count of the engine presets: optimized keeps 384x512, default is the 1024x1024 of the model card examples
+ENGINE_PIXELS = {OPTIMIZED: 384 * 512, MODEL_DEFAULT: 1024 * 1024}
+ENGINE_SIDE_MULTIPLE = 16
+ENGINE_MIN_SIDE = 256
+ENGINE_MAX_PIXELS = 1024 * 1024
+# WHY: the model documents give no ratio range, so generation stays within 1:2-2:1 and wider targets are cut
+ENGINE_MAX_RATIO = 2.0
+# WHY: the ratio used before the resolution choice existed, kept when the request has no target size
+ENGINE_DEFAULT_RATIO = (3, 4)
+CUSTOM_MIN_PIXELS = 256 * 256
+CUSTOM_MAX_PIXELS = ENGINE_MAX_PIXELS
+MEMORY_STEP_GB = 0.5
 DEFAULT_SEED = 42
 JPEG_QUALITY = 92
 SAFE_NAME_PATTERN = re.compile(r"[^a-z0-9]+")
@@ -80,59 +104,74 @@ Z_IMAGE_REVISION = "c61c0e422dc8b541b7548cf33a4ef8302b0f8085"
 ENGINE_CFG_SCALE = 1.0
 
 # Values come from each model card or from tuning on the CPU, see the preset section of SKILL.md.
-# "settings" holds the steps and guidance of the optimized and default settings. "ram_gb" is the total RAM
+# "settings" holds the steps and guidance of the optimized and default settings. "edges" holds the square edge of
+# the optimized and default resolutions of the SD 1.5 family: the training images were square 512x512 crops. "ram_gb" is the total RAM
 # needed in float32 and in bfloat16 (diffusers), or with the 8-bit files of an engine preset: the peak memory
 # of one image plus 0.5GB, rounded up. 4-bit files are read through memory mapping and keep running below
 # their peak, more slowly, so they have no minimum. "ram_gb_no_mmap" is the total RAM an engine preset needs
-# with memory mapping turned off, by quantization level, measured the same way.
+# with memory mapping turned off, by quantization level, measured the same way. "ram_gb_per_megapixel" is the
+# extra total RAM per megapixel above the optimized resolution, the growth of the peak memory of generation
+# between sizes. "time_scale" holds (pixel count, seconds per image relative to the optimized resolution) with
+# the default setting from one calibration CPU, linear between the points and along the nearest segment beyond.
 PRESETS = {
     "dreamshaper-8-lcm": {
         "backend": "diffusers", "model_id": "Lykon/dreamshaper-8-lcm",
-        "width": 512, "height": 512, "scheduler": "lcm",
+        "edges": {OPTIMIZED: 512, MODEL_DEFAULT: 512}, "scheduler": "lcm",
         # WHY: optimized uses 3 steps to shorten CPU time, LCM still converges there because it is distilled
         #      for few steps; default is the model card example
         "settings": {OPTIMIZED: {"steps": 3, "guidance": 1.5}, MODEL_DEFAULT: {"steps": 15, "guidance": 2.0}},
         "ram_gb": {"fp32": 6.0, "bf16": 3.5},
+        "ram_gb_per_megapixel": {"fp32": None, "bf16": None},
+        "time_scale": None,
     },
     "sdxs": {
         # WHY: one-step distilled model, the model card requires 1 step and guidance 0 in both settings
         "backend": "diffusers", "model_id": "IDKiro/sdxs-512-dreamshaper",
-        "width": 512, "height": 512, "scheduler": None,
+        "edges": {OPTIMIZED: 512, MODEL_DEFAULT: 512}, "scheduler": None,
         "settings": {OPTIMIZED: {"steps": 1, "guidance": 0.0}, MODEL_DEFAULT: {"steps": 1, "guidance": 0.0}},
         "ram_gb": {"fp32": 3.5, "bf16": 2.5},
+        "ram_gb_per_megapixel": {"fp32": None, "bf16": None},
+        "time_scale": None,
     },
     "tiny-sd": {
         # WHY: the LCM scheduler collapses shapes on this model, DPM-Solver keeps them stable.
         #      The model card gives no inference values, so both settings keep the tuned values.
         "backend": "diffusers", "model_id": "segmind/tiny-sd",
-        "width": 384, "height": 384, "scheduler": "dpm",
+        # WHY: the model card trains at 512, the optimized edge keeps the tuned CPU time
+        "edges": {OPTIMIZED: 384, MODEL_DEFAULT: 512}, "scheduler": "dpm",
         "settings": {OPTIMIZED: {"steps": 16, "guidance": 7.5}, MODEL_DEFAULT: {"steps": 16, "guidance": 7.5}},
         "ram_gb": {"fp32": 4.0, "bf16": 3.0},
+        "ram_gb_per_megapixel": {"fp32": None, "bf16": None},
+        "time_scale": None,
     },
-    # WHY: step time grows with pixel count, so the engine presets default to a size that keeps
-    #      one image within a practical wait
+    # WHY: both engine models were trained on several aspect ratios, so they generate at the ratio of the target
+    #      and the resolution sets the pixel count (ENGINE_PIXELS)
     "flux2-klein-4b": {
         # WHY: distilled model, the upstream example uses 4 steps in both settings
-        "backend": "sdcpp", "width": 384, "height": 512, "steps": 4,
+        "backend": "sdcpp", "steps": 4,
         "diffusion": {
             "q4": model_file("unsloth/FLUX.2-klein-4B-GGUF", "flux-2-klein-4b-Q4_0.gguf", FLUX2_REVISION, 2.5),
             "q8": model_file("unsloth/FLUX.2-klein-4B-GGUF", "flux-2-klein-4b-Q8_0.gguf", FLUX2_REVISION, 4.3),
         },
         "ram_gb": {"q8": 7.0},
         "ram_gb_no_mmap": {"q4": 7.0, "q8": 10.0},
+        "ram_gb_per_megapixel": None,
+        "time_scale": None,
         "vae": model_file("black-forest-labs/FLUX.2-klein-4B", "vae/diffusion_pytorch_model.safetensors",
                           "e7b7dc27f91deacad38e78976d1f2b499d76a294", 0.2),
     },
     "z-image-turbo": {
         # WHY: distilled model, the model card asks for 8 evaluations and the upstream example uses 8 steps
         #      in both settings
-        "backend": "sdcpp", "width": 384, "height": 512, "steps": 8,
+        "backend": "sdcpp", "steps": 8,
         "diffusion": {
             "q4": model_file("leejet/Z-Image-Turbo-GGUF", "z_image_turbo-Q4_0.gguf", Z_IMAGE_REVISION, 3.7),
             "q8": model_file("leejet/Z-Image-Turbo-GGUF", "z_image_turbo-Q8_0.gguf", Z_IMAGE_REVISION, 6.6),
         },
         "ram_gb": {"q8": 8.0},
         "ram_gb_no_mmap": {"q4": 7.0, "q8": 12.0},
+        "ram_gb_per_megapixel": None,
+        "time_scale": None,
         "vae": model_file("Tongyi-MAI/Z-Image-Turbo", "vae/diffusion_pytorch_model.safetensors",
                           "f332072aa78be7aecdf3ee76d5c247082da564a6", 0.2),
     },
@@ -201,9 +240,9 @@ def native_bf16_supported():
     return "avx512_bf16" in flags or "amx_bf16" in flags
 
 
-def pick_dtype(preset, requested):
+def pick_dtype(preset, requested, pixels=None):
     """bfloat16 halves weight memory but is emulated, and several times slower, on CPUs without
-    native bfloat16 instructions. Use it when the CPU has them, or when float32 does not fit.
+    native bfloat16 instructions. Use it when the CPU has them, or when float32 does not fit at this size.
     Images in bfloat16 and float32 looked alike in a side-by-side test, so both generation settings
     follow the machine."""
     if requested in ("fp32", "bf16"):
@@ -211,21 +250,44 @@ def pick_dtype(preset, requested):
     if native_bf16_supported():
         return "bf16"
     ram = total_ram_gb()
-    return "fp32" if ram is None or ram >= preset["ram_gb"]["fp32"] else "bf16"
+    need = memory_need_gb(preset, "fp32", pixels or optimized_pixels(preset))
+    return "fp32" if ram is None or ram >= need else "bf16"
 
 
-def check_memory(preset, requirement):
-    """requirement is a key of preset["ram_gb"]: a dtype, or the 8-bit files of an engine preset."""
-    ram = total_ram_gb()
-    need = preset["ram_gb"][requirement]
+def higher_quant(*levels):
+    """The higher quantization level, used where a mixed combination has no measured memory requirement."""
+    return max(levels, key=QUANT_LEVELS.index)
+
+
+def optimized_pixels(preset):
+    if preset["backend"] == "diffusers":
+        return preset["edges"][OPTIMIZED] ** 2
+    return ENGINE_PIXELS[OPTIMIZED]
+
+
+def memory_need_gb(preset, weights, pixels, mmap="on", text_encoder=None):
+    """Total RAM (GB) at this pixel count, 0.0 where no minimum applies.
+
+    weights is a dtype of the SD 1.5 family or a quantization level of an engine preset. 4-bit files with memory
+    mapping keep running below their peak, more slowly, so only the working memory added by a larger size counts.
+    """
+    if preset["backend"] == "diffusers":
+        base, per_megapixel = preset["ram_gb"][weights], preset["ram_gb_per_megapixel"][weights]
+    elif mmap == "off":
+        base, per_megapixel = (preset["ram_gb_no_mmap"][higher_quant(weights, text_encoder or weights)],
+                               preset["ram_gb_per_megapixel"])
+    else:
+        base, per_megapixel = preset["ram_gb"].get(weights, 0.0), preset["ram_gb_per_megapixel"]
+    need = base + max(0, pixels - optimized_pixels(preset)) / 1e6 * per_megapixel
+    return math.ceil(round(need, 3) / MEMORY_STEP_GB) * MEMORY_STEP_GB if need else 0.0
+
+
+def check_memory(preset, weights, pixels, mmap="on", text_encoder=None):
+    ram, need = total_ram_gb(), memory_need_gb(preset, weights, pixels, mmap, text_encoder)
     if ram is not None and ram < need:
-        fail(EXIT_RESOURCE, "total RAM %.1fGB is below %.1fGB for this preset and setting" % (ram, need))
-
-
-def check_memory_no_mmap(preset, quant):
-    ram, need = total_ram_gb(), preset["ram_gb_no_mmap"][quant]
-    if ram is not None and ram < need:
-        fail(EXIT_RESOURCE, "total RAM %.1fGB is below %.1fGB with memory mapping off, keep --mmap on" % (ram, need))
+        advice = "keep --mmap on or choose a smaller resolution" if mmap == "off" else "choose a lighter setting or resolution"
+        fail(EXIT_RESOURCE, "total RAM %.1fGB is below %.1fGB for this preset, setting, and resolution, %s"
+             % (ram, need, advice))
 
 
 def free_disk_gb():
@@ -293,19 +355,10 @@ def work_basis(weights, native):
     return ("bf16_native" if native else "bf16"), "bf16"
 
 
-def higher_quant(*levels):
-    """The higher quantization level, used where a mixed combination has no measured memory requirement."""
-    return max(levels, key=QUANT_LEVELS.index)
-
-
-def fits_memory(name, weights, mmap="on", text_encoder=None):
+def fits_memory(name, weights, mmap="on", text_encoder=None, pixels=None):
     """WHY: unknown memory counts as too small, so a heavier setting is never recommended blindly."""
     preset, ram = PRESETS[name], total_ram_gb()
-    if mmap == "off":
-        need = preset["ram_gb_no_mmap"][higher_quant(weights, text_encoder or weights)]
-    else:
-        # WHY: 4-bit files run through memory mapping below their peak memory, so they have no minimum
-        need = preset["ram_gb"].get(weights, 0.0)
+    need = memory_need_gb(preset, weights, pixels or optimized_pixels(preset), mmap, text_encoder)
     return ram is not None and ram >= need
 
 
@@ -382,9 +435,125 @@ def custom_suggestion(name, settings, gflops, native):
     return None
 
 
-def check_machine(custom_request=None):
-    """Print memory, CPU speed, per-preset estimates with the recommended generation setting, and the estimate
-    of the custom values given on the command line."""
+# ---- generation resolution -------------------------------------------------------------------
+
+# WHY: a custom suggestion walks from the default size toward the optimized size in these steps of edge length
+SUGGESTION_EDGE_STEP = 64
+
+
+def parse_resolution_size(text):
+    """'768' or '1024x576' -> (width, height) for --resolution-size."""
+    parts = text.lower().replace(" ", "").split("x")
+    try:
+        width, height = (int(parts[0]), int(parts[0])) if len(parts) == 1 else (int(parts[0]), int(parts[1]))
+    except (ValueError, IndexError):
+        raise argparse.ArgumentTypeError("use one number such as 768 or WxH such as 1024x576")
+    if len(parts) > 2 or width <= 0 or height <= 0:
+        raise argparse.ArgumentTypeError("use one number such as 768 or WxH such as 1024x576")
+    if not CUSTOM_MIN_PIXELS <= width * height <= CUSTOM_MAX_PIXELS:
+        raise argparse.ArgumentTypeError("size %dx%d is outside %d-%d pixels in total"
+                                         % (width, height, CUSTOM_MIN_PIXELS, CUSTOM_MAX_PIXELS))
+    return width, height
+
+
+def diffusers_edge(name, resolution, custom_size):
+    """Square edge of an SD 1.5 family preset, a custom size keeps its pixel count in a square."""
+    preset = PRESETS[name]
+    if resolution != CUSTOM:
+        return preset["edges"][resolution]
+    edge = round((custom_size[0] * custom_size[1]) ** 0.5 / DIFFUSERS_EDGE_MULTIPLE) * DIFFUSERS_EDGE_MULTIPLE
+    low, high = DIFFUSERS_EDGE_RANGE
+    if not low <= edge <= high:
+        fail(EXIT_ARGUMENT, "%s generates square images with an edge of %d-%d, %dx%d gives an edge of %d"
+             % (name, low, high, custom_size[0], custom_size[1], edge))
+    return edge
+
+
+def engine_size(pixels, ratio):
+    """Width and height in multiples of 16 near the pixel count at the ratio, the ratio within 1:2-2:1."""
+    value = min(max(ratio[0] / ratio[1], 1 / ENGINE_MAX_RATIO), ENGINE_MAX_RATIO)
+    step = ENGINE_SIDE_MULTIPLE
+    width = max(ENGINE_MIN_SIDE, round((pixels * value) ** 0.5 / step) * step)
+    height = max(ENGINE_MIN_SIDE, round((pixels / value) ** 0.5 / step) * step)
+    while width * height > ENGINE_MAX_PIXELS:
+        if width >= height:
+            width -= step
+        else:
+            height -= step
+    return width, height
+
+
+def generation_size(name, resolution, custom_size, ratio):
+    """Width and height a resolution choice generates. ratio applies to the engine presets only."""
+    if PRESETS[name]["backend"] == "diffusers":
+        edge = diffusers_edge(name, resolution, custom_size)
+        return edge, edge
+    pixels = custom_size[0] * custom_size[1] if resolution == CUSTOM else ENGINE_PIXELS[resolution]
+    return engine_size(pixels, ratio)
+
+
+def time_scale(name, pixels):
+    """Seconds per image at this pixel count relative to the optimized resolution."""
+    points = PRESETS[name]["time_scale"]
+    index = 1
+    while index < len(points) - 1 and pixels > points[index][0]:
+        index += 1
+    (low_pixels, low_scale), (high_pixels, high_scale) = points[index - 1], points[index]
+    return max(low_scale + (high_scale - low_scale) * (pixels - low_pixels) / (high_pixels - low_pixels), 0.0)
+
+
+def resolution_estimate(name, base, size):
+    """Seconds per image and memory at this size, for the generation setting values in base."""
+    pixels = size[0] * size[1]
+    scale = time_scale(name, pixels)
+    return {"size": "%dx%d" % size, "pixels": pixels, "time_scale": round(scale, 2),
+            "seconds": round(base["seconds"] * scale),
+            "fits_memory": fits_memory(name, base["weights"], base.get("mmap", "on"), base.get("text_encoder"), pixels)}
+
+
+def recommended_base(settings):
+    """Estimate of the recommended generation setting, which the resolution estimates assume."""
+    choice = settings["recommended"]
+    if choice == CUSTOM:
+        return dict(settings[MODEL_DEFAULT], seconds=settings["custom_suggestion"]["seconds"])
+    return settings[choice]
+
+
+def resolution_suggestion(name, block, base, ratio):
+    """The largest size between the two resolutions that keeps the time limit, when only the optimized one keeps it.
+
+    WHY: a machine too slow for the training resolution may still afford more pixels than the optimized size.
+         Sizes are given as squares because the ratio of each image comes from its target.
+    """
+    low, high = block[OPTIMIZED]["pixels"], block[MODEL_DEFAULT]["pixels"]
+    if (block["recommended"] != OPTIMIZED or high <= low or not block[MODEL_DEFAULT]["fits_memory"]
+            or block[OPTIMIZED]["seconds"] > RECOMMEND_MAX_SECONDS):
+        return None
+    step = DIFFUSERS_EDGE_MULTIPLE if PRESETS[name]["backend"] == "diffusers" else SUGGESTION_EDGE_STEP
+    edge = round(high ** 0.5) - step
+    while edge * edge > low:
+        estimate = resolution_estimate(name, base, generation_size(name, CUSTOM, (edge, edge), ratio))
+        if estimate["seconds"] <= RECOMMEND_MAX_SECONDS and estimate["fits_memory"]:
+            return {"custom": {"width": edge, "height": edge}, "size": estimate["size"], "seconds": estimate["seconds"]}
+        edge -= step
+    return None
+
+
+def resolution_block(name, settings, ratio):
+    """Both resolutions with the recommended generation setting, the recommended resolution, a custom suggestion."""
+    base = recommended_base(settings)
+    block = {resolution: resolution_estimate(name, base, generation_size(name, resolution, None, ratio))
+             for resolution in (OPTIMIZED, MODEL_DEFAULT)}
+    block["recommended"] = recommended_setting(block[OPTIMIZED], block[MODEL_DEFAULT])
+    block["custom_suggestion"] = resolution_suggestion(name, block, base, ratio)
+    if block["custom_suggestion"]:
+        block["recommended"] = CUSTOM
+    return block
+
+
+def check_machine(custom_request=None, resolution_request=None, ratio=ENGINE_DEFAULT_RATIO):
+    """Print memory, CPU speed, per-preset estimates with the recommended generation setting and generation
+    resolution, and the estimates of the custom values given on the command line."""
     try:
         import torch  # noqa: F401
     except ImportError:
@@ -398,6 +567,7 @@ def check_machine(custom_request=None):
         settings["custom_suggestion"] = custom_suggestion(name, settings, gflops, native)
         if settings["custom_suggestion"]:
             settings["recommended"] = CUSTOM
+        settings["resolution"] = resolution_block(name, settings, ratio)
         presets[name] = settings
     ram = total_ram_gb()
     report = {"memory_total_gb": round(ram, 1) if ram else None, "native_bf16": native,
@@ -407,6 +577,15 @@ def check_machine(custom_request=None):
     if custom_request:
         name, custom = custom_request
         report["custom_estimate"] = dict(custom_estimate(name, custom, gflops, native), preset=name, values=custom)
+    if resolution_request:
+        # WHY: the custom size is estimated with the custom setting values when both are given
+        name, size = resolution_request
+        base = recommended_base(presets[name])
+        if custom_request:
+            base = dict(report["custom_estimate"], mmap=custom_request[1].get("mmap", "on"),
+                        text_encoder=custom_request[1].get("text_encoder"))
+        report["custom_resolution_estimate"] = dict(
+            resolution_estimate(name, base, generation_size(name, CUSTOM, size, ratio)), preset=name)
     report["note"] = "estimate only, report it as an estimate and replace it with the measured time of the first image"
     print(json.dumps(report, ensure_ascii=False, indent=1))
 
@@ -475,14 +654,15 @@ def warn_if_truncated(pipe, prompt):
         log("WARNING: prompt has %d tokens, limit %d, ignored text: %s" % (len(token_ids), limit, dropped))
 
 
-def render_with_diffusers(preset, args, values):
+def render_with_diffusers(preset, args, values, size):
     """Yield (seed, image, seconds) for each requested image from one model load."""
-    dtype = pick_dtype(preset, values["dtype"])
-    check_memory(preset, dtype)
+    dtype = pick_dtype(preset, values["dtype"], size[0] * size[1])
+    check_memory(preset, dtype, size[0] * size[1])
     started = time.time()
     pipe = load_pipeline(preset, dtype, args.threads)
-    log("preset=%s setting=%s steps=%d guidance=%g dtype=%s loaded in %.1fs, prompts stay on this machine"
-        % (args.preset, args.gen_setting, values["steps"], values["guidance"], dtype, time.time() - started))
+    log("preset=%s setting=%s steps=%d guidance=%g dtype=%s resolution=%s %dx%d loaded in %.1fs, prompts stay on "
+        "this machine" % (args.preset, args.gen_setting, values["steps"], values["guidance"], dtype, args.resolution,
+                          size[0], size[1], time.time() - started))
     warn_if_truncated(pipe, args.prompt)
     import torch
 
@@ -490,7 +670,7 @@ def render_with_diffusers(preset, args, values):
         seed = args.seed + index
         started = time.time()
         image = pipe(args.prompt, num_inference_steps=values["steps"], guidance_scale=values["guidance"],
-                     width=preset["width"], height=preset["height"],
+                     width=size[0], height=size[1],
                      generator=torch.Generator().manual_seed(seed)).images[0]
         yield seed, image, time.time() - started
 
@@ -563,16 +743,14 @@ def check_not_blank(image):
         fail(EXIT_INVALID_OUTPUT, "output is a flat colour (pixel stddev %.1f), model files may not match" % spread)
 
 
-def render_with_sdcpp(preset, args, values):
+def render_with_sdcpp(preset, args, values, size):
     """Yield (seed, image, seconds); the engine renders one image per process."""
     from PIL import Image
 
-    if values["mmap"] == "off":
-        # WHY: without memory mapping the weights are copied into RAM and the run is ended when they do not fit
-        check_memory_no_mmap(preset, higher_quant(values["quant"], values["text_encoder"]))
-    elif values["quant"] == "q8":
-        # WHY: 8-bit files that cannot stay in memory are read from disk again at every step, which slows generation sharply
-        check_memory(preset, "q8")
+    # WHY: without memory mapping the weights are copied into RAM and the run is ended when they do not fit.
+    #      8-bit files that cannot stay in memory are read from disk again at every step, which slows generation
+    #      sharply. Larger sizes add working memory to every combination.
+    check_memory(preset, values["quant"], size[0] * size[1], values["mmap"], values["text_encoder"])
     engine = engine_for_this_platform()
     binary = ensure_engine(engine)
     models = ensure_engine_models(preset, values["quant"], values["text_encoder"])
@@ -584,7 +762,7 @@ def render_with_sdcpp(preset, args, values):
         seed = args.seed + index
         command = [str(binary), "--diffusion-model", models["diffusion"], "--llm", models["llm"], "--vae", models["vae"],
                    "-p", args.prompt, "--cfg-scale", str(ENGINE_CFG_SCALE), "--steps", str(values["steps"]),
-                   "-W", str(preset["width"]), "-H", str(preset["height"]), "--seed", str(seed),
+                   "-W", str(size[0]), "-H", str(size[1]), "--seed", str(seed),
                    "--diffusion-fa", "--vae-tiling",
                    "-t", str(args.threads or os.cpu_count() or 1), "-o", str(scratch)]
         if values["mmap"] == "on":
@@ -705,6 +883,12 @@ def parse_arguments(argv):
                         help="custom setting: text encoder quantization, engine presets (follows --quant when omitted)")
     parser.add_argument("--dtype", default="auto", choices=["auto", "fp32", "bf16"],
                         help="SD 1.5 family presets, a custom value in the custom setting")
+    parser.add_argument("--resolution", default=OPTIMIZED, choices=RESOLUTIONS,
+                        help="optimized (used when omitted): the tuned size, default: the training resolution of the "
+                             "model, custom: the size given with --resolution-size")
+    parser.add_argument("--resolution-size", dest="resolution_size", type=parse_resolution_size,
+                        help="custom resolution: one number or WxH, its pixel count is kept (square for the "
+                             "SD 1.5 family, the target ratio for the engine presets)")
     parser.add_argument("--threads", type=int, default=0, help="0 uses all logical cores")
     parser.add_argument("--overwrite", action="store_true")
     return parser.parse_args(argv)
@@ -724,28 +908,49 @@ def validate(args):
         fail(EXIT_ARGUMENT, "--steps, --guidance, --quant, --mmap, and --text-encoder go with --gen-setting custom")
     if not (0.0 <= args.anchor_x <= 1.0 and 0.0 <= args.anchor_y <= 1.0):
         fail(EXIT_ARGUMENT, "--anchor-x and --anchor-y must be within 0.0-1.0")
+    validate_resolution(args)
+
+
+def validate_resolution(args):
+    if args.resolution == CUSTOM and not args.resolution_size:
+        fail(EXIT_ARGUMENT, "--resolution custom needs --resolution-size, the size the user named")
+    if args.resolution != CUSTOM and args.resolution_size:
+        fail(EXIT_ARGUMENT, "--resolution-size goes with --resolution custom")
+
+
+def target_ratio(args):
+    """Ratio of the engine presets: the target size, the custom size the user named, then the default ratio."""
+    if args.width:
+        return args.width, args.height
+    return args.resolution_size or ENGINE_DEFAULT_RATIO
 
 
 def main(argv=None):
     args = parse_arguments(argv)
     preset = PRESETS[args.preset]
     if args.check:
+        validate_resolution(args)
         custom = custom_values(preset, args) if args.gen_setting == CUSTOM else None
-        check_machine((args.preset, custom) if custom else None)
+        sizes = (args.preset, args.resolution_size) if args.resolution == CUSTOM else None
+        if sizes:
+            # WHY: an SD 1.5 family edge out of range is reported here, before a long run
+            generation_size(args.preset, CUSTOM, args.resolution_size, target_ratio(args))
+        check_machine((args.preset, custom) if custom else None, sizes, target_ratio(args))
         return 0
     validate(args)
     values = resolve_values(preset, args)
+    size = generation_size(args.preset, args.resolution, args.resolution_size, target_ratio(args))
     render = render_with_sdcpp if preset["backend"] == "sdcpp" else render_with_diffusers
     basename = args.name or SAFE_NAME_PATTERN.sub("_", " ".join(args.prompt.split()[:6]).lower()).strip("_")[:60] or "image"
-    for index, (seed, image, seconds) in enumerate(render(preset, args, values)):
+    for index, (seed, image, seconds) in enumerate(render(preset, args, values, size)):
         if args.width:
             image = fit_to_size(image, args.width, args.height, args.anchor_x, args.anchor_y)
         destination = output_path(args.out, basename, args.format, index, args.count, args.overwrite)
         save(image, destination, args.format)
         verify_image(destination, args.format, image.size)
         print(json.dumps({"path": str(destination), "prompt": args.prompt, "seed": seed, "preset": args.preset,
-                          "gen_setting": args.gen_setting, "steps": values["steps"],
-                          "size": "%dx%d" % image.size,
+                          "gen_setting": args.gen_setting, "steps": values["steps"], "resolution": args.resolution,
+                          "generation_size": "%dx%d" % size, "size": "%dx%d" % image.size,
                           "seconds": round(seconds, 1)}, ensure_ascii=False), flush=True)
     return 0
 

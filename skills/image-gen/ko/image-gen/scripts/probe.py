@@ -3,8 +3,8 @@
 WHY: disk, memory, CPU features, and network decide which presets can run and how long
      they take, and these differ on every machine. Measure them here instead of assuming.
 HOW: prints one JSON object. --estimate adds a short matrix-multiply benchmark (a few
-     seconds) and converts it into per-preset estimates. Estimates are rough, the first
-     real image gives the reliable number.
+     seconds) and converts it into per-preset estimates for each generation setting and
+     each generation resolution. Estimates are rough, the first real image gives the reliable number.
 """
 import common  # noqa: F401
 
@@ -19,9 +19,11 @@ import sys
 import time
 import urllib.request
 
-from common import (CACHE_ROOT, CUSTOM, DIFFUSERS_CUSTOM_KEYS, DIFFUSERS_SETTING_VALUES, ENGINE_8BIT_MEMORY_GB,
-                    ENGINE_CUSTOM_KEYS, ENGINE_NO_MMAP_MEMORY_GB, ENGINE_STEPS, MEMORY_REQUIREMENTS_GB, MODEL_DEFAULT, OPTIMIZED, SETTING_QUANT,
-                    higher_quant, parse_gen_custom)
+from common import (CACHE_ROOT, CUSTOM, DIFFUSERS_CUSTOM_KEYS, DIFFUSERS_EDGE_MULTIPLE, DIFFUSERS_EDGES,
+                    DIFFUSERS_SETTING_VALUES, ENGINE_CUSTOM_KEYS, ENGINE_DEFAULT_RATIO, ENGINE_PIXELS, ENGINE_STEPS,
+                    MEMORY_REQUIREMENTS_GB, MODEL_DEFAULT, OPTIMIZED, SETTING_QUANT, diffusers_edge,
+                    diffusers_memory_gb, engine_memory_gb, engine_pixels, engine_size, parse_gen_custom, parse_ratio,
+                    parse_resolution_custom)
 
 HUB_URL = "https://huggingface.co"
 HUB_TIMEOUT_SECONDS = 10
@@ -55,6 +57,20 @@ ENGINE_FIXED_GFLOP = 25600
 RECOMMEND_MAX_SECONDS = 60
 RECOMMEND_MAX_TIME_RATIO = 1.5
 DEFAULT_CUSTOM_PRESET = "dreamshaper-8-lcm"
+# WHY: seconds per image grow faster than the pixel count where attention dominates, so each preset keeps its
+#      measured curve: (pixel count, seconds relative to the optimized resolution) with the default setting,
+#      from one calibration CPU, applied to every weight column. Linear between the points and along the
+#      nearest segment beyond them. To recalibrate, time one image at each size on one machine and divide
+#      by the time at the optimized resolution.
+RESOLUTION_TIME_SCALE = {
+    "dreamshaper-8-lcm": None,
+    "sdxs": None,
+    "tiny-sd": None,
+    "flux2-klein-4b": None,
+    "z-image-turbo": None,
+}
+# WHY: a custom suggestion walks from the default size toward the optimized size in these steps of edge length
+SUGGESTION_EDGE_STEP = 64
 DEPENDENCIES = ["torch", "diffusers", "transformers", "accelerate", "safetensors", "peft",
                 "huggingface_hub", "PIL", "numpy", "gfpgan", "facexlib", "basicsr", "cv2"]
 
@@ -188,19 +204,23 @@ def work_basis(weights, native):
     return ("bf16_native" if native else "bf16"), "bf16"
 
 
-def memory_need_gb(preset, weights, mmap="on", text_encoder=None):
+def optimized_pixels(preset):
+    if preset in DIFFUSERS_EDGES:
+        return DIFFUSERS_EDGES[preset][OPTIMIZED] ** 2
+    return ENGINE_PIXELS[OPTIMIZED]
+
+
+def memory_need_gb(preset, weights, mmap="on", text_encoder=None, pixels=None):
+    pixels = pixels or optimized_pixels(preset)
     if preset in MEMORY_REQUIREMENTS_GB:
-        return MEMORY_REQUIREMENTS_GB[preset][weights]
-    if mmap == "off":
-        return ENGINE_NO_MMAP_MEMORY_GB[preset][higher_quant(weights, text_encoder or weights)]
-    # WHY: 4-bit files run through memory mapping below their peak memory, so they have no minimum
-    return ENGINE_8BIT_MEMORY_GB[preset] if weights == "q8" else 0.0
+        return diffusers_memory_gb(preset, weights, round(pixels ** 0.5))
+    return engine_memory_gb(preset, weights, mmap, text_encoder or weights, pixels)
 
 
-def fits_memory(preset, weights, mmap="on", text_encoder=None):
+def fits_memory(preset, weights, mmap="on", text_encoder=None, pixels=None):
     """WHY: unknown memory counts as too small, so a heavier setting is never recommended blindly."""
     ram = total_ram_gb()
-    return ram is not None and ram >= memory_need_gb(preset, weights, mmap, text_encoder)
+    return ram is not None and ram >= memory_need_gb(preset, weights, mmap, text_encoder, pixels)
 
 
 def setting_estimate(preset, gen_setting, gflops, native):
@@ -277,6 +297,81 @@ def custom_suggestion(preset, settings, gflops, native):
     return None
 
 
+def time_scale(preset, pixels):
+    """Seconds per image at this pixel count relative to the optimized resolution."""
+    points = RESOLUTION_TIME_SCALE[preset]
+    index = 1
+    while index < len(points) - 1 and pixels > points[index][0]:
+        index += 1
+    (low_pixels, low_scale), (high_pixels, high_scale) = points[index - 1], points[index]
+    scale = low_scale + (high_scale - low_scale) * (pixels - low_pixels) / (high_pixels - low_pixels)
+    return max(scale, 0.0)
+
+
+def generation_pixels(preset, resolution, custom_size=None):
+    """Pixel count a resolution answer generates. Raises ValueError for a custom edge out of range."""
+    if preset in DIFFUSERS_EDGES:
+        return diffusers_edge(preset, resolution, custom_size) ** 2
+    return engine_pixels(resolution, custom_size)
+
+
+def generation_dims(preset, pixels, ratio):
+    if preset in DIFFUSERS_EDGES:
+        edge = round(pixels ** 0.5)
+        return edge, edge
+    return engine_size(pixels, ratio)
+
+
+def resolution_estimate(preset, base, pixels, ratio):
+    """Seconds per image and memory at this pixel count, for the generation setting values in base."""
+    scale = time_scale(preset, pixels)
+    return {"size": "%dx%d" % generation_dims(preset, pixels, ratio), "pixels": pixels,
+            "time_scale": round(scale, 2), "seconds": round(base["seconds"] * scale),
+            "fits_memory": fits_memory(preset, base["weights"], base.get("mmap", "on"), base.get("text_encoder"),
+                                       pixels)}
+
+
+def recommended_base(settings):
+    """Estimate of the recommended generation setting, which the resolution estimates assume."""
+    choice = settings["recommended"]
+    if choice == CUSTOM:
+        return dict(settings[MODEL_DEFAULT], seconds=settings["custom_suggestion"]["seconds"])
+    return settings[choice]
+
+
+def resolution_suggestion(preset, block, base, ratio):
+    """The largest size between the two resolutions that keeps the time limit, when only the optimized one keeps it.
+
+    WHY: a machine too slow for the training resolution may still afford more pixels than the optimized size.
+         Sizes are given as squares because the ratio of each image comes from its target.
+    """
+    low, high = block[OPTIMIZED]["pixels"], block[MODEL_DEFAULT]["pixels"]
+    if (block["recommended"] != OPTIMIZED or high <= low or not block[MODEL_DEFAULT]["fits_memory"]
+            or block[OPTIMIZED]["seconds"] > RECOMMEND_MAX_SECONDS):
+        return None
+    step = DIFFUSERS_EDGE_MULTIPLE if preset in DIFFUSERS_EDGES else SUGGESTION_EDGE_STEP
+    edge = round(high ** 0.5) - step
+    while edge * edge > low:
+        estimate_for_edge = resolution_estimate(preset, base, edge * edge, ratio)
+        if estimate_for_edge["seconds"] <= RECOMMEND_MAX_SECONDS and estimate_for_edge["fits_memory"]:
+            return {"custom": {"width": edge, "height": edge}, "size": estimate_for_edge["size"],
+                    "seconds": estimate_for_edge["seconds"]}
+        edge -= step
+    return None
+
+
+def resolution_block(preset, settings, ratio):
+    """Both resolutions with the recommended generation setting, the recommended resolution, a custom suggestion."""
+    base = recommended_base(settings)
+    block = {name: resolution_estimate(preset, base, generation_pixels(preset, name), ratio)
+             for name in (OPTIMIZED, MODEL_DEFAULT)}
+    block["recommended"] = recommended_setting(block[OPTIMIZED], block[MODEL_DEFAULT])
+    block["custom_suggestion"] = resolution_suggestion(preset, block, base, ratio)
+    if block["custom_suggestion"]:
+        block["recommended"] = CUSTOM
+    return block
+
+
 def check_custom_request(preset, custom):
     allowed = DIFFUSERS_CUSTOM_KEYS if preset in DIFFUSERS_SETTING_VALUES else ENGINE_CUSTOM_KEYS
     unused = sorted(set(custom) - set(allowed))
@@ -285,9 +380,10 @@ def check_custom_request(preset, custom):
         sys.exit(2)
 
 
-def estimate(report, custom_request=None):
-    """Seconds per image per preset and generation setting, the recommended setting for this machine,
-    a custom suggestion where only the optimized setting keeps the time limit, and an optional custom estimate."""
+def estimate(report, custom_request=None, resolution_request=None, ratio=ENGINE_DEFAULT_RATIO):
+    """Seconds per image per preset and generation setting at the optimized resolution, the recommended setting
+    for this machine, a custom suggestion where only the optimized setting keeps the time limit, the same for
+    the generation resolution with the recommended setting, and optional custom estimates."""
     gflops = {name: matmul_gflops(name) for name in ("fp32", "bf16")}
     native = report["cpu"]["native_bf16"]
     result = {"benchmark_gflops": {k: round(v, 1) for k, v in gflops.items()}, "seconds_per_image": {}}
@@ -297,10 +393,20 @@ def estimate(report, custom_request=None):
         settings["custom_suggestion"] = custom_suggestion(preset, settings, gflops, native)
         if settings["custom_suggestion"]:
             settings["recommended"] = CUSTOM
+        settings["resolution"] = resolution_block(preset, settings, ratio)
         result["seconds_per_image"][preset] = settings
+    preset = custom_request[0] if custom_request else (resolution_request[0] if resolution_request else None)
     if custom_request:
-        preset, custom = custom_request
-        result["custom_estimate"] = dict(custom_estimate(preset, custom, gflops, native), preset=preset, values=custom)
+        result["custom_estimate"] = dict(custom_estimate(preset, custom_request[1], gflops, native), preset=preset,
+                                         values=custom_request[1])
+    if resolution_request:
+        # WHY: the custom size is estimated with the custom setting values when both are given
+        base = recommended_base(result["seconds_per_image"][preset])
+        if custom_request:
+            base = dict(result["custom_estimate"], mmap=custom_request[1].get("mmap", "on"),
+                        text_encoder=custom_request[1].get("text_encoder"))
+        pixels = generation_pixels(preset, CUSTOM, resolution_request[1])
+        result["custom_resolution_estimate"] = dict(resolution_estimate(preset, base, pixels, ratio), preset=preset)
     result["note"] = "estimate only, report it as an estimate and replace it with the measured time of the first image"
     return result
 
@@ -310,14 +416,24 @@ def main(argv=None):
     parser.add_argument("--estimate", action="store_true", help="add a few-second CPU benchmark and time estimates")
     parser.add_argument("--custom", help="with --estimate: custom values to estimate, for example steps=6")
     parser.add_argument("--custom-preset", dest="custom_preset", default=DEFAULT_CUSTOM_PRESET,
-                        choices=sorted(WORK_GFLOP_PER_IMAGE), help="preset for --custom")
+                        choices=sorted(WORK_GFLOP_PER_IMAGE), help="preset for --custom and --custom-resolution")
+    parser.add_argument("--custom-resolution", dest="custom_resolution",
+                        help="with --estimate: custom generation resolution to estimate, one number or WxH")
+    parser.add_argument("--ratio", default="%d:%d" % ENGINE_DEFAULT_RATIO,
+                        help="target ratio W:H for the engine preset sizes, default 3:4")
     args = parser.parse_args(argv)
-    custom_request = None
-    if args.custom:
-        try:
+    custom_request = resolution_request = None
+    try:
+        ratio = parse_ratio(args.ratio)
+        if args.custom:
             custom_request = (args.custom_preset, parse_gen_custom(args.custom))
-        except ValueError as error:
-            parser.error(str(error))
+        if args.custom_resolution:
+            resolution_request = (args.custom_preset, parse_resolution_custom(args.custom_resolution))
+            # WHY: an SD 1.5 family edge out of range is reported here, before a long run
+            generation_pixels(args.custom_preset, CUSTOM, resolution_request[1])
+    except ValueError as error:
+        parser.error(str(error))
+    if custom_request:
         check_custom_request(*custom_request)
     cpu = cpu_features()
     cpu["native_bf16"] = bool(cpu["features"].get("avx512_bf16") or cpu["features"].get("amx_bf16"))
@@ -337,7 +453,7 @@ def main(argv=None):
         if not report["dependencies"]["torch"]:
             report["estimate"] = "torch not installed, install dependencies first"
         else:
-            report["estimate"] = estimate(report, custom_request)
+            report["estimate"] = estimate(report, custom_request, resolution_request, ratio)
     print(json.dumps(report, ensure_ascii=False, indent=1))
     return 0
 

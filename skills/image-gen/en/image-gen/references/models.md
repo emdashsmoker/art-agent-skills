@@ -1,12 +1,12 @@
-# Presets, generation settings, precision, time estimates, the engine presets, and the cache
+# Presets, generation settings, generation resolution, precision, time estimates, the engine presets, and the cache
 
-Details for the preset, generation setting, and environment check sections of SKILL.md. Read this when choosing a preset or a generation setting, asking the generation setting item, working out time estimates, running the precise or high-quality preset, or cleaning up the cache.
+Details for the preset, generation setting, generation resolution, and environment check sections of SKILL.md. Read this when choosing a preset, a generation setting, or a generation resolution, asking either item, working out time estimates, running the precise or high-quality preset, or cleaning up the cache.
 
 ## Preset settings
 
 Steps, guidance, and scheduler are fixed in the scripts for each generation setting. Many other combinations produce smeared shapes, so keep the fixed values.
 
-| Preset | Model repository | Scheduler | Optimized setting steps, guidance | Default setting steps, guidance | Generation size | Basis |
+| Preset | Model repository | Scheduler | Optimized setting steps, guidance | Default setting steps, guidance | Optimized resolution | Basis |
 |---|---|---|---|---|---|---|
 | `dreamshaper-8-lcm` | Lykon/dreamshaper-8-lcm | LCM | 3, 1.5 | 15, 2 | 512x512 | The optimized setting is tuned to cut CPU time, the default setting is the model card example |
 | `sdxs` | IDKiro/sdxs-512-dreamshaper | Model default | 1, 0 | 1, 0 | 512x512 | Set by the model card |
@@ -145,6 +145,79 @@ Example of the generation setting item when the recommendation differs by model 
 
 The times in the examples illustrate the format only. Use probe.py's estimates in actual questions.
 
+## Generation resolution
+
+The generation resolution is the pixel size the model draws. It is the size before cropping, trimming, and final upscaling, so it is kept apart from the target size of the delivery. The same seed and prompt give a different composition at another generation size.
+
+| Preset | Optimized resolution (`optimized`) | Default resolution (`default`) | Basis |
+|---|---|---|---|
+| `dreamshaper-8-lcm` Standard | 512x512 | 512x512 | The training resolution of SD 1.5, 512x512 |
+| `sdxs` Light | 512x512 | 512x512 | A model distilled for the 512 resolution |
+| `tiny-sd` Flat | 384x384 | 512x512 | The training resolution 512 of the model card, the optimized resolution is a value tuned to cut CPU time |
+| `flux2-klein-4b` Precise | about 0.2MP (384x512 at 3:4) | about 1MP (1024x1024 at 1:1) | The model card example 1024x1024, the optimized resolution is a value tuned to cut CPU time |
+| `z-image-turbo` High quality | about 0.2MP (384x512 at 3:4) | about 1MP (1024x1024 at 1:1) | The model card example 1024x1024, within the 1k-1.5k generation range the technical report states |
+
+- Diffusion models compose shapes for the amount of spatial information they learned at the training resolution. Below it, parts of the subject tend to be left out, and above it, the subject or body parts tend to repeat. The default resolution is the training resolution, so its shapes are the most stable.
+<<QUALITY_NOTES>>
+- Standard and Light have one resolution. A request that uses only these models records `optimized` without asking about the generation resolution.
+
+### Ratio
+
+- The training images of Standard, Light, and Flat (the SD 1.5 family) are 512x512 images cropped to a square. This family generates square images, and other ratios are cropped after generation. Rectangular generation repeats the subject or stretches the body along the long side.
+- Precise and High quality were trained on several aspect ratios. generate_sdcpp.py keeps the pixel count of the generation resolution, sets width and height at the ratio of `--ratio`, and rounds them to multiples of 16.
+- Set `--ratio` to the ratio of the target format. Without a target format, the ratio of the custom size is used, and without a custom size, 3:4.
+- The model documents give no ratio range, so the generation ratio stays within 1:2 to 2:1. Longer target formats are generated at the nearest ratio within it and then cropped.
+
+### Custom input
+
+- The pixel count of the size the user names becomes the generation resolution. A single side such as `768` means a square of that side.
+- Standard, Light, and Flat generate a square of the same pixel count with a side rounded to a multiple of 64. When the side falls outside 256-768, generate.py stops with exit code 2.
+- Precise and High quality apply the pixel count of the named size to the target ratio. Pixel counts from 256x256 to 1024x1024 can be named.
+- Omissions and repetitions grow more frequent the farther the size is from the training resolution, so mention this in one line when a value other than the training resolution is chosen.
+- Record the answer as in `--resolution custom --resolution-custom 768`.
+- Before generating, compute the estimated time per image and whether memory suffices with `PY scripts/probe.py --estimate --custom-resolution 640 --custom-preset tiny-sd`, and report them in one line. When the generation setting is also custom input, add `--custom` as well. For Precise and High quality, add `--ratio` too.
+
+### Memory requirements
+
+A generation resolution above the optimized resolution adds working memory during generation. The memory requirement is the requirement at the optimized resolution (the precision section and the engine preset section) plus the increase below, rounded up to 0.5GB. Sizes below the optimized resolution keep the requirement of the optimized resolution.
+
+<<MEMORY_TABLE>>
+
+- The increase is the difference in peak memory during generation between sizes, measured with one image per size on one runtime environment, divided by the difference in pixel count.
+- Precise and High quality with 4-bit files and memory mapping have no requirement at the optimized resolution, and the increase alone applies at larger resolutions.
+- When total memory is below the requirement, the generation scripts stop with exit code 6.
+
+### Time estimates
+
+- The estimated time per image at a resolution is the estimate at the optimized resolution multiplied by the time scale (`time_scale`).
+- The time scale is the measured time per image at each size divided by the time at the optimized resolution, recorded per preset in `RESOLUTION_TIME_SCALE` of probe.py. Sizes between the measured ones are interpolated linearly.
+<<TIME_NOTES>>
+- The estimated time per image of a chosen combination of generation setting and generation resolution is the estimate of that generation setting in the probe.py output multiplied by the `time_scale` of that resolution.
+
+### Recommended generation resolution
+
+probe.py decides the recommended generation resolution (`resolution.recommended`) for each preset in the order below, based on the estimate of the recommended generation setting. The time criteria are the same as in the recommended generation setting section.
+
+1. When the default resolution does not fit memory or the two resolutions are the same, recommend the optimized resolution.
+2. When the estimated time per image at the default resolution is 60 seconds or less, or at most 1.5 times the estimate at the optimized resolution, recommend the default resolution.
+3. When step 2 does not apply and the optimized resolution takes 60 seconds or less per image, print the largest square size between the two resolutions that fits within 60 seconds as a custom suggestion (`custom_suggestion`) and recommend custom input.
+4. Otherwise, recommend the optimized resolution.
+
+- The recommended resolution only marks the choices in the question. The actual generation resolution follows the user's answer.
+
+### Generation resolution question
+
+Write the generation resolution item of the pre-generation questions in SKILL.md following this section. Order the choices as a) optimized resolution, b) default resolution, c) custom input.
+
+- In the item description, add one line saying that the composition changes with the size even with the same seed.
+- For each resolution, state the size, the estimated time per image from probe.py (based on the recommended generation setting, marked as an estimate), and the difference in staging, and mark the resolution probe.py recommends with "(recommended)". For Precise and High quality, state the size computed at the target ratio.
+- In the custom input choice, state how to name a size and an example answer. If probe.py prints a custom suggestion, add the suggested size with its estimated time and mark it "(recommended)".
+- If the model choice item is in the same question, state the sizes and times of every offered model whose two resolutions differ. If the recommended resolution differs by model, mark each choice with the models it is recommended for, in the same way as the generation setting question.
+- When the generation resolution is not asked (only Standard or Light will be used, or the default resolution lacks memory), record `optimized`. If it was not asked for lack of memory, give the reason in one line after the first line of the question.
+- If the request already names a generation size, record it as custom input without asking. A request that names only the target size of the delivery, such as a banner or cover format, does not name a generation size.
+
+<<QUESTION_EXAMPLES>>
+
 ## Engine presets (Precise, High quality)
 
 The precise and high-quality presets run models with billions of parameters with a prebuilt stable-diffusion.cpp executable and quantized files, with no compilation required. The optimized setting uses 4-bit files and the default setting 8-bit files. The two presets share the executable, the text encoder, and the run settings. The diffusion model, the VAE, and the step count differ by preset.
@@ -163,7 +236,7 @@ The precise and high-quality presets run models with billions of parameters with
 - Memory requirement of the 8-bit files: 7.0GB for Precise and 8.0GB for High quality (total memory). Each is the peak memory of one image plus 0.5GB, rounded up. The requirement applies to the default setting and to custom input with `quant=q8`. If total memory is below the requirement, generate_sdcpp.py stops with exit code 6. When the 8-bit files cannot stay in memory, they are read from disk again at every step and generation slows down sharply. 4-bit files keep running below their peak memory through memory mapping, more slowly, so they have no requirement.
 - Memory requirement with memory mapping off: total memory of 7.0GB (4-bit) and 10.0GB (8-bit) for Precise, 7.0GB (4-bit) and 12.0GB (8-bit) for High quality. Each is the peak memory of one image with the weights loaded into memory plus 0.5GB, rounded up. If total memory is below the requirement, generate_sdcpp.py stops with exit code 6.
 - Settings: the step count and cfg are fixed at the values in the table. Both models are distilled to generate in few steps without guidance. Custom input can change the step count, but a count other than the distilled one is not guaranteed to work. Memory mapping (`--mmap`) is on by default and can be turned off with `mmap=off` in custom input. Tiled VAE decoding is fixed in every generation setting.
-- Size: 384x512 by default, 512x704 pixels at most. Step time grows with pixel count, so produce larger sizes with final upscaling.
+- Size: following the generation resolution section, the recorded generation resolution sets the pixel count and `--ratio` sets the ratio. The optimized resolution is 384x512 at 3:4, and the default resolution is 1024x1024 at 1:1.
 - Prompt: accepts natural sentences as they are. No 77-token limit, no negative prompt.
 - If the result is filled with a single color, it stops with exit code 7. Files quantized in other layouts can produce white images without any error, so use only the pinned files.
 - Generate one image per run. Report the estimate from `probe.py --estimate` before starting.
@@ -171,10 +244,11 @@ The precise and high-quality presets run models with billions of parameters with
 A run takes a long time, so start it in the background and monitor the log. If the agent environment can be reset between conversation turns, finish the run and the wait within the same turn.
 
 ```
-setsid nohup PY scripts/generate_sdcpp.py "an adult woman in a black coat standing on a city street at night, photorealistic, framed from head to thighs" ./outputs/street.png --preset flux2-klein-4b --seed 42 > ./outputs/street.log 2>&1 < /dev/null &
+setsid nohup PY scripts/generate_sdcpp.py "an adult woman in a black coat standing on a city street at night, photorealistic, framed from head to thighs" ./outputs/street.png --preset flux2-klein-4b --ratio 3:4 --seed 42 > ./outputs/street.log 2>&1 < /dev/null &
 ```
 
 - Set `--preset` to `flux2-klein-4b` or `z-image-turbo`.
+- Set `--ratio` to the ratio of the target format. Check the generated size in `size` of the output JSON.
 - Check the step progress marks in the log (`1/4` through `4/4` for Precise, `1/8` through `8/8` for High quality), the output file, and the JSON on the last line.
 - Do not run it alongside another generation process. Running both exhausts memory and causes termination.
 

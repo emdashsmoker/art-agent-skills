@@ -292,7 +292,8 @@ PY -m pip install --no-cache-dir diffusers transformers accelerate safetensors p
 ## 프롬프트
 
 - 프롬프트는 영어로 작성한다. 한국어 프롬프트는 명사 위주로만 해석되어 화풍과 장소 지시가 거의 반영되지 않는다.
-- 피사체와 화풍 키워드를 앞에 배치한다. 수식어를 나열해 길이를 늘리지 않는다.
+- 피사체와 화풍 키워드를 앞에 배치한다. 전신이나 상반신 같은 구도 문구는 피사체 명사와 함께 앞에 둔다. 수식어를 나열해 길이를 늘리지 않는다.
+- 인물의 얼굴을 화면에 담아야 하면 프롬프트에 머리 모양이나 표정 같은 얼굴 묘사를 한 구절 포함한다. 확산모델은 묘사가 집중된 부위를 화면 안에 담는다. 의상이나 소품만 길게 묘사하면 얼굴이 화면 밖으로 밀려날 수 있다.
 - 화풍은 기법 이름으로 기재한다. `watercolor illustration`, `flat vector illustration`, `digital painting`, `photorealistic`처럼 기법을 명시한 키워드가 `minimal editorial style` 같은 추상적인 표현보다 잘 반영된다.
 - 색은 `muted blue and beige palette`처럼 계열을 직접 명시한다.
 - 고유명사, 전문용어, 널리 쓰이지 않는 단어는 모델이 인식하지 못할 수 있다. 확산모델은 학습 이미지 설명에 자주 등장한 단어만 형태와 연결하기 때문이다. 정확한 모습이 요청의 핵심이 아니면 비슷한 흔한 사물로 대체하고, 고유한 모습이 핵심이면 모양, 재질, 색 2-3개로 풀어 서술한다. 예: 잘 알려지지 않은 자동차 모델명은 `a small white electric car`로 대체하고, 게임 속 갑옷 이름은 `golden plate armor`로 풀어 서술한다.

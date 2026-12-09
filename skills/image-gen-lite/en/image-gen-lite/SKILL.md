@@ -294,7 +294,8 @@ Before generating, report the estimated seconds per image from `--check` and say
 ## Prompt
 
 - Write prompts in English. Korean and other non-English prompts are interpreted as a list of nouns, and style and place instructions are barely reflected.
-- Place the subject and style keywords first. Do not lengthen the prompt with lists of modifiers.
+- Place the subject and style keywords first. Put framing words such as full-body or upper-body at the front together with the subject noun. Do not lengthen the prompt with lists of modifiers.
+- When a person's face must be in frame, include in the prompt one phrase that describes the face, such as the hairstyle or the expression. Diffusion models keep the most described parts in frame. A prompt that describes only clothing or props at length can push the face out of frame.
 - Name the style by its technique. Keywords such as `watercolor illustration`, `flat vector illustration`, `digital painting`, and `photorealistic` are reflected better than abstract phrases such as `minimal editorial style`.
 - Name the color family, for example `muted blue and beige palette`.
 - The model may not recognize proper nouns, technical terms, or uncommon words, because a diffusion model links only the words that appeared often in its training image captions to shapes. If the exact appearance is not essential to the request, replace the word with a similar common object. If its particular appearance is essential, describe it with 2-3 traits of shape, material, and color. Examples: a little-known car model name becomes `a small white electric car`, and the name of a piece of armor from a game becomes `golden plate armor`.

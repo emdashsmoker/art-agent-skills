@@ -295,7 +295,7 @@ PY scripts/preflight.py --out ./outputs --subject other --display available --en
 ## 프롬프트
 
 - 프롬프트는 영어로 작성한다. 한국어 프롬프트는 명사 위주로만 해석되어 화풍과 장소 지시가 거의 반영되지 않는다.
-- 피사체와 화풍 키워드를 앞에 배치한다. 수식어를 나열해 길이를 늘리지 않는다.
+- 피사체와 화풍 키워드를 앞에 배치한다. 전신이나 상반신 같은 구도 문구는 피사체 명사와 함께 앞에 둔다. 수식어를 나열해 길이를 늘리지 않는다. 인물의 얼굴을 화면에 담아야 하면 references/composition.md의 프롬프트에 반영되는 범위 절에 따라 얼굴 묘사를 포함한다.
 - 화풍은 기법 이름으로 기재한다. `watercolor illustration`, `flat vector illustration`, `digital painting`, `photorealistic`처럼 기법을 명시한 키워드가 `minimal editorial style` 같은 추상적인 표현보다 잘 반영된다.
 - 색은 `muted blue and beige palette`처럼 계열을 직접 명시한다.
 - 고유명사, 전문용어, 널리 쓰이지 않는 단어는 모델이 인식하지 못할 수 있다. 확산모델은 학습 이미지 설명에 자주 등장한 단어만 형태와 연결하기 때문이다. 판단 기준은 해당 단어가 일상적인 영어 사진 설명에 흔히 등장하는지 여부다.

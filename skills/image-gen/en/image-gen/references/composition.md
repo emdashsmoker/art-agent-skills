@@ -1,6 +1,6 @@
 # Request types, substitution, and scene building
 
-Details for the request type and composition sections of SKILL.md. Read this when classifying a request, converting a message into something drawable, or writing a scene prompt.
+Details for the request type and composition sections of SKILL.md and for the face description in its prompt section. Read this when classifying a request, converting a message into something drawable, or writing a scene or person prompt.
 
 ## Named subject test
 

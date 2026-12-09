@@ -27,6 +27,22 @@ Changelog rules
 - (Push) Commit on top of the latest main and push directly to main.
 -->
 
+## 2026-12-09
+
+### image-gen
+- Added a prompt rule that includes one phrase describing the face, such as the hairstyle or the expression, when a person's face must be in frame (#90)
+- Added a prompt rule that places framing words such as full-body or upper-body at the front of the prompt together with the subject noun (#90)
+
+* 얼굴을 화면에 담아야 하는 인물 프롬프트에 머리 모양이나 표정 같은 얼굴 묘사를 한 구절 포함하는 규칙 추가 (#90)
+* 전신이나 상반신 같은 구도 문구를 피사체 명사와 함께 프롬프트 앞부분에 두는 규칙 추가 (#90)
+
+### image-gen-lite
+- Added a prompt rule that includes one phrase describing the face, such as the hairstyle or the expression, when a person's face must be in frame (#90)
+- Added a prompt rule that places framing words such as full-body or upper-body at the front of the prompt together with the subject noun (#90)
+
+* 얼굴을 화면에 담아야 하는 인물 프롬프트에 머리 모양이나 표정 같은 얼굴 묘사를 한 구절 포함하는 규칙 추가 (#90)
+* 전신이나 상반신 같은 구도 문구를 피사체 명사와 함께 프롬프트 앞부분에 두는 규칙 추가 (#90)
+
 ## 2026-12-08
 
 ### image-gen

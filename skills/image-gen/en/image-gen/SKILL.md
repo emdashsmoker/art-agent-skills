@@ -297,7 +297,7 @@ PY scripts/preflight.py --out ./outputs --subject other --display available --en
 ## Prompt
 
 - Write prompts in English. Korean and other non-English prompts are interpreted as a list of nouns, and style and place instructions are barely reflected.
-- Place the subject and style keywords first. Do not lengthen the prompt with lists of modifiers.
+- Place the subject and style keywords first. Put framing words such as full-body or upper-body at the front together with the subject noun. Do not lengthen the prompt with lists of modifiers. When a person's face must be in frame, include a face description as specified in the What a prompt can control section of references/composition.md.
 - Name the style by its technique. Keywords such as `watercolor illustration`, `flat vector illustration`, `digital painting`, and `photorealistic` are reflected better than abstract phrases such as `minimal editorial style`.
 - Name the color family, for example `muted blue and beige palette`.
 - Proper nouns, technical terms, and words that are not widely used may not be recognized by the model. Diffusion models associate a word with a shape only when it appeared frequently in the captions of their training images. The criterion is whether the word would commonly appear in an everyday English photo caption.

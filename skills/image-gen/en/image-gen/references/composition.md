@@ -15,6 +15,8 @@ A noun in the request that has a physical form and a recognizable outline is a n
 
 Diffusion models reflect the subject noun, style, color, background, and time of day. Counts, relations between elements, states and actions, directions, and text are rarely reflected. Substitution therefore does not attempt to reproduce them. Its goal is to convey the mood and meaning of a topic with one object or one scene.
 
+When a person's face must be in frame, include in the prompt one phrase that describes the face, such as the hairstyle or the expression. Diffusion models keep the most described parts in frame. A prompt that describes only clothing or props at length can push the face out of frame.
+
 ## Substitution rules
 
 Use substitution for message requests and diagram requests. With the upfront workaround at maximum, the same rules apply when replacing a named subject.

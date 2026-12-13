@@ -72,6 +72,8 @@ A skill that draws pictures with code alone, without neural networks. It provide
 
 - Python 3.9 or later, numpy, opencv-python
 - Check with `python -c "import numpy, cv2"` before starting. If missing, install following the user's environment rules
+- When the installed packages meet the requirements, use the installed versions as they are and skip installing
+- Leave an existing package that does not meet the requirements as it is and install the required version in an isolated environment for the work (a virtual environment, a conda environment, and so on). Replacing the existing version can break other work that depends on it
 - No other packages and no external API calls
 
 ## Procedure

@@ -35,7 +35,7 @@ When the candidate multiplier is 1x and the regeneration limit is 0, deliver the
 
 ## Setup
 
-Install packages only into the skill's dedicated virtual environment. Do not remove or modify packages already in the user's environment, including GPU builds of torch or CUDA packages. The skill environment receives its own CPU build of torch, so the two environments do not interfere.
+Install packages only into the skill's dedicated virtual environment. Do not remove or modify packages already in the user's environment, including GPU builds of torch or CUDA packages. The skill environment receives its own CPU build of torch, so the two environments do not interfere. When the skill's dedicated virtual environment already exists and holds the packages below, use it as it is and skip creating it and installing.
 
 ```
 python3 -m venv ~/.cache/image-gen-lite/venv

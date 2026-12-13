@@ -27,6 +27,8 @@ A skill that draws pictures with code. It turns a painter's working order (plann
 python -c "import numpy, PIL, scipy; print(PIL.__version__)"   # on failure: pip install numpy pillow scipy
 ```
 
+- When the installed packages meet the requirements, use the installed versions as they are and skip installing
+- Leave an existing package that does not meet the requirements as it is and install the required version in an isolated environment for the work (a virtual environment, a conda environment, and so on). Replacing the existing version can break other work that depends on it
 - The engine lives in this skill folder under `scripts/codepainter/`
     + Put `sys.path.insert(0, "<skill folder>/scripts")` at the top of the working script
 - Check that it runs with `python scripts/examples/portrait.py --style anime --out test.png`

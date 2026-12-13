@@ -34,7 +34,7 @@ license: GPL-3.0-or-later with an output exception. Terms in LICENSE and NOTICE.
 
 ## 환경 준비
 
-패키지는 스킬 전용 가상환경 하나에만 설치한다. 사용자 환경에 이미 설치된 패키지는 삭제하거나 변경하지 않는다. GPU용 torch나 CUDA 패키지가 설치된 환경도 그대로 유지한다. 전용 환경에 CPU용 torch를 별도로 설치하므로 두 환경은 서로 영향을 주지 않는다.
+패키지는 스킬 전용 가상환경 하나에만 설치한다. 사용자 환경에 이미 설치된 패키지는 삭제하거나 변경하지 않는다. GPU용 torch나 CUDA 패키지가 설치된 환경도 그대로 유지한다. 전용 환경에 CPU용 torch를 별도로 설치하므로 두 환경은 서로 영향을 주지 않는다. 스킬 전용 가상환경이 이미 있고 아래 패키지를 갖추고 있으면 그 환경을 그대로 사용하고 생성과 설치를 생략한다.
 
 ```
 python3 -m venv ~/.cache/image-gen/venv

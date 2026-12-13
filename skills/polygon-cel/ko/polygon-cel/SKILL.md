@@ -63,7 +63,7 @@ license: GPL-3.0-or-later (전문은 LICENSE, 출력 이미지 추가 허가와 
 ```bash
 python scripts/selftest.py || pip install -r scripts/requirements.txt
 ```
-- 실행 환경 정책상 필요하면 pip 옵션(가상환경, `--break-system-packages` 등)을 환경에 맞게 선택
+- 설치 위치는 실행 환경에 맞게 선택. 사용자의 컴퓨터처럼 세션 뒤에도 유지되는 환경에서는 작업 전용 격리 환경(가상환경, conda 환경 등)에 설치하고 세션이 끝나면 폐기되는 일회용 실행 환경에서는 그 환경이 허용하는 방법으로 바로 설치
 
 ## 작업 절차
 

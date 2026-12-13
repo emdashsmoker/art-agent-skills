@@ -44,7 +44,7 @@ PY -m pip install --no-cache-dir diffusers transformers accelerate safetensors p
 - `python3`가 없으면 `python`으로 실행한다. 윈도우는 `%USERPROFILE%\.cache\image-gen-lite\venv` 경로에 생성한다.
 - torchvision은 torch와 같은 CPU 인덱스에서 함께 설치한다. 다른 패키지가 CUDA용 torchvision을 끌어오면 `operator torchvision::nms does not exist` 오류가 발생한다.
 - `--no-cache-dir`은 내려받은 설치 파일을 공용 pip 캐시에 보관하지 않는다.
-- 가상환경을 생성할 수 없으면(venv 모듈 누락 등) 현재 파이썬 환경에 설치할지 사용자에게 질의한다. 허락을 받은 경우에만 해당 환경에 설치하고, externally-managed-environment 오류가 발생하면 `--break-system-packages`를 추가한다.
+- 가상환경을 생성할 수 없으면(venv 모듈 누락 등) 현재 파이썬 환경에 설치할지 사용자에게 질의한다. 허락을 받은 경우에만 해당 환경에 설치한다. 시스템 파이썬의 패키지 보호로 설치가 거부되면 세션이 끝나면 폐기되는 일회용 실행 환경에서만 보호 해제 옵션으로 설치한다. 사용자의 컴퓨터처럼 세션 뒤에도 유지되는 환경에서는 가상환경을 생성할 수 있는 조건(venv 모듈 설치 등)을 사용자에게 안내한다.
 - pip 설치 권한이 없으면 생성할 수 없다. 이유를 안내하고 작업을 중단한다.
 - 파이썬을 실행할 수 없는 환경도 생성할 수 없다. 이유를 설명하고, 영문 프롬프트와 프리셋 설정을 전달해 사용자가 파이썬을 사용할 수 있는 환경에서 생성하도록 안내한다.
 - 가상환경이 이미 있으면 설치를 생략하고 `PY -c "import torch, diffusers"`로 확인만 한다.

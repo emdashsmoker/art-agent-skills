@@ -17,7 +17,7 @@ A skill that draws people, landscapes, cities and still lifes with code alone. T
 - The dependencies are `numpy` and `opencv-python`
     + At the start of work, check that both import, and install them if they do not
     + When the installed packages meet the requirements, use the installed versions as they are and skip installing
-    + Leave an existing package that does not meet the requirements as it is and install the required version in an isolated environment for the work (a virtual environment, a conda environment, and so on). Replacing the existing version can break other work that depends on it
+    + In an environment that persists after the session, leave an existing package that does not meet the requirements as it is and install the required version in an isolated environment for the work (a virtual environment, a conda environment, and so on). Replacing the existing version can break other work that depends on it. In a disposable execution environment, replace the existing package directly in whatever way that environment allows
 - There are 10 subject types, each with an example scene to start from (table below)
     + The 2D figure rig covers portraits (front to three-quarter, |yaw| up to 0.3) and standing full-body figures seen from the front
     + 3D figures support every angle (front, 3/4, side, back) and standing, walking, running, sitting, kneeling and lying, with outfits changed on 4 adult male and female builds

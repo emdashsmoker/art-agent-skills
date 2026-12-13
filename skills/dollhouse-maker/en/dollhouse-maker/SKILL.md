@@ -38,7 +38,7 @@ Check the output of each stage before moving on. Trying to finish in one pass ma
 
 1. (Dependencies) Install the three packages in `scripts/requirements.txt` following the package rules of the working environment, then run `python scripts/selftest.py out_dir` once to confirm the engine works
     + When the installed packages meet the requirements, use the installed versions as they are and skip installing
-    + Leave an existing package that does not meet the requirements as it is and install the required version in an isolated environment for the work (a virtual environment, a conda environment, and so on). Replacing the existing version can break other work that depends on it
+    + In an environment that persists after the session, leave an existing package that does not meet the requirements as it is and install the required version in an isolated environment for the work (a virtual environment, a conda environment, and so on). Replacing the existing version can break other work that depends on it. In a disposable execution environment, replace the existing package directly in whatever way that environment allows
 2. (Planning) Fix the subject, aspect ratio, style, light direction and a single focal point in sentences
     + Apply defaults to anything the user did not specify and report that defaults were applied
     + Set the staging, such as the pose, props and worn items, by the planning criteria under Defect-prone subjects in `references/inspection.md`

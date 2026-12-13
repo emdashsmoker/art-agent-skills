@@ -32,7 +32,7 @@ python3 -c "import numpy, cv2; print(numpy.__version__, cv2.__version__)"
 
 - If missing, install `numpy` and `opencv-python-headless` the way your environment does
 - When the installed packages meet the requirements, use the installed versions as they are and skip installing
-- In an environment that persists after the session, leave an existing package that does not meet the requirements as it is and install the required version in an isolated environment for the work (a virtual environment, a conda environment, and so on). Replacing the existing version can break other work that depends on it
+- In an environment that persists after the session (a personal desktop, a container environment that stays in use while a service is maintained, and so on), leave an existing package that does not meet the requirements as it is and install the required version in an isolated environment for the work (a virtual environment, a conda environment, and so on). Replacing the existing version can break other work that depends on it
 - All scripts are relative to `scripts/` in this skill folder
 
 ## Choosing a path

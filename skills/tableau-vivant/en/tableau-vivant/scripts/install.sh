@@ -2,11 +2,9 @@
 # Installs what the engine needs. Run once per environment, before anything else.
 # The body model (anny) is installed without its optional GPU dependency.
 set -euo pipefail
+# Installs into the Python environment that is active when this script runs.
+# Where to install is the caller's decision (see step 0 of SKILL.md); pip reads its PIP_* environment variables as usual.
 PIP="python3 -m pip install --quiet"
-if python3 -m pip install --help | grep -q -- "--break-system-packages"; then
-  # only needed (and only harmless) inside disposable sandboxes; local users should activate a venv/conda env first
-  if [ -z "${VIRTUAL_ENV:-}" ] && [ -z "${CONDA_PREFIX:-}" ]; then PIP="$PIP --break-system-packages"; fi
-fi
 HERE="$(cd "$(dirname "$0")" && pwd)"
 python3 -c "import torch" 2>/dev/null || $PIP torch --index-url https://download.pytorch.org/whl/cpu || $PIP torch
 $PIP -r "$HERE/requirements.txt"

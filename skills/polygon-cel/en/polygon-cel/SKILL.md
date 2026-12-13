@@ -68,7 +68,7 @@ license: GPL-3.0-or-later (full text in LICENSE, output permission and dependenc
 ```bash
 python scripts/selftest.py || pip install -r scripts/requirements.txt
 ```
-- If the environment policy requires it, choose pip options (virtual environment, `--break-system-packages`, and so on) to suit the environment
+- Choose where to install to suit the execution environment. In an environment that persists after the session, such as the user's computer, install into an isolated environment for the work (a virtual environment, a conda environment, and so on). In a disposable execution environment that is discarded when the session ends, install directly in whatever way that environment allows
 
 ## Workflow
 

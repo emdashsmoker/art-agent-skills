@@ -34,6 +34,7 @@ bash scripts/install.sh        # once. Installs PyTorch CPU, the body model and 
 - install.sh uses the installed versions as they are when the installed packages meet the conditions of `scripts/requirements.txt`
 - If an environment that persists after the session already has a package that does not meet the conditions, leave the existing environment as it is and activate an isolated environment for the work before running it. Replacing the existing version can break other work that depends on it
 - In a disposable execution environment that is discarded when the session ends, install directly in whatever way that environment allows. If the package protection of the system Python refuses the install, apply the pip setting that turns the protection off only in a disposable execution environment and run it again
+- Run the `python scripts/...` commands of the later steps with the Python that install.sh installed the packages into. install.sh installs with the `python3` command, so in an execution environment where the `python` command is missing or points to a different Python, run them with `python3`
 
 ### 1. Planning
 

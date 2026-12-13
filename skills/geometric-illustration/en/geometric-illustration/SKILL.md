@@ -66,6 +66,8 @@ The `figure_study` subject draws 4 academic figure study poses of classical pain
     + Tested versions: Python 3.11, numpy 2.4, OpenCV 4.13 / Python 3.13, numpy 2.5, OpenCV 5.0
     + Install example: `pip install numpy opencv-python-headless`
     + In a conda environment: `conda install numpy`, then `pip install opencv-python-headless`
+    + When the installed packages meet the requirements, use the installed versions as they are and skip installing
+    + In an environment that persists after the session (a personal desktop, a container environment that stays in use while a service is maintained, and so on), leave an existing package that does not meet the requirements as it is and install the required version in an isolated environment for the work (a virtual environment, a conda environment, and so on). Replacing the existing version can break other work that depends on it
 
 Install the dependencies before every other step. The renderer uses no GPU, no network and no fonts.
 

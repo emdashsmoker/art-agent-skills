@@ -20,6 +20,8 @@ license: GPL-3.0-or-later with an output exception. See NOTICE.md and LICENSE.
 ## 준비
 
 - 의존성은 numpy와 opencv-python(또는 opencv-python-headless) 2종
+    + 이미 설치된 패키지가 요구 조건을 충족하면 설치된 버전을 그대로 사용하고 설치를 생략
+    + 세션 뒤에도 유지되는 환경(개인 데스크톱, 서비스를 유지보수하며 계속 사용하는 컨테이너 환경 등)에서는 요구 조건을 충족하지 못하는 기존 패키지를 그대로 유지하고 필요한 버전을 작업 전용 격리 환경(가상환경, conda 환경 등)에 설치 (기존 버전의 교체는 그 버전에 의존하는 다른 작업의 실패로 이어질 수 있음)
 - 작업 시작 시 자가 점검을 1회 실행
 
 ```bash

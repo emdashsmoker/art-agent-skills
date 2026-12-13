@@ -1,2 +1,2 @@
-dbfe4208baf77ce03c049e88159b549ed2d84cb61cd9dbb3748302a4bb91315e  soft-diorama-en.skill
-aca5709f26669ceadee7010c4b55b7d68f3439e80d7ff9b214037e0b9c8b203d  soft-diorama-ko.skill
+513c81863d522d141e52263eddfa366bf4ecccc8950f080cce7ac5b148e5a155  soft-diorama-en.skill
+58a04adab3d5531f4a6910a81c91301a26893637cc15e08956c68592ec62dcd3  soft-diorama-ko.skill

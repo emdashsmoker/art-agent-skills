@@ -36,7 +36,7 @@ Diffusion models cannot draw text, exact connector lines, numbers, or exact coun
 
 ## Setup
 
-Install packages only into the skill's dedicated virtual environment. Do not remove or modify packages already in the user's environment, including GPU builds of torch or CUDA packages. The skill environment receives its own CPU build of torch, so the two environments do not interfere.
+Install packages only into the skill's dedicated virtual environment. Do not remove or modify packages already in the user's environment, including GPU builds of torch or CUDA packages. The skill environment receives its own CPU build of torch, so the two environments do not interfere. When the skill's dedicated virtual environment already exists and holds the packages below, use it as it is and skip creating it and installing.
 
 ```
 python3 -m venv ~/.cache/image-gen/venv
@@ -47,7 +47,7 @@ PY -m pip install --no-cache-dir diffusers transformers accelerate safetensors p
 - If `python3` is missing, use `python`. On Windows create the environment at `%USERPROFILE%\.cache\image-gen\venv`.
 - Install torchvision together with torch from the same CPU index. If only torch is installed, the post-processing packages install a CUDA build of torchvision and fail with `operator torchvision::nms does not exist`.
 - `--no-cache-dir` keeps downloaded installers out of the shared pip cache, so no cache remains to be cleaned afterwards.
-- If a virtual environment cannot be created (for example the venv module is missing), ask the user whether to install into the current Python environment. Install there only with permission. If the package protection of the system Python refuses the install, use the option that turns the protection off only in a disposable execution environment that is discarded when the session ends. In an environment that persists after the session, such as the user's computer, tell the user what is needed to create a virtual environment (installing the venv module and so on).
+- If a virtual environment cannot be created (for example the venv module is missing), ask the user whether to install into the current Python environment. Install there only with permission. If the package protection of the system Python refuses the install, use the option that turns the protection off only in a disposable execution environment that is discarded when the session ends. In an environment that persists after the session (a personal desktop, a container environment that stays in use while a service is maintained, and so on), tell the user what is needed to create a virtual environment (installing the venv module and so on).
 - Without permission to install with pip, generation is not possible. Explain the reason and stop.
 - Generation is also not possible where Python cannot run. Explain the reason, and provide the English prompt and the preset settings so the user can generate in an environment where Python runs.
 - Install post-processing dependencies only when the user chooses post-processing, following the install section of references/postprocess.md.

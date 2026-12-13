@@ -29,25 +29,83 @@ Changelog rules
 
 ## 2026-12-13
 
+### cel-glow-atelier
+- Added a rule that uses the packages the execution environment already has when they meet the requirements (an unfit existing package kept and the required version installed in an isolated environment on a machine that persists) (#93)
+
+* 실행 환경의 기존 패키지 우선 사용 규칙 추가 (세션 뒤에도 유지되는 환경의 요구 조건 미충족 패키지 유지와 격리 환경 설치) (#93)
+
+### clay-cel-canvas
+- Added a rule that uses the packages the execution environment already has when they meet the requirements (an unfit existing package kept and the required version installed in an isolated environment on a machine that persists) (#93)
+
+* 실행 환경의 기존 패키지 우선 사용 규칙 추가 (세션 뒤에도 유지되는 환경의 요구 조건 미충족 패키지 유지와 격리 환경 설치) (#93)
+
+### dollhouse-maker
+- Added a rule that uses the packages the execution environment already has when they meet the requirements (an unfit existing package kept and the required version installed in an isolated environment on a machine that persists) (#93)
+
+* 실행 환경의 기존 패키지 우선 사용 규칙 추가 (세션 뒤에도 유지되는 환경의 요구 조건 미충족 패키지 유지와 격리 환경 설치) (#93)
+
+### flat-painterly
+- Added a rule that uses the packages the execution environment already has when they meet the requirements (an unfit existing package kept and the required version installed in an isolated environment on a machine that persists) (#93)
+
+* 실행 환경의 기존 패키지 우선 사용 규칙 추가 (세션 뒤에도 유지되는 환경의 요구 조건 미충족 패키지 유지와 격리 환경 설치) (#93)
+
+### geometric-illustration
+- Added a rule that uses the packages the execution environment already has when they meet the requirements (an unfit existing package kept and the required version installed in an isolated environment on a machine that persists) (#93)
+
+* 실행 환경의 기존 패키지 우선 사용 규칙 추가 (세션 뒤에도 유지되는 환경의 요구 조건 미충족 패키지 유지와 격리 환경 설치) (#93)
+
 ### image-gen
 - Changed the guide for an install that the system Python refuses (the protection override `--break-system-packages` used only in a disposable execution environment, and a guide on what is needed to create a virtual environment on a machine that persists) (#92)
+- Added a rule that reuses the skill's dedicated virtual environment when it already exists and holds the required packages (#93)
 
 * 시스템 파이썬의 설치 거부에 대한 안내 변경 (보호 해제 옵션 `--break-system-packages`의 일회용 실행 환경 한정 사용, 세션 뒤에도 유지되는 환경의 가상환경 생성 조건 안내) (#92)
+* 필요한 패키지를 갖춘 기존 스킬 전용 가상환경의 재사용 규칙 추가 (#93)
 
 ### image-gen-lite
 - Changed the guide for an install that the system Python refuses (the protection override `--break-system-packages` used only in a disposable execution environment, and a guide on what is needed to create a virtual environment on a machine that persists) (#92)
+- Added a rule that reuses the skill's dedicated virtual environment when it already exists and holds the required packages (#93)
 
 * 시스템 파이썬의 설치 거부에 대한 안내 변경 (보호 해제 옵션 `--break-system-packages`의 일회용 실행 환경 한정 사용, 세션 뒤에도 유지되는 환경의 가상환경 생성 조건 안내) (#92)
+* 필요한 패키지를 갖춘 기존 스킬 전용 가상환경의 재사용 규칙 추가 (#93)
+
+### maquette-painter
+- Added a rule that uses the packages the execution environment already has when they meet the requirements (an unfit existing package kept and the required version installed in an isolated environment on a machine that persists) (#93)
+
+* 실행 환경의 기존 패키지 우선 사용 규칙 추가 (세션 뒤에도 유지되는 환경의 요구 조건 미충족 패키지 유지와 격리 환경 설치) (#93)
+
+### paper-stage
+- Added a rule that uses the packages the execution environment already has when they meet the requirements (an unfit existing package kept and the required version installed in an isolated environment on a machine that persists) (#93)
+
+* 실행 환경의 기존 패키지 우선 사용 규칙 추가 (세션 뒤에도 유지되는 환경의 요구 조건 미충족 패키지 유지와 격리 환경 설치) (#93)
+
+### pastel-picturebook
+- Added a rule that uses the packages the execution environment already has when they meet the requirements (an unfit existing package kept and the required version installed in an isolated environment on a machine that persists) (#93)
+
+* 실행 환경의 기존 패키지 우선 사용 규칙 추가 (세션 뒤에도 유지되는 환경의 요구 조건 미충족 패키지 유지와 격리 환경 설치) (#93)
 
 ### polygon-cel
 - Changed the install guide to say where to install by execution environment (an isolated environment on a machine that persists, a direct install in a disposable environment) (#92)
+- Added a rule that uses the packages the execution environment already has when they meet the requirements (an unfit existing package kept and the required version installed in an isolated environment on a machine that persists) (#93)
 
 * 설치 안내를 실행 환경별 설치 위치 기준으로 변경 (세션 뒤에도 유지되는 환경의 격리 환경 설치, 일회용 실행 환경의 즉시 설치) (#92)
+* 실행 환경의 기존 패키지 우선 사용 규칙 추가 (세션 뒤에도 유지되는 환경의 요구 조건 미충족 패키지 유지와 격리 환경 설치) (#93)
+
+### soft-diorama
+- Added a rule that uses the packages the execution environment already has when they meet the requirements (an unfit existing package kept and the required version installed in an isolated environment on a machine that persists) (#93)
+
+* 실행 환경의 기존 패키지 우선 사용 규칙 추가 (세션 뒤에도 유지되는 환경의 요구 조건 미충족 패키지 유지와 격리 환경 설치) (#93)
 
 ### tableau-vivant
 - Changed `install.sh` to install into the active Python environment without adding `--break-system-packages` (an isolated environment activated first on a machine that persists, the protection override applied only in a disposable environment) (#92)
+- Added a rule that uses the packages the execution environment already has when they meet the requirements (an unfit existing package kept and the required version installed in an isolated environment on a machine that persists) (#93)
 
 * `install.sh`를 활성화된 Python 환경에 설치하는 방식으로 변경 (`--break-system-packages` 자동 추가 삭제, 세션 뒤에도 유지되는 환경의 격리 환경 선행 활성화, 보호 해제 설정의 일회용 환경 한정 적용) (#92)
+* 실행 환경의 기존 패키지 우선 사용 규칙 추가 (세션 뒤에도 유지되는 환경의 요구 조건 미충족 패키지 유지와 격리 환경 설치) (#93)
+
+### vinyl-cel
+- Added a rule that uses the packages the execution environment already has when they meet the requirements (an unfit existing package kept and the required version installed in an isolated environment on a machine that persists) (#93)
+
+* 실행 환경의 기존 패키지 우선 사용 규칙 추가 (세션 뒤에도 유지되는 환경의 요구 조건 미충족 패키지 유지와 격리 환경 설치) (#93)
 
 ## 2026-12-09
 

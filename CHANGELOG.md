@@ -98,9 +98,11 @@ Changelog rules
 ### tableau-vivant
 - Changed `install.sh` to install into the active Python environment without adding `--break-system-packages` (an isolated environment activated first on a machine that persists, the protection override applied only in a disposable environment) (#92)
 - Added a rule that uses the packages the execution environment already has when they meet the requirements (an unfit existing package kept and the required version installed in an isolated environment on a machine that persists) (#93)
+- Added a rule that runs the step commands with the Python that install.sh installed the packages into (`python3` where the `python` command is missing or points to a different Python) (#94)
 
 * `install.sh`를 활성화된 Python 환경에 설치하는 방식으로 변경 (`--break-system-packages` 자동 추가 삭제, 세션 뒤에도 유지되는 환경의 격리 환경 선행 활성화, 보호 해제 설정의 일회용 환경 한정 적용) (#92)
 * 실행 환경의 기존 패키지 우선 사용 규칙 추가 (세션 뒤에도 유지되는 환경의 요구 조건 미충족 패키지 유지와 격리 환경 설치) (#93)
+* 단계 명령의 실행 Python 지정 규칙 추가 (install.sh가 패키지를 설치한 Python 사용, `python` 명령이 없거나 다른 Python을 가리키는 환경의 `python3` 사용) (#94)
 
 ### vinyl-cel
 - Added a rule that uses the packages the execution environment already has when they meet the requirements (an unfit existing package kept and the required version installed in an isolated environment on a machine that persists) (#93)

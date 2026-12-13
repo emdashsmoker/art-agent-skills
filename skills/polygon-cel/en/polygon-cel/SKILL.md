@@ -69,7 +69,7 @@ license: GPL-3.0-or-later (full text in LICENSE, output permission and dependenc
 python scripts/selftest.py || pip install -r scripts/requirements.txt
 ```
 - Use existing packages that pass the selftest in their installed versions
-- If the selftest fails with the installed versions in an environment that persists after the session, leave the existing packages as they are and install the required versions in an isolated environment for the work (a virtual environment, a conda environment, and so on). Replacing the existing version can break other work that depends on it. In a disposable execution environment, replace the existing packages directly in whatever way that environment allows
+- If the selftest fails with the installed versions in an environment that persists after the session, leave the existing packages as they are and install the required versions in an isolated environment for the work (a virtual environment, a conda environment, and so on). Replacing the existing version can break other work that depends on it
 - Choose where to install new packages to suit the execution environment. In an environment that persists after the session, such as the user's computer, install into an isolated environment for the work (a virtual environment, a conda environment, and so on). In a disposable execution environment that is discarded when the session ends, install directly in whatever way that environment allows
 
 ## Workflow

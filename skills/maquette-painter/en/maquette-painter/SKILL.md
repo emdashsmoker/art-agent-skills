@@ -41,7 +41,7 @@ python scripts/check_env.py --full # test render of every style (about 1 minute)
 - Install the dependencies before any other work
 - On a local machine, install inside a dedicated virtual environment (conda or venv)
 - When `check_env.py` passes with the installed packages, use the installed versions as they are and skip installing
-- In an environment that persists after the session, leave an existing package that does not meet the requirements as it is and install the required version in an isolated environment for the work (a virtual environment, a conda environment, and so on). Replacing the existing version can break other work that depends on it. In a disposable execution environment, replace the existing package directly in whatever way that environment allows
+- In an environment that persists after the session, leave an existing package that does not meet the requirements as it is and install the required version in an isolated environment for the work (a virtual environment, a conda environment, and so on). Replacing the existing version can break other work that depends on it
 - The engine lives in `scripts/atelier/`; a scene script adds the `scripts` folder to `sys.path` and imports it
 - `assets/gallery.jpg` shows the expected quality (a collection of example renders)
 

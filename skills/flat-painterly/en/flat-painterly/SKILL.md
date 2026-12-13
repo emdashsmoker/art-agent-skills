@@ -23,7 +23,7 @@ A skill that paints pictures with code alone. It uses no diffusion models, image
 
 - The dependencies are numpy and opencv-python (or opencv-python-headless)
     + When the installed packages meet the requirements, use the installed versions as they are and skip installing
-    + In an environment that persists after the session, leave an existing package that does not meet the requirements as it is and install the required version in an isolated environment for the work (a virtual environment, a conda environment, and so on). Replacing the existing version can break other work that depends on it. In a disposable execution environment, replace the existing package directly in whatever way that environment allows
+    + In an environment that persists after the session, leave an existing package that does not meet the requirements as it is and install the required version in an isolated environment for the work (a virtual environment, a conda environment, and so on). Replacing the existing version can break other work that depends on it
 - Run the self-test once at the start of work
 
 ```bash

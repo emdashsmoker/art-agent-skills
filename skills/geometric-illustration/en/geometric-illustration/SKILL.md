@@ -67,7 +67,7 @@ The `figure_study` subject draws 4 academic figure study poses of classical pain
     + Install example: `pip install numpy opencv-python-headless`
     + In a conda environment: `conda install numpy`, then `pip install opencv-python-headless`
     + When the installed packages meet the requirements, use the installed versions as they are and skip installing
-    + In an environment that persists after the session, leave an existing package that does not meet the requirements as it is and install the required version in an isolated environment for the work (a virtual environment, a conda environment, and so on). Replacing the existing version can break other work that depends on it. In a disposable execution environment, replace the existing package directly in whatever way that environment allows
+    + In an environment that persists after the session, leave an existing package that does not meet the requirements as it is and install the required version in an isolated environment for the work (a virtual environment, a conda environment, and so on). Replacing the existing version can break other work that depends on it
 
 Install the dependencies before every other step. The renderer uses no GPU, no network and no fonts.
 

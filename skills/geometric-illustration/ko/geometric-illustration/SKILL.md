@@ -65,7 +65,7 @@ license: GPL-3.0-or-later. Rendered images are not covered by the GPL (additiona
     + 설치 예시: `pip install numpy opencv-python-headless`
     + conda 환경이면 `conda install numpy` 후 `pip install opencv-python-headless`
     + 이미 설치된 패키지가 요구 조건을 충족하면 설치된 버전을 그대로 사용하고 설치를 생략
-    + 세션 뒤에도 유지되는 환경에서는 요구 조건을 충족하지 못하는 기존 패키지를 그대로 유지하고 필요한 버전을 작업 전용 격리 환경(가상환경, conda 환경 등)에 설치 (기존 버전의 교체는 그 버전에 의존하는 다른 작업의 실패로 이어질 수 있음). 일회용 실행 환경에서는 그 환경이 허용하는 방법으로 기존 패키지를 바로 교체
+    + 세션 뒤에도 유지되는 환경에서는 요구 조건을 충족하지 못하는 기존 패키지를 그대로 유지하고 필요한 버전을 작업 전용 격리 환경(가상환경, conda 환경 등)에 설치 (기존 버전의 교체는 그 버전에 의존하는 다른 작업의 실패로 이어질 수 있음)
 
 의존성 설치를 다른 모든 단계보다 먼저 수행한다. 렌더러는 GPU, 네트워크, 폰트를 사용하지 않는다.
 

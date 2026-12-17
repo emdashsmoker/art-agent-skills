@@ -27,6 +27,18 @@ Changelog rules
 - (Push) Commit on top of the latest main and push directly to main.
 -->
 
+## 2026-12-17
+
+### image-gen
+- Fixed GFPGAN face restoration that stopped on recent PyTorch, which refuses legacy-format weights by default (`patch_torch_load.py` added to the install step) (#95)
+
+* 최신 PyTorch 환경의 GFPGAN 얼굴 복원 중단 수정 (구형 형식 가중치 로드 옵션 지정, 설치 단계의 `patch_torch_load.py` 추가) (#95)
+
+### image-gen-addon-codeformer
+- Fixed CodeFormer face restoration that stopped on recent PyTorch, which removed `torch.jit.script` and refuses legacy-format weights by default (`patch_codeformer.py` added to the install step) (#95)
+
+* 최신 PyTorch 환경의 CodeFormer 얼굴 복원 중단 수정 (`torch.jit.script` 장식자 제거, 구형 형식 가중치 로드 옵션 지정, 설치 단계의 `patch_codeformer.py` 추가) (#95)
+
 ## 2026-12-13
 
 ### cel-glow-atelier

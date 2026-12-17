@@ -496,3 +496,4 @@ PY scripts/cache.py delete all    # 가상환경을 제외한 캐시 전체
 | 사용자가 지정한 사물이 다른 모습으로 표현됨 | 모델이 인식하지 못하는 이름(고유명사, 전문용어, 드문 단어) | 프롬프트 절에 따라 비슷한 흔한 사물로 대체하거나 구성요소로 풀어 서술한다 |
 | gfpgan 설치 중 `KeyError: '__version__'` | 최신 Python에서 basicsr의 setup.py가 실패함(Python 3.13과 basicsr 1.4.2 조합에서 확인) | references/postprocess.md 설치 절의 우회 절차를 따른다 |
 | gfpgan import 시 functional_tensor 오류 | torchvision에서 삭제된 모듈을 basicsr가 참조 | `PY scripts/patch_basicsr.py` 실행 후 다시 시도한다 |
+| 얼굴 복원 중 `weights_only` 오류 | 최신 PyTorch가 구형 형식 가중치를 기본 설정으로 읽지 않음 | `PY scripts/patch_torch_load.py` 실행 후 다시 시도한다 |

@@ -133,11 +133,13 @@ PY scripts/region_fix.py in.png out_region.png 117,167,227,267 "a natural open h
 ```
 PY -m pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu gfpgan   # 얼굴 복원
 PY scripts/patch_basicsr.py                                                                      # 설치 직후 한 번
+PY scripts/patch_torch_load.py                                                                   # 설치 직후 한 번
 ```
 
 - 부위 다시 그리기는 생성과 같은 패키지(diffusers, transformers, accelerate, peft, huggingface_hub)를 사용하므로 추가 설치가 필요 없다. 첫 사용 시 모델만 내려받는다.
 - 얼굴 복원 패키지를 설치할 때 CPU 인덱스를 `--extra-index-url`로 함께 지정한다. basicsr는 설치 과정에서 소스를 빌드하며 별도 빌드 환경에 torch를 새로 내려받는다. 인덱스를 지정하지 않으면 CUDA용 torch와 관련 패키지를 수 GB 내려받아 디스크가 부족할 수 있다. 같은 옵션으로 gfpgan이 요구하는 torchvision도 CPU용으로 설치된다.
 - patch_basicsr.py는 torchvision에서 삭제된 모듈 경로를 basicsr 패키지 안에서만 현재 경로로 변경한다. 다른 패키지는 변경하지 않는다.
+- patch_torch_load.py는 최신 PyTorch가 기본 설정으로 읽지 않는 구형 형식 가중치를 읽도록 gfpgan과 facexlib 패키지 안의 `torch.load` 호출에 `weights_only=False`를 지정한다. 다른 패키지는 변경하지 않는다.
 - gfpgan 설치가 `KeyError: '__version__'` 오류로 실패하면 basicsr setup.py의 버전 읽기 코드가 원인이다(Python 3.13과 basicsr 1.4.2 조합에서 확인). 이 경우에만 아래 절차를 적용한다.
   - `pip download`도 같은 setup.py를 실행하므로 basicsr 소스 압축 파일(.tar.gz)을 PyPI에서 직접 내려받는다. 주소는 `https://pypi.org/pypi/basicsr/json`에서 확인한다. 내려받은 파일은 임시 폴더에 압축 해제한다.
   - setup.py의 `get_version()`에서 `exec`에 빈 dict를 전역 이름공간으로 전달하고, `locals()` 대신 그 dict에서 `__version__`을 읽도록 수정한다.

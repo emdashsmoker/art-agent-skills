@@ -84,9 +84,12 @@ PY scripts/face_fix_codeformer.py in.png out_face.png 0.5
 ```
 PY -m pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu codeformer-pip
 PY <image-gen 폴더>/scripts/patch_basicsr.py
+PY scripts/patch_codeformer.py
 ```
 
 - CPU 인덱스를 함께 지정하는 이유는 image-gen의 얼굴 복원 설치와 같다.
+- patch_codeformer.py는 PyTorch에서 삭제된 `torch.jit.script` 장식자를 codeformer 패키지 안에서만 제거하고, 최신 PyTorch가 기본 설정으로 읽지 않는 구형 형식 가중치를 읽도록 같은 패키지의 `torch.load` 호출에 `weights_only=False`를 지정한다.
+- codeformer-pip을 다시 설치하면 이 수정이 사라지므로, codeformer를 import하거나 가중치를 읽는 중 `torch.jit` 속성 오류나 `weights_only` 오류가 발생하면 이 스크립트를 실행한 뒤 다시 시도한다.
 - image-gen의 얼굴 복원을 설치할 수 없으면 이 애드온도 적용하지 않는다.
 - codeformer-pip은 import 시 현재 폴더 아래에 가중치(약 0.6GB)를 내려받고 결과를 `output/out.png`에 저장한다. 얼굴 보조 모듈은 검출 가중치와 분석 가중치를 패키지 설치 폴더에 한 번 더 내려받으려 한다. face_fix_codeformer.py는 작업 폴더를 image-gen 캐시 폴더 안의 `codeformer` 폴더로 전환하고, import 전에 얼굴 보조 모듈의 기준 폴더도 같은 위치로 지정한다. 가중치는 이 폴더에만 저장된다. 사용자 폴더, 스킬 폴더, 가상환경에는 파일이 생성되지 않는다.
 - 가중치는 GitHub `sczhou/CodeFormer` 저장소의 릴리스에서 내려받는다. 세션에 GitHub 저장소를 연결하는 도구가 실행 환경에 있으면 첫 실행 전에 호출한다. 인자는 소유자 `sczhou`, 저장소 이름 `CodeFormer`를 각각 별도로 전달한다. 도구 응답이 안내하는 접근 경로를 따른다. 도구가 없거나 호출이 거부되면 이 단계를 생략한다.

@@ -86,9 +86,12 @@ If face restoration is selected and the user agreed to the terms of use in the p
 ```
 PY -m pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu codeformer-pip
 PY <image-gen folder>/scripts/patch_basicsr.py
+PY scripts/patch_codeformer.py
 ```
 
 - The CPU index is passed for the same reason as in image-gen's face restoration install.
+- patch_codeformer.py deletes the `torch.jit.script` decorator, which PyTorch no longer provides, only inside the codeformer package, and passes `weights_only=False` to the same package's `torch.load` calls so that they still read legacy-format weights, which recent PyTorch refuses by default.
+- Reinstalling codeformer-pip undoes these edits, so if a `torch.jit` attribute error or a `weights_only` error appears while importing codeformer or loading its weights, run this script and try again.
 - If image-gen's face restoration cannot be installed, skip this add-on too.
 - On import, codeformer-pip downloads weights (about 0.6GB) under the current folder and writes results to `output/out.png`. Its face helper would also download the detection and parsing weights again into the package's install folder. face_fix_codeformer.py changes its working folder to a `codeformer` folder inside image-gen's cache folder and points the face helper to the same folder before importing it. All weights are stored in that one folder, and no files are created in the user's folders, the skill folder, or the virtual environment.
 - The weights are downloaded from the releases of the GitHub repository `sczhou/CodeFormer`. If the runtime environment has a tool that attaches a GitHub repository to the session, call it before the first run. Pass the owner `sczhou` and the repository name `CodeFormer` as separate values. Follow any access route the tool's reply specifies. Skip this step when no such tool exists or the call is refused.

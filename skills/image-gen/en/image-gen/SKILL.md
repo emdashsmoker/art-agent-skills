@@ -498,3 +498,4 @@ PY scripts/cache.py delete all    # the whole cache except the virtual environme
 | The object the user specified appears as something else | The model does not recognize the name (proper noun, technical term, rare word) | Replace it with a similar common object or describe its components, as the prompt section specifies |
 | `KeyError: '__version__'` while installing gfpgan | basicsr's setup.py fails on newer Python (seen on Python 3.13 with basicsr 1.4.2) | Follow the workaround in the install section of references/postprocess.md |
 | functional_tensor error when importing gfpgan | basicsr imports a module torchvision removed | Run `PY scripts/patch_basicsr.py` and try again |
+| `weights_only` error during face restoration | Recent PyTorch refuses legacy-format weights by default | Run `PY scripts/patch_torch_load.py` and try again |

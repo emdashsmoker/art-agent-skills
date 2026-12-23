@@ -27,6 +27,43 @@ Changelog rules
 - (Push) Commit on top of the latest main and push directly to main.
 -->
 
+## 2026-12-23
+
+### image-gen
+- Added macOS (Apple Silicon) and Windows x64 support to the precise and high-quality presets, which ran on Linux x86_64 only (#96)
+- Added optional GPU acceleration to generation, region redrawing, face restoration and upscaling (`--device cpu` for a CPU run, a SKILL.md section with the PyTorch index per GPU maker) (#96)
+- Added the device in use to the `probe.py` report and the result JSON (#96)
+- Fixed engine runs and face restoration that failed on Windows with a Korean user name or output folder (#96)
+- Fixed scripts that stopped while printing a Korean path or reply on a Windows code page without Korean (#96)
+
+* 정밀 프리셋과 고품질 프리셋의 지원 운영체제 추가 (기존 리눅스 x86_64, 신규 Apple Silicon macOS와 윈도우 x64) (#96)
+* 생성, 부위 다시 그리기, 얼굴 복원, 화질 보정의 선택형 GPU 가속 추가 (CPU 실행용 `--device cpu` 옵션, SKILL.md의 GPU 제조사별 PyTorch 인덱스 안내) (#96)
+* `probe.py` 출력과 결과 JSON의 사용 장치 표시 추가 (#96)
+* 윈도우의 한글 사용자 이름 및 한글 저장 폴더 환경의 엔진 실행 실패와 얼굴 복원 실패 수정 (#96)
+* 한글 미지원 코드 페이지 윈도우의 한글 경로 및 한글 답변 출력 중단 수정 (#96)
+
+### image-gen-addon-codeformer
+- Added the `--device cpu` option for a CPU run and the device in use to the result JSON (#96)
+- Fixed the device choice that differed between modules of the package on a Mac (cuda or the CPU for the whole package) (#96)
+- Fixed face restoration that failed on Windows for an input in a Korean folder (#96)
+
+* CPU 실행용 `--device cpu` 옵션과 결과 JSON의 사용 장치 표시 추가 (#96)
+* 맥 환경의 패키지 모듈 간 장치 선택 불일치 수정 (패키지 전체의 cuda 또는 CPU 통일) (#96)
+* 윈도우의 한글 폴더 입력 이미지에 대한 얼굴 복원 실패 수정 (#96)
+
+### image-gen-lite
+- Added optional GPU acceleration to every preset (`--device cpu` for a CPU run, a SKILL.md section with the PyTorch index per GPU maker) (#96)
+- Added the device in use to the `--check` report and the result JSON (#96)
+- Fixed the memory size that `--check` did not read on Windows, so the default setting is now recommended there when it fits (#96)
+- Fixed the precise and high-quality presets that failed on Windows with a Korean user name or output folder (#96)
+- Fixed the script that stopped while printing a Korean path on a Windows code page without Korean (#96)
+
+* 모든 프리셋의 선택형 GPU 가속 추가 (CPU 실행용 `--device cpu` 옵션, SKILL.md의 GPU 제조사별 PyTorch 인덱스 안내) (#96)
+* `--check` 출력과 결과 JSON의 사용 장치 표시 추가 (#96)
+* 윈도우의 `--check` 메모리 크기 측정 누락 수정 (메모리 요건 충족 시 기본값 설정 권장) (#96)
+* 윈도우의 한글 사용자 이름 및 한글 저장 폴더 환경의 정밀 프리셋과 고품질 프리셋 실행 실패 수정 (#96)
+* 한글 미지원 코드 페이지 윈도우의 한글 경로 출력 중단 수정 (#96)
+
 ## 2026-12-17
 
 ### image-gen

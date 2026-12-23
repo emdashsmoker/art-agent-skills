@@ -11,6 +11,8 @@ HOW: codeformer-pip downloads its weights into ./CodeFormer/weights and writes .
      weights again from a folder inside the installed package, so the helper's base folder is
      pointed at the same cache folder first. Inputs whose short side is under 512px are enlarged
      inside the package, the result is resized back so trim coordinates stay valid.
+     Runs on the GPU when torch reports one as cuda (NVIDIA, or AMD with a ROCm build of torch), --device cpu
+     turns it off.
 """
 import argparse
 import importlib.util
@@ -21,6 +23,8 @@ import sys
 import time
 from pathlib import Path
 
+# WHY: Windows prints in the legacy code page, and a path in another language then ends the script with an error
+sys.stdout.reconfigure(encoding="utf-8")
 CACHE_ROOT = Path(os.environ.get("IMAGE_GEN_HOME", str(Path.home() / ".cache" / "image-gen"))).expanduser()
 WORK_DIR = CACHE_ROOT / "codeformer"
 FIXED_OUTPUT = WORK_DIR / "output" / "out.png"
@@ -31,6 +35,10 @@ EXIT_QUERY_OR_ARGUMENT = 2
 EXIT_MISSING_DEPENDENCY = 4
 # WHY: 0.5 fixes most distortion and keeps the look of the person, 0.0 restores full symmetry but changes the look
 DEFAULT_FIDELITY = 0.5
+# WHY: same choices as image-gen, cpu is the way back for a GPU that runs out of memory
+DEVICE_CHOICES = ("auto", "cpu")
+AUTO, CPU = DEVICE_CHOICES
+FACE_GPU = "cuda"
 
 
 def argument_error(message):
@@ -88,7 +96,27 @@ def limit_detections(helper_class, input_width, keep_boxes, report):
     helper_class.get_face_landmarks_5 = detect_and_limit
 
 
-def restore(in_path, out_path, fidelity, keep_boxes):
+def settle_device(requested):
+    """Make every module of the package choose the same device, and return its name.
+
+    WHY: codeformer reads the device by two rules, one takes an Apple GPU and the other never does. On a Mac the
+         face detector then gets its input on another device than its weights and stops. Replacing the first
+         rule before the face detector is imported leaves cuda or the CPU for the whole package.
+    """
+    if requested == CPU:
+        os.environ["CUDA_VISIBLE_DEVICES"] = "-1"  # WHY: torch reads it when it first looks for a GPU
+    import codeformer.basicsr.utils.misc as device_misc
+    import codeformer.basicsr.utils.realesrgan_utils as upscaler
+    import torch
+
+    device = FACE_GPU if torch.cuda.is_available() else CPU
+    # WHY: the upscaler is imported together with device_misc and already holds its own reference to the rule
+    for module in (device_misc, upscaler):
+        module.get_device = lambda gpu_id=None: torch.device(device)
+    return device
+
+
+def restore(in_path, out_path, fidelity, keep_boxes, requested_device):
     in_path, out_path = os.path.abspath(in_path), os.path.abspath(out_path)
     WORK_DIR.mkdir(parents=True, exist_ok=True)
     os.chdir(WORK_DIR)
@@ -96,6 +124,7 @@ def restore(in_path, out_path, fidelity, keep_boxes):
     if importlib.util.find_spec("codeformer") is None:
         sys.stderr.write("codeformer-pip is not installed, see the installation section of SKILL.md\n")
         sys.exit(EXIT_MISSING_DEPENDENCY)
+    device = settle_device(requested_device)
     import codeformer.facelib.utils.misc as helper_misc
 
     # WHY: without this the helper downloads the same 186MB again into the package folder,
@@ -109,12 +138,16 @@ def restore(in_path, out_path, fidelity, keep_boxes):
     limit_detections(FaceRestoreHelper, size[0], keep_boxes, detections)
     from codeformer.app import inference_app  # WHY: import after chdir, the import itself downloads weights
 
-    inference_app(image=in_path, background_enhance=False, face_upsample=False, upscale=1, codeformer_fidelity=fidelity)
+    # WHY: the package reads the input with OpenCV, which on Windows opens only paths in the legacy code page
+    local_input = "input" + os.path.splitext(in_path)[1]
+    shutil.copy(in_path, local_input)
+    inference_app(image=local_input, background_enhance=False, face_upsample=False, upscale=1, codeformer_fidelity=fidelity)
+    os.remove(local_input)
     shutil.copy(FIXED_OUTPUT, out_path)
     restored = Image.open(out_path)
     if restored.size != size:
         restored.resize(size, Image.LANCZOS).save(out_path)
-    return detections
+    return detections, device
 
 
 def cleanup():
@@ -133,15 +166,17 @@ def main():
     parser.add_argument("fidelity", nargs="?", type=parse_fidelity, default=DEFAULT_FIDELITY, help="w within 0.0-1.0")
     parser.add_argument("--keep", type=parse_box, action="append", default=[],
                         help="X0,Y0,X1,Y1, restore only detections whose box centre lies inside, repeatable")
+    parser.add_argument("--device", default=AUTO, choices=DEVICE_CHOICES,
+                        help="auto uses the GPU when face restoration supports it, cpu turns the GPU off")
     args = parser.parse_args()  # WHY: argparse exits with 2 on a bad argument, the same code as image-gen
     if not os.path.isfile(args.in_path):
         argument_error("input image not found: %s" % args.in_path)
     started = time.time()
-    detections = restore(args.in_path, args.out_path, args.fidelity, args.keep)
+    detections, device = restore(args.in_path, args.out_path, args.fidelity, args.keep, args.device)
     # WHY: the package prints its own progress lines, the result stays on the last line
     print(json.dumps({"path": args.out_path, "w": args.fidelity,
                       "faces": sum(1 for item in detections if item["restored"]), "detections": detections,
-                      "seconds": round(time.time() - started, 1)}))
+                      "device": device, "seconds": round(time.time() - started, 1)}))
 
 
 if __name__ == "__main__":

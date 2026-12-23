@@ -18,6 +18,8 @@ import re
 import sys
 from pathlib import Path
 
+# WHY: Windows prints in the legacy code page, and a path in another language then ends the script with an error
+sys.stdout.reconfigure(encoding="utf-8")
 PACKAGE = "codeformer"
 DECORATOR = "@torch.jit.script"
 # WHY: \b leaves names such as script_if_tracing alone, they still exist in PyTorch

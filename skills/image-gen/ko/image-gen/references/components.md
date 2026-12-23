@@ -29,13 +29,13 @@
 
 | 용도 | 구성 요소 | 배포처 | 라이선스 |
 |---|---|---|---|
-| 정밀과 고품질 프리셋 실행 | stable-diffusion.cpp 사전 빌드 CLI(릴리스 master-881-17860c0, 리눅스 x86_64) | https://github.com/leejet/stable-diffusion.cpp/releases/tag/master-881-17860c0 | MIT |
+| 정밀과 고품질 프리셋 실행 | stable-diffusion.cpp 사전 빌드 CLI(릴리스 master-881-17860c0, 리눅스 x86_64와 윈도우 x64는 Vulkan 빌드, macOS는 Metal 빌드) | https://github.com/leejet/stable-diffusion.cpp/releases/tag/master-881-17860c0 | MIT |
 
 ## 파이썬 패키지
 
 | 패키지 | 설치 경로 | 라이선스 |
 |---|---|---|
-| torch, torchvision | PyTorch CPU 인덱스 | BSD-3-Clause 계열(torch는 여러 오픈소스 라이선스의 조합) |
+| torch, torchvision | PyTorch 인덱스(SKILL.md 환경 준비 절의 표) | BSD-3-Clause 계열(torch는 여러 오픈소스 라이선스의 조합) |
 | diffusers, transformers, accelerate, safetensors, peft, huggingface_hub | PyPI | Apache-2.0 |
 | Pillow | PyPI | MIT-CMU |
 | numpy | PyPI | BSD-3-Clause 계열 |

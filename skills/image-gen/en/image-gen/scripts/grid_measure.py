@@ -3,6 +3,8 @@
 WHY: guessing coordinates by eye is error prone, a trim meant for fingers can spread to the waist or thighs
 HOW: Pillow only, no detection model. With a region, that part is enlarged and gets a finer grid
 """
+import common  # noqa: F401  (prints paths in any language on Windows)
+
 import sys
 
 from PIL import Image, ImageDraw, ImageFont

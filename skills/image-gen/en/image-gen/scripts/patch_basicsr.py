@@ -4,6 +4,8 @@ WHY: torchvision 0.17 removed transforms.functional_tensor, and basicsr still im
 HOW: edits files inside the installed basicsr package only, never other packages.
      Run it with the same Python that runs the skill. Prints every edited file.
 """
+import common  # noqa: F401  (prints paths in any language on Windows)
+
 import importlib.util
 import sys
 from pathlib import Path

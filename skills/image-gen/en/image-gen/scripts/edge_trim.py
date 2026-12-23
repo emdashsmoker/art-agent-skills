@@ -7,6 +7,8 @@ HOW: for each of the four edges, find the largest window that excludes the defec
      (free-ratio track, --ratio) the window ratio is W:H or free, the fallback when a same-ratio window would cut the head or other kept parts
      no detection model, Pillow is the only dependency
 """
+import common  # noqa: F401  (prints paths in any language on Windows)
+
 import argparse
 import sys
 from enum import Enum

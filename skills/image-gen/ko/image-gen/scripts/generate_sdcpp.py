@@ -1,4 +1,4 @@
-"""Engine presets: quantized models through the stable-diffusion.cpp prebuilt CLI, CPU only.
+"""Engine presets: quantized models through the stable-diffusion.cpp prebuilt CLI, on the GPU or the CPU.
 
 WHY: models with billions of parameters follow instructions and render detail better than the
      SD 1.5 family, but they do not fit small memory through PyTorch. Quantized GGUF files with
@@ -10,7 +10,9 @@ HOW: downloads a pinned release binary (SHA-256 checked) and the model files fro
      (default); a custom setting may change the step count or the quantization level.
      The recorded generation resolution sets the pixel count, --ratio sets the shape: both models were
      trained on several aspect ratios, so the image is generated at the ratio of its target.
-     One image per run. Linux x86_64 only, because only that binary is pinned.
+     One image per run. common.ENGINE_ASSETS pins one binary each for Linux, macOS, and Windows. The engine picks
+     the GPU by itself and keeps the weights in GPU memory, RAM, or on disk as they fit. --device cpu turns the
+     GPU off.
 """
 import common  # noqa: F401
 
@@ -26,20 +28,14 @@ import time
 import urllib.request
 import zipfile
 
-from common import (CACHE_ROOT, CUSTOM, ENGINE_CUSTOM_KEYS, ENGINE_DEFAULT_RATIO, ENGINE_MAX_PIXELS, ENGINE_MAX_RATIO,
-                    ENGINE_STEPS,
-                    EXIT_INTEGRITY_FAILURE, EXIT_INVALID_OUTPUT, EXIT_MISSING_DEPENDENCY, EXIT_QUERY_OR_ARGUMENT,
-                    EXIT_RESOURCE_SHORTAGE, EXIT_UNSUPPORTED_PLATFORM, MODEL_DEFAULT, SETTING_QUANT,
-                    check_custom_keys, clamp_ratio, engine_memory_gb, engine_pixels, engine_size, fail,
-                    load_preflight, log, parse_ratio, recorded_gen_setting, recorded_resolution)
+from common import (AUTO, CACHE_ROOT, CPU, CUSTOM, DEVICE_CHOICES, ENGINE_ASSETS, ENGINE_CUSTOM_KEYS,
+                    ENGINE_DEFAULT_RATIO, ENGINE_MAX_PIXELS, ENGINE_MAX_RATIO, ENGINE_RELEASE_URL, ENGINE_STEPS,
+                    EXIT_INTEGRITY_FAILURE, EXIT_INVALID_OUTPUT, EXIT_MISSING_DEPENDENCY, EXIT_NETWORK_FAILURE,
+                    EXIT_QUERY_OR_ARGUMENT, EXIT_RESOURCE_SHORTAGE, EXIT_UNSUPPORTED_PLATFORM, GPU, MODEL_DEFAULT,
+                    SETTING_QUANT, check_custom_keys, clamp_ratio, engine_directory, engine_environment, engine_gpus,
+                    engine_memory_gb, engine_path, engine_pixels, engine_size, fail, load_preflight, log, parse_ratio,
+                    platform_engine, recorded_gen_setting, recorded_resolution)
 from probe import total_ram_gb
-
-ENGINE_TAG = "master-881-17860c0"
-ENGINE_ASSET = "sd-master-17860c0-bin-Linux-Ubuntu-24.04-x86_64.zip"
-ENGINE_URL = "https://github.com/leejet/stable-diffusion.cpp/releases/download/%s/%s" % (ENGINE_TAG, ENGINE_ASSET)
-ENGINE_SHA256 = "f57262d5104aa64465b4f1c0b2cc3b2c939b8c9b28db04931821c086eb04d1ef"
-ENGINE_BINARY = "sd-cli"
-ENGINE_DIR = CACHE_ROOT / "sdcpp" / ENGINE_TAG
 
 
 def model_file(repository, name, revision, size_gb):
@@ -116,24 +112,41 @@ def sha256_of(path):
     return digest.hexdigest()
 
 
-def ensure_engine():
-    if platform.system() != "Linux" or platform.machine() not in ("x86_64", "AMD64"):
-        fail(EXIT_UNSUPPORTED_PLATFORM, "the pinned engine binary is Linux x86_64 only, offer another tier")
-    binary = ENGINE_DIR / ENGINE_BINARY
+def ensure_engine(engine):
+    directory = engine_directory(engine)
+    binary = directory / engine["binary"]
     if binary.is_file():
         return binary
-    ENGINE_DIR.mkdir(parents=True, exist_ok=True)
-    archive = ENGINE_DIR / ENGINE_ASSET
-    log("downloading engine %s" % ENGINE_ASSET)
-    urllib.request.urlretrieve(ENGINE_URL, archive)
-    if sha256_of(archive) != ENGINE_SHA256:
+    directory.mkdir(parents=True, exist_ok=True)
+    archive = directory / engine["asset"]
+    log("downloading engine %s" % engine["asset"])
+    try:
+        urllib.request.urlretrieve(ENGINE_RELEASE_URL + engine["asset"], archive)
+    except OSError as error:
+        fail(EXIT_NETWORK_FAILURE, "engine download failed (%s)" % error)
+    if sha256_of(archive) != engine["sha256"]:
         archive.unlink()
         fail(EXIT_INTEGRITY_FAILURE, "engine archive SHA-256 mismatch, file removed")
     with zipfile.ZipFile(archive) as bundle:
-        bundle.extractall(ENGINE_DIR)
+        bundle.extractall(directory)
     archive.unlink()
     binary.chmod(0o755)
     return binary
+
+
+def choose_device(engine, requested):
+    """'gpu' or 'cpu' for this run, stop when the engine cannot start on this system.
+
+    WHY: a system older than the one the engine was built on fails at the first start, so the check runs before
+         gigabytes of model files are downloaded.
+    """
+    try:
+        gpus = engine_gpus(engine)
+    except (OSError, subprocess.CalledProcessError) as error:
+        detail = (getattr(error, "stderr", None) or b"").decode("utf-8", "replace").strip()
+        fail(EXIT_UNSUPPORTED_PLATFORM, "the engine cannot start on this system (%s) %s" % (error, detail))
+    log("engine GPUs: %s" % (", ".join(gpus) or "none"))
+    return GPU if gpus and requested == AUTO else CPU
 
 
 def resolve_values(preset_name, gen_setting, custom):
@@ -190,12 +203,13 @@ def ensure_models(preset_name, quant, text_encoder):
             for role, item in files.items()}
 
 
-def check_not_blank(path):
+def check_not_blank(path, advice):
     from PIL import Image, ImageStat
 
     spread = max(ImageStat.Stat(Image.open(path).convert("RGB")).stddev)
     if spread < MIN_PIXEL_STDDEV:
-        fail(EXIT_INVALID_OUTPUT, "output is a flat colour (pixel stddev %.1f), model files may not match" % spread)
+        fail(EXIT_INVALID_OUTPUT, "output is a flat colour (pixel stddev %.1f), model files may not match%s"
+             % (spread, advice))
 
 
 def main(argv=None):
@@ -207,6 +221,8 @@ def main(argv=None):
     parser.add_argument("--ratio", type=ratio_argument,
                         help="W:H of the target, default: the custom size the user named, then 3:4")
     parser.add_argument("--threads", type=int, default=0)
+    parser.add_argument("--device", default=AUTO, choices=DEVICE_CHOICES,
+                        help="auto uses the GPU when the engine finds one, cpu turns the GPU off")
     args = parser.parse_args(argv)
     if not args.out_path.lower().endswith(".png"):
         fail(EXIT_QUERY_OR_ARGUMENT, "out_path must end with .png")
@@ -215,24 +231,36 @@ def main(argv=None):
     values = resolve_values(args.preset, gen_setting, custom)
     resolution, size = generation_size(args.preset, record, args.ratio)
     check_memory(args.preset, values, size)
-    binary = ensure_engine()
+    engine = platform_engine()
+    if engine is None:
+        fail(EXIT_UNSUPPORTED_PLATFORM, "no pinned engine for %s %s (supported: %s), offer another preset"
+             % (platform.system(), platform.machine(), ", ".join("%s %s" % key for key in ENGINE_ASSETS)))
+    binary = ensure_engine(engine)
+    device = choose_device(engine, args.device)
     models = ensure_models(args.preset, values["quant"], values["text_encoder"])
-    command = [str(binary), "--diffusion-model", models["diffusion"], "--llm", models["llm"], "--vae", models["vae"],
+    # WHY: the engine writes into its working folder, a full path may hold a folder name it cannot read
+    rendered = CACHE_ROOT / ("engine-%d.png" % os.getpid())
+    command = [str(binary), "--diffusion-model", engine_path(models["diffusion"]), "--llm", engine_path(models["llm"]),
+               "--vae", engine_path(models["vae"]),
                "-p", args.prompt, "--cfg-scale", str(CFG_SCALE), "--steps", str(values["steps"]),
                "-W", str(size[0]), "-H", str(size[1]), "--seed", str(args.seed),
                "--diffusion-fa", "--vae-tiling",
-               "-t", str(args.threads or os.cpu_count() or 1), "-o", args.out_path]
+               "-t", str(args.threads or os.cpu_count() or 1), "-o", rendered.name]
     if values["mmap"] == "on":
         # WHY: without --mmap the weights are copied into RAM and small machines run out of memory
         command.append("--mmap")
-    environment = dict(os.environ, LD_LIBRARY_PATH=str(ENGINE_DIR) + os.pathsep + os.environ.get("LD_LIBRARY_PATH", ""))
+    if device == CPU:
+        command += ["--backend", CPU]
+    # WHY: a GPU that runs out of memory or overflows ends without a usable image, the CPU still finishes
+    advice = ", rerun with --device cpu" if device == GPU else ""
     started = time.time()
-    if subprocess.call(command, env=environment) != 0 or not os.path.isfile(args.out_path):
-        fail(EXIT_INVALID_OUTPUT, "engine run failed")
-    check_not_blank(args.out_path)
+    if subprocess.call(command, env=engine_environment(engine), cwd=CACHE_ROOT) != 0 or not rendered.is_file():
+        fail(EXIT_INVALID_OUTPUT, "engine run failed on the %s%s" % (device, advice))
+    shutil.move(rendered, args.out_path)
+    check_not_blank(args.out_path, advice)
     print(json.dumps({"path": args.out_path, "prompt": args.prompt, "seed": args.seed, "preset": args.preset,
                       "gen_setting": gen_setting, "steps": values["steps"], "quant": values["quant"], "mmap": values["mmap"],
-                      "text_encoder": values["text_encoder"], "resolution": resolution,
+                      "text_encoder": values["text_encoder"], "device": device, "resolution": resolution,
                       "size": "%dx%d" % size,
                       "seconds": round(time.time() - started, 1)}, ensure_ascii=False))
     return 0

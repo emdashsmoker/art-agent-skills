@@ -10,6 +10,7 @@ WHY: trimming and target sizes larger than the generation size need enlargement.
      so face restoration can run on the larger face of the 4x result.
 HOW: Real-ESRGAN compact network defined here (no realesrgan package, it pins an old
      basicsr), weights downloaded once and checked by SHA-256, tiled to bound memory.
+     Runs on the CPU, faster with a GPU that torch supports. --device cpu keeps it on the CPU.
 """
 import common  # noqa: F401
 
@@ -22,8 +23,10 @@ import time
 import urllib.error
 import urllib.request
 
-from common import (CACHE_ROOT, EXIT_INTEGRITY_FAILURE, EXIT_MISSING_DEPENDENCY, EXIT_NETWORK_FAILURE,
-                    EXIT_QUERY_OR_ARGUMENT, fail, load_preflight, log, parse_size, verify_image)
+from common import (AUTO, CACHE_ROOT, DEVICE_CHOICES, EXIT_INTEGRITY_FAILURE, EXIT_MISSING_DEPENDENCY,
+                    EXIT_NETWORK_FAILURE, EXIT_QUERY_OR_ARGUMENT, fail, gpu_memory_guard, load_preflight, log, parse_size,
+                    verify_image)
+from probe import pick_device
 
 UPSCALE = 4
 NUM_FEAT = 64
@@ -89,20 +92,22 @@ def build_network(mode, torch):
     return network.eval()
 
 
-def super_resolve(image, network, torch):
+def super_resolve(image, network, torch, device):
     import numpy
     from PIL import Image
 
     source = numpy.asarray(image.convert("RGB"), dtype=numpy.float32) / 255.0
-    x = torch.from_numpy(source).permute(2, 0, 1).unsqueeze(0)
+    x = torch.from_numpy(source).permute(2, 0, 1).unsqueeze(0).to(device)
+    network = network.to(device)
     height, width = source.shape[:2]
+    # WHY: the full 4x result stays in RAM, only one tile at a time takes GPU memory
     output = torch.zeros(1, 3, height * UPSCALE, width * UPSCALE)
     with torch.no_grad():
         for top in range(0, height, TILE_SIZE):
             for left in range(0, width, TILE_SIZE):
                 bottom, right = min(top + TILE_SIZE, height), min(left + TILE_SIZE, width)
                 pad_top, pad_left = max(top - TILE_PAD, 0), max(left - TILE_PAD, 0)
-                tile = network(x[:, :, pad_top:min(bottom + TILE_PAD, height), pad_left:min(right + TILE_PAD, width)])
+                tile = network(x[:, :, pad_top:min(bottom + TILE_PAD, height), pad_left:min(right + TILE_PAD, width)]).cpu()
                 dy, dx = top - pad_top, left - pad_left
                 output[:, :, top * UPSCALE:bottom * UPSCALE, left * UPSCALE:right * UPSCALE] = tile[
                     :, :, dy * UPSCALE:(dy + bottom - top) * UPSCALE, dx * UPSCALE:(dx + right - left) * UPSCALE]
@@ -139,6 +144,8 @@ def main(argv=None):
     parser.add_argument("--anchor-x", dest="anchor_x", type=float, default=0.5)
     parser.add_argument("--anchor-y", dest="anchor_y", type=float, default=0.5)
     parser.add_argument("--threads", type=int, default=0)
+    parser.add_argument("--device", default=AUTO, choices=DEVICE_CHOICES,
+                        help="auto runs on the CPU and speeds up with a supported GPU, cpu always runs on the CPU")
     parser.add_argument("--x4-out", dest="x4_out", help="also save the 4x result here, for the post-upscaling recheck")
     parser.add_argument("--x4-in", dest="x4_in",
                         help="skip super-resolution and downscale this 4x result of the input, after face restoration on it")
@@ -172,7 +179,9 @@ def main(argv=None):
             fail(EXIT_QUERY_OR_ARGUMENT, "--x4-in must be the 4x result of the input (%dx%d)"
                  % (source.width * UPSCALE, source.height * UPSCALE))
     else:
-        upscaled = super_resolve(source, build_network(mode, torch), torch)
+        device = pick_device(args.device)
+        with gpu_memory_guard(device):
+            upscaled = super_resolve(source, build_network(mode, torch), torch, device)
     if args.x4_out:
         verify_image(args.x4_out, save_image(upscaled, args.x4_out), (source.width * UPSCALE, source.height * UPSCALE))
     result = fit(upscaled, size, args.anchor_x, args.anchor_y)

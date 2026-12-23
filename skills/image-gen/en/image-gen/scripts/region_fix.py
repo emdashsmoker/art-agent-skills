@@ -4,15 +4,17 @@ WHY: one small flaw (a broken glasses rim, a missing strap, unrequested exposure
      force the user to throw away an image they otherwise like.
 HOW: a square area around the box goes through inpainting with LCM-LoRA (6 steps), the
      result is pasted back through a feathered mask. Box coordinates come from grid_measure.py.
+     Runs on the CPU, faster with a GPU that torch supports. --device cpu keeps it on the CPU.
 """
 import common  # noqa: F401
 
+import argparse
 import os
-import sys
 import time
 
-from common import EXIT_MISSING_DEPENDENCY, EXIT_QUERY_OR_ARGUMENT, fail, log
-from probe import pick_dtype
+from common import (AUTO, DEVICE_CHOICES, EXIT_MISSING_DEPENDENCY, EXIT_QUERY_OR_ARGUMENT, fail, gpu_memory_guard,
+                    log)
+from probe import pick_device, pick_dtype, torch_dtype
 
 INPAINT_MODEL = "stable-diffusion-v1-5/stable-diffusion-inpainting"
 LCM_LORA = "latent-consistency/lcm-lora-sdv1-5"
@@ -70,22 +72,22 @@ def build_mask(box, crop):
     return mask.filter(ImageFilter.GaussianBlur(MASK_BLUR))
 
 
-def load_pipeline():
+def load_pipeline(device):
     try:
         import torch
         from diffusers import AutoPipelineForInpainting, LCMScheduler
     except ImportError:
         fail(EXIT_MISSING_DEPENDENCY, "torch, diffusers, or peft missing in the skill environment")
     torch.set_num_threads(os.cpu_count() or 1)
-    dtype = {"fp32": torch.float32, "bf16": torch.bfloat16}[pick_dtype(FP32_MIN_RAM_GB)]
+    dtype = torch_dtype(pick_dtype(FP32_MIN_RAM_GB, device=device))
     pipe = AutoPipelineForInpainting.from_pretrained(INPAINT_MODEL, torch_dtype=dtype, variant="fp16",
                                                      safety_checker=None)
     pipe.scheduler = LCMScheduler.from_config(pipe.scheduler.config)
     pipe.load_lora_weights(LCM_LORA)
     pipe.fuse_lora()
     pipe.set_progress_bar_config(disable=True)
-    log("inpainting dtype=%s" % str(dtype).replace("torch.", ""))
-    return pipe, torch
+    log("inpainting device=%s dtype=%s" % (device, str(dtype).replace("torch.", "")))
+    return pipe.to(device), torch
 
 
 def inpaint(pipe, torch, image, box, prompt, seed, strength):
@@ -104,19 +106,28 @@ def inpaint(pipe, torch, image, box, prompt, seed, strength):
 
 
 def main():
-    if len(sys.argv) < 5:
-        sys.exit('usage: region_fix.py IN_PATH OUT_PATH x0,y0,x1,y1 "PROMPT" [SEED] [STRENGTH]')
+    parser = argparse.ArgumentParser(description="redraw one rectangle with SD 1.5 inpainting")
+    parser.add_argument("in_path")
+    parser.add_argument("out_path")
+    parser.add_argument("box", help="x0,y0,x1,y1 in pixels")
+    parser.add_argument("prompt", help="English prompt that describes the result")
+    parser.add_argument("seed", nargs="?", type=int, default=DEFAULT_SEED)
+    parser.add_argument("strength", nargs="?", type=float, default=DEFAULT_STRENGTH)
+    parser.add_argument("--device", default=AUTO, choices=DEVICE_CHOICES,
+                        help="auto runs on the CPU and speeds up with a supported GPU, cpu always runs on the CPU")
+    args = parser.parse_args()
     from PIL import Image
 
-    in_path, out_path, box, prompt = sys.argv[1], sys.argv[2], parse_box(sys.argv[3]), sys.argv[4]
-    seed = int(sys.argv[5]) if len(sys.argv) > 5 else DEFAULT_SEED
-    strength = float(sys.argv[6]) if len(sys.argv) > 6 else DEFAULT_STRENGTH
+    box = parse_box(args.box)
     started = time.time()
-    image = Image.open(in_path).convert("RGB")
+    image = Image.open(args.in_path).convert("RGB")
     ensure_box_fits(box, square_crop_box(box, image.width, image.height))
-    pipe, torch = load_pipeline()
-    inpaint(pipe, torch, image, box, prompt, seed, strength).save(out_path)
-    print("%s strength=%.2f %.1f sec" % (out_path, strength, time.time() - started))
+    device = pick_device(args.device)
+    with gpu_memory_guard(device):
+        pipe, torch = load_pipeline(device)
+        result = inpaint(pipe, torch, image, box, args.prompt, args.seed, args.strength)
+    result.save(args.out_path)
+    print("%s strength=%.2f %.1f sec" % (args.out_path, args.strength, time.time() - started))
 
 
 if __name__ == "__main__":

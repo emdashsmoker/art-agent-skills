@@ -90,7 +90,7 @@ Changes are recorded in [CHANGELOG.md](CHANGELOG.md).
 - For results that do not resemble them, add an instruction such as `Do not make it similar to the examples or demos in the skill.` to your request.
 - Every skill needs a code execution environment and network access.
 - The skills use many tokens because the model reads long reference files and the images it renders over several rounds of checking.
-- `image-gen` and `image-gen-lite` download several gigabytes of model files on first use and generate on the CPU, so each image takes time.
+- `image-gen` and `image-gen-lite` download several gigabytes of model files on first use and generate on the CPU, so each image takes time. A supported GPU (NVIDIA, AMD, Intel, Apple Silicon) makes generation faster.
 
 ## Disclaimer
 
@@ -166,7 +166,7 @@ skills/vinyl-cel/
 - 예제를 닮지 않은 결과물이 필요하면 요청할 때 `스킬에 들어 있는 예제나 데모와 비슷하게 만들지 마세요` 같은 제외 지시를 함께 기재하기를 권장합니다.
 - 모든 스킬은 코드 실행 환경과 네트워크 연결이 있어야 작동합니다.
 - 스킬을 실행하면 토큰이 많이 소모됩니다. 모델이 긴 참고 문서와 여러 차례 렌더링한 확인용 그림을 읽기 때문입니다.
-- `image-gen`과 `image-gen-lite`는 처음 실행할 때 수 GB의 모델 파일을 내려받습니다. CPU로 생성하므로 이미지 한 장을 만드는 데 시간이 걸립니다.
+- `image-gen`과 `image-gen-lite`는 처음 실행할 때 수 GB의 모델 파일을 내려받습니다. CPU로 생성하므로 이미지 한 장을 만드는 데 시간이 걸립니다. 지원하는 GPU(NVIDIA, AMD, Intel, Apple Silicon)를 사용하면 더 빠르게 생성할 수 있습니다.
 
 ## 면책 고지
 

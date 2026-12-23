@@ -1,4 +1,4 @@
-"""Generate images with a local Stable Diffusion 1.5 family preset on the CPU.
+"""Generate images with a local Stable Diffusion 1.5 family preset on the CPU, faster with a GPU.
 
 WHY: one command must cover model loading, square generation, cropping to the target
      ratio, and output checks, so every session produces the same result from the same inputs.
@@ -7,6 +7,8 @@ HOW: generation is square, these presets were trained on square crops and repeat
      also takes a custom portrait size up to the height its model card states. When
      final upscaling is chosen, the output keeps the working size and only the target ratio,
      finalize.py later upscales once. When it is not chosen, the output is resized here.
+     A GPU that torch supports speeds up the run, --device cpu keeps it on the CPU. The noise always comes
+     from the CPU, so one seed starts from the same noise on both.
 """
 import common  # noqa: F401  (sets the skill-owned cache before any Hugging Face import)
 
@@ -18,11 +20,11 @@ import sys
 import time
 from pathlib import Path
 
-from common import (CUSTOM, DIFFUSERS_CUSTOM_KEYS, DIFFUSERS_SETTING_VALUES, EXIT_MISSING_DEPENDENCY,
-                    EXIT_QUERY_OR_ARGUMENT, EXIT_RESOURCE_SHORTAGE, EXIT_WRITE_FAILURE,
-                    MODEL_DEFAULT, check_custom_keys, diffusers_memory_gb, diffusers_size, fail, load_preflight, log,
-                    recorded_gen_setting, recorded_resolution, verify_image)
-from probe import pick_dtype, total_ram_gb
+from common import (AUTO, CUSTOM, DEVICE_CHOICES, DIFFUSERS_CUSTOM_KEYS, DIFFUSERS_SETTING_VALUES,
+                    EXIT_MISSING_DEPENDENCY, EXIT_QUERY_OR_ARGUMENT, EXIT_RESOURCE_SHORTAGE, EXIT_WRITE_FAILURE,
+                    MODEL_DEFAULT, check_custom_keys, diffusers_memory_gb, diffusers_size, fail, gpu_memory_guard,
+                    load_preflight, log, recorded_gen_setting, recorded_resolution, verify_image)
+from probe import pick_device, pick_dtype, torch_dtype, total_ram_gb
 
 DEFAULT_PRESET = "dreamshaper-8-lcm"
 DEFAULT_SEED = 42
@@ -53,12 +55,10 @@ def resolve_values(preset_name, gen_setting, custom):
     return values
 
 
-def choose_dtype(preset_name, requested, size):
-    import torch
-
+def choose_dtype(preset_name, requested, size, device):
     # WHY: a larger size needs more memory, float32 is picked only when it fits at this size
     fp32_need = diffusers_memory_gb(preset_name, "fp32", size[0] * size[1])
-    return {"fp32": torch.float32, "bf16": torch.bfloat16}[pick_dtype(fp32_need, requested)]
+    return torch_dtype(pick_dtype(fp32_need, requested, device))
 
 
 def generation_size(preset_name, record):
@@ -80,7 +80,7 @@ def check_memory(preset_name, dtype, size):
              % (ram, need, size[0], size[1]))
 
 
-def load_pipeline(preset, dtype, threads):
+def load_pipeline(preset, dtype, threads, device):
     try:
         import torch
         from diffusers import DPMSolverMultistepScheduler, LCMScheduler, StableDiffusionPipeline
@@ -94,7 +94,7 @@ def load_pipeline(preset, dtype, threads):
     elif preset["scheduler"] == "dpm":
         pipe.scheduler = DPMSolverMultistepScheduler.from_config(pipe.scheduler.config)
     pipe.set_progress_bar_config(disable=True)
-    return pipe
+    return pipe.to(device)
 
 
 def warn_if_truncated(pipe, prompt):
@@ -167,7 +167,7 @@ def shape_output(image, args, size, defer_upscaling):
 
 
 def parse_arguments(argv):
-    parser = argparse.ArgumentParser(description="local CPU text-to-image")
+    parser = argparse.ArgumentParser(description="local text-to-image")
     parser.add_argument("--prompt", required=True, help="English prompt")
     parser.add_argument("--out", required=True, help="output directory or file path")
     parser.add_argument("--name", help="base file name")
@@ -181,6 +181,8 @@ def parse_arguments(argv):
     parser.add_argument("--preset", choices=sorted(PRESETS), help="default: preflight record, then %s" % DEFAULT_PRESET)
     parser.add_argument("--dtype", default="auto", choices=["auto", "fp32", "bf16"])
     parser.add_argument("--threads", type=int, default=0, help="0 uses all logical cores")
+    parser.add_argument("--device", default=AUTO, choices=DEVICE_CHOICES,
+                        help="auto runs on the CPU and speeds up with a supported GPU, cpu always runs on the CPU")
     parser.add_argument("--overwrite", action="store_true")
     return parser.parse_args(argv)
 
@@ -206,14 +208,16 @@ def main(argv=None):
     gen_setting, custom = recorded_gen_setting(record)
     values = resolve_values(preset_name, gen_setting, custom)
     resolution, size = generation_size(preset_name, record)
+    device = pick_device(args.device)
     # WHY: an explicit --dtype on the command line overrides the recorded custom value
-    dtype = choose_dtype(preset_name, args.dtype if args.dtype != "auto" else values["dtype"], size)
+    dtype = choose_dtype(preset_name, args.dtype if args.dtype != "auto" else values["dtype"], size, device)
     check_memory(preset_name, dtype, size)
     defer_upscaling = record["enhance"] != "none"
     started = time.time()
-    pipe = load_pipeline(preset, dtype, args.threads)
-    log("preset=%s setting=%s steps=%d guidance=%g dtype=%s resolution=%s %dx%d loaded in %.1fs, "
-        "prompts stay on this machine" % (preset_name, gen_setting, values["steps"], values["guidance"],
+    with gpu_memory_guard(device):
+        pipe = load_pipeline(preset, dtype, args.threads, device)
+    log("preset=%s setting=%s steps=%d guidance=%g device=%s dtype=%s resolution=%s %dx%d loaded in %.1fs, "
+        "prompts stay on this machine" % (preset_name, gen_setting, values["steps"], values["guidance"], device,
                                           str(dtype).replace("torch.", ""), resolution, size[0], size[1],
                                           time.time() - started))
     warn_if_truncated(pipe, args.prompt)
@@ -223,9 +227,10 @@ def main(argv=None):
     for index in range(args.count):
         seed = args.seed + index
         started = time.time()
-        image = pipe(args.prompt, num_inference_steps=values["steps"], guidance_scale=values["guidance"],
-                     height=size[1], width=size[0],
-                     generator=torch.Generator().manual_seed(seed)).images[0]
+        with gpu_memory_guard(device):
+            image = pipe(args.prompt, num_inference_steps=values["steps"], guidance_scale=values["guidance"],
+                         height=size[1], width=size[0],
+                         generator=torch.Generator().manual_seed(seed)).images[0]
         seconds = time.time() - started
         image, expected = shape_output(image, args, size, defer_upscaling)
         destination = output_path(args.out, basename, args.format, index, args.count, args.overwrite)
@@ -233,7 +238,7 @@ def main(argv=None):
         verify_image(destination, args.format, expected)
         print(json.dumps({"path": str(destination), "prompt": args.prompt, "seed": seed, "preset": preset_name,
                           "gen_setting": gen_setting, "steps": values["steps"], "guidance": values["guidance"],
-                          "dtype": str(dtype).replace("torch.", ""), "resolution": resolution,
+                          "device": device, "dtype": str(dtype).replace("torch.", ""), "resolution": resolution,
                           "generation_size": "%dx%d" % size, "size": "%dx%d" % expected,
                           "seconds": round(seconds, 1), "final_upscaling": record["enhance"]}, ensure_ascii=False))
     if defer_upscaling:

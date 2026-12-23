@@ -75,6 +75,7 @@ PY scripts/face_fix_codeformer.py in.png out_face.png 0.5
 - 짧은 변이 512px보다 작은 입력은 패키지 안에서 확대된 채 저장되므로, 스크립트가 복원 후 입력 크기로 되돌린다. 트림 작업본의 크기와 눈금 좌표가 복원 전후로 유지된다.
 - 출력 JSON의 `detections`와 `--keep`은 image-gen의 얼굴 복원 스크립트와 같은 형식이다. 상자 좌표는 입력 이미지의 화소 기준이다. 얼굴 오탐 확인은 image-gen의 절차를 그대로 따른다. CodeFormer 경로는 탐지 신뢰도 하한이 낮아 얼굴이 아닌 영역을 탐지할 가능성이 GFPGAN 경로보다 높다. `--keep`은 w 뒤에 지정한다(예: `in.png out_face.png 0.5 --keep 212,40,286,130`).
 - 채택 기록에 얼굴 복원 강도 방침과 사용한 w를 추가한다.
+- 얼굴 복원은 CPU로 실행되며, image-gen의 GPU 가속 절에 따라 NVIDIA나 AMD GPU용 PyTorch를 설치했으면 자동으로 가속된다. `--device cpu`를 지정하면 CPU로 실행한다. 출력 JSON의 `device`에 사용한 장치가 기록된다.
 - 종료 코드는 image-gen의 실패 대응 표를 따른다. 인자 오류와 입력 파일 누락은 2, codeformer-pip 미설치는 4다.
 
 ### 설치

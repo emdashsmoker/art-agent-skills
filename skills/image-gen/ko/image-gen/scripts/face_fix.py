@@ -8,6 +8,8 @@ WHY: faces in 512px diffusion output are often soft (pupils, lashes, teeth). Res
 HOW: clean architecture, upscale=1, no background upsampler. Weights are checked by
      SHA-256. The helper models of facexlib download into relative folders, so the
      work happens inside the skill cache and never leaves files in the user's folder.
+     Runs on the CPU, faster with an NVIDIA GPU or an AMD GPU on a ROCm build of torch (both named cuda in
+     torch). --device cpu keeps it on the CPU.
 """
 import common  # noqa: F401
 
@@ -18,7 +20,9 @@ import os
 import time
 import urllib.request
 
-from common import CACHE_ROOT, EXIT_INTEGRITY_FAILURE, EXIT_MISSING_DEPENDENCY, EXIT_QUERY_OR_ARGUMENT, fail, log
+from common import (AUTO, CACHE_ROOT, CPU, DEVICE_CHOICES, EXIT_INTEGRITY_FAILURE, EXIT_MISSING_DEPENDENCY,
+                    EXIT_QUERY_OR_ARGUMENT, fail, gpu_memory_guard, log)
+from probe import pick_device
 
 WEIGHT_URL = "https://github.com/TencentARC/GFPGAN/releases/download/v1.3.0/GFPGANv1.3.pth"
 WEIGHT_SHA256 = "c953a88f2727c85c3d9ae72e2bd4846bbaf59fe6972ad94130e23e7017524a70"
@@ -27,6 +31,8 @@ UPSCALE = 1
 ARCH = "clean"
 CHANNEL_MULTIPLIER = 2
 DOWNLOAD_TIMEOUT_SECONDS = 300
+# WHY: gfpgan and facexlib are written for the CPU and cuda, so cuda is the type that speeds up this step
+FACE_GPU = "cuda"
 
 
 def ensure_weights():
@@ -78,9 +84,10 @@ def limit_detections(helper, keep_boxes, report):
     helper.get_face_landmarks_5 = detect_and_limit
 
 
-def restore(in_path, out_path, keep_boxes):
+def restore(in_path, out_path, keep_boxes, device):
     try:
         import cv2
+        import numpy
         from gfpgan import GFPGANer
     except ImportError as error:
         fail(EXIT_MISSING_DEPENDENCY, "face restoration packages missing (%s), see references/postprocess.md" % error)
@@ -88,12 +95,13 @@ def restore(in_path, out_path, keep_boxes):
     in_path, out_path = os.path.abspath(in_path), os.path.abspath(out_path)
     os.chdir(FACE_DIR)  # WHY: relative helper-model folders are created here
     restorer = GFPGANer(model_path=str(weights), upscale=UPSCALE, arch=ARCH,
-                        channel_multiplier=CHANNEL_MULTIPLIER, bg_upsampler=None, device="cpu")
+                        channel_multiplier=CHANNEL_MULTIPLIER, bg_upsampler=None, device=device)
     detections = []
     limit_detections(restorer.face_helper, keep_boxes, detections)
-    image = cv2.imread(in_path, cv2.IMREAD_COLOR)
+    # WHY: on Windows OpenCV opens only paths in the legacy code page, numpy opens any folder name
+    image = cv2.imdecode(numpy.fromfile(in_path, dtype=numpy.uint8), cv2.IMREAD_COLOR)
     faces, _, output = restorer.enhance(image, has_aligned=False, only_center_face=False, paste_back=True)
-    cv2.imwrite(out_path, output if output is not None else image)
+    cv2.imencode(os.path.splitext(out_path)[1], output if output is not None else image)[1].tofile(out_path)
     return len(faces), detections
 
 
@@ -103,14 +111,18 @@ def main():
     parser.add_argument("out_path")
     parser.add_argument("--keep", type=parse_box, action="append", default=[],
                         help="X0,Y0,X1,Y1, restore only detections whose box centre lies inside, repeatable")
+    parser.add_argument("--device", default=AUTO, choices=DEVICE_CHOICES,
+                        help="auto runs on the CPU and speeds up with a supported GPU, cpu always runs on the CPU")
     args = parser.parse_args()
     if not os.path.isfile(args.in_path):
         fail(EXIT_QUERY_OR_ARGUMENT, "input image not found: %s" % args.in_path)
     started = time.time()
-    faces, detections = restore(args.in_path, args.out_path, args.keep)
+    device = FACE_GPU if pick_device(args.device) == FACE_GPU else CPU
+    with gpu_memory_guard(device):
+        faces, detections = restore(args.in_path, args.out_path, args.keep, device)
     # WHY: zero faces is a normal result for back views and distant figures, the image is copied unchanged
     print(json.dumps({"path": args.out_path, "faces": faces, "detections": detections,
-                      "seconds": round(time.time() - started, 1)}))
+                      "device": device, "seconds": round(time.time() - started, 1)}))
 
 
 if __name__ == "__main__":

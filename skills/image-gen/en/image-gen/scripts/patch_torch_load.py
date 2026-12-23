@@ -10,6 +10,8 @@ HOW: edits .py files inside the installed gfpgan and facexlib packages only, nev
      or facexlib restores the original files, so run it after every install, with the same Python
      that runs the skill. Prints every edited file.
 """
+import common  # noqa: F401  (prints paths in any language on Windows)
+
 import importlib.util
 import sys
 from pathlib import Path

@@ -1,6 +1,6 @@
 ---
 name: image-gen
-description: "Generates images with local models on the runtime environment's CPU, for hobby, daily, or work use. Two compositions: icons with one centered subject, and mood scenes of 2-3 elements. Renders abstract messages as drawable objects or scenes. For charts or diagrams needing text, draws a substitute after the user agrees. Corrects defects with edge trimming, face restoration, region redrawing, and final upscaling. Default model: DreamShaper 8 LCM. Use this skill whenever the user asks to create or draw an image, illustration, background, banner, cover, divider, slide background, landscape, portrait, or a picture for a report ('image generation', 'generate an illustration'), and to correct faces, hands, or edges in its images. Details in references/: composition.md (requests, substitution, scenes), models.md (presets, resolution, time estimates, cache), candidates.md (candidate mode), defects.md (defects, upfront workarounds, trimming), postprocess.md (face restoration, region redrawing), components.md (sources)."
+description: "Generates images with local models on the CPU (faster with a GPU), for hobby, daily, or work use. Two compositions: icons with one centered subject, and mood scenes of 2-3 elements. Renders abstract messages as drawable objects or scenes. For charts or diagrams needing text, draws a substitute after the user agrees. Corrects defects with edge trimming, face restoration, region redrawing, and final upscaling. Default model: DreamShaper 8 LCM. Use this skill whenever the user asks to create or draw an image, illustration, background, banner, cover, divider, slide background, landscape, portrait, or a picture for a report ('image generation', 'generate an illustration'), and to correct faces, hands, or edges in its images. Details in references/: composition.md (requests, substitution, scenes), models.md (presets, resolution, time estimates, cache), candidates.md (candidate mode), defects.md (defects, upfront workarounds, trimming), postprocess.md (face restoration, region redrawing), components.md (sources)."
 license: GPL-3.0-or-later with an output exception. Terms in LICENSE and NOTICE.md
 ---
 
@@ -8,7 +8,7 @@ license: GPL-3.0-or-later with an output exception. Terms in LICENSE and NOTICE.
 
 > This English edition is a translation of the Korean original. Its behavior may differ from what the original intends.
 
-This skill generates images with local models. Model files are downloaded to the environment that runs the skill (the runtime environment). Generation runs on the runtime environment's CPU. The network is used only to download packages and model files. Prompts are never sent to an external image generation service. The output is a PNG or JPEG file.
+This skill generates images with local models. Model files are downloaded to the environment that runs the skill (the runtime environment). Generation runs on the runtime environment's CPU. Adding GPU acceleration makes it faster. The network is used only to download packages and model files. Prompts are never sent to an external image generation service. The output is a PNG or JPEG file.
 
 Diffusion models cannot draw text, exact connector lines, numbers, or exact counts. For requests that require them, depict the intended meaning as an object or a scene. Text is added on top of the finished image in an editing tool.
 
@@ -30,7 +30,7 @@ Diffusion models cannot draw text, exact connector lines, numbers, or exact coun
 - `PY` is the Python of the skill's virtual environment: `~/.cache/image-gen/venv/bin/python` on Linux and macOS, `%USERPROFILE%\.cache\image-gen\venv\Scripts\python.exe` on Windows.
 - Replace `scripts/` with the path of the scripts folder inside this skill's folder.
 - Run commands from the user's working folder. Save results to the path the user specifies. If none is given, use the output folder the environment defines. If that is also absent, save to the working folder and give the user the absolute path.
-- The scripts run with the same commands on Linux, macOS, and Windows. Only the precise and high-quality presets require Linux x86_64.
+- The scripts run with the same commands on Linux, macOS, and Windows. The precise and high-quality presets run on Linux x86_64, Apple Silicon macOS, and Windows x64.
 - Every file the skill downloads is stored in the cache folder `~/.cache/image-gen`. Set the environment variable `IMAGE_GEN_HOME` to change its location.
 - Features that download files from GitHub are the engine of the precise and high-quality presets (`leejet/stable-diffusion.cpp`), final upscaling (`xinntao/Real-ESRGAN`) and face restoration (`TencentARC/GFPGAN`, `xinntao/facexlib`). If the runtime environment has a tool that attaches a GitHub repository to the session, call it with the matching repository before each feature's first run. Pass the parts before and after `/` as separate owner and repository name values. Follow any access route the tool's reply specifies. Skip this step when no such tool exists or the call is refused.
 
@@ -45,12 +45,31 @@ PY -m pip install --no-cache-dir diffusers transformers accelerate safetensors p
 ```
 
 - If `python3` is missing, use `python`. On Windows create the environment at `%USERPROFILE%\.cache\image-gen\venv`.
-- Install torchvision together with torch from the same CPU index. If only torch is installed, the post-processing packages install a CUDA build of torchvision and fail with `operator torchvision::nms does not exist`.
+- Install torchvision together with torch from the same index. If only torch is installed, the post-processing packages install a CUDA build of torchvision and fail with `operator torchvision::nms does not exist`.
 - `--no-cache-dir` keeps downloaded installers out of the shared pip cache, so no cache remains to be cleaned afterwards.
 - If a virtual environment cannot be created (for example the venv module is missing), ask the user whether to install into the current Python environment. Install there only with permission. If the package protection of the system Python refuses the install, use the option that turns the protection off only in a disposable execution environment that is discarded when the session ends. In an environment that persists after the session (a personal desktop, a container environment that stays in use while a service is maintained, and so on), tell the user what is needed to create a virtual environment (installing the venv module and so on).
 - Without permission to install with pip, generation is not possible. Explain the reason and stop.
 - Generation is also not possible where Python cannot run. Explain the reason, and provide the English prompt and the preset settings so the user can generate in an environment where Python runs.
 - Install post-processing dependencies only when the user chooses post-processing, following the install section of references/postprocess.md.
+
+### GPU acceleration
+
+With the base install above, every preset and all post-processing complete on the CPU. GPU acceleration is an optional feature that shortens the time per image. The scripts apply it automatically when they recognize a supported GPU.
+
+- Precise and High quality are accelerated by NVIDIA, AMD, Intel, and Apple GPUs with the base install as it is. The graphics driver is all they use.
+- Standard, Light, Flat, and post-processing are accelerated by a PyTorch build that matches the GPU. Identify the GPU maker with the device listing tools the operating system provides, and install with the index from the table below in place of the index address in the base install command.
+
+| GPU | PyTorch index | Accelerated features |
+|---|---|---|
+| NVIDIA | The CUDA index the official PyTorch install guide (https://pytorch.org/get-started/locally/) gives for the GPU and its driver | Standard, Light, Flat, all post-processing |
+| AMD | The ROCm index the official install guide gives for the operating system of the runtime environment | Standard, Light, Flat, all post-processing |
+| Intel | The XPU index of the official install guide | Standard, Light, Flat, region redrawing, final upscaling |
+| Apple Silicon | The index of the base install (it includes Apple GPU support) | Standard, Light, Flat, region redrawing, final upscaling |
+
+- A GPU build of PyTorch is a larger download than the base install. Check the free disk space first and tell the user the size in one line.
+- To add acceleration to a skill environment already in use, tell the user the download size, get permission, and reinstall torch and torchvision with the index from the table and `--force-reinstall`.
+- The scripts choose the device by themselves, so leave it out of the pre-generation questions. With `--device cpu`, every script runs on the CPU. Use the option to generate a size larger than the GPU memory holds, or where the CPU is faster than an integrated GPU.
+- `device` in the output JSON records the device that was used. The same seed can give different fine details on another device, so include the device in the reproduction details.
 
 ## Environment check
 
@@ -67,12 +86,14 @@ probe.py prints one JSON object. Determine the next step from the values below.
 | `free_disk_gb` | Free disk space at the cache folder | Compare with the download sizes in the preset table |
 | `memory.total_gb` | Total memory | If insufficient, generate.py stops with exit code 6 before running |
 | `cpu.native_bf16` | CPU support for bfloat16 instructions | Used to choose the precision (references/models.md) |
+| `torch_device` | The device that runs Standard, Light, Flat, and post-processing | `cpu` is the base value. A GPU name means acceleration applies. Proceed as usual with every value |
+| `engine_device` | The device that runs Precise and High quality | Same as `torch_device`. Before the engine is downloaded, it says that the first run decides the device |
 | `engine_presets_supported` | Whether the precise and high-quality presets can run | If false, remove both presets from the choices |
-| `estimate.seconds_per_image` | Estimated seconds per image by preset and generation setting (at the optimized resolution), whether each setting fits memory (`fits_memory`), the recommended generation setting (`recommended`), a custom suggestion (`custom_suggestion`), and the same items by generation resolution (`resolution`) | Used for the time estimate given to the user and for the generation setting and generation resolution questions |
+| `estimate.seconds_per_image` | Estimated seconds per image by preset and generation setting (at the optimized resolution), the device the estimate assumes (`device`), whether each setting fits memory (`fits_memory`), the recommended generation setting (`recommended`), a custom suggestion (`custom_suggestion`), and the same items by generation resolution (`resolution`) | Used for the time estimate given to the user and for the generation setting and generation resolution questions |
 
 ### Time estimates
 
-Base time estimates on a measurement of the runtime environment's CPU. `--estimate` measures matrix-multiply speed for a few seconds and divides the workload of each preset and generation setting by that speed. Memory speed, other running programs, and heat cause the actual time to differ, so state that it is an estimate every time you report it.
+Base time estimates on a measurement of the runtime environment's CPU. Presets with GPU acceleration are estimated from a GPU measurement. `--estimate` measures the matrix-multiply speed of the device that will generate for a few seconds and divides the workload of each preset and generation setting by that speed. Memory speed, other running programs, and heat cause the actual time to differ, so state that it is an estimate every time you report it.
 
 - Example: "The estimated time in this runtime environment is about 40 seconds per image, about 2 minutes for 3 images. This is an estimate, and I will update it after the first image."
 - The first run includes download time. Download sizes are listed in the preset table.
@@ -333,7 +354,7 @@ PY scripts/generate.py --preset tiny-sd --prompt "flat vector illustration of a 
 - If final upscaling is off, outputs are enlarged to the target size at this step. Plain enlargement adds pixels without adding detail. Outputs with a side below 512px are enlarged to 512px.
 - Generate several images with `--count`. Each additional call of the script adds model loading time.
 - If a file exists at the same path, the new file is saved with a number appended. Use `--overwrite` only when overwriting is intended.
-- stdout prints one JSON line per image with the path, prompt, seed, preset, precision, generation resolution and generation size, size, and seconds.
+- stdout prints one JSON line per image with the path, prompt, seed, preset, device, precision, generation resolution and generation size, size, and seconds.
 - Open any result cropped to another ratio and check that the subject is not cut off. If it is, run again with the same seed and only the anchor changed. If no anchor fits the whole subject, add a framing that suits the target ratio (distant placement, upper body) to the prompt and regenerate.
 - Run the precise and high-quality presets with generate_sdcpp.py following the engine preset section of references/models.md.
 - When the multiplier in force is 2 or more, generate the candidates as described in the candidate pool section of references/candidates.md.
@@ -433,7 +454,7 @@ PY scripts/finalize.py ./outputs/banner_trim.png ./outputs/banner_final.png --si
 
 - Name files in lowercase English with underscores that describe the content, for example `lighthouse_flat_vector.png`.
 - If the environment has a way to present files, use it. Otherwise give the absolute path.
-- Record the reproduction details: prompt, seed, preset, generation setting, generation resolution and generation size, size, and the final upscaling choice. The same seed gives a different image at another generation size.
+- Record the reproduction details: prompt, seed, preset, generation setting, device, generation resolution and generation size, size, and the final upscaling choice. The same seed gives a different image at another generation size.
 - If the upfront workaround was used, add the choice to the reproduction details, and report the workaround staging you added and the elements that differ from the original request.
 - In candidate mode, present the candidates folder path and the contact sheet along with the adopted images. Add each candidate's seed, the multiplier in force, and the spare candidate finishing choice to the reproduction details. For a multiplier or spare candidate finishing choice decided automatically, include the reason.
 - For trimmed results, report the trim, the body part the cut line crosses, and the cut ratio (for free ratio, the adopted ratio and the remaining area).
@@ -485,12 +506,12 @@ PY scripts/cache.py delete all    # the whole cache except the virtual environme
 |---|---|---|
 | Exit code 2, no preflight.json | Pre-generation questions were skipped | Ask the items and record them with preflight.py |
 | Exit code 2, argument error | Missing argument or value out of range | Correct the argument as the message indicates. For BOX_TOO_LARGE, split the box |
-| Exit code 3 | Weight download failed | Run again. If it fails repeatedly, disable final upscaling and inform the user |
+| Exit code 3 | Weight or engine download failed | Run again. If it fails repeatedly, disable final upscaling or remove the precise and high-quality presets from the choices, and inform the user |
 | Exit code 4 | Missing dependency | Return to setup or the post-processing install |
-| Exit code 6 | Not enough memory or disk | For disk, delete non-default preset caches with cache.py and retry. For memory, follow the steps in the model lock section. If the 8-bit files lack memory, include the optimized setting among the choices, and if a large generation resolution lacks memory, include the optimized resolution |
-| Exit code 7 | Output check failed | Regenerate with another seed |
+| Exit code 6 | Not enough memory or disk | If the message names GPU memory, add `--device cpu` to the same command to generate on the CPU, and give the updated time estimate. For disk, delete non-default preset caches with cache.py and retry. For memory, follow the steps in the model lock section. If the 8-bit files lack memory, include the optimized setting among the choices, and if a large generation resolution lacks memory, include the optimized resolution |
+| Exit code 7 | Output check failed | Regenerate with another seed. If the message suggests `--device cpu` or GPU acceleration is in use, first generate with the same seed and `--device cpu` |
 | Exit code 8 | Weight hash mismatch, the damaged file was deleted | Run again to download a fresh copy. If it fails repeatedly, disable that feature and inform the user |
-| Exit code 9 | The operating system cannot run the precise and high-quality presets | Offer other presets |
+| Exit code 9 | The operating system does not support the precise and high-quality presets, or the engine cannot start | If the message names a missing component, tell the user how to install it. If that does not solve it, offer other presets |
 | Style ignored | Non-English prompt or abstract style words | Rewrite in English and place a technique name first |
 | Smeared shapes | Preset settings were changed | Restore the steps, guidance, and scheduler fixed in the script for the generation setting |
 | Text, counts, or states ignored | A limit of diffusion models | Remove those instructions and add the content in an editing tool |

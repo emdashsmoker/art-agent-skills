@@ -1,11 +1,12 @@
-"""image-gen-lite: local CPU text-to-image in one script, raw model output.
+"""image-gen-lite: local text-to-image in one script, raw model output.
 
 WHY: the skill promises the model's own result with no repair pass, so the script does
      exactly one job per image: load the preset, render, fit the requested size, save, check.
 HOW: SD 1.5 family presets run through diffusers. The engine presets (FLUX.2 [klein] 4B and
      Z-Image Turbo) run quantized files through a pinned stable-diffusion.cpp binary (one
      prebuilt archive per supported platform) and share the engine, the text encoder and the run code.
-     Both backends yield plain PIL images, so size fitting, saving and checks are shared.
+     Both backends yield plain PIL images, so size fitting, saving and checks are shared. Both run on
+     the CPU, and a supported GPU speeds them up. --device cpu keeps the run on the CPU.
      --gen-setting picks the tuned values that shorten CPU time (optimized), the model publisher's
      default steps with 8-bit files (default), or custom values given with --steps, --guidance,
      --dtype, --quant, --mmap, and --text-encoder on top of the default setting (custom). --check measures this machine and
@@ -28,13 +29,21 @@ import sys
 import time
 import urllib.request
 import zipfile
+from contextlib import contextmanager
 from pathlib import Path
 
 # WHY: one root for every download, overridable for shared machines
-CACHE_ROOT = Path(os.environ.get("IMAGE_GEN_LITE_HOME", str(Path.home() / ".cache" / "image-gen-lite"))).expanduser()
+CACHE_ROOT = Path(os.environ.get("IMAGE_GEN_LITE_HOME", str(Path.home() / ".cache" / "image-gen-lite"))).expanduser().absolute()
 # WHY: must be set before huggingface_hub or diffusers is imported, they read it once at import
 os.environ.setdefault("HF_HOME", str(CACHE_ROOT / "hf"))
 os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
+# WHY: read once when torch is imported, an operation Apple GPUs do not have yet then runs on the CPU
+os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
+# WHY: Windows prints in the legacy code page, and a path or a reply in another language then ends the script with
+#      an encoding error after its work is done
+for stream in (sys.stdout, sys.stderr):
+    if hasattr(stream, "reconfigure"):
+        stream.reconfigure(encoding="utf-8")
 
 EXIT_ARGUMENT = 2
 EXIT_DOWNLOAD = 3
@@ -46,6 +55,11 @@ EXIT_INTEGRITY = 8
 EXIT_PLATFORM = 9
 
 DEFAULT_PRESET = "dreamshaper-8-lcm"
+# WHY: every preset runs on the CPU, auto adds the speed of a supported GPU, cpu keeps the run on the CPU for sizes
+#      larger than the GPU memory holds or a CPU that is faster than an integrated GPU
+DEVICE_CHOICES = ("auto", "cpu")
+AUTO, CPU = DEVICE_CHOICES
+GPU = "gpu"
 # WHY: the optimized setting keeps the tuned values that shorten CPU time and fit small memory, the default
 #      setting uses the model publisher's default steps with 8-bit files, and the custom setting changes only
 #      the values the user names and takes the rest from the default setting
@@ -186,15 +200,16 @@ PRESETS = {
     },
 }
 
-# Pinned stable-diffusion.cpp release for the engine presets, one prebuilt CPU archive per
+# Pinned stable-diffusion.cpp release for the engine presets, one prebuilt archive per
 # platform, each checked by SHA-256 before use. Keys are (platform.system(), platform.machine()).
+# WHY: every archive runs on the CPU. The Linux and Windows archives add one Vulkan module that speeds up NVIDIA,
+#      AMD, and Intel GPUs, the macOS archive has Metal built in, so one archive per platform is enough.
 ENGINE_TAG = "master-881-17860c0"
 ENGINE_RELEASE_URL = "https://github.com/leejet/stable-diffusion.cpp/releases/download/" + ENGINE_TAG + "/"
-ENGINE_DIR = CACHE_ROOT / "sdcpp" / ENGINE_TAG
 ENGINE_ASSETS = {
     ("Linux", "x86_64"): {
-        "asset": "sd-master-17860c0-bin-Linux-Ubuntu-24.04-x86_64.zip",
-        "sha256": "f57262d5104aa64465b4f1c0b2cc3b2c939b8c9b28db04931821c086eb04d1ef",
+        "asset": "sd-master-17860c0-bin-Linux-Ubuntu-24.04-x86_64-vulkan.zip",
+        "sha256": "9e83b2cf8c32fdd8ed6b5b0186b997dab82b681c1dc41bd0e0f13edb33ecde5c",
         "binary": "sd-cli", "library_path_variable": "LD_LIBRARY_PATH",
     },
     ("Darwin", "arm64"): {
@@ -203,12 +218,14 @@ ENGINE_ASSETS = {
         "binary": "sd-cli", "library_path_variable": "DYLD_LIBRARY_PATH",
     },
     ("Windows", "AMD64"): {
-        "asset": "sd-master-17860c0-bin-win-cpu-x64.zip",
-        "sha256": "29a946446361f697ab29d2d9183e78ed726785cf2511034a7dd1da0b090e65c8",
+        "asset": "sd-master-17860c0-bin-win-vulkan-x64.zip",
+        "sha256": "babfa60a85e6de62aced6fa0a3ad426e47c60d86ead87817ece9f3c1fe29039a",
         # WHY: Windows resolves the DLLs next to the executable through PATH
         "binary": "sd-cli.exe", "library_path_variable": "PATH",
     },
 }
+# WHY: the engine also lists the CPU and, on macOS, the CPU math library as devices, only these names are GPUs
+ENGINE_GPU_PREFIXES = ("Vulkan", "MTL")
 DISK_MARGIN_GB = 0.3
 
 # WHY: a saved file under 10KB or with wrong magic bytes means a failed write or an empty image
@@ -237,7 +254,80 @@ def total_ram_gb():
         return os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE") / 1024 ** 3
     if sys.platform == "darwin":
         return int(subprocess.check_output(["sysctl", "-n", "hw.memsize"])) / 1024 ** 3
+    if sys.platform == "win32":
+        import ctypes
+
+        class MemoryStatus(ctypes.Structure):
+            _fields_ = [("length", ctypes.c_ulong), ("load", ctypes.c_ulong)] + [
+                (name, ctypes.c_ulonglong) for name in ("total_phys", "avail_phys", "total_page", "avail_page",
+                                                        "total_virtual", "avail_virtual", "avail_ext")]
+        status = MemoryStatus()
+        status.length = ctypes.sizeof(MemoryStatus)
+        if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+            return status.total_phys / 1024 ** 3
     return None
+
+
+def pick_device(requested=AUTO):
+    """Device type torch runs on: 'cpu', or the type of a supported GPU ('cuda', 'mps', 'xpu') that speeds it up.
+
+    WHY: torch reports every supported GPU maker through one interface, so no maker is named here. A torch build
+         may list a GPU it no longer has code for, so one small calculation confirms the speed-up.
+    """
+    try:
+        import torch
+    except ImportError:
+        fail(EXIT_DEPENDENCY, "torch missing, install the dependencies in the skill environment")
+    accelerator = getattr(torch, "accelerator", None)  # WHY: old torch releases have no such interface
+    if requested == CPU or accelerator is None or not accelerator.is_available():
+        return CPU
+    device = accelerator.current_accelerator().type
+    try:
+        (torch.ones(1, device=device) + 1).item()
+    except RuntimeError as error:
+        log("running on the CPU, this torch build is made for other GPU models (%s)" % error)
+        return CPU
+    return device
+
+
+def torch_device_label(device):
+    """The device of torch for the report: cpu, or the name of the GPU that speeds it up."""
+    import torch
+
+    return torch.cuda.get_device_name() if device == "cuda" else device
+
+
+def engine_device_label(supported, gpus):
+    """The device of the engine for the report: cpu, or the names of the GPUs that speed it up.
+
+    WHY: a plain device name reads as ready to run, an empty value could be taken for a missing requirement.
+    """
+    if not supported:
+        return None
+    if gpus is None:
+        return "decided at the first run"
+    return ", ".join(gpus) or CPU
+
+
+def torch_dtype(name):
+    import torch
+
+    return {"fp32": torch.float32, "bf16": torch.bfloat16, "fp16": torch.float16}[name]
+
+
+@contextmanager
+def gpu_memory_guard(device):
+    """Turn a GPU memory error into the resource exit code and point to the CPU run.
+
+    WHY: every GPU type raises its own error for this, the wording is what they share.
+    """
+    try:
+        yield
+    except RuntimeError as error:
+        if device == CPU or "out of memory" not in str(error).lower():
+            raise
+        fail(EXIT_RESOURCE, "this size is larger than the GPU memory holds, rerun with --device cpu to generate it "
+             "on the CPU")
 
 
 def native_bf16_supported():
@@ -249,13 +339,16 @@ def native_bf16_supported():
     return "avx512_bf16" in flags or "amx_bf16" in flags
 
 
-def pick_dtype(preset, requested, pixels=None):
+def pick_dtype(preset, requested, pixels=None, device=CPU):
     """bfloat16 halves weight memory but is emulated, and several times slower, on CPUs without
     native bfloat16 instructions. Use it when the CPU has them, or when float32 does not fit at this size.
     bfloat16 keeps the exponent range of float32 and lowers only the mantissa precision, so images differ
-    little and both generation settings follow the machine."""
+    little and both generation settings follow the machine. With a GPU, float16 halves the GPU memory of the
+    weights, and every supported GPU type calculates it in hardware."""
     if requested in ("fp32", "bf16"):
         return requested
+    if device != CPU:
+        return "fp16"
     if native_bf16_supported():
         return "bf16"
     ram = total_ram_gb()
@@ -281,7 +374,9 @@ def memory_need_gb(preset, weights, pixels, mmap="on", text_encoder=None):
     mapping keep running below their peak, more slowly, so only the working memory added by a larger size counts.
     """
     if preset["backend"] == "diffusers":
-        base, per_megapixel = preset["ram_gb"][weights], preset["ram_gb_per_megapixel"][weights]
+        # WHY: fp16, the GPU precision, passes through RAM at the same size as bf16
+        column = "fp32" if weights == "fp32" else "bf16"
+        base, per_megapixel = preset["ram_gb"][column], preset["ram_gb_per_megapixel"][column]
     elif mmap == "off":
         base, per_megapixel = (preset["ram_gb_no_mmap"][higher_quant(weights, text_encoder or weights)],
                                preset["ram_gb_per_megapixel"])
@@ -308,6 +403,8 @@ def free_disk_gb():
 # ---- machine check ---------------------------------------------------------------------------
 
 BENCH_MATRIX = 1024
+# WHY: a small matrix leaves a GPU waiting between operations and understates its speed
+GPU_BENCH_MATRIX = 4096
 BENCH_SECONDS = 1.5
 # WHY: effective work per image in GFLOP = (seconds per image) x (benchmark GFLOPS), per generation setting.
 #      "fp32" and "bf16" come from one calibration CPU without native bfloat16 instructions ("bf16" is the
@@ -315,6 +412,7 @@ BENCH_SECONDS = 1.5
 #      calibration CPU with native bfloat16 instructions, against the bfloat16 benchmark. Default values scale the optimized values by the measured
 #      ratio of the two settings. The engine presets run quantized in their own engine, the float32
 #      benchmark is the closest proxy. To recalibrate, multiply one image's seconds by the matching benchmark.
+#      A run with GPU acceleration is approximated by the "fp32" values against the float16 benchmark of the GPU.
 WORK_GFLOP_PER_IMAGE = {
     "dreamshaper-8-lcm": {OPTIMIZED: {"fp32": 10600, "bf16": 6400, "bf16_native": 22600},
                           MODEL_DEFAULT: {"fp32": 39800, "bf16": 24100, "bf16_native": 65700}},
@@ -336,20 +434,55 @@ RECOMMEND_MAX_TIME_RATIO = 1.5
 ENGINE_FIXED_GFLOP = 25600
 
 
-def matmul_gflops(dtype_name):
-    """Sustained matrix-multiply throughput for one dtype on all logical cores."""
+def matmul_gflops(dtype_name, device=CPU):
+    """Sustained matrix-multiply throughput for one dtype on all logical cores, or on the GPU given as device."""
     import torch
 
     torch.set_num_threads(os.cpu_count() or 1)
-    dtype = {"fp32": torch.float32, "bf16": torch.bfloat16}[dtype_name]
-    a = torch.randn(BENCH_MATRIX, BENCH_MATRIX).to(dtype)
-    b = torch.randn(BENCH_MATRIX, BENCH_MATRIX).to(dtype)
-    torch.matmul(a, b)  # warm-up
+    edge = BENCH_MATRIX if device == CPU else GPU_BENCH_MATRIX
+    a = torch.randn(edge, edge).to(device, torch_dtype(dtype_name))
+    b = torch.randn(edge, edge).to(device, torch_dtype(dtype_name))
+    torch.matmul(a, b)[0, 0].item()  # warm-up
     runs, started = 0, time.time()
     while time.time() - started < BENCH_SECONDS:
-        torch.matmul(a, b)
+        # WHY: a GPU call returns before the work is done, reading one value waits for it
+        torch.matmul(a, b)[0, 0].item()
         runs += 1
-    return 2 * BENCH_MATRIX ** 3 * runs / (time.time() - started) / 1e9
+    return 2 * edge ** 3 * runs / (time.time() - started) / 1e9
+
+
+def engine_state():
+    """Whether the engine presets can run here, and the GPUs that speed them up (None before the first download)."""
+    engine = platform_engine()
+    if engine is None:
+        return False, None
+    if not (engine_directory(engine) / engine["binary"]).is_file():
+        return True, None
+    try:
+        return True, engine_gpus(engine)
+    except (OSError, subprocess.CalledProcessError) as error:
+        log("the engine cannot start on this system (%s)" % error)
+        return False, None
+
+
+def preset_machines(native, device, engine_gpu_names):
+    """The device, its benchmark, and the bfloat16 support that each preset runs with.
+
+    WHY: torch and the engine reach a GPU through different drivers, so each has its own device. The engine has no
+         benchmark of its own, so its GPU estimates borrow the GPU benchmark of torch. With a CPU build of torch
+         they use the CPU benchmark.
+    """
+    cpu = {"device": CPU, "native_bf16": native, "gflops": {name: matmul_gflops(name) for name in ("fp32", "bf16")}}
+    if device == CPU:
+        return {name: cpu for name in PRESETS}
+    gpu = {"device": device, "native_bf16": False, "gflops": {"fp16": matmul_gflops("fp16", device)}}
+    engine = cpu if engine_gpu_names == [] else gpu
+    return {name: gpu if preset["backend"] == "diffusers" else engine for name, preset in PRESETS.items()}
+
+
+def rounded_seconds(seconds):
+    """WHY: a GPU finishes both settings within a second, whole seconds would make them look equal."""
+    return round(seconds, 1) if seconds < 10 else round(seconds)
 
 
 def setting_steps(name, gen_setting):
@@ -357,11 +490,13 @@ def setting_steps(name, gen_setting):
     return preset["settings"][gen_setting]["steps"] if preset["backend"] == "diffusers" else preset["steps"]
 
 
-def work_basis(weights, native):
-    """The work column and the benchmark that match the weights being loaded."""
+def work_basis(weights, machine):
+    """The work column and the benchmark that match the device and the weights being loaded."""
+    if machine["device"] != CPU:
+        return "fp32", "fp16"
     if weights != "bf16":
         return "fp32", "fp32"
-    return ("bf16_native" if native else "bf16"), "bf16"
+    return ("bf16_native" if machine["native_bf16"] else "bf16"), "bf16"
 
 
 def fits_memory(name, weights, mmap="on", text_encoder=None, pixels=None):
@@ -371,12 +506,14 @@ def fits_memory(name, weights, mmap="on", text_encoder=None, pixels=None):
     return ram is not None and ram >= need
 
 
-def setting_estimate(name, gen_setting, gflops, native):
+def setting_estimate(name, gen_setting, machine):
     """Seconds per image and the weights this script would load for one preset and setting."""
     preset = PRESETS[name]
-    weights = pick_dtype(preset, "auto") if preset["backend"] == "diffusers" else SETTING_QUANT[gen_setting]
-    basis, speed = work_basis(weights, native)
-    result = {"seconds": round(WORK_GFLOP_PER_IMAGE[name][gen_setting][basis] / gflops[speed]), "weights": weights,
+    weights = (pick_dtype(preset, "auto", device=machine["device"]) if preset["backend"] == "diffusers"
+               else SETTING_QUANT[gen_setting])
+    basis, speed = work_basis(weights, machine)
+    seconds = WORK_GFLOP_PER_IMAGE[name][gen_setting][basis] / machine["gflops"][speed]
+    result = {"seconds": rounded_seconds(seconds), "weights": weights,
               "fits_memory": fits_memory(name, weights)}
     if preset["backend"] == "sdcpp":
         # WHY: tells whether a custom input with --mmap off is reasonable on this machine
@@ -389,7 +526,7 @@ def guidance_passes(guidance):
     return 2 if guidance > 1 else 1
 
 
-def custom_estimate(name, custom, gflops, native):
+def custom_estimate(name, custom, machine):
     """Seconds per image of a custom setting: the default setting changed by the named values.
 
     WHY: one image takes a fixed part plus a part per step. Presets whose two settings differ in steps
@@ -397,7 +534,7 @@ def custom_estimate(name, custom, gflops, native):
     """
     preset = PRESETS[name]
     if preset["backend"] == "diffusers":
-        weights = custom.get("dtype") or pick_dtype(preset, "auto")
+        weights = custom.get("dtype") or pick_dtype(preset, "auto", device=machine["device"])
         settings = (OPTIMIZED, MODEL_DEFAULT)
         default_guidance = preset["settings"][MODEL_DEFAULT]["guidance"]
         pass_ratio = guidance_passes(custom.get("guidance", default_guidance)) / guidance_passes(default_guidance)
@@ -405,7 +542,7 @@ def custom_estimate(name, custom, gflops, native):
         weights = custom.get("quant", SETTING_QUANT[MODEL_DEFAULT])
         settings = (QUANT_SETTING[weights],)
         pass_ratio = 1
-    basis, speed = work_basis(weights, native)
+    basis, speed = work_basis(weights, machine)
     (low_steps, low_work), (high_steps, high_work) = [
         (setting_steps(name, setting), WORK_GFLOP_PER_IMAGE[name][setting][basis]) for setting in (settings[0], settings[-1])]
     if high_steps != low_steps:
@@ -415,7 +552,7 @@ def custom_estimate(name, custom, gflops, native):
         fixed = 0.0 if preset["backend"] == "diffusers" else min(ENGINE_FIXED_GFLOP, high_work)
         per_step = (high_work - fixed) / high_steps
     work = fixed + per_step * custom.get("steps", high_steps) * pass_ratio
-    return {"seconds": round(work / gflops[speed]), "weights": weights,
+    return {"seconds": rounded_seconds(work / machine["gflops"][speed]), "weights": weights,
             "fits_memory": fits_memory(name, weights, custom.get("mmap", "on"), custom.get("text_encoder"))}
 
 
@@ -428,7 +565,7 @@ def recommended_setting(optimized, default):
     return MODEL_DEFAULT if affordable else OPTIMIZED
 
 
-def custom_suggestion(name, settings, gflops, native):
+def custom_suggestion(name, settings, machine):
     """The most steps between the two settings that keep the time limit, when only the optimized setting keeps it.
 
     WHY: a machine too slow for the default steps may still afford more steps than the optimized setting
@@ -438,7 +575,7 @@ def custom_suggestion(name, settings, gflops, native):
             or settings[OPTIMIZED]["seconds"] > RECOMMEND_MAX_SECONDS):
         return None
     for steps in range(high - 1, low, -1):
-        estimate = custom_estimate(name, {"steps": steps}, gflops, native)
+        estimate = custom_estimate(name, {"steps": steps}, machine)
         if estimate["seconds"] <= RECOMMEND_MAX_SECONDS:
             return {"custom": {"steps": steps}, "seconds": estimate["seconds"]}
     return None
@@ -528,7 +665,7 @@ def resolution_estimate(name, base, size):
     pixels = size[0] * size[1]
     scale = time_scale(name, pixels)
     return {"size": "%dx%d" % size, "pixels": pixels, "time_scale": round(scale, 2),
-            "seconds": round(base["seconds"] * scale),
+            "seconds": rounded_seconds(base["seconds"] * scale),
             "fits_memory": fits_memory(name, base["weights"], base.get("mmap", "on"), base.get("text_encoder"), pixels)}
 
 
@@ -575,29 +712,31 @@ def resolution_block(name, settings, ratio):
 def check_machine(custom_request=None, resolution_request=None, ratio=ENGINE_DEFAULT_RATIO):
     """Print memory, CPU speed, per-preset estimates with the recommended generation setting and generation
     resolution, and the estimates of the custom values given on the command line."""
-    try:
-        import torch  # noqa: F401
-    except ImportError:
-        fail(EXIT_DEPENDENCY, "torch missing, install the dependencies in the skill environment")
+    device = pick_device()
     native = native_bf16_supported()
-    gflops = {name: matmul_gflops(name) for name in ("fp32", "bf16")}
+    engine_supported, engine_gpu_names = engine_state()
+    machines = preset_machines(native, device, engine_gpu_names)
     presets = {}
-    for name in PRESETS:
-        settings = {setting: setting_estimate(name, setting, gflops, native) for setting in (OPTIMIZED, MODEL_DEFAULT)}
+    for name, machine in machines.items():
+        settings = {setting: setting_estimate(name, setting, machine) for setting in (OPTIMIZED, MODEL_DEFAULT)}
+        settings["device"] = machine["device"]
         settings["recommended"] = recommended_setting(settings[OPTIMIZED], settings[MODEL_DEFAULT])
-        settings["custom_suggestion"] = custom_suggestion(name, settings, gflops, native)
+        settings["custom_suggestion"] = custom_suggestion(name, settings, machine)
         if settings["custom_suggestion"]:
             settings["recommended"] = CUSTOM
         settings["resolution"] = resolution_block(name, settings, ratio)
         presets[name] = settings
     ram = total_ram_gb()
     report = {"memory_total_gb": round(ram, 1) if ram else None, "native_bf16": native,
-              "engine_supported": (platform.system(), platform.machine()) in ENGINE_ASSETS,
-              "benchmark_gflops": {k: round(v, 1) for k, v in gflops.items()},
+              "torch_device": torch_device_label(device),
+              "engine_supported": engine_supported,
+              "engine_device": engine_device_label(engine_supported, engine_gpu_names),
+              "benchmark_gflops": {machine["device"]: {name: round(speed, 1) for name, speed in machine["gflops"].items()}
+                                   for machine in machines.values()},
               "seconds_per_image": presets}
     if custom_request:
         name, custom = custom_request
-        report["custom_estimate"] = dict(custom_estimate(name, custom, gflops, native), preset=name, values=custom)
+        report["custom_estimate"] = dict(custom_estimate(name, custom, machines[name]), preset=name, values=custom)
     if resolution_request:
         # WHY: the custom size is estimated with the custom setting values when both are given
         name, size = resolution_request
@@ -646,16 +785,16 @@ def resolve_values(preset, args):
 
 # ---- diffusers backend -----------------------------------------------------------------------
 
-def load_pipeline(preset, dtype, threads):
+def load_pipeline(preset, dtype, threads, device):
     try:
         import torch
         from diffusers import DPMSolverMultistepScheduler, LCMScheduler, StableDiffusionPipeline
     except ImportError:
         fail(EXIT_DEPENDENCY, "torch or diffusers missing, install the dependencies in the skill environment")
     torch.set_num_threads(threads or os.cpu_count() or 1)
-    torch_dtype = {"fp32": torch.float32, "bf16": torch.bfloat16}[dtype]
     try:
-        pipe = StableDiffusionPipeline.from_pretrained(preset["model_id"], torch_dtype=torch_dtype, safety_checker=None)
+        pipe = StableDiffusionPipeline.from_pretrained(preset["model_id"], torch_dtype=torch_dtype(dtype),
+                                                       safety_checker=None)
     except OSError as error:
         fail(EXIT_DOWNLOAD, "could not load %s (%s)" % (preset["model_id"], error))
     if preset["scheduler"] == "lcm":
@@ -663,7 +802,7 @@ def load_pipeline(preset, dtype, threads):
     elif preset["scheduler"] == "dpm":
         pipe.scheduler = DPMSolverMultistepScheduler.from_config(pipe.scheduler.config)
     pipe.set_progress_bar_config(disable=True)
-    return pipe
+    return pipe.to(device)
 
 
 def warn_if_truncated(pipe, prompt):
@@ -676,24 +815,28 @@ def warn_if_truncated(pipe, prompt):
 
 
 def render_with_diffusers(preset, args, values, size):
-    """Yield (seed, image, seconds) for each requested image from one model load."""
-    dtype = pick_dtype(preset, values["dtype"], size[0] * size[1])
+    """Yield (seed, image, seconds, device) for each requested image from one model load."""
+    device = pick_device(args.device)
+    dtype = pick_dtype(preset, values["dtype"], size[0] * size[1], device)
     check_memory(preset, dtype, size[0] * size[1])
     started = time.time()
-    pipe = load_pipeline(preset, dtype, args.threads)
-    log("preset=%s setting=%s steps=%d guidance=%g dtype=%s resolution=%s %dx%d loaded in %.1fs, prompts stay on "
-        "this machine" % (args.preset, args.gen_setting, values["steps"], values["guidance"], dtype, args.resolution,
-                          size[0], size[1], time.time() - started))
+    with gpu_memory_guard(device):
+        pipe = load_pipeline(preset, dtype, args.threads, device)
+    log("preset=%s setting=%s steps=%d guidance=%g device=%s dtype=%s resolution=%s %dx%d loaded in %.1fs, prompts "
+        "stay on this machine" % (args.preset, args.gen_setting, values["steps"], values["guidance"], device, dtype,
+                                  args.resolution, size[0], size[1], time.time() - started))
     warn_if_truncated(pipe, args.prompt)
     import torch
 
     for index in range(args.count):
         seed = args.seed + index
         started = time.time()
-        image = pipe(args.prompt, num_inference_steps=values["steps"], guidance_scale=values["guidance"],
-                     width=size[0], height=size[1],
-                     generator=torch.Generator().manual_seed(seed)).images[0]
-        yield seed, image, time.time() - started
+        # WHY: the noise comes from the CPU on every device, so one seed starts from the same noise
+        with gpu_memory_guard(device):
+            image = pipe(args.prompt, num_inference_steps=values["steps"], guidance_scale=values["guidance"],
+                         width=size[0], height=size[1],
+                         generator=torch.Generator().manual_seed(seed)).images[0]
+        yield seed, image, time.time() - started, device
 
 
 # ---- stable-diffusion.cpp backend ------------------------------------------------------------
@@ -706,21 +849,67 @@ def sha256_of(path):
     return digest.hexdigest()
 
 
-def engine_for_this_platform():
-    engine = ENGINE_ASSETS.get((platform.system(), platform.machine()))
-    if engine is None:
-        supported = ", ".join("%s %s" % key for key in ENGINE_ASSETS)
-        fail(EXIT_PLATFORM, "no pinned engine for %s %s (supported: %s), choose another preset"
-             % (platform.system(), platform.machine(), supported))
-    return engine
+def platform_engine():
+    """The pinned engine archive of this platform, None where no prebuilt engine exists."""
+    return ENGINE_ASSETS.get((platform.system(), platform.machine()))
+
+
+def engine_directory(engine):
+    # WHY: named after the archive, so another build of the same release never reuses these files
+    return CACHE_ROOT / "sdcpp" / Path(engine["asset"]).stem
+
+
+def engine_environment(engine):
+    variable = engine["library_path_variable"]
+    path = str(engine_directory(engine)) + os.pathsep + os.environ.get(variable, "")
+    return dict(os.environ, **{variable: path})
+
+
+def engine_path(path):
+    """A path below the cache root as the engine gets it, relative to the cache root, its working folder.
+
+    WHY: the Windows engine reads path text in the legacy code page, so a full path with a non-English folder,
+         such as the user name, does not open. The part below the cache root is always English.
+    """
+    path = Path(path)
+    return str(path.relative_to(CACHE_ROOT)) if CACHE_ROOT in path.parents else str(path)
+
+
+def engine_gpus(engine):
+    """Names of the GPUs that speed up the downloaded engine, an empty list for a plain CPU run.
+
+    Raises OSError or subprocess.CalledProcessError when the engine cannot start on this system.
+    """
+    binary = engine_directory(engine) / engine["binary"]
+    listing = subprocess.run([str(binary), "--list-devices"], env=engine_environment(engine), check=True,
+                             stdout=subprocess.PIPE, stderr=subprocess.PIPE).stdout.decode("utf-8", "replace")
+    rows = [line.strip().split("\t") for line in listing.splitlines() if "\t" in line]
+    return [row[-1] for row in rows if row[0].startswith(ENGINE_GPU_PREFIXES)]
+
+
+def engine_device(engine, requested):
+    """'gpu' or 'cpu' for this run, stop when the engine cannot start on this system.
+
+    WHY: a system older than the one the engine was built on fails at the first start, so the check runs before
+         gigabytes of model files are downloaded.
+    """
+    try:
+        gpus = engine_gpus(engine)
+    except (OSError, subprocess.CalledProcessError) as error:
+        detail = (getattr(error, "stderr", None) or b"").decode("utf-8", "replace").strip()
+        fail(EXIT_PLATFORM, "the engine cannot start on this system (%s) %s" % (error, detail))
+    device = GPU if gpus and requested == AUTO else CPU
+    log("engine device: %s" % (", ".join(gpus) if device == GPU else CPU))
+    return device
 
 
 def ensure_engine(engine):
-    binary = ENGINE_DIR / engine["binary"]
+    directory = engine_directory(engine)
+    binary = directory / engine["binary"]
     if binary.is_file():
         return binary
-    ENGINE_DIR.mkdir(parents=True, exist_ok=True)
-    archive = ENGINE_DIR / engine["asset"]
+    directory.mkdir(parents=True, exist_ok=True)
+    archive = directory / engine["asset"]
     log("downloading engine %s" % engine["asset"])
     try:
         urllib.request.urlretrieve(ENGINE_RELEASE_URL + engine["asset"], archive)
@@ -730,7 +919,7 @@ def ensure_engine(engine):
         archive.unlink()
         fail(EXIT_INTEGRITY, "engine archive SHA-256 mismatch, file removed")
     with zipfile.ZipFile(archive) as bundle:
-        bundle.extractall(ENGINE_DIR)
+        bundle.extractall(directory)
     archive.unlink()
     binary.chmod(0o755)
     return binary
@@ -756,47 +945,55 @@ def ensure_engine_models(preset, quant, text_encoder):
         fail(EXIT_DOWNLOAD, "model download failed (%s)" % error)
 
 
-def check_not_blank(image):
+def check_not_blank(image, advice):
     from PIL import ImageStat
 
     spread = max(ImageStat.Stat(image.convert("RGB")).stddev)
     if spread < MIN_PIXEL_STDDEV:
-        fail(EXIT_INVALID_OUTPUT, "output is a flat colour (pixel stddev %.1f), model files may not match" % spread)
+        fail(EXIT_INVALID_OUTPUT, "output is a flat colour (pixel stddev %.1f), model files may not match%s"
+             % (spread, advice))
 
 
 def render_with_sdcpp(preset, args, values, size):
-    """Yield (seed, image, seconds); the engine renders one image per process."""
+    """Yield (seed, image, seconds, device); the engine renders one image per process."""
     from PIL import Image
 
     # WHY: without memory mapping the weights are copied into RAM and the run is ended when they do not fit.
     #      8-bit files that cannot stay in memory are read from disk again at every step, which slows generation
     #      sharply. Larger sizes add working memory to every combination.
     check_memory(preset, values["quant"], size[0] * size[1], values["mmap"], values["text_encoder"])
-    engine = engine_for_this_platform()
+    engine = platform_engine()
+    if engine is None:
+        fail(EXIT_PLATFORM, "no pinned engine for %s %s (supported: %s), choose another preset"
+             % (platform.system(), platform.machine(), ", ".join("%s %s" % key for key in ENGINE_ASSETS)))
     binary = ensure_engine(engine)
+    device = engine_device(engine, args.device)
+    # WHY: a size larger than the GPU memory holds ends without an image there, the CPU completes the same request
+    advice = ", rerun with --device cpu" if device == GPU else ""
     models = ensure_engine_models(preset, values["quant"], values["text_encoder"])
-    variable = engine["library_path_variable"]
-    environment = dict(os.environ)
-    environment[variable] = str(ENGINE_DIR) + os.pathsep + os.environ.get(variable, "")
-    scratch = output_directory(args.out) / (".sdcpp-%d.png" % os.getpid())
+    # WHY: the engine writes into its working folder, a full path may hold a folder name it cannot read
+    scratch = CACHE_ROOT / ("engine-%d.png" % os.getpid())
     for index in range(args.count):
         seed = args.seed + index
-        command = [str(binary), "--diffusion-model", models["diffusion"], "--llm", models["llm"], "--vae", models["vae"],
+        command = [str(binary), "--diffusion-model", engine_path(models["diffusion"]),
+                   "--llm", engine_path(models["llm"]), "--vae", engine_path(models["vae"]),
                    "-p", args.prompt, "--cfg-scale", str(ENGINE_CFG_SCALE), "--steps", str(values["steps"]),
                    "-W", str(size[0]), "-H", str(size[1]), "--seed", str(seed),
                    "--diffusion-fa", "--vae-tiling",
-                   "-t", str(args.threads or os.cpu_count() or 1), "-o", str(scratch)]
+                   "-t", str(args.threads or os.cpu_count() or 1), "-o", scratch.name]
         if values["mmap"] == "on":
             # WHY: without --mmap the weights are copied into RAM and small machines run out of memory
             command.append("--mmap")
+        if device == CPU:
+            command += ["--backend", CPU]
         started = time.time()
-        if subprocess.call(command, env=environment) != 0 or not scratch.is_file():
-            fail(EXIT_INVALID_OUTPUT, "engine run failed")
+        if subprocess.call(command, env=engine_environment(engine), cwd=CACHE_ROOT) != 0 or not scratch.is_file():
+            fail(EXIT_INVALID_OUTPUT, "engine run failed on the %s%s" % (device, advice))
         with Image.open(scratch) as rendered:
             image = rendered.convert("RGB")
         scratch.unlink()
-        check_not_blank(image)
-        yield seed, image, time.time() - started
+        check_not_blank(image, advice)
+        yield seed, image, time.time() - started, device
 
 
 # ---- output ----------------------------------------------------------------------------------
@@ -810,11 +1007,6 @@ def fit_to_size(image, width, height, anchor_x, anchor_y):
     left = round((resized.width - width) * anchor_x)
     top = round((resized.height - height) * anchor_y)
     return resized.crop((left, top, left + width, top + height))
-
-
-def output_directory(out_argument):
-    target = Path(out_argument).expanduser()
-    return target.parent if target.suffix.lower() in (".png", ".jpg", ".jpeg") else target
 
 
 def output_path(out_argument, basename, image_format, index, count, overwrite):
@@ -878,7 +1070,7 @@ def custom_guidance(text):
 
 
 def parse_arguments(argv):
-    parser = argparse.ArgumentParser(description="local CPU text-to-image, raw model output")
+    parser = argparse.ArgumentParser(description="local text-to-image, raw model output")
     parser.add_argument("--check", action="store_true",
                         help="measure this machine and print the recommended generation setting, no image")
     parser.add_argument("--prompt", help="English prompt, required unless --check")
@@ -911,6 +1103,8 @@ def parse_arguments(argv):
                         help="custom resolution: one number or WxH, its pixel count is kept (square for the "
                              "SD 1.5 family, the target ratio for the engine presets)")
     parser.add_argument("--threads", type=int, default=0, help="0 uses all logical cores")
+    parser.add_argument("--device", default=AUTO, choices=DEVICE_CHOICES,
+                        help="auto runs on the CPU and speeds up with a supported GPU, cpu always runs on the CPU")
     parser.add_argument("--overwrite", action="store_true")
     return parser.parse_args(argv)
 
@@ -963,14 +1157,15 @@ def main(argv=None):
     size = generation_size(args.preset, args.resolution, args.resolution_size, target_ratio(args))
     render = render_with_sdcpp if preset["backend"] == "sdcpp" else render_with_diffusers
     basename = args.name or SAFE_NAME_PATTERN.sub("_", " ".join(args.prompt.split()[:6]).lower()).strip("_")[:60] or "image"
-    for index, (seed, image, seconds) in enumerate(render(preset, args, values, size)):
+    for index, (seed, image, seconds, device) in enumerate(render(preset, args, values, size)):
         if args.width:
             image = fit_to_size(image, args.width, args.height, args.anchor_x, args.anchor_y)
         destination = output_path(args.out, basename, args.format, index, args.count, args.overwrite)
         save(image, destination, args.format)
         verify_image(destination, args.format, image.size)
         print(json.dumps({"path": str(destination), "prompt": args.prompt, "seed": seed, "preset": args.preset,
-                          "gen_setting": args.gen_setting, "steps": values["steps"], "resolution": args.resolution,
+                          "gen_setting": args.gen_setting, "steps": values["steps"], "device": device,
+                          "resolution": args.resolution,
                           "generation_size": "%dx%d" % size, "size": "%dx%d" % image.size,
                           "seconds": round(seconds, 1)}, ensure_ascii=False), flush=True)
     return 0

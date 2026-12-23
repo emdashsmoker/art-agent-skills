@@ -8,15 +8,25 @@ HOW: import this module first. It points the Hugging Face cache at a folder owne
 import json
 import math
 import os
+import platform
+import subprocess
 import sys
+from contextlib import contextmanager
 from pathlib import Path
 
 # WHY: one root for everything this skill downloads, overridable for shared machines
-CACHE_ROOT = Path(os.environ.get("IMAGE_GEN_HOME", str(Path.home() / ".cache" / "image-gen"))).expanduser()
+CACHE_ROOT = Path(os.environ.get("IMAGE_GEN_HOME", str(Path.home() / ".cache" / "image-gen"))).expanduser().absolute()
 HF_HOME = CACHE_ROOT / "hf"
 # WHY: must be set before huggingface_hub or diffusers is imported, they read it once at import
 os.environ.setdefault("HF_HOME", str(HF_HOME))
 os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
+# WHY: read once when torch is imported, an operation Apple GPUs do not have yet then runs on the CPU
+os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
+# WHY: Windows prints in the legacy code page, and a path or a reply in another language then ends the script with
+#      an encoding error after its work is done
+for stream in (sys.stdout, sys.stderr):
+    if hasattr(stream, "reconfigure"):
+        stream.reconfigure(encoding="utf-8")
 
 PREFLIGHT_FILENAME = "preflight.json"
 IMAGE_SUFFIXES = (".png", ".jpg", ".jpeg")
@@ -35,6 +45,39 @@ EXIT_UNSUPPORTED_PLATFORM = 9
 MIN_OUTPUT_BYTES = 10 * 1024
 MAGIC_BYTES = {"png": b"\x89PNG", "jpg": b"\xff\xd8\xff"}
 SIZE_TOLERANCE_PIXELS = 8
+
+# WHY: every step runs on the CPU, auto adds the speed of a supported GPU, cpu keeps the run on the CPU for sizes
+#      larger than the GPU memory holds or a CPU that is faster than an integrated GPU
+DEVICE_CHOICES = ("auto", "cpu")
+AUTO, CPU = DEVICE_CHOICES
+GPU = "gpu"
+
+# Pinned stable-diffusion.cpp release of the engine presets, one prebuilt archive per platform, each checked by
+# SHA-256 before use. Keys are (platform.system(), platform.machine()).
+# WHY: every archive runs on the CPU. The Linux and Windows archives add one Vulkan module that speeds up NVIDIA,
+#      AMD, and Intel GPUs, the macOS archive has Metal built in, so one archive per platform is enough.
+ENGINE_TAG = "master-881-17860c0"
+ENGINE_RELEASE_URL = "https://github.com/leejet/stable-diffusion.cpp/releases/download/" + ENGINE_TAG + "/"
+ENGINE_ASSETS = {
+    ("Linux", "x86_64"): {
+        "asset": "sd-master-17860c0-bin-Linux-Ubuntu-24.04-x86_64-vulkan.zip",
+        "sha256": "9e83b2cf8c32fdd8ed6b5b0186b997dab82b681c1dc41bd0e0f13edb33ecde5c",
+        "binary": "sd-cli", "library_path_variable": "LD_LIBRARY_PATH",
+    },
+    ("Darwin", "arm64"): {
+        "asset": "sd-master-17860c0-bin-Darwin-macOS-26.6.2-arm64.zip",
+        "sha256": "90472eb78c553974d568c0e9a2aa33566e6e0eb0fc495a963e9838afc6a07aae",
+        "binary": "sd-cli", "library_path_variable": "DYLD_LIBRARY_PATH",
+    },
+    ("Windows", "AMD64"): {
+        "asset": "sd-master-17860c0-bin-win-vulkan-x64.zip",
+        "sha256": "babfa60a85e6de62aced6fa0a3ad426e47c60d86ead87817ece9f3c1fe29039a",
+        # WHY: Windows resolves the DLLs next to the executable through PATH
+        "binary": "sd-cli.exe", "library_path_variable": "PATH",
+    },
+}
+# WHY: the engine also lists the CPU and, on macOS, the CPU math library as devices, only these names are GPUs
+ENGINE_GPU_PREFIXES = ("Vulkan", "MTL")
 
 
 # Total RAM (GB) needed per preset in float32 and in bfloat16:
@@ -150,6 +193,59 @@ def log(message):
 def fail(exit_code, message):
     log("ERROR: " + message)
     sys.exit(exit_code)
+
+
+@contextmanager
+def gpu_memory_guard(device):
+    """Turn a GPU memory error into the resource exit code and point to the CPU run.
+
+    WHY: every GPU type raises its own error for this, the wording is what they share.
+    """
+    try:
+        yield
+    except RuntimeError as error:
+        if device == CPU or "out of memory" not in str(error).lower():
+            raise
+        fail(EXIT_RESOURCE_SHORTAGE, "this size is larger than the GPU memory holds, rerun with --device cpu "
+             "to generate it on the CPU")
+
+
+def platform_engine():
+    """The pinned engine archive of this platform, None where no prebuilt engine exists."""
+    return ENGINE_ASSETS.get((platform.system(), platform.machine()))
+
+
+def engine_directory(engine):
+    # WHY: named after the archive, so another build of the same release never reuses these files
+    return CACHE_ROOT / "sdcpp" / Path(engine["asset"]).stem
+
+
+def engine_environment(engine):
+    variable = engine["library_path_variable"]
+    path = str(engine_directory(engine)) + os.pathsep + os.environ.get(variable, "")
+    return dict(os.environ, **{variable: path})
+
+
+def engine_path(path):
+    """A path below the cache root as the engine gets it, relative to the cache root, its working folder.
+
+    WHY: the Windows engine reads path text in the legacy code page, so a full path with a non-English folder,
+         such as the user name, does not open. The part below the cache root is always English.
+    """
+    path = Path(path)
+    return str(path.relative_to(CACHE_ROOT)) if CACHE_ROOT in path.parents else str(path)
+
+
+def engine_gpus(engine):
+    """Names of the GPUs that speed up the downloaded engine, an empty list for a plain CPU run.
+
+    Raises OSError or subprocess.CalledProcessError when the engine cannot start on this system.
+    """
+    binary = engine_directory(engine) / engine["binary"]
+    listing = subprocess.run([str(binary), "--list-devices"], env=engine_environment(engine), check=True,
+                             stdout=subprocess.PIPE, stderr=subprocess.PIPE).stdout.decode("utf-8", "replace")
+    rows = [line.strip().split("\t") for line in listing.splitlines() if "\t" in line]
+    return [row[-1] for row in rows if row[0].startswith(ENGINE_GPU_PREFIXES)]
 
 
 def output_directory(out_argument):
@@ -324,7 +420,9 @@ def round_up_memory(gigabytes):
 
 
 def diffusers_memory_gb(preset_name, weights, pixels):
-    """Total RAM (GB) an SD 1.5 family preset needs at this pixel count, weights fp32 or bf16."""
+    """Total RAM (GB) an SD 1.5 family preset needs at this pixel count, weights fp32, bf16, or fp16."""
+    # WHY: fp16, the GPU precision, passes through RAM at the same size as bf16
+    weights = "fp32" if weights == "fp32" else "bf16"
     extra = extra_megapixels(pixels, DIFFUSERS_EDGES[preset_name][OPTIMIZED] ** 2)
     return round_up_memory(MEMORY_REQUIREMENTS_GB[preset_name][weights]
                            + extra * DIFFUSERS_MEMORY_GB_PER_MEGAPIXEL[preset_name][weights])

@@ -137,7 +137,7 @@ PY scripts/patch_torch_load.py                                                  
 ```
 
 - Region redrawing uses the same packages as generation (diffusers, transformers, accelerate, peft, huggingface_hub), so no extra installation is needed. Only the model is downloaded on first use.
-- Pass the CPU index with `--extra-index-url` when installing the face restoration packages. basicsr builds from source during installation and downloads torch again into a separate build environment. Without the index it downloads a CUDA build of torch and related packages totaling several GB, which can exhaust the disk. The same option keeps the torchvision that gfpgan requires on the CPU build.
+- Pass the CPU index with `--extra-index-url` when installing the face restoration packages. basicsr builds from source during installation and downloads torch again into a separate build environment. Without the index it downloads a CUDA build of torch and related packages totaling several GB, which can exhaust the disk. The torch and torchvision installed in the setup section meet the requirements of gfpgan, so they stay as they are.
 - patch_basicsr.py replaces a module path that torchvision removed, only inside the basicsr package. It modifies no other package.
 - patch_torch_load.py passes `weights_only=False` to the `torch.load` calls inside the gfpgan and facexlib packages so that they still read legacy-format weights, which recent PyTorch refuses by default. It modifies no other package.
 - If the gfpgan install fails with `KeyError: '__version__'`, the version reader in basicsr's setup.py is at fault (seen on Python 3.13 with basicsr 1.4.2). Apply the steps below only in that case.

@@ -29,13 +29,13 @@ The skill package contains no model weights, executables, or external packages. 
 
 | Use | Component | Publisher | License |
 |---|---|---|---|
-| Running the precise and high-quality presets | stable-diffusion.cpp prebuilt CLI (release master-881-17860c0, Linux x86_64) | https://github.com/leejet/stable-diffusion.cpp/releases/tag/master-881-17860c0 | MIT |
+| Running the precise and high-quality presets | stable-diffusion.cpp prebuilt CLI (release master-881-17860c0; builds for Linux x86_64, Windows x64, and macOS that run on the CPU and support GPU acceleration) | https://github.com/leejet/stable-diffusion.cpp/releases/tag/master-881-17860c0 | MIT |
 
 ## Python packages
 
 | Package | Installed from | License |
 |---|---|---|
-| torch, torchvision | PyTorch CPU index | BSD-3-Clause family (torch combines several open source licenses) |
+| torch, torchvision | PyTorch CPU index (for GPU acceleration, the index in the GPU acceleration section of SKILL.md) | BSD-3-Clause family (torch combines several open source licenses) |
 | diffusers, transformers, accelerate, safetensors, peft, huggingface_hub | PyPI | Apache-2.0 |
 | Pillow | PyPI | MIT-CMU |
 | numpy | PyPI | BSD-3-Clause family |

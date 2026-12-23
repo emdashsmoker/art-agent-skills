@@ -37,9 +37,9 @@ Agent Skills that make creative pictures such as illustrations, paintings and ph
 
 ### Diffusion-based
 
-- [`image-gen`](skills/image-gen/): Generates images with local diffusion models on the GPU or CPU, then fixes defects with edge trimming, face restoration, region redrawing and upscaling. [Samples](skills/image-gen/demo/)
+- [`image-gen`](skills/image-gen/): Generates images with local diffusion models on the CPU, then fixes defects with edge trimming, face restoration, region redrawing and upscaling. [Samples](skills/image-gen/demo/)
 - [`image-gen-addon-codeformer`](skills/image-gen-addon-codeformer/): Add-on that brings CodeFormer into the face restoration step of `image-gen`. It is not compatible with `image-gen-lite`.
-- [`image-gen-lite`](skills/image-gen-lite/): Lite edition of `image-gen`. Generates with the same local presets and delivers the diffusion model's output as it is, without edge trimming, face restoration, region redrawing or upscaling.
+- [`image-gen-lite`](skills/image-gen-lite/): Lite edition of `image-gen`. Generates with the same local CPU presets and delivers the diffusion model's output as it is, without edge trimming, face restoration, region redrawing or upscaling.
 
 ### Non-diffusion
 
@@ -90,7 +90,7 @@ Changes are recorded in [CHANGELOG.md](CHANGELOG.md).
 - For results that do not resemble them, add an instruction such as `Do not make it similar to the examples or demos in the skill.` to your request.
 - Every skill needs a code execution environment and network access.
 - The skills use many tokens because the model reads long reference files and the images it renders over several rounds of checking.
-- `image-gen` and `image-gen-lite` download several gigabytes of model files on first use. They use a supported GPU (NVIDIA, AMD, Intel, Apple Silicon) when one is available. Without a GPU they generate on the CPU, so each image takes time.
+- `image-gen` and `image-gen-lite` download several gigabytes of model files on first use and generate on the CPU, so each image takes time. A supported GPU (NVIDIA, AMD, Intel, Apple Silicon) makes generation faster.
 
 ## Disclaimer
 
@@ -113,9 +113,9 @@ The models that `image-gen` and `image-gen-lite` download keep their own license
 
 ### 확산 모델 기반
 
-- [`image-gen`](skills/image-gen/): 로컬 확산 모델을 GPU나 CPU로 실행해 이미지를 생성하고 가장자리 정리, 얼굴 복원, 부분 다시 그리기, 업스케일로 결함을 보정합니다. [예시](skills/image-gen/demo/)
+- [`image-gen`](skills/image-gen/): 로컬 확산 모델을 CPU로 실행해 이미지를 생성하고 가장자리 정리, 얼굴 복원, 부분 다시 그리기, 업스케일로 결함을 보정합니다. [예시](skills/image-gen/demo/)
 - [`image-gen-addon-codeformer`](skills/image-gen-addon-codeformer/): `image-gen`의 얼굴 복원 단계에 CodeFormer를 추가하는 애드온입니다. `image-gen-lite`와는 호환되지 않습니다.
-- [`image-gen-lite`](skills/image-gen-lite/): `image-gen`의 경량판입니다. 같은 로컬 프리셋으로 이미지를 생성하고 가장자리 정리, 얼굴 복원, 부분 다시 그리기, 업스케일 없이 확산 모델의 결과를 그대로 전달합니다.
+- [`image-gen-lite`](skills/image-gen-lite/): `image-gen`의 경량판입니다. 같은 로컬 CPU 프리셋으로 이미지를 생성하고 가장자리 정리, 얼굴 복원, 부분 다시 그리기, 업스케일 없이 확산 모델의 결과를 그대로 전달합니다.
 
 ### 비확산 모델 기반
 
@@ -166,7 +166,7 @@ skills/vinyl-cel/
 - 예제를 닮지 않은 결과물이 필요하면 요청할 때 `스킬에 들어 있는 예제나 데모와 비슷하게 만들지 마세요` 같은 제외 지시를 함께 기재하기를 권장합니다.
 - 모든 스킬은 코드 실행 환경과 네트워크 연결이 있어야 작동합니다.
 - 스킬을 실행하면 토큰이 많이 소모됩니다. 모델이 긴 참고 문서와 여러 차례 렌더링한 확인용 그림을 읽기 때문입니다.
-- `image-gen`과 `image-gen-lite`는 처음 실행할 때 수 GB의 모델 파일을 내려받습니다. 지원하는 GPU(NVIDIA, AMD, Intel, Apple Silicon)가 있으면 GPU로 생성합니다. GPU가 없으면 CPU로 생성하므로 이미지 한 장을 만드는 데 시간이 걸립니다.
+- `image-gen`과 `image-gen-lite`는 처음 실행할 때 수 GB의 모델 파일을 내려받습니다. CPU로 생성하므로 이미지 한 장을 만드는 데 시간이 걸립니다. 지원하는 GPU(NVIDIA, AMD, Intel, Apple Silicon)를 사용하면 더 빠르게 생성할 수 있습니다.
 
 ## 면책 고지
 

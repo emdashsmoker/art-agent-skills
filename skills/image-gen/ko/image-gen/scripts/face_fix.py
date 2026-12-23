@@ -8,8 +8,8 @@ WHY: faces in 512px diffusion output are often soft (pupils, lashes, teeth). Res
 HOW: clean architecture, upscale=1, no background upsampler. Weights are checked by
      SHA-256. The helper models of facexlib download into relative folders, so the
      work happens inside the skill cache and never leaves files in the user's folder.
-     Runs on the GPU when torch reports one as cuda (NVIDIA, or AMD with a ROCm build of torch), --device cpu
-     turns it off.
+     Runs on the CPU, faster with an NVIDIA GPU or an AMD GPU on a ROCm build of torch (both named cuda in
+     torch). --device cpu keeps it on the CPU.
 """
 import common  # noqa: F401
 
@@ -31,7 +31,7 @@ UPSCALE = 1
 ARCH = "clean"
 CHANNEL_MULTIPLIER = 2
 DOWNLOAD_TIMEOUT_SECONDS = 300
-# WHY: gfpgan and facexlib are written for cuda and the CPU only, other GPU types restore faces on the CPU
+# WHY: gfpgan and facexlib are written for the CPU and cuda, so cuda is the type that speeds up this step
 FACE_GPU = "cuda"
 
 
@@ -112,7 +112,7 @@ def main():
     parser.add_argument("--keep", type=parse_box, action="append", default=[],
                         help="X0,Y0,X1,Y1, restore only detections whose box centre lies inside, repeatable")
     parser.add_argument("--device", default=AUTO, choices=DEVICE_CHOICES,
-                        help="auto uses the GPU when face restoration supports it, cpu turns the GPU off")
+                        help="auto runs on the CPU and speeds up with a supported GPU, cpu always runs on the CPU")
     args = parser.parse_args()
     if not os.path.isfile(args.in_path):
         fail(EXIT_QUERY_OR_ARGUMENT, "input image not found: %s" % args.in_path)

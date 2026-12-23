@@ -77,7 +77,7 @@ PY scripts/face_fix_codeformer.py in.png out_face.png 0.5
 - The package saves inputs with a short side under 512px at an enlarged size, so the script resizes the result back to the input size. Trimmed working images keep their size and grid coordinates before and after restoration.
 - The `detections` field of the output JSON and `--keep` take the same form as in image-gen's face restoration script. Box coordinates are in pixels of the input image. The check for false face detections follows the image-gen procedure as it is. The CodeFormer path has a lower detection confidence floor, so it is more likely than the GFPGAN path to detect an area that is not a face. Give `--keep` after w (for example `in.png out_face.png 0.5 --keep 212,40,286,130`).
 - Add the face restoration strength policy and the w used to the adoption record.
-- It uses NVIDIA GPUs, and AMD GPUs with a ROCm build of torch, by itself, and runs on the CPU in other runtime environments. If a GPU run fails, add `--device cpu` and run it again on the CPU. `device` in the output JSON records the device that was used.
+- Face restoration runs on the CPU, and it is accelerated automatically when a PyTorch build for an NVIDIA or AMD GPU is installed as the GPU acceleration section of image-gen says. With `--device cpu` it runs on the CPU. `device` in the output JSON records the device that was used.
 - Exit codes follow image-gen's failure table: 2 for an argument error or a missing input file, 4 when codeformer-pip is not installed.
 
 ### Installation

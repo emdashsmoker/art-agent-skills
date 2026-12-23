@@ -1,4 +1,4 @@
-"""Engine presets: quantized models through the stable-diffusion.cpp prebuilt CLI, on the GPU or the CPU.
+"""Engine presets: quantized models through the stable-diffusion.cpp prebuilt CLI, on the CPU, faster with a GPU.
 
 WHY: models with billions of parameters follow instructions and render detail better than the
      SD 1.5 family, but they do not fit small memory through PyTorch. Quantized GGUF files with
@@ -10,9 +10,8 @@ HOW: downloads a pinned release binary (SHA-256 checked) and the model files fro
      (default); a custom setting may change the step count or the quantization level.
      The recorded generation resolution sets the pixel count, --ratio sets the shape: both models were
      trained on several aspect ratios, so the image is generated at the ratio of its target.
-     One image per run. common.ENGINE_ASSETS pins one binary each for Linux, macOS, and Windows. The engine picks
-     the GPU by itself and keeps the weights in GPU memory, RAM, or on disk as they fit. --device cpu turns the
-     GPU off.
+     One image per run. common.ENGINE_ASSETS pins one binary each for Linux, macOS, and Windows. All run on the
+     CPU, and a supported GPU speeds them up. --device cpu keeps the run on the CPU.
 """
 import common  # noqa: F401
 
@@ -145,8 +144,9 @@ def choose_device(engine, requested):
     except (OSError, subprocess.CalledProcessError) as error:
         detail = (getattr(error, "stderr", None) or b"").decode("utf-8", "replace").strip()
         fail(EXIT_UNSUPPORTED_PLATFORM, "the engine cannot start on this system (%s) %s" % (error, detail))
-    log("engine GPUs: %s" % (", ".join(gpus) or "none"))
-    return GPU if gpus and requested == AUTO else CPU
+    device = GPU if gpus and requested == AUTO else CPU
+    log("engine device: %s" % (", ".join(gpus) if device == GPU else CPU))
+    return device
 
 
 def resolve_values(preset_name, gen_setting, custom):
@@ -222,7 +222,7 @@ def main(argv=None):
                         help="W:H of the target, default: the custom size the user named, then 3:4")
     parser.add_argument("--threads", type=int, default=0)
     parser.add_argument("--device", default=AUTO, choices=DEVICE_CHOICES,
-                        help="auto uses the GPU when the engine finds one, cpu turns the GPU off")
+                        help="auto runs on the CPU and speeds up with a supported GPU, cpu always runs on the CPU")
     args = parser.parse_args(argv)
     if not args.out_path.lower().endswith(".png"):
         fail(EXIT_QUERY_OR_ARGUMENT, "out_path must end with .png")
@@ -251,7 +251,7 @@ def main(argv=None):
         command.append("--mmap")
     if device == CPU:
         command += ["--backend", CPU]
-    # WHY: a GPU that runs out of memory or overflows ends without a usable image, the CPU still finishes
+    # WHY: a size larger than the GPU memory holds ends without an image there, the CPU completes the same request
     advice = ", rerun with --device cpu" if device == GPU else ""
     started = time.time()
     if subprocess.call(command, env=engine_environment(engine), cwd=CACHE_ROOT) != 0 or not rendered.is_file():

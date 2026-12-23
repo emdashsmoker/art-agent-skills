@@ -4,7 +4,7 @@ WHY: one small flaw (a broken glasses rim, a missing strap, unrequested exposure
      force the user to throw away an image they otherwise like.
 HOW: a square area around the box goes through inpainting with LCM-LoRA (6 steps), the
      result is pasted back through a feathered mask. Box coordinates come from grid_measure.py.
-     The GPU runs the model when torch can use one, --device cpu turns it off.
+     Runs on the CPU, faster with a GPU that torch supports. --device cpu keeps it on the CPU.
 """
 import common  # noqa: F401
 
@@ -114,7 +114,7 @@ def main():
     parser.add_argument("seed", nargs="?", type=int, default=DEFAULT_SEED)
     parser.add_argument("strength", nargs="?", type=float, default=DEFAULT_STRENGTH)
     parser.add_argument("--device", default=AUTO, choices=DEVICE_CHOICES,
-                        help="auto uses the GPU when torch can use one, cpu turns the GPU off")
+                        help="auto runs on the CPU and speeds up with a supported GPU, cpu always runs on the CPU")
     args = parser.parse_args()
     from PIL import Image
 

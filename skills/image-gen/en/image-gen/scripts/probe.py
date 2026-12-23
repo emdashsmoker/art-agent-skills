@@ -1,11 +1,11 @@
 """Report what this machine can run, and optionally estimate seconds per image.
 
-WHY: disk, memory, CPU features, the GPU, and network decide which presets can run and how long
+WHY: disk, memory, CPU features, and network decide which presets can run and how long
      they take, and these differ on every machine. Measure them here instead of assuming.
 HOW: prints one JSON object. --estimate adds a short matrix-multiply benchmark (a few
-     seconds) on the CPU and, when torch can use one, on the GPU, and converts it into per-preset
-     estimates for each generation setting and each generation resolution. Estimates are rough, the
-     first real image gives the reliable number.
+     seconds) and converts it into per-preset estimates for each generation setting and
+     each generation resolution. A GPU that speeds up torch is measured as well. Estimates are
+     rough, the first real image gives the reliable number.
 """
 import common  # noqa: F401
 
@@ -38,8 +38,8 @@ BENCH_SECONDS = 1.5
 #      emulated case, used only when bfloat16 is picked for lack of memory). "bf16_native" comes from one
 #      calibration CPU with native bfloat16 instructions, against the bfloat16 benchmark. Default values scale the optimized values by the measured
 #      ratio of the two settings. To recalibrate, run one image and this benchmark on the same machine and
-#      multiply the seconds by the matching benchmark. A GPU uses the "fp32" values against the float16
-#      benchmark of the GPU, no GPU calibration exists, so GPU estimates are rougher than CPU estimates.
+#      multiply the seconds by the matching benchmark. A run with GPU acceleration is approximated by the
+#      "fp32" values against the float16 benchmark of the GPU.
 WORK_GFLOP_PER_IMAGE = {
     "dreamshaper-8-lcm": {OPTIMIZED: {"fp32": 10600, "bf16": 6400, "bf16_native": 22600},
                           MODEL_DEFAULT: {"fp32": 39800, "bf16": 24100, "bf16_native": 65700}},
@@ -110,10 +110,10 @@ def cpu_features():
 
 
 def pick_device(requested=AUTO):
-    """Device type torch runs on: the GPU type ('cuda', 'mps', 'xpu') when a GPU is usable, otherwise 'cpu'.
+    """Device type torch runs on: 'cpu', or the type of a supported GPU ('cuda', 'mps', 'xpu') that speeds it up.
 
     WHY: torch reports every supported GPU maker through one interface, so no maker is named here. A torch build
-         may list a GPU it no longer has code for, so one small calculation decides whether it is usable.
+         may list a GPU it no longer has code for, so one small calculation confirms the speed-up.
     """
     try:
         import torch
@@ -126,16 +126,28 @@ def pick_device(requested=AUTO):
     try:
         (torch.ones(1, device=device) + 1).item()
     except RuntimeError as error:
-        log("this torch build cannot use the GPU, running on the CPU (%s)" % error)
+        log("running on the CPU, this torch build is made for other GPU models (%s)" % error)
         return CPU
     return device
 
 
-def gpu_name(device):
-    """Product name of the GPU, or its type where torch gives no name."""
+def torch_device_label(device):
+    """The device of torch for the report: cpu, or the name of the GPU that speeds it up."""
     import torch
 
     return torch.cuda.get_device_name() if device == "cuda" else device
+
+
+def engine_device_label(supported, gpus):
+    """The device of the engine for the report: cpu, or the names of the GPUs that speed it up.
+
+    WHY: a plain device name reads as ready to run, an empty value could be taken for a missing requirement.
+    """
+    if not supported:
+        return None
+    if gpus is None:
+        return "decided at the first run"
+    return ", ".join(gpus) or CPU
 
 
 def torch_dtype(name):
@@ -150,7 +162,7 @@ def native_bf16_supported():
 
 
 def pick_dtype(fp32_min_ram_gb, requested="auto", device=CPU):
-    """'fp16' on a GPU, 'fp32' or 'bf16' for this CPU and memory, the same in both generation settings.
+    """'fp32' or 'bf16' for this CPU and memory, 'fp16' with a GPU, the same in both generation settings.
 
     WHY: float16 halves the GPU memory of the weights and every supported GPU type calculates it in hardware.
     WHY: bfloat16 halves weight memory but is emulated, and several times slower, on CPUs
@@ -225,7 +237,7 @@ def installed(module):
 
 
 def matmul_gflops(dtype_name, device=CPU):
-    """Sustained matrix-multiply throughput for one dtype on all logical cores or on the GPU."""
+    """Sustained matrix-multiply throughput for one dtype on all logical cores, or on the GPU given as device."""
     import torch
 
     torch.set_num_threads(os.cpu_count() or 1)
@@ -242,7 +254,7 @@ def matmul_gflops(dtype_name, device=CPU):
 
 
 def engine_state():
-    """Whether the engine presets can run here, and the GPUs the engine finds (None before its first download)."""
+    """Whether the engine presets can run here, and the GPUs that speed them up (None before the first download)."""
     engine = platform_engine()
     if engine is None:
         return False, None
@@ -255,20 +267,18 @@ def engine_state():
         return False, None
 
 
-def preset_machines(report):
+def preset_machines(native, device, engine_gpu_names):
     """The device, its benchmark, and the bfloat16 support that each preset runs with.
 
-    WHY: torch and the engine reach the GPU through different drivers, so one can use it while the other cannot.
-         The engine has no benchmark of its own. Its estimates use the GPU benchmark of torch unless the engine
-         reported that it finds no GPU, and the CPU benchmark when torch has no GPU, which then overstates the time.
+    WHY: torch and the engine reach a GPU through different drivers, so each has its own device. The engine has no
+         benchmark of its own, so its GPU estimates borrow the GPU benchmark of torch. With a CPU build of torch
+         they use the CPU benchmark.
     """
-    cpu = {"device": CPU, "native_bf16": report["cpu"]["native_bf16"],
-           "gflops": {name: matmul_gflops(name) for name in ("fp32", "bf16")}}
-    if report["gpu"] is None:
+    cpu = {"device": CPU, "native_bf16": native, "gflops": {name: matmul_gflops(name) for name in ("fp32", "bf16")}}
+    if device == CPU:
         return {preset: cpu for preset in WORK_GFLOP_PER_IMAGE}
-    device = report["gpu"]["type"]
     gpu = {"device": device, "native_bf16": False, "gflops": {"fp16": matmul_gflops("fp16", device)}}
-    engine = cpu if report["engine_gpus"] == [] else gpu
+    engine = cpu if engine_gpu_names == [] else gpu
     return {preset: gpu if preset in DIFFUSERS_SETTING_VALUES else engine for preset in WORK_GFLOP_PER_IMAGE}
 
 
@@ -464,11 +474,10 @@ def check_custom_request(preset, custom):
         sys.exit(2)
 
 
-def estimate(report, custom_request=None, resolution_request=None, ratio=ENGINE_DEFAULT_RATIO):
+def estimate(machines, custom_request=None, resolution_request=None, ratio=ENGINE_DEFAULT_RATIO):
     """Seconds per image per preset and generation setting at the optimized resolution, the recommended setting
     for this machine, a custom suggestion where only the optimized setting keeps the time limit, the same for
     the generation resolution with the recommended setting, and optional custom estimates."""
-    machines = preset_machines(report)
     result = {"benchmark_gflops": {machine["device"]: {name: round(speed, 1) for name, speed in machine["gflops"].items()}
                                    for machine in machines.values()},
               "seconds_per_image": {}}
@@ -499,7 +508,7 @@ def estimate(report, custom_request=None, resolution_request=None, ratio=ENGINE_
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="environment check for image-gen")
-    parser.add_argument("--estimate", action="store_true", help="add a few-second CPU and GPU benchmark and time estimates")
+    parser.add_argument("--estimate", action="store_true", help="add a few-second benchmark and time estimates")
     parser.add_argument("--custom", help="with --estimate: custom values to estimate, for example steps=6")
     parser.add_argument("--custom-preset", dest="custom_preset", default=DEFAULT_CUSTOM_PRESET,
                         choices=sorted(WORK_GFLOP_PER_IMAGE), help="preset for --custom and --custom-resolution")
@@ -530,8 +539,8 @@ def main(argv=None):
         "os": platform.system(), "arch": platform.machine(), "python": platform.python_version(),
         "in_virtualenv": sys.prefix != getattr(sys, "base_prefix", sys.prefix),
         "cpu": cpu,
-        # WHY: null means that torch cannot use a GPU, either there is none or torch was installed for the CPU
-        "gpu": None if device == CPU else {"type": device, "name": gpu_name(device)},
+        "torch_device": CPU if device == CPU else torch_device_label(device),
+        "engine_device": engine_device_label(engine_supported, engine_gpu_names),
         "memory": {"total_gb": round(total_ram_gb() or 0, 1) or None,
                    "available_gb": round(available_ram_gb(), 1) if available_ram_gb() else None},
         "cache_root": str(CACHE_ROOT), "free_disk_gb": round(free_disk_gb(), 1),
@@ -539,13 +548,13 @@ def main(argv=None):
         "dependencies": dependencies,
         # WHY: the engine presets use a prebuilt engine that is pinned for some platforms only
         "engine_presets_supported": engine_supported,
-        "engine_gpus": engine_gpu_names,
     }
     if args.estimate:
         if not report["dependencies"]["torch"]:
             report["estimate"] = "torch not installed, install dependencies first"
         else:
-            report["estimate"] = estimate(report, custom_request, resolution_request, ratio)
+            machines = preset_machines(cpu["native_bf16"], device, engine_gpu_names)
+            report["estimate"] = estimate(machines, custom_request, resolution_request, ratio)
     print(json.dumps(report, ensure_ascii=False, indent=1))
     return 0
 

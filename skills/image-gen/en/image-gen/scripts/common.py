@@ -46,17 +46,16 @@ MIN_OUTPUT_BYTES = 10 * 1024
 MAGIC_BYTES = {"png": b"\x89PNG", "jpg": b"\xff\xd8\xff"}
 SIZE_TOLERANCE_PIXELS = 8
 
-# WHY: every step uses the GPU when the machine has a usable one, cpu is the way back for a GPU that runs out of
-#      memory, fails, or is slower than the CPU
+# WHY: every step runs on the CPU, auto adds the speed of a supported GPU, cpu keeps the run on the CPU for sizes
+#      larger than the GPU memory holds or a CPU that is faster than an integrated GPU
 DEVICE_CHOICES = ("auto", "cpu")
 AUTO, CPU = DEVICE_CHOICES
 GPU = "gpu"
 
 # Pinned stable-diffusion.cpp release of the engine presets, one prebuilt archive per platform, each checked by
 # SHA-256 before use. Keys are (platform.system(), platform.machine()).
-# WHY: the Linux and Windows archives are the Vulkan builds. They hold the CPU modules of the CPU builds plus one GPU
-#      module that works with NVIDIA, AMD, and Intel drivers, so one archive serves machines with and without a
-#      GPU. The macOS archive has Metal built in.
+# WHY: every archive runs on the CPU. The Linux and Windows archives add one Vulkan module that speeds up NVIDIA,
+#      AMD, and Intel GPUs, the macOS archive has Metal built in, so one archive per platform is enough.
 ENGINE_TAG = "master-881-17860c0"
 ENGINE_RELEASE_URL = "https://github.com/leejet/stable-diffusion.cpp/releases/download/" + ENGINE_TAG + "/"
 ENGINE_ASSETS = {
@@ -198,7 +197,7 @@ def fail(exit_code, message):
 
 @contextmanager
 def gpu_memory_guard(device):
-    """Turn a GPU memory error into the resource exit code with the ways out.
+    """Turn a GPU memory error into the resource exit code and point to the CPU run.
 
     WHY: every GPU type raises its own error for this, the wording is what they share.
     """
@@ -207,7 +206,8 @@ def gpu_memory_guard(device):
     except RuntimeError as error:
         if device == CPU or "out of memory" not in str(error).lower():
             raise
-        fail(EXIT_RESOURCE_SHORTAGE, "the GPU ran out of memory, rerun with --device cpu or offer a smaller size")
+        fail(EXIT_RESOURCE_SHORTAGE, "this size is larger than the GPU memory holds, rerun with --device cpu "
+             "to generate it on the CPU")
 
 
 def platform_engine():
@@ -237,7 +237,7 @@ def engine_path(path):
 
 
 def engine_gpus(engine):
-    """Names of the GPUs the downloaded engine can use, an empty list for the CPU only.
+    """Names of the GPUs that speed up the downloaded engine, an empty list for a plain CPU run.
 
     Raises OSError or subprocess.CalledProcessError when the engine cannot start on this system.
     """

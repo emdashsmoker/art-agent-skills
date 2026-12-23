@@ -11,8 +11,8 @@ HOW: codeformer-pip downloads its weights into ./CodeFormer/weights and writes .
      weights again from a folder inside the installed package, so the helper's base folder is
      pointed at the same cache folder first. Inputs whose short side is under 512px are enlarged
      inside the package, the result is resized back so trim coordinates stay valid.
-     Runs on the GPU when torch reports one as cuda (NVIDIA, or AMD with a ROCm build of torch), --device cpu
-     turns it off.
+     Runs on the CPU, faster with an NVIDIA GPU or an AMD GPU on a ROCm build of torch (both named cuda in
+     torch). --device cpu keeps it on the CPU.
 """
 import argparse
 import importlib.util
@@ -35,7 +35,7 @@ EXIT_QUERY_OR_ARGUMENT = 2
 EXIT_MISSING_DEPENDENCY = 4
 # WHY: 0.5 fixes most distortion and keeps the look of the person, 0.0 restores full symmetry but changes the look
 DEFAULT_FIDELITY = 0.5
-# WHY: same choices as image-gen, cpu is the way back for a GPU that runs out of memory
+# WHY: same choices as image-gen, auto adds the speed of a supported GPU, cpu keeps the run on the CPU
 DEVICE_CHOICES = ("auto", "cpu")
 AUTO, CPU = DEVICE_CHOICES
 FACE_GPU = "cuda"
@@ -167,7 +167,7 @@ def main():
     parser.add_argument("--keep", type=parse_box, action="append", default=[],
                         help="X0,Y0,X1,Y1, restore only detections whose box centre lies inside, repeatable")
     parser.add_argument("--device", default=AUTO, choices=DEVICE_CHOICES,
-                        help="auto uses the GPU when face restoration supports it, cpu turns the GPU off")
+                        help="auto runs on the CPU and speeds up with a supported GPU, cpu always runs on the CPU")
     args = parser.parse_args()  # WHY: argparse exits with 2 on a bad argument, the same code as image-gen
     if not os.path.isfile(args.in_path):
         argument_error("input image not found: %s" % args.in_path)

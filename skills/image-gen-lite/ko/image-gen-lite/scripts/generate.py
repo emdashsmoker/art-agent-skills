@@ -5,8 +5,8 @@ WHY: the skill promises the model's own result with no repair pass, so the scrip
 HOW: SD 1.5 family presets run through diffusers. The engine presets (FLUX.2 [klein] 4B and
      Z-Image Turbo) run quantized files through a pinned stable-diffusion.cpp binary (one
      prebuilt archive per supported platform) and share the engine, the text encoder and the run code.
-     Both backends yield plain PIL images, so size fitting, saving and checks are shared. Both use the GPU
-     when they find a usable one and the CPU otherwise, --device cpu turns the GPU off.
+     Both backends yield plain PIL images, so size fitting, saving and checks are shared. Both run on
+     the CPU, and a supported GPU speeds them up. --device cpu keeps the run on the CPU.
      --gen-setting picks the tuned values that shorten CPU time (optimized), the model publisher's
      default steps with 8-bit files (default), or custom values given with --steps, --guidance,
      --dtype, --quant, --mmap, and --text-encoder on top of the default setting (custom). --check measures this machine and
@@ -55,8 +55,8 @@ EXIT_INTEGRITY = 8
 EXIT_PLATFORM = 9
 
 DEFAULT_PRESET = "dreamshaper-8-lcm"
-# WHY: the GPU is used when the machine has a usable one, cpu is the way back for a GPU that runs out of memory,
-#      fails, or is slower than the CPU
+# WHY: every preset runs on the CPU, auto adds the speed of a supported GPU, cpu keeps the run on the CPU for sizes
+#      larger than the GPU memory holds or a CPU that is faster than an integrated GPU
 DEVICE_CHOICES = ("auto", "cpu")
 AUTO, CPU = DEVICE_CHOICES
 GPU = "gpu"
@@ -202,9 +202,8 @@ PRESETS = {
 
 # Pinned stable-diffusion.cpp release for the engine presets, one prebuilt archive per
 # platform, each checked by SHA-256 before use. Keys are (platform.system(), platform.machine()).
-# WHY: the Linux and Windows archives are the Vulkan builds. They hold the CPU modules of the CPU builds plus one GPU
-#      module that works with NVIDIA, AMD, and Intel drivers, so one archive serves machines with and without a
-#      GPU. The macOS archive has Metal built in.
+# WHY: every archive runs on the CPU. The Linux and Windows archives add one Vulkan module that speeds up NVIDIA,
+#      AMD, and Intel GPUs, the macOS archive has Metal built in, so one archive per platform is enough.
 ENGINE_TAG = "master-881-17860c0"
 ENGINE_RELEASE_URL = "https://github.com/leejet/stable-diffusion.cpp/releases/download/" + ENGINE_TAG + "/"
 ENGINE_ASSETS = {
@@ -270,10 +269,10 @@ def total_ram_gb():
 
 
 def pick_device(requested=AUTO):
-    """Device type torch runs on: the GPU type ('cuda', 'mps', 'xpu') when a GPU is usable, otherwise 'cpu'.
+    """Device type torch runs on: 'cpu', or the type of a supported GPU ('cuda', 'mps', 'xpu') that speeds it up.
 
     WHY: torch reports every supported GPU maker through one interface, so no maker is named here. A torch build
-         may list a GPU it no longer has code for, so one small calculation decides whether it is usable.
+         may list a GPU it no longer has code for, so one small calculation confirms the speed-up.
     """
     try:
         import torch
@@ -286,9 +285,28 @@ def pick_device(requested=AUTO):
     try:
         (torch.ones(1, device=device) + 1).item()
     except RuntimeError as error:
-        log("this torch build cannot use the GPU, running on the CPU (%s)" % error)
+        log("running on the CPU, this torch build is made for other GPU models (%s)" % error)
         return CPU
     return device
+
+
+def torch_device_label(device):
+    """The device of torch for the report: cpu, or the name of the GPU that speeds it up."""
+    import torch
+
+    return torch.cuda.get_device_name() if device == "cuda" else device
+
+
+def engine_device_label(supported, gpus):
+    """The device of the engine for the report: cpu, or the names of the GPUs that speed it up.
+
+    WHY: a plain device name reads as ready to run, an empty value could be taken for a missing requirement.
+    """
+    if not supported:
+        return None
+    if gpus is None:
+        return "decided at the first run"
+    return ", ".join(gpus) or CPU
 
 
 def torch_dtype(name):
@@ -299,7 +317,7 @@ def torch_dtype(name):
 
 @contextmanager
 def gpu_memory_guard(device):
-    """Turn a GPU memory error into the resource exit code with the ways out.
+    """Turn a GPU memory error into the resource exit code and point to the CPU run.
 
     WHY: every GPU type raises its own error for this, the wording is what they share.
     """
@@ -308,7 +326,8 @@ def gpu_memory_guard(device):
     except RuntimeError as error:
         if device == CPU or "out of memory" not in str(error).lower():
             raise
-        fail(EXIT_RESOURCE, "the GPU ran out of memory, rerun with --device cpu or offer a smaller size")
+        fail(EXIT_RESOURCE, "this size is larger than the GPU memory holds, rerun with --device cpu to generate it "
+             "on the CPU")
 
 
 def native_bf16_supported():
@@ -321,11 +340,11 @@ def native_bf16_supported():
 
 
 def pick_dtype(preset, requested, pixels=None, device=CPU):
-    """float16 on a GPU: it halves the GPU memory of the weights and every supported GPU type calculates it in
-    hardware. On the CPU, bfloat16 halves weight memory but is emulated, and several times slower, on CPUs without
+    """bfloat16 halves weight memory but is emulated, and several times slower, on CPUs without
     native bfloat16 instructions. Use it when the CPU has them, or when float32 does not fit at this size.
     bfloat16 keeps the exponent range of float32 and lowers only the mantissa precision, so images differ
-    little and both generation settings follow the machine."""
+    little and both generation settings follow the machine. With a GPU, float16 halves the GPU memory of the
+    weights, and every supported GPU type calculates it in hardware."""
     if requested in ("fp32", "bf16"):
         return requested
     if device != CPU:
@@ -393,8 +412,7 @@ BENCH_SECONDS = 1.5
 #      calibration CPU with native bfloat16 instructions, against the bfloat16 benchmark. Default values scale the optimized values by the measured
 #      ratio of the two settings. The engine presets run quantized in their own engine, the float32
 #      benchmark is the closest proxy. To recalibrate, multiply one image's seconds by the matching benchmark.
-#      A GPU uses the "fp32" values against the float16 benchmark of the GPU, no GPU calibration exists, so GPU
-#      estimates are rougher than CPU estimates.
+#      A run with GPU acceleration is approximated by the "fp32" values against the float16 benchmark of the GPU.
 WORK_GFLOP_PER_IMAGE = {
     "dreamshaper-8-lcm": {OPTIMIZED: {"fp32": 10600, "bf16": 6400, "bf16_native": 22600},
                           MODEL_DEFAULT: {"fp32": 39800, "bf16": 24100, "bf16_native": 65700}},
@@ -417,7 +435,7 @@ ENGINE_FIXED_GFLOP = 25600
 
 
 def matmul_gflops(dtype_name, device=CPU):
-    """Sustained matrix-multiply throughput for one dtype on all logical cores or on the GPU."""
+    """Sustained matrix-multiply throughput for one dtype on all logical cores, or on the GPU given as device."""
     import torch
 
     torch.set_num_threads(os.cpu_count() or 1)
@@ -434,7 +452,7 @@ def matmul_gflops(dtype_name, device=CPU):
 
 
 def engine_state():
-    """Whether the engine presets can run here, and the GPUs the engine finds (None before its first download)."""
+    """Whether the engine presets can run here, and the GPUs that speed them up (None before the first download)."""
     engine = platform_engine()
     if engine is None:
         return False, None
@@ -450,9 +468,9 @@ def engine_state():
 def preset_machines(native, device, engine_gpu_names):
     """The device, its benchmark, and the bfloat16 support that each preset runs with.
 
-    WHY: torch and the engine reach the GPU through different drivers, so one can use it while the other cannot.
-         The engine has no benchmark of its own. Its estimates use the GPU benchmark of torch unless the engine
-         reported that it finds no GPU, and the CPU benchmark when torch has no GPU, which then overstates the time.
+    WHY: torch and the engine reach a GPU through different drivers, so each has its own device. The engine has no
+         benchmark of its own, so its GPU estimates borrow the GPU benchmark of torch. With a CPU build of torch
+         they use the CPU benchmark.
     """
     cpu = {"device": CPU, "native_bf16": native, "gflops": {name: matmul_gflops(name) for name in ("fp32", "bf16")}}
     if device == CPU:
@@ -710,9 +728,9 @@ def check_machine(custom_request=None, resolution_request=None, ratio=ENGINE_DEF
         presets[name] = settings
     ram = total_ram_gb()
     report = {"memory_total_gb": round(ram, 1) if ram else None, "native_bf16": native,
-              # WHY: null means that torch cannot use a GPU, either there is none or torch was installed for the CPU
-              "gpu": None if device == CPU else device,
-              "engine_supported": engine_supported, "engine_gpus": engine_gpu_names,
+              "torch_device": torch_device_label(device),
+              "engine_supported": engine_supported,
+              "engine_device": engine_device_label(engine_supported, engine_gpu_names),
               "benchmark_gflops": {machine["device"]: {name: round(speed, 1) for name, speed in machine["gflops"].items()}
                                    for machine in machines.values()},
               "seconds_per_image": presets}
@@ -858,7 +876,7 @@ def engine_path(path):
 
 
 def engine_gpus(engine):
-    """Names of the GPUs the downloaded engine can use, an empty list for the CPU only.
+    """Names of the GPUs that speed up the downloaded engine, an empty list for a plain CPU run.
 
     Raises OSError or subprocess.CalledProcessError when the engine cannot start on this system.
     """
@@ -880,8 +898,9 @@ def engine_device(engine, requested):
     except (OSError, subprocess.CalledProcessError) as error:
         detail = (getattr(error, "stderr", None) or b"").decode("utf-8", "replace").strip()
         fail(EXIT_PLATFORM, "the engine cannot start on this system (%s) %s" % (error, detail))
-    log("engine GPUs: %s" % (", ".join(gpus) or "none"))
-    return GPU if gpus and requested == AUTO else CPU
+    device = GPU if gpus and requested == AUTO else CPU
+    log("engine device: %s" % (", ".join(gpus) if device == GPU else CPU))
+    return device
 
 
 def ensure_engine(engine):
@@ -949,7 +968,7 @@ def render_with_sdcpp(preset, args, values, size):
              % (platform.system(), platform.machine(), ", ".join("%s %s" % key for key in ENGINE_ASSETS)))
     binary = ensure_engine(engine)
     device = engine_device(engine, args.device)
-    # WHY: a GPU that runs out of memory or overflows ends without a usable image, the CPU still finishes
+    # WHY: a size larger than the GPU memory holds ends without an image there, the CPU completes the same request
     advice = ", rerun with --device cpu" if device == GPU else ""
     models = ensure_engine_models(preset, values["quant"], values["text_encoder"])
     # WHY: the engine writes into its working folder, a full path may hold a folder name it cannot read
@@ -1085,7 +1104,7 @@ def parse_arguments(argv):
                              "SD 1.5 family, the target ratio for the engine presets)")
     parser.add_argument("--threads", type=int, default=0, help="0 uses all logical cores")
     parser.add_argument("--device", default=AUTO, choices=DEVICE_CHOICES,
-                        help="auto uses the GPU when a usable one is found, cpu turns the GPU off")
+                        help="auto runs on the CPU and speeds up with a supported GPU, cpu always runs on the CPU")
     parser.add_argument("--overwrite", action="store_true")
     return parser.parse_args(argv)
 

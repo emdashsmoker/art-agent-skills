@@ -29,7 +29,7 @@ Steps, guidance, and scheduler are fixed in the scripts for each generation sett
 
 ## Precision
 
-Generation and region redrawing load the model in float32, bfloat16, or float16. A GPU uses float16, which takes half the GPU memory of float32 for the weights. On the CPU the scripts choose in this order, whatever the generation setting.
+Generation and region redrawing load the model in float32 or bfloat16. The scripts choose in this order, whatever the generation setting. With GPU acceleration they load float16 to save GPU memory.
 
 1. If the CPU has native bfloat16 instructions (AVX512_BF16 or AMX on x86), use bfloat16. It is faster and uses less memory.
 2. Otherwise, if total memory meets the preset's float32 threshold, use float32.
@@ -46,21 +46,21 @@ The optimized and default settings follow the same precision rule. bfloat16 keep
 | `tiny-sd` | 4.0GB | 3.0GB |
 | Region redrawing | 6.0GB | 3.5GB |
 
-Each threshold is the float32 weight file size plus working memory during generation. A GPU run also takes the bfloat16 threshold, because the weights pass through memory on their way to the GPU. If GPU memory runs out, the run stops with exit code 6 and the message points to `--device cpu`. If total memory is below the bfloat16 threshold, generate.py stops with exit code 6.
+Each threshold is the float32 weight file size plus working memory during generation. GPU acceleration takes the bfloat16 threshold. If total memory is below the bfloat16 threshold, generate.py stops with exit code 6.
 
 ## Time estimates
 
 `probe.py --estimate` computes seconds per image from two values.
 
-- Benchmark: it repeats a 1024x1024 matrix multiply for about 1.5 seconds and measures throughput (GFLOPS) in float32 and bfloat16, using all logical cores. When torch can use a GPU, it measures a 4096x4096 float16 matrix multiply on the GPU in the same way.
+- Benchmark: it repeats a 1024x1024 matrix multiply for about 1.5 seconds and measures throughput (GFLOPS) in float32 and bfloat16, using all logical cores. With GPU acceleration it also measures a 4096x4096 float16 matrix multiply on the GPU.
 - Workload: the effective computation (GFLOP) one image needs, per preset and generation setting. It was measured on a calibration CPU without bfloat16 instructions as "real seconds per image x that CPU's benchmark GFLOPS" and stored in `WORK_GFLOP_PER_IMAGE` in probe.py. The values for CPUs with native bfloat16 instructions (`bf16_native`) were measured against the bfloat16 benchmark on a calibration CPU with those instructions. The default values multiply the optimized values by the time ratio of the two settings measured on the same CPU.
 - Custom input estimate: for Standard, whose two settings differ in steps, a straight line through the workloads of both settings gives a fixed workload and a workload per step. Precise and High quality treat text encoding and VAE decoding as a fixed workload and scale the rest with the step count. Light and Flat scale with the step count. The workload per step is doubled or halved depending on whether guidance is above 1.
 - Estimated seconds = workload / the runtime environment's benchmark GFLOPS, using the same precision generate.py will select, and the bfloat16 benchmark when generating in bfloat16.
 
 Most of the work is matrix multiplication, so the proportion roughly holds, but memory speed, cache size, load from other programs, and heat cause deviations. Always state that it is an estimate, and report the actual time after the first image.
 
-- A GPU estimate divides the float32 workload calibrated on a CPU by the GPU benchmark. No workload has been calibrated on a GPU, so its error is larger than that of a CPU estimate.
-- Estimates for Precise and High quality use torch's GPU benchmark when the engine finds a GPU. When torch cannot use a GPU they use the CPU benchmark, so the real time can be shorter than the estimate if the engine runs on a GPU. `device` of each preset gives the device the estimate assumes.
+- The estimate of a preset with GPU acceleration is an approximation: the float32 workload calibrated on a CPU divided by the GPU benchmark. Replace it with the actual time right after the first image.
+- `device` of each preset gives the device the estimate assumes. Where only Precise and High quality are accelerated by the GPU, their estimates are also based on the CPU, so they can finish sooner than estimated.
 - The first run includes model loading and download time. Loading takes from a few seconds to tens of seconds.
 - To recalibrate a workload, multiply the GFLOPS from `probe.py --estimate` by the real `seconds` of one image in the same runtime environment and update that entry.
 - The benchmark varies between measurements even on the same CPU.
@@ -258,8 +258,8 @@ The precise and high-quality presets run models with billions of parameters with
 - High quality traits: it renders the skin and hair of people and the materials and surfaces of objects more realistically than the other presets. Its shape accuracy is lower than that of Precise. Shape defects of the faces, hands, and feet of people are more frequent than with Precise. They are more frequent still in full-body framing, where the person appears small. For objects and props with complex, precise shapes, wrong connections or a viewpoint other than the requested one occur more often than with Precise.
 - Shared traits: head-to-thigh framing of a person shows little difference between the two presets. Both presets render flat vector and cel shading instructions with solid fills and crisp edges.
 - Executable: one pinned stable-diffusion.cpp release, checked by SHA-256. Builds for Linux x86_64, Apple Silicon macOS, and Windows x64 are pinned. Remove both presets from the choices in other runtime environments.
-- Device: the Linux and Windows builds use NVIDIA, AMD, and Intel GPUs through Vulkan, and the macOS build uses Apple GPUs through Metal. No GPU package is needed beyond the graphics driver. Without a usable GPU the same file runs on the CPU. The engine places the weights where they fit, in GPU memory, then memory, then disk.
-- Start check: generate_sdcpp.py runs the engine once to list the GPUs before it downloads the model files. On an operating system older than the one the engine was built on, or on Windows without the Visual C++ Redistributable, the engine may not start. The script then stops with exit code 9.
+- Device: every build runs on the CPU, and the same file speeds up automatically when it recognizes a supported GPU. The Linux and Windows builds use NVIDIA, AMD, and Intel GPUs through Vulkan, the macOS build uses Apple GPUs through Metal, and the graphics driver is all they use. With acceleration, the engine spreads the weights over GPU memory, memory, and disk as they fit.
+- Start check: generate_sdcpp.py runs the engine once to find the device to use before it downloads the model files. On an operating system older than the one the engine was built on, or on Windows without the Visual C++ Redistributable, the engine may not start. The script then stops with exit code 9.
 - Model files: the diffusion model, the text encoder (Qwen3 4B as GGUF, Q4_K_M for 4-bit, Q8_0 for 8-bit), and the VAE, each downloaded from its official publisher at a pinned revision. Both presets at the same quantization level use the same text encoder file (about 2.5GB for 4-bit, about 4.3GB for 8-bit). After one preset is downloaded, the first download of the other is smaller by that amount.
 - Generation setting: the step count and cfg are the same in the optimized and default settings, and only the quantization level differs. 8-bit files have smaller quantization error against the original weights than 4-bit files. The difference in time per image depends on the device, so compare the estimates from probe.py.
 - Memory requirement of the 8-bit files: 7.0GB for Precise and 8.0GB for High quality (total memory). Each is the peak memory of one image plus 0.5GB, rounded up. The requirement applies to the default setting and to custom input with `quant=q8`. If total memory is below the requirement, generate_sdcpp.py stops with exit code 6. When the 8-bit files cannot stay in memory, they are read from disk again at every step and generation slows down sharply. 4-bit files keep running below their peak memory through memory mapping, more slowly, so they have no requirement at the optimized resolution. Larger generation resolutions take the memory requirement of the generation resolution section.

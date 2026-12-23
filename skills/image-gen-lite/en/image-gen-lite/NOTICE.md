@@ -35,8 +35,8 @@ The skill package contains no model weights, executables or external packages. T
 | Precise preset, VAE | FLUX.2 [klein] 4B VAE | https://huggingface.co/black-forest-labs/FLUX.2-klein-4B | Apache-2.0 |
 | High-quality preset, diffusion model | Z-Image Turbo, GGUF Q4_0 | https://huggingface.co/leejet/Z-Image-Turbo-GGUF | Apache-2.0 |
 | High-quality preset, VAE | Z-Image Turbo VAE | https://huggingface.co/Tongyi-MAI/Z-Image-Turbo | Apache-2.0 |
-| Precise and high-quality presets, engine | stable-diffusion.cpp prebuilt CLI (master-881-17860c0; Vulkan builds for Linux x86_64 and Windows x64, Metal build for macOS arm64) | https://github.com/leejet/stable-diffusion.cpp | MIT |
-| Python packages | torch, torchvision (BSD-3-Clause family), diffusers, transformers, accelerate, safetensors, peft, huggingface_hub (Apache-2.0), Pillow (MIT-CMU), numpy (BSD-3-Clause family) | PyTorch index, PyPI | as listed |
+| Precise and high-quality presets, engine | stable-diffusion.cpp prebuilt CLI (master-881-17860c0; builds for Linux x86_64, macOS arm64, and Windows x64 that run on the CPU and support GPU acceleration) | https://github.com/leejet/stable-diffusion.cpp | MIT |
+| Python packages | torch, torchvision (BSD-3-Clause family), diffusers, transformers, accelerate, safetensors, peft, huggingface_hub (Apache-2.0), Pillow (MIT-CMU), numpy (BSD-3-Clause family) | PyTorch CPU index (or the index of the GPU build), PyPI | as listed |
 
 - OpenRAIL licenses restrict how the model and its output may be used (the use-based restrictions in their attachments). Users of this skill must follow them.
 - tiny-sd ships its weights as PyTorch pickle files. diffusers and transformers load them in weights-only mode.

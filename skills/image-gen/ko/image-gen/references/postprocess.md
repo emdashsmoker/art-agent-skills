@@ -137,7 +137,7 @@ PY scripts/patch_torch_load.py                                                  
 ```
 
 - 부위 다시 그리기는 생성과 같은 패키지(diffusers, transformers, accelerate, peft, huggingface_hub)를 사용하므로 추가 설치가 필요 없다. 첫 사용 시 모델만 내려받는다.
-- 얼굴 복원 패키지를 설치할 때 CPU 인덱스를 `--extra-index-url`로 함께 지정한다. basicsr는 설치 과정에서 소스를 빌드하며 별도 빌드 환경에 torch를 새로 내려받는다. 인덱스를 지정하지 않으면 CUDA용 torch와 관련 패키지를 수 GB 내려받아 디스크가 부족할 수 있다. 환경 준비 절에서 설치한 torch와 torchvision은 gfpgan의 요구 조건을 이미 충족하므로 GPU용이어도 교체되지 않는다.
+- 얼굴 복원 패키지를 설치할 때 CPU 인덱스를 `--extra-index-url`로 함께 지정한다. basicsr는 설치 과정에서 소스를 빌드하며 별도 빌드 환경에 torch를 새로 내려받는다. 인덱스를 지정하지 않으면 CUDA용 torch와 관련 패키지를 수 GB 내려받아 디스크가 부족할 수 있다. 환경 준비 절에서 설치한 torch와 torchvision은 gfpgan의 요구 조건을 충족하므로 그대로 유지된다.
 - patch_basicsr.py는 torchvision에서 삭제된 모듈 경로를 basicsr 패키지 안에서만 현재 경로로 변경한다. 다른 패키지는 변경하지 않는다.
 - patch_torch_load.py는 최신 PyTorch가 기본 설정으로 읽지 않는 구형 형식 가중치를 읽도록 gfpgan과 facexlib 패키지 안의 `torch.load` 호출에 `weights_only=False`를 지정한다. 다른 패키지는 변경하지 않는다.
 - gfpgan 설치가 `KeyError: '__version__'` 오류로 실패하면 basicsr setup.py의 버전 읽기 코드가 원인이다(Python 3.13과 basicsr 1.4.2 조합에서 확인). 이 경우에만 아래 절차를 적용한다.

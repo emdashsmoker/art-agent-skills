@@ -10,7 +10,7 @@ WHY: trimming and target sizes larger than the generation size need enlargement.
      so face restoration can run on the larger face of the 4x result.
 HOW: Real-ESRGAN compact network defined here (no realesrgan package, it pins an old
      basicsr), weights downloaded once and checked by SHA-256, tiled to bound memory.
-     The GPU runs the network when torch can use one, --device cpu turns it off.
+     Runs on the CPU, faster with a GPU that torch supports. --device cpu keeps it on the CPU.
 """
 import common  # noqa: F401
 
@@ -145,7 +145,7 @@ def main(argv=None):
     parser.add_argument("--anchor-y", dest="anchor_y", type=float, default=0.5)
     parser.add_argument("--threads", type=int, default=0)
     parser.add_argument("--device", default=AUTO, choices=DEVICE_CHOICES,
-                        help="auto uses the GPU when torch can use one, cpu turns the GPU off")
+                        help="auto runs on the CPU and speeds up with a supported GPU, cpu always runs on the CPU")
     parser.add_argument("--x4-out", dest="x4_out", help="also save the 4x result here, for the post-upscaling recheck")
     parser.add_argument("--x4-in", dest="x4_in",
                         help="skip super-resolution and downscale this 4x result of the input, after face restoration on it")

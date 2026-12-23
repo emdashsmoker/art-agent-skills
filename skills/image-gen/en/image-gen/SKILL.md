@@ -1,6 +1,6 @@
 ---
 name: image-gen
-description: "Generates images with local models on the environment's GPU or CPU, for hobby, daily, or work use. Two compositions: icons with one centered subject, and mood scenes of 2-3 elements. Renders abstract messages as drawable objects or scenes. For charts or diagrams needing text, draws a substitute after the user agrees. Corrects defects with edge trimming, face restoration, region redrawing, and final upscaling. Default model: DreamShaper 8 LCM. Use this skill whenever the user asks to create or draw an image, illustration, background, banner, cover, divider, slide background, landscape, portrait, or a picture for a report ('image generation', 'generate an illustration'), and to correct faces, hands, or edges in its images. Details in references/: composition.md (requests, substitution, scenes), models.md (presets, resolution, time estimates, cache), candidates.md (candidate mode), defects.md (defects, upfront workarounds, trimming), postprocess.md (face restoration, region redrawing), components.md (sources)."
+description: "Generates images with local models on the CPU (faster with a GPU), for hobby, daily, or work use. Two compositions: icons with one centered subject, and mood scenes of 2-3 elements. Renders abstract messages as drawable objects or scenes. For charts or diagrams needing text, draws a substitute after the user agrees. Corrects defects with edge trimming, face restoration, region redrawing, and final upscaling. Default model: DreamShaper 8 LCM. Use this skill whenever the user asks to create or draw an image, illustration, background, banner, cover, divider, slide background, landscape, portrait, or a picture for a report ('image generation', 'generate an illustration'), and to correct faces, hands, or edges in its images. Details in references/: composition.md (requests, substitution, scenes), models.md (presets, resolution, time estimates, cache), candidates.md (candidate mode), defects.md (defects, upfront workarounds, trimming), postprocess.md (face restoration, region redrawing), components.md (sources)."
 license: GPL-3.0-or-later with an output exception. Terms in LICENSE and NOTICE.md
 ---
 
@@ -8,7 +8,7 @@ license: GPL-3.0-or-later with an output exception. Terms in LICENSE and NOTICE.
 
 > This English edition is a translation of the Korean original. Its behavior may differ from what the original intends.
 
-This skill generates images with local models. Model files are downloaded to the environment that runs the skill (the runtime environment). Generation runs on the runtime environment's GPU when a usable one exists and on its CPU otherwise. The network is used only to download packages and model files. Prompts are never sent to an external image generation service. The output is a PNG or JPEG file.
+This skill generates images with local models. Model files are downloaded to the environment that runs the skill (the runtime environment). Generation runs on the runtime environment's CPU. Adding GPU acceleration makes it faster. The network is used only to download packages and model files. Prompts are never sent to an external image generation service. The output is a PNG or JPEG file.
 
 Diffusion models cannot draw text, exact connector lines, numbers, or exact counts. For requests that require them, depict the intended meaning as an object or a scene. Text is added on top of the finished image in an editing tool.
 
@@ -36,33 +36,40 @@ Diffusion models cannot draw text, exact connector lines, numbers, or exact coun
 
 ## Setup
 
-Install packages only into the skill's dedicated virtual environment. Do not remove or modify packages already in the user's environment, including GPU builds of torch or CUDA packages. The skill environment receives its own torch, so the two environments do not interfere. When the skill's dedicated virtual environment already exists and holds the packages below, use it as it is and skip creating it and installing.
+Install packages only into the skill's dedicated virtual environment. Do not remove or modify packages already in the user's environment, including GPU builds of torch or CUDA packages. The skill environment receives its own CPU build of torch, so the two environments do not interfere. When the skill's dedicated virtual environment already exists and holds the packages below, use it as it is and skip creating it and installing.
 
 ```
 python3 -m venv ~/.cache/image-gen/venv
-PY -m pip install --no-cache-dir torch torchvision --index-url <PyTorch index>
+PY -m pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cpu
 PY -m pip install --no-cache-dir diffusers transformers accelerate safetensors peft huggingface_hub pillow numpy
 ```
 
-Before installing, identify the GPU maker of the runtime environment with the device listing tools the operating system provides, and take the PyTorch index from the table below.
-
-| GPU of the runtime environment | PyTorch index | Features that use the GPU |
-|---|---|---|
-| NVIDIA | The CUDA index that the GPU and its driver support, from the official PyTorch install guide (https://pytorch.org/get-started/locally/) | Every preset, all post-processing |
-| AMD | The ROCm index when the official install guide lists one for the operating system of the runtime environment, otherwise the CPU index | With the ROCm index every preset and all post-processing, with the CPU index the precise and high-quality presets |
-| Intel | The XPU index of the official install guide | Every preset, region redrawing, final upscaling |
-| Apple Silicon | The CPU index (torch for macOS includes Apple GPU support) | Every preset, region redrawing, final upscaling |
-| None | The CPU index `https://download.pytorch.org/whl/cpu` | None (runs on the CPU) |
-
-- A GPU build of torch takes a larger download and more disk space than the CPU build. Check the free disk space before installing, and install from the CPU index if it is not enough.
-- If the skill's dedicated virtual environment already exists with a CPU build of torch and the runtime environment has a GPU, ask the user whether to replace it with a GPU build and state the download size. With permission, reinstall by adding `--force-reinstall` to the torch install command.
 - If `python3` is missing, use `python`. On Windows create the environment at `%USERPROFILE%\.cache\image-gen\venv`.
-- Install torchvision together with torch from the same index. If only torch is installed, the post-processing packages install another build of torchvision and fail with `operator torchvision::nms does not exist`.
+- Install torchvision together with torch from the same index. If only torch is installed, the post-processing packages install a CUDA build of torchvision and fail with `operator torchvision::nms does not exist`.
 - `--no-cache-dir` keeps downloaded installers out of the shared pip cache, so no cache remains to be cleaned afterwards.
 - If a virtual environment cannot be created (for example the venv module is missing), ask the user whether to install into the current Python environment. Install there only with permission. If the package protection of the system Python refuses the install, use the option that turns the protection off only in a disposable execution environment that is discarded when the session ends. In an environment that persists after the session (a personal desktop, a container environment that stays in use while a service is maintained, and so on), tell the user what is needed to create a virtual environment (installing the venv module and so on).
 - Without permission to install with pip, generation is not possible. Explain the reason and stop.
 - Generation is also not possible where Python cannot run. Explain the reason, and provide the English prompt and the preset settings so the user can generate in an environment where Python runs.
 - Install post-processing dependencies only when the user chooses post-processing, following the install section of references/postprocess.md.
+
+### GPU acceleration
+
+With the base install above, every preset and all post-processing complete on the CPU. GPU acceleration is an optional feature that shortens the time per image. The scripts apply it automatically when they recognize a supported GPU.
+
+- Precise and High quality are accelerated by NVIDIA, AMD, Intel, and Apple GPUs with the base install as it is. The graphics driver is all they use.
+- Standard, Light, Flat, and post-processing are accelerated by a PyTorch build that matches the GPU. Identify the GPU maker with the device listing tools the operating system provides, and install with the index from the table below in place of the index address in the base install command.
+
+| GPU | PyTorch index | Accelerated features |
+|---|---|---|
+| NVIDIA | The CUDA index the official PyTorch install guide (https://pytorch.org/get-started/locally/) gives for the GPU and its driver | Standard, Light, Flat, all post-processing |
+| AMD | The ROCm index the official install guide gives for the operating system of the runtime environment | Standard, Light, Flat, all post-processing |
+| Intel | The XPU index of the official install guide | Standard, Light, Flat, region redrawing, final upscaling |
+| Apple Silicon | The index of the base install (it includes Apple GPU support) | Standard, Light, Flat, region redrawing, final upscaling |
+
+- A GPU build of PyTorch is a larger download than the base install. Check the free disk space first and tell the user the size in one line.
+- To add acceleration to a skill environment already in use, tell the user the download size, get permission, and reinstall torch and torchvision with the index from the table and `--force-reinstall`.
+- The scripts choose the device by themselves, so leave it out of the pre-generation questions. With `--device cpu`, every script runs on the CPU. Use the option to generate a size larger than the GPU memory holds, or where the CPU is faster than an integrated GPU.
+- `device` in the output JSON records the device that was used. The same seed can give different fine details on another device, so include the device in the reproduction details.
 
 ## Environment check
 
@@ -79,24 +86,14 @@ probe.py prints one JSON object. Determine the next step from the values below.
 | `free_disk_gb` | Free disk space at the cache folder | Compare with the download sizes in the preset table |
 | `memory.total_gb` | Total memory | If insufficient, generate.py stops with exit code 6 before running |
 | `cpu.native_bf16` | CPU support for bfloat16 instructions | Used to choose the precision (references/models.md) |
-| `gpu` | The GPU torch uses (Standard, Light, Flat, post-processing) | If null while the runtime environment has a GPU, compare the installed torch with the table in the setup section |
-| `engine_gpus` | The GPUs the engine uses (Precise, High quality) | Null means the engine is not downloaded yet. With an empty list both presets run on the CPU |
+| `torch_device` | The device that runs Standard, Light, Flat, and post-processing | `cpu` is the base value. A GPU name means acceleration applies. Proceed as usual with every value |
+| `engine_device` | The device that runs Precise and High quality | Same as `torch_device`. Before the engine is downloaded, it says that the first run decides the device |
 | `engine_presets_supported` | Whether the precise and high-quality presets can run | If false, remove both presets from the choices |
 | `estimate.seconds_per_image` | Estimated seconds per image by preset and generation setting (at the optimized resolution), the device the estimate assumes (`device`), whether each setting fits memory (`fits_memory`), the recommended generation setting (`recommended`), a custom suggestion (`custom_suggestion`), and the same items by generation resolution (`resolution`) | Used for the time estimate given to the user and for the generation setting and generation resolution questions |
 
-### GPU use
-
-The scripts for generation, region redrawing, face restoration, and final upscaling pick a usable GPU by themselves and run on the CPU when there is none. Leave the device out of the pre-generation questions.
-
-- Standard, Light, Flat, and post-processing use the GPU through torch, and Precise and High quality use it through a separate engine. The two paths rely on different drivers, so only one of them may run on the GPU.
-- Face restoration uses NVIDIA GPUs, and AMD GPUs with a ROCm build of torch. With other GPUs it runs on the CPU.
-- If the GPU runs out of memory or a GPU run fails, add `--device cpu` to the same command and run it again on the CPU. The CPU takes longer per image, so give the updated time estimate in one line.
-- An integrated GPU can be slower than the CPU. If the first image takes long, generate one image with `--device cpu`, compare, and use the faster device for the rest.
-- `device` in the output JSON records the device that was used. The same seed can give different fine details on another device, so include the device in the reproduction details.
-
 ### Time estimates
 
-Base time estimates on a measurement of the runtime environment's CPU or GPU. `--estimate` measures the matrix-multiply speed of the device that will generate for a few seconds and divides the workload of each preset and generation setting by that speed. Memory speed, other running programs, and heat cause the actual time to differ, so state that it is an estimate every time you report it.
+Base time estimates on a measurement of the runtime environment's CPU. Presets with GPU acceleration are estimated from a GPU measurement. `--estimate` measures the matrix-multiply speed of the device that will generate for a few seconds and divides the workload of each preset and generation setting by that speed. Memory speed, other running programs, and heat cause the actual time to differ, so state that it is an estimate every time you report it.
 
 - Example: "The estimated time in this runtime environment is about 40 seconds per image, about 2 minutes for 3 images. This is an estimate, and I will update it after the first image."
 - The first run includes download time. Download sizes are listed in the preset table.
@@ -511,8 +508,8 @@ PY scripts/cache.py delete all    # the whole cache except the virtual environme
 | Exit code 2, argument error | Missing argument or value out of range | Correct the argument as the message indicates. For BOX_TOO_LARGE, split the box |
 | Exit code 3 | Weight or engine download failed | Run again. If it fails repeatedly, disable final upscaling or remove the precise and high-quality presets from the choices, and inform the user |
 | Exit code 4 | Missing dependency | Return to setup or the post-processing install |
-| Exit code 6 | Not enough memory, GPU memory, or disk | For GPU memory, run again with `--device cpu` as the GPU use section says. For disk, delete non-default preset caches with cache.py and retry. For memory, follow the steps in the model lock section. If the 8-bit files lack memory, include the optimized setting among the choices, and if a large generation resolution lacks memory, include the optimized resolution |
-| Exit code 7 | Output check failed | After a GPU run, run again with `--device cpu`. After a CPU run, regenerate with another seed |
+| Exit code 6 | Not enough memory or disk | If the message names GPU memory, add `--device cpu` to the same command to generate on the CPU, and give the updated time estimate. For disk, delete non-default preset caches with cache.py and retry. For memory, follow the steps in the model lock section. If the 8-bit files lack memory, include the optimized setting among the choices, and if a large generation resolution lacks memory, include the optimized resolution |
+| Exit code 7 | Output check failed | Regenerate with another seed. If the message suggests `--device cpu` or GPU acceleration is in use, first generate with the same seed and `--device cpu` |
 | Exit code 8 | Weight hash mismatch, the damaged file was deleted | Run again to download a fresh copy. If it fails repeatedly, disable that feature and inform the user |
 | Exit code 9 | The operating system does not support the precise and high-quality presets, or the engine cannot start | If the message names a missing component, tell the user how to install it. If that does not solve it, offer other presets |
 | Style ignored | Non-English prompt or abstract style words | Rewrite in English and place a technique name first |

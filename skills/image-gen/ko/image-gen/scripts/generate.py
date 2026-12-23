@@ -1,4 +1,4 @@
-"""Generate images with a local Stable Diffusion 1.5 family preset on the GPU or the CPU.
+"""Generate images with a local Stable Diffusion 1.5 family preset on the CPU, faster with a GPU.
 
 WHY: one command must cover model loading, square generation, cropping to the target
      ratio, and output checks, so every session produces the same result from the same inputs.
@@ -7,7 +7,7 @@ HOW: generation is square, these presets were trained on square crops and repeat
      also takes a custom portrait size up to the height its model card states. When
      final upscaling is chosen, the output keeps the working size and only the target ratio,
      finalize.py later upscales once. When it is not chosen, the output is resized here.
-     The GPU runs the model when torch can use one, --device cpu turns it off. The noise always comes
+     A GPU that torch supports speeds up the run, --device cpu keeps it on the CPU. The noise always comes
      from the CPU, so one seed starts from the same noise on both.
 """
 import common  # noqa: F401  (sets the skill-owned cache before any Hugging Face import)
@@ -182,7 +182,7 @@ def parse_arguments(argv):
     parser.add_argument("--dtype", default="auto", choices=["auto", "fp32", "bf16"])
     parser.add_argument("--threads", type=int, default=0, help="0 uses all logical cores")
     parser.add_argument("--device", default=AUTO, choices=DEVICE_CHOICES,
-                        help="auto uses the GPU when torch can use one, cpu turns the GPU off")
+                        help="auto runs on the CPU and speeds up with a supported GPU, cpu always runs on the CPU")
     parser.add_argument("--overwrite", action="store_true")
     return parser.parse_args(argv)
 

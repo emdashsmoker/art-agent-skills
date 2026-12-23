@@ -8,6 +8,7 @@ HOW: import this module first. It points the Hugging Face cache at a folder owne
 import json
 import math
 import os
+import platform
 import sys
 from pathlib import Path
 
@@ -140,6 +141,39 @@ DIFFUSERS_MEMORY_GB_PER_MEGAPIXEL = {
 #      document limit of each model is used, growth is uneven between sizes
 ENGINE_MEMORY_GB_PER_MEGAPIXEL = {"flux2-klein-4b": 0.64, "z-image-turbo": 0.46}
 MEMORY_STEP_GB = 0.5
+
+# Pinned stable-diffusion.cpp release of the engine presets, each archive checked by SHA-256 before use.
+# Keys are (platform.system(), platform.machine()). Shared by generate_sdcpp.py and probe.py.
+ENGINE_TAG = "master-881-17860c0"
+ENGINE_RELEASE_URL = "https://github.com/leejet/stable-diffusion.cpp/releases/download/%s/" % ENGINE_TAG
+ENGINE_DIR = CACHE_ROOT / "sdcpp" / ENGINE_TAG
+# WHY: the macOS archive is a universal build, one file runs on Apple Silicon and on Intel
+MACOS_ENGINE = {
+    "asset": "sd-master-17860c0-bin-Darwin-macOS-26.6.2-arm64.zip",
+    "sha256": "90472eb78c553974d568c0e9a2aa33566e6e0eb0fc495a963e9838afc6a07aae",
+    "binary": "sd-cli", "library_path_variable": "DYLD_LIBRARY_PATH",
+}
+# WHY: the release has no ARM build for Linux or Windows, those machines run the SD 1.5 family presets
+ENGINE_ASSETS = {
+    ("Linux", "x86_64"): {
+        "asset": "sd-master-17860c0-bin-Linux-Ubuntu-24.04-x86_64.zip",
+        "sha256": "f57262d5104aa64465b4f1c0b2cc3b2c939b8c9b28db04931821c086eb04d1ef",
+        "binary": "sd-cli", "library_path_variable": "LD_LIBRARY_PATH",
+    },
+    ("Darwin", "arm64"): MACOS_ENGINE,
+    ("Darwin", "x86_64"): MACOS_ENGINE,
+    ("Windows", "AMD64"): {
+        "asset": "sd-master-17860c0-bin-win-cpu-x64.zip",
+        "sha256": "29a946446361f697ab29d2d9183e78ed726785cf2511034a7dd1da0b090e65c8",
+        # WHY: Windows finds the DLLs next to the executable through PATH
+        "binary": "sd-cli.exe", "library_path_variable": "PATH",
+    },
+}
+
+
+def pinned_engine():
+    """The pinned engine archive for this machine, None when the release has no build for it."""
+    return ENGINE_ASSETS.get((platform.system(), platform.machine()))
 
 
 def log(message):

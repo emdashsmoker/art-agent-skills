@@ -29,7 +29,7 @@ When the candidate multiplier is 1x and the regeneration limit is 0, deliver the
 - `PY` is the Python of the skill's virtual environment: `~/.cache/image-gen-lite/venv/bin/python` on Linux and macOS, `%USERPROFILE%\.cache\image-gen-lite\venv\Scripts\python.exe` on Windows.
 - Replace `scripts/` with the path of the scripts folder inside this skill's folder.
 - Run commands from the user's working folder. Save results to the path the user specifies. If none is given, use the output folder the environment defines. If that is also absent, save to the working folder and give the user the absolute path.
-- The script runs with the same commands on Linux, macOS, and Windows. The precise and high-quality presets run on Linux x86_64, Apple Silicon macOS, and Windows x64.
+- The script runs with the same commands on Linux, macOS, and Windows. The precise and high-quality presets run on Linux x86_64, macOS (Apple Silicon and Intel), and Windows x64.
 - Every file the skill downloads is stored in the cache folder `~/.cache/image-gen-lite`. Set the environment variable `IMAGE_GEN_LITE_HOME` to change its location.
 - The engine of the precise and high-quality presets is downloaded from GitHub (`leejet/stable-diffusion.cpp`). If the runtime environment has a tool that attaches a GitHub repository to the session, call it with that repository before the first run. Pass the owner and the repository name, the parts before and after `/`, as separate values.
 
@@ -122,7 +122,7 @@ A preset is a combination of a model and fixed settings. Change the style with t
 - High quality accepts natural sentences as they are. It renders the skin and hair of people and the materials and surfaces of objects more realistically than the other presets. Its shape accuracy is lower than that of Precise, so shape defects in the faces, hands, and feet of people and in objects and props with complex, precise shapes are more frequent than with Precise. Shape defects of people are more frequent still in full-body framing, where the person appears small.
 - Head-to-thigh framing of a person shows little difference between Precise and High quality.
 - Precise and High quality use the same text encoder file (about 2.5GB). After one preset is downloaded, the first download of the other is smaller by that amount.
-- Precise and High quality run on Linux x86_64, Apple Silicon macOS (arm64), and Windows x64, so leave them out of the choices in any other runtime environment. Check the operating system with `PY -c "import platform; print(platform.system(), platform.machine())"`.
+- Precise and High quality run on Linux x86_64, macOS (arm64 and x86_64), and Windows x64, so leave them out of the choices in any other runtime environment. Check the operating system with `PY -c "import platform; print(platform.system(), platform.machine())"`.
 - Before generating with the precise or high-quality preset, check that free disk space is larger than the download size. During generation they read the weights from disk with `--mmap`, so they run even with little memory, but more slowly.
 
 ### Generation setting
@@ -284,7 +284,7 @@ Apply the rules below to both items.
 
 ## Time estimates
 
-Before generating, report the estimated seconds per image from `--check` and say that they are estimates. After the first image, report the estimated time for the remaining images from the `seconds` value in generate.py's output.
+Before generating, report the estimated seconds per image from `--check` and say that they are estimates. The estimates of Precise and High quality are calculated from measurements on an x86_64 CPU, so the deviation can be larger on a CPU of another architecture such as Apple Silicon. After the first image, report the estimated time for the remaining images from the `seconds` value in generate.py's output.
 
 - The first run adds model download and loading time. Download sizes are listed in the preset table.
 - Example: "The first image took 38 seconds. The remaining 2 images should take about 1 minute 20 seconds."
@@ -329,8 +329,8 @@ PY scripts/generate.py --preset tiny-sd --resolution default --prompt "flat vect
 # Three images of one prompt (target 1, candidate multiplier 3x), the model loads once and the seed increases by 1
 PY scripts/generate.py --preset sdxs --prompt "a stone staircase, digital painting, soft light, plain background" --out ./outputs --name stairs --count 3
 
-# Precise preset, background run. The high-quality preset runs the same way with --preset z-image-turbo
-setsid nohup PY scripts/generate.py --preset flux2-klein-4b --prompt "an adult woman in a black coat standing on a city street at night, photorealistic" --out ./outputs --name street > ./outputs/street.log 2>&1 < /dev/null &
+# Precise preset, run in the background. The high-quality preset runs the same way with --preset z-image-turbo
+PY scripts/generate.py --preset flux2-klein-4b --prompt "an adult woman in a black coat standing on a city street at night, photorealistic" --out ./outputs --name street
 ```
 
 - Generation follows the size and ratio rules of the generation resolution section. Generating Standard, Light, or Flat as a rectangle repeats or stretches the subject.
@@ -342,6 +342,7 @@ setsid nohup PY scripts/generate.py --preset flux2-klein-4b --prompt "an adult w
 - If a file exists at the same path, the new file is saved with a number appended. Use `--overwrite` only when overwriting is intended.
 - stdout prints one JSON line per image with the path, prompt, seed, preset, generation setting, generation resolution and generation size, size, and seconds taken. Progress messages and warnings go to stderr. The warning that needs action is the 77-token overflow warning that starts with `WARNING: prompt has`.
 - If the script exits with code 7 (automatic check failed), raise the seed by 1 and run again. No result image exists in this case, so count it separately from regenerations.
+- For a background run of the precise or high-quality preset, use the background run feature of the agent's runtime environment. If there is none, run it with a method the operating system's shell supports, so that generation continues after the shell closes. If the environment does not keep the output, save standard output and standard error together in a log file (for example `./outputs/street.log`).
 - For a background run of the precise or high-quality preset, confirm completion from the step progress display in the log (`1/4` to `4/4` for Precise, `1/8` to `8/8` for High quality) and the JSON on the last line. Do not run it at the same time as another generation process. Running them together can end in termination for lack of memory.
 
 ## Adoption criteria
@@ -410,7 +411,7 @@ If the regeneration limit is 1 or more, check by the adoption criteria before de
 | Exit code 6 | Insufficient memory or disk | Clean up as the resources and cache section describes, or offer a lighter preset. If the 8-bit files lack memory, include the optimized setting among the choices, and if a large generation resolution lacks memory, include the optimized resolution |
 | Exit code 7 | Output check failed | Raise the seed by 1 and run again |
 | Exit code 8 | Engine file hash mismatch, the damaged file is deleted automatically | Run again to download a fresh copy. If it fails repeatedly, leave the precise and high-quality presets out of the choices |
-| Exit code 9 | The operating system cannot run the precise and high-quality presets | Offer other presets |
+| Exit code 9 | No engine file for this operating system or CPU, or the engine did not start (an older operating system, a missing system library, and so on) | State the cause given in the message in one line and offer other presets. If the engine did not start on Windows, also mention installing the Microsoft Visual C++ Redistributable (x64) and trying again |
 | Style ignored | Non-English prompt or abstract style words | Rewrite in English and place a technique name first |
 | Text, counts, or states ignored | A limit of diffusion models | Remove those instructions and suggest adding the content in an editing tool |
 | The object the user specified is missing | A named subject was classified as a message request | Reclassify it as a named subject and regenerate with that object |

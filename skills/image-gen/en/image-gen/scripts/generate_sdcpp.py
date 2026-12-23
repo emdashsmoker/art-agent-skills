@@ -3,14 +3,14 @@
 WHY: models with billions of parameters follow instructions and render detail better than the
      SD 1.5 family, but they do not fit small memory through PyTorch. Quantized GGUF files with
      memory mapping keep the weights on disk pages instead of RAM.
-HOW: downloads a pinned release binary (SHA-256 checked) and the model files from their official
-     repositories at pinned revisions, then runs the CLI with fixed arguments. The engine, the
-     text encoder and the run code are shared, a preset holds only the values that differ.
+HOW: downloads the pinned release binary for this operating system (SHA-256 checked) and the model
+     files from their official repositories at pinned revisions, then runs the CLI with fixed arguments.
+     The engine, the text encoder and the run code are shared, a preset holds only the values that differ.
      The generation setting recorded in preflight.json picks 4-bit files (optimized) or 8-bit files
      (default); a custom setting may change the step count or the quantization level.
      The recorded generation resolution sets the pixel count, --ratio sets the shape: both models were
      trained on several aspect ratios, so the image is generated at the ratio of its target.
-     One image per run. Linux x86_64 only, because only that binary is pinned.
+     One image per run. common.ENGINE_ASSETS lists the operating systems with a pinned binary.
 """
 import common  # noqa: F401
 
@@ -22,24 +22,22 @@ import platform
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.request
 import zipfile
+from pathlib import Path
 
-from common import (CACHE_ROOT, CUSTOM, ENGINE_CUSTOM_KEYS, ENGINE_DEFAULT_RATIO, ENGINE_MAX_PIXELS, ENGINE_MAX_RATIO,
-                    ENGINE_STEPS,
+from common import (CACHE_ROOT, CUSTOM, ENGINE_CUSTOM_KEYS, ENGINE_DEFAULT_RATIO, ENGINE_DIR, ENGINE_MAX_PIXELS,
+                    ENGINE_MAX_RATIO, ENGINE_RELEASE_URL, ENGINE_STEPS,
                     EXIT_INTEGRITY_FAILURE, EXIT_INVALID_OUTPUT, EXIT_MISSING_DEPENDENCY, EXIT_QUERY_OR_ARGUMENT,
                     EXIT_RESOURCE_SHORTAGE, EXIT_UNSUPPORTED_PLATFORM, MODEL_DEFAULT, SETTING_QUANT,
                     check_custom_keys, clamp_ratio, engine_memory_gb, engine_pixels, engine_size, fail,
-                    load_preflight, log, parse_ratio, recorded_gen_setting, recorded_resolution)
+                    load_preflight, log, parse_ratio, pinned_engine, recorded_gen_setting, recorded_resolution)
 from probe import total_ram_gb
 
-ENGINE_TAG = "master-881-17860c0"
-ENGINE_ASSET = "sd-master-17860c0-bin-Linux-Ubuntu-24.04-x86_64.zip"
-ENGINE_URL = "https://github.com/leejet/stable-diffusion.cpp/releases/download/%s/%s" % (ENGINE_TAG, ENGINE_ASSET)
-ENGINE_SHA256 = "f57262d5104aa64465b4f1c0b2cc3b2c939b8c9b28db04931821c086eb04d1ef"
-ENGINE_BINARY = "sd-cli"
-ENGINE_DIR = CACHE_ROOT / "sdcpp" / ENGINE_TAG
+# WHY: a first start can wait for the malware scan of the operating system, a start that hangs must end
+ENGINE_START_TIMEOUT_SECONDS = 120
 
 
 def model_file(repository, name, revision, size_gb):
@@ -116,17 +114,15 @@ def sha256_of(path):
     return digest.hexdigest()
 
 
-def ensure_engine():
-    if platform.system() != "Linux" or platform.machine() not in ("x86_64", "AMD64"):
-        fail(EXIT_UNSUPPORTED_PLATFORM, "the pinned engine binary is Linux x86_64 only, offer another tier")
-    binary = ENGINE_DIR / ENGINE_BINARY
+def ensure_engine(engine):
+    binary = ENGINE_DIR / engine["binary"]
     if binary.is_file():
         return binary
     ENGINE_DIR.mkdir(parents=True, exist_ok=True)
-    archive = ENGINE_DIR / ENGINE_ASSET
-    log("downloading engine %s" % ENGINE_ASSET)
-    urllib.request.urlretrieve(ENGINE_URL, archive)
-    if sha256_of(archive) != ENGINE_SHA256:
+    archive = ENGINE_DIR / engine["asset"]
+    log("downloading engine %s" % engine["asset"])
+    urllib.request.urlretrieve(ENGINE_RELEASE_URL + engine["asset"], archive)
+    if sha256_of(archive) != engine["sha256"]:
         archive.unlink()
         fail(EXIT_INTEGRITY_FAILURE, "engine archive SHA-256 mismatch, file removed")
     with zipfile.ZipFile(archive) as bundle:
@@ -134,6 +130,51 @@ def ensure_engine():
     archive.unlink()
     binary.chmod(0o755)
     return binary
+
+
+def engine_environment(engine):
+    variable = engine["library_path_variable"]
+    return dict(os.environ, **{variable: os.path.abspath(ENGINE_DIR) + os.pathsep + os.environ.get(variable, "")})
+
+
+def check_engine_starts(binary, environment):
+    """Stop when the engine cannot start on this system.
+
+    WHY: the prebuilt engine needs a recent system release or runtime library and reports a missing one only when
+         it starts. Starting it before the model download saves gigabytes on a system that cannot run it.
+    """
+    try:
+        result = subprocess.run([os.path.abspath(binary), "--version"], env=environment, stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT, timeout=ENGINE_START_TIMEOUT_SECONDS)
+    except (OSError, subprocess.TimeoutExpired) as error:
+        fail(EXIT_UNSUPPORTED_PLATFORM, "the engine cannot start on this system (%s), offer another preset" % error)
+    if result.returncode != 0:
+        output = result.stdout.decode("utf-8", "replace").strip() or "no message"
+        fail(EXIT_UNSUPPORTED_PLATFORM, "the engine cannot start on this system (exit code %d: %s), offer another preset"
+             % (result.returncode, output))
+
+
+def engine_path(path):
+    """A path as the engine receives it, relative to CACHE_ROOT, the folder it runs in.
+
+    WHY: the Windows engine cannot open a path with characters outside ASCII, such as a user name in Korean.
+         Every name below CACHE_ROOT is ASCII, so the part that may hold such characters is left out.
+    """
+    absolute = Path(os.path.abspath(path))
+    try:
+        return str(absolute.relative_to(os.path.abspath(CACHE_ROOT)))
+    except ValueError:  # WHY: HF_HOME set by the user may place the models outside CACHE_ROOT
+        return str(absolute)
+
+
+def run_engine(binary, environment, arguments, out_path):
+    """Run the engine in CACHE_ROOT and move the finished image to out_path."""
+    with tempfile.TemporaryDirectory(dir=CACHE_ROOT) as scratch_directory:
+        scratch = Path(scratch_directory) / "engine.png"
+        command = [os.path.abspath(binary)] + arguments + ["-o", engine_path(scratch)]
+        if subprocess.call(command, env=environment, cwd=CACHE_ROOT) != 0 or not scratch.is_file():
+            fail(EXIT_INVALID_OUTPUT, "engine run failed")
+        shutil.move(str(scratch), out_path)
 
 
 def resolve_values(preset_name, gen_setting, custom):
@@ -215,20 +256,26 @@ def main(argv=None):
     values = resolve_values(args.preset, gen_setting, custom)
     resolution, size = generation_size(args.preset, record, args.ratio)
     check_memory(args.preset, values, size)
-    binary = ensure_engine()
-    models = ensure_models(args.preset, values["quant"], values["text_encoder"])
-    command = [str(binary), "--diffusion-model", models["diffusion"], "--llm", models["llm"], "--vae", models["vae"],
-               "-p", args.prompt, "--cfg-scale", str(CFG_SCALE), "--steps", str(values["steps"]),
-               "-W", str(size[0]), "-H", str(size[1]), "--seed", str(args.seed),
-               "--diffusion-fa", "--vae-tiling",
-               "-t", str(args.threads or os.cpu_count() or 1), "-o", args.out_path]
+    engine = pinned_engine()
+    if engine is None:
+        fail(EXIT_UNSUPPORTED_PLATFORM, "the pinned engine release has no build for %s %s, offer another preset"
+             % (platform.system(), platform.machine()))
+    binary, environment = ensure_engine(engine), engine_environment(engine)
+    check_engine_starts(binary, environment)
+    models = {role: engine_path(path)
+              for role, path in ensure_models(args.preset, values["quant"], values["text_encoder"]).items()}
+    arguments = ["--diffusion-model", models["diffusion"], "--llm", models["llm"], "--vae", models["vae"],
+                 "-p", args.prompt, "--cfg-scale", str(CFG_SCALE), "--steps", str(values["steps"]),
+                 "-W", str(size[0]), "-H", str(size[1]), "--seed", str(args.seed),
+                 "--diffusion-fa", "--vae-tiling",
+                 # WHY: the macOS build picks the GPU by itself, time and memory figures hold for the CPU
+                 "--backend", "cpu",
+                 "-t", str(args.threads or os.cpu_count() or 1)]
     if values["mmap"] == "on":
         # WHY: without --mmap the weights are copied into RAM and small machines run out of memory
-        command.append("--mmap")
-    environment = dict(os.environ, LD_LIBRARY_PATH=str(ENGINE_DIR) + os.pathsep + os.environ.get("LD_LIBRARY_PATH", ""))
+        arguments.append("--mmap")
     started = time.time()
-    if subprocess.call(command, env=environment) != 0 or not os.path.isfile(args.out_path):
-        fail(EXIT_INVALID_OUTPUT, "engine run failed")
+    run_engine(binary, environment, arguments, args.out_path)
     check_not_blank(args.out_path)
     print(json.dumps({"path": args.out_path, "prompt": args.prompt, "seed": args.seed, "preset": args.preset,
                       "gen_setting": gen_setting, "steps": values["steps"], "quant": values["quant"], "mmap": values["mmap"],

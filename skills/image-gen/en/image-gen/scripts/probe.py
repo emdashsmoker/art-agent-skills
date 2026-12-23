@@ -24,7 +24,7 @@ from common import (CACHE_ROOT, CUSTOM, DIFFUSERS_CUSTOM_KEYS, DIFFUSERS_EDGE_MU
                     ENGINE_STEPS,
                     MEMORY_REQUIREMENTS_GB, MODEL_DEFAULT, OPTIMIZED, SETTING_QUANT, diffusers_memory_gb,
                     diffusers_size, engine_memory_gb, engine_pixels, engine_size, parse_gen_custom, parse_ratio,
-                    parse_resolution_custom)
+                    parse_resolution_custom, pinned_engine)
 
 HUB_URL = "https://huggingface.co"
 HUB_TIMEOUT_SECONDS = 10
@@ -447,8 +447,7 @@ def main(argv=None):
         "cache_root": str(CACHE_ROOT), "free_disk_gb": round(free_disk_gb(), 1),
         "hub_reachable": hub_reachable(),
         "dependencies": {name: installed(name) for name in DEPENDENCIES},
-        # WHY: the engine presets use a prebuilt engine that exists for Linux x86_64 only
-        "engine_presets_supported": platform.system() == "Linux" and platform.machine() in ("x86_64", "AMD64"),
+        "engine_presets_supported": pinned_engine() is not None,
     }
     if args.estimate:
         if not report["dependencies"]["torch"]:

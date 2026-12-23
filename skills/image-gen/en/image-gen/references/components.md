@@ -29,7 +29,7 @@ The skill package contains no model weights, executables, or external packages. 
 
 | Use | Component | Publisher | License |
 |---|---|---|---|
-| Running the precise and high-quality presets | stable-diffusion.cpp prebuilt CLI (release master-881-17860c0, Linux x86_64) | https://github.com/leejet/stable-diffusion.cpp/releases/tag/master-881-17860c0 | MIT |
+| Running the precise and high-quality presets | stable-diffusion.cpp prebuilt CLI (release master-881-17860c0; Linux x86_64, macOS shared by arm64 and x86_64, Windows x64) | https://github.com/leejet/stable-diffusion.cpp/releases/tag/master-881-17860c0 | MIT |
 
 ## Python packages
 

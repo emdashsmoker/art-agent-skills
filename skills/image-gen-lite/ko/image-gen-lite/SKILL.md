@@ -27,7 +27,7 @@ license: GPL-3.0-or-later with an output exception. Terms in LICENSE and NOTICE.
 - `PY`는 스킬 전용 가상환경의 파이썬이다. 리눅스와 macOS는 `~/.cache/image-gen-lite/venv/bin/python`, 윈도우는 `%USERPROFILE%\.cache\image-gen-lite\venv\Scripts\python.exe`다.
 - `scripts/`는 이 스킬 폴더 안의 scripts 폴더 경로로 대체해 사용한다.
 - 명령은 사용자의 작업 폴더에서 실행한다. 결과 파일은 사용자가 지정한 경로에 저장한다. 지정한 경로가 없으면 실행 환경이 지정한 산출 폴더에 저장하고, 산출 폴더도 없으면 작업 폴더에 저장한 뒤 절대 경로를 안내한다.
-- 스크립트는 리눅스, macOS, 윈도우에서 같은 명령으로 동작한다. 정밀과 고품질 프리셋은 리눅스 x86_64, Apple Silicon macOS, 윈도우 x64에서 동작한다.
+- 스크립트는 리눅스, macOS, 윈도우에서 같은 명령으로 동작한다. 정밀과 고품질 프리셋은 리눅스 x86_64, macOS(Apple Silicon, Intel), 윈도우 x64에서 동작한다.
 - 스킬이 내려받는 모든 파일은 캐시 폴더 `~/.cache/image-gen-lite`에 저장된다. 환경변수 `IMAGE_GEN_LITE_HOME`으로 위치를 변경할 수 있다.
 - 정밀과 고품질 프리셋의 엔진은 GitHub(`leejet/stable-diffusion.cpp`)에서 내려받는다. 세션에 GitHub 저장소를 연결하는 도구가 실행 환경에 있으면 첫 실행 전에 해당 저장소를 대상으로 호출한다. 소유자와 저장소 이름은 `/` 앞뒤를 각각 별도로 전달한다.
 
@@ -120,7 +120,7 @@ PY -m pip install --no-cache-dir diffusers transformers accelerate safetensors p
 - 고품질은 자연어 문장을 그대로 처리한다. 인물의 피부와 머리카락, 사물의 재질과 표면을 다른 프리셋보다 사실적으로 표현한다. 형태 정확도는 정밀보다 낮아 인물의 얼굴, 손, 발과 형태가 복잡하고 정밀한 사물과 소품에서 형태 결함이 정밀보다 잦다. 인물의 형태 결함은 인물이 작게 표현되는 전신 구도에서 더 잦다.
 - 머리부터 허벅지까지 담는 인물 구도에서는 정밀과 고품질의 결과 차이가 작다.
 - 정밀과 고품질은 같은 텍스트 인코더 파일(약 2.5GB)을 사용한다. 한 프리셋을 내려받은 뒤에는 다른 프리셋의 첫 내려받기가 그만큼 줄어든다.
-- 정밀과 고품질은 리눅스 x86_64, Apple Silicon macOS(arm64), 윈도우 x64에서 동작하므로 그 밖의 실행 환경에서는 선택지에서 제외한다. 운영체제는 `PY -c "import platform; print(platform.system(), platform.machine())"`로 확인한다.
+- 정밀과 고품질은 리눅스 x86_64, macOS(arm64, x86_64), 윈도우 x64에서 동작하므로 그 밖의 실행 환경에서는 선택지에서 제외한다. 운영체제는 `PY -c "import platform; print(platform.system(), platform.machine())"`로 확인한다.
 - 정밀과 고품질 프리셋은 생성 전에 디스크 여유 공간이 내려받기 용량보다 큰지 확인한다. 생성 중에는 `--mmap`으로 가중치를 디스크에서 읽으므로 메모리가 작은 환경에서도 동작하지만 속도는 느려진다.
 
 ### 생성 설정
@@ -282,7 +282,7 @@ PY -m pip install --no-cache-dir diffusers transformers accelerate safetensors p
 
 ## 소요 시간 안내
 
-생성 전에는 `--check`가 출력한 장당 예상 초를 안내하고 예상치임을 명시한다. 첫 장이 끝나면 generate.py 출력의 `seconds`로 남은 장수의 예상 시간을 안내한다.
+생성 전에는 `--check`가 출력한 장당 예상 초를 안내하고 예상치임을 명시한다. 정밀과 고품질의 예상치는 x86_64 CPU의 측정값으로 계산하므로 Apple Silicon처럼 CPU 구조가 다른 환경에서는 오차가 더 커질 수 있다. 첫 장이 끝나면 generate.py 출력의 `seconds`로 남은 장수의 예상 시간을 안내한다.
 
 - 첫 실행에는 모델 내려받기와 적재 시간이 추가된다. 내려받기 용량은 프리셋 표에 기재되어 있다.
 - 안내 예: "첫 장은 38초 걸렸습니다. 남은 2장은 약 1분 20초 예상입니다."
@@ -327,8 +327,8 @@ PY scripts/generate.py --preset tiny-sd --resolution default --prompt "flat vect
 # 같은 프롬프트 3장(목표 1장, 후보 배수 3배), 모델을 한 번만 적재하고 seed를 1씩 증가시킴
 PY scripts/generate.py --preset sdxs --prompt "a stone staircase, digital painting, soft light, plain background" --out ./outputs --name stairs --count 3
 
-# 정밀 프리셋, 백그라운드 실행. 고품질 프리셋은 --preset z-image-turbo로 같은 방식으로 실행함
-setsid nohup PY scripts/generate.py --preset flux2-klein-4b --prompt "an adult woman in a black coat standing on a city street at night, photorealistic" --out ./outputs --name street > ./outputs/street.log 2>&1 < /dev/null &
+# 정밀 프리셋, 백그라운드로 실행함. 고품질 프리셋은 --preset z-image-turbo로 같은 방식으로 실행함
+PY scripts/generate.py --preset flux2-klein-4b --prompt "an adult woman in a black coat standing on a city street at night, photorealistic" --out ./outputs --name street
 ```
 
 - 생성은 생성 해상도 절의 크기와 비율 규칙으로 진행한다. 표준, 경량, 플랫을 직사각형으로 생성하면 피사체가 반복되거나 늘어난다.
@@ -340,6 +340,7 @@ setsid nohup PY scripts/generate.py --preset flux2-klein-4b --prompt "an adult w
 - 같은 경로에 파일이 있으면 번호를 붙여 저장한다. 덮어써야 할 때만 `--overwrite`를 사용한다.
 - stdout에는 장마다 경로, 프롬프트, seed, 프리셋, 생성 설정, 생성 해상도와 생성 크기, 크기, 소요 초가 JSON 한 줄로 출력된다. 진행 메시지와 경고는 stderr에 출력된다. 대응이 필요한 경고는 `WARNING: prompt has`로 시작하는 77토큰 초과 경고다.
 - 종료 코드 7(기계 점검 실패)이 출력되면 seed를 1 올려 다시 실행한다. 결과 이미지가 없는 상태이므로 재생성 횟수와 별도로 센다.
+- 정밀과 고품질 프리셋의 백그라운드 실행에는 에이전트 실행 환경의 백그라운드 실행 기능을 사용한다. 이 기능이 없으면 운영체제의 셸이 지원하는 방법으로 실행하고, 셸이 종료되어도 생성이 계속되도록 한다. 실행 환경이 출력을 보관하지 않으면 표준 출력과 표준 오류를 함께 로그 파일(예: `./outputs/street.log`)에 저장한다.
 - 정밀과 고품질 프리셋의 백그라운드 실행은 로그의 스텝 진행 표시(정밀은 `1/4`부터 `4/4`, 고품질은 `1/8`부터 `8/8`)와 마지막 줄의 JSON으로 완료를 확인한다. 다른 생성 프로세스와 동시에 실행하지 않는다. 동시에 실행하면 메모리 부족으로 종료될 수 있다.
 
 ## 채택 기준
@@ -408,7 +409,7 @@ setsid nohup PY scripts/generate.py --preset flux2-klein-4b --prompt "an adult w
 | 종료 코드 6 | 메모리나 디스크 부족 | 자원과 캐시 절에 따라 정리하거나 더 가벼운 프리셋을 제시한다. 8비트 파일의 메모리 부족이면 최적화 설정을, 큰 생성 해상도의 메모리 부족이면 최적화 해상도를 선택지에 포함한다 |
 | 종료 코드 7 | 산출물 점검 실패 | seed를 1 올려 다시 실행한다 |
 | 종료 코드 8 | 엔진 파일 해시 불일치, 손상 파일은 자동 삭제됨 | 다시 실행해 새로 내려받는다. 반복되면 정밀과 고품질 프리셋을 선택지에서 제외한다 |
-| 종료 코드 9 | 정밀과 고품질 프리셋을 지원하지 않는 운영체제 | 다른 프리셋을 선택지로 제시한다 |
+| 종료 코드 9 | 정밀과 고품질 프리셋의 엔진 파일이 없는 운영체제나 CPU, 또는 엔진 시작 실패(구버전 운영체제, 시스템 라이브러리 누락 등) | 메시지의 원인을 한 줄로 안내하고 다른 프리셋을 선택지로 제시한다. 윈도우에서 엔진이 시작되지 않으면 Microsoft Visual C++ 재배포 가능 패키지(x64)를 설치한 뒤 다시 시도하는 방법도 함께 안내한다 |
 | 화풍 지시 미반영 | 한국어 프롬프트, 추상적인 화풍 표현 | 영문으로 다시 작성하고 기법 이름을 앞에 배치한다 |
 | 글자, 개수, 상태 지시 미반영 | 확산모델의 한계 | 해당 지시를 삭제하고 편집 도구에서 보완하도록 안내한다 |
 | 사용자가 지정한 사물이 표현되지 않음 | 지정 피사체를 메시지 요청으로 잘못 분류함 | 지정 피사체로 다시 분류하고 해당 사물로 다시 생성한다 |

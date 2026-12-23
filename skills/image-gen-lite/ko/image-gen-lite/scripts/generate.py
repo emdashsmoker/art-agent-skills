@@ -191,17 +191,21 @@ PRESETS = {
 ENGINE_TAG = "master-881-17860c0"
 ENGINE_RELEASE_URL = "https://github.com/leejet/stable-diffusion.cpp/releases/download/" + ENGINE_TAG + "/"
 ENGINE_DIR = CACHE_ROOT / "sdcpp" / ENGINE_TAG
+# WHY: the macOS archive is a universal build, one file runs on Apple Silicon and on Intel
+MACOS_ENGINE = {
+    "asset": "sd-master-17860c0-bin-Darwin-macOS-26.6.2-arm64.zip",
+    "sha256": "90472eb78c553974d568c0e9a2aa33566e6e0eb0fc495a963e9838afc6a07aae",
+    "binary": "sd-cli", "library_path_variable": "DYLD_LIBRARY_PATH",
+}
+# WHY: the release has no ARM build for Linux or Windows, those machines run the SD 1.5 family presets
 ENGINE_ASSETS = {
     ("Linux", "x86_64"): {
         "asset": "sd-master-17860c0-bin-Linux-Ubuntu-24.04-x86_64.zip",
         "sha256": "f57262d5104aa64465b4f1c0b2cc3b2c939b8c9b28db04931821c086eb04d1ef",
         "binary": "sd-cli", "library_path_variable": "LD_LIBRARY_PATH",
     },
-    ("Darwin", "arm64"): {
-        "asset": "sd-master-17860c0-bin-Darwin-macOS-26.6.2-arm64.zip",
-        "sha256": "90472eb78c553974d568c0e9a2aa33566e6e0eb0fc495a963e9838afc6a07aae",
-        "binary": "sd-cli", "library_path_variable": "DYLD_LIBRARY_PATH",
-    },
+    ("Darwin", "arm64"): MACOS_ENGINE,
+    ("Darwin", "x86_64"): MACOS_ENGINE,
     ("Windows", "AMD64"): {
         "asset": "sd-master-17860c0-bin-win-cpu-x64.zip",
         "sha256": "29a946446361f697ab29d2d9183e78ed726785cf2511034a7dd1da0b090e65c8",
@@ -209,6 +213,8 @@ ENGINE_ASSETS = {
         "binary": "sd-cli.exe", "library_path_variable": "PATH",
     },
 }
+# WHY: a first start can wait for the malware scan of the operating system, a start that hangs must end
+ENGINE_START_TIMEOUT_SECONDS = 120
 DISK_MARGIN_GB = 0.3
 
 # WHY: a saved file under 10KB or with wrong magic bytes means a failed write or an empty image
@@ -237,6 +243,19 @@ def total_ram_gb():
         return os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE") / 1024 ** 3
     if sys.platform == "darwin":
         return int(subprocess.check_output(["sysctl", "-n", "hw.memsize"])) / 1024 ** 3
+    if sys.platform == "win32":
+        import ctypes
+
+        class MemoryStatus(ctypes.Structure):
+            _fields_ = [("length", ctypes.c_ulong), ("load", ctypes.c_ulong),
+                        ("total_phys", ctypes.c_ulonglong), ("avail_phys", ctypes.c_ulonglong),
+                        ("total_page", ctypes.c_ulonglong), ("avail_page", ctypes.c_ulonglong),
+                        ("total_virtual", ctypes.c_ulonglong), ("avail_virtual", ctypes.c_ulonglong),
+                        ("avail_ext", ctypes.c_ulonglong)]
+        status = MemoryStatus()
+        status.length = ctypes.sizeof(MemoryStatus)
+        if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+            return status.total_phys / 1024 ** 3
     return None
 
 
@@ -736,6 +755,41 @@ def ensure_engine(engine):
     return binary
 
 
+def engine_environment(engine):
+    variable = engine["library_path_variable"]
+    return dict(os.environ, **{variable: os.path.abspath(ENGINE_DIR) + os.pathsep + os.environ.get(variable, "")})
+
+
+def check_engine_starts(binary, environment):
+    """Stop when the engine cannot start on this system.
+
+    WHY: the prebuilt engine needs a recent system release or runtime library and reports a missing one only when
+         it starts. Starting it before the model download saves gigabytes on a system that cannot run it.
+    """
+    try:
+        result = subprocess.run([os.path.abspath(binary), "--version"], env=environment, stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT, timeout=ENGINE_START_TIMEOUT_SECONDS)
+    except (OSError, subprocess.TimeoutExpired) as error:
+        fail(EXIT_PLATFORM, "the engine cannot start on this system (%s), offer another preset" % error)
+    if result.returncode != 0:
+        output = result.stdout.decode("utf-8", "replace").strip() or "no message"
+        fail(EXIT_PLATFORM, "the engine cannot start on this system (exit code %d: %s), offer another preset"
+             % (result.returncode, output))
+
+
+def engine_path(path):
+    """A path as the engine receives it, relative to CACHE_ROOT, the folder it runs in.
+
+    WHY: the Windows engine cannot open a path with characters outside ASCII, such as a user name in Korean.
+         Every name below CACHE_ROOT is ASCII, so the part that may hold such characters is left out.
+    """
+    absolute = Path(os.path.abspath(path))
+    try:
+        return str(absolute.relative_to(os.path.abspath(CACHE_ROOT)))
+    except ValueError:  # WHY: HF_HOME set by the user may place the models outside CACHE_ROOT
+        return str(absolute)
+
+
 def ensure_engine_models(preset, quant, text_encoder):
     """Paths of the three model files by engine role, downloaded when missing."""
     try:
@@ -773,24 +827,26 @@ def render_with_sdcpp(preset, args, values, size):
     #      sharply. Larger sizes add working memory to every combination.
     check_memory(preset, values["quant"], size[0] * size[1], values["mmap"], values["text_encoder"])
     engine = engine_for_this_platform()
-    binary = ensure_engine(engine)
-    models = ensure_engine_models(preset, values["quant"], values["text_encoder"])
-    variable = engine["library_path_variable"]
-    environment = dict(os.environ)
-    environment[variable] = str(ENGINE_DIR) + os.pathsep + os.environ.get(variable, "")
-    scratch = output_directory(args.out) / (".sdcpp-%d.png" % os.getpid())
+    binary, environment = ensure_engine(engine), engine_environment(engine)
+    check_engine_starts(binary, environment)
+    models = {role: engine_path(path)
+              for role, path in ensure_engine_models(preset, values["quant"], values["text_encoder"]).items()}
+    scratch = CACHE_ROOT / ("engine-output-%d.png" % os.getpid())
     for index in range(args.count):
         seed = args.seed + index
-        command = [str(binary), "--diffusion-model", models["diffusion"], "--llm", models["llm"], "--vae", models["vae"],
+        command = [os.path.abspath(binary),
+                   "--diffusion-model", models["diffusion"], "--llm", models["llm"], "--vae", models["vae"],
                    "-p", args.prompt, "--cfg-scale", str(ENGINE_CFG_SCALE), "--steps", str(values["steps"]),
                    "-W", str(size[0]), "-H", str(size[1]), "--seed", str(seed),
                    "--diffusion-fa", "--vae-tiling",
-                   "-t", str(args.threads or os.cpu_count() or 1), "-o", str(scratch)]
+                   # WHY: the macOS build picks the GPU by itself, time and memory figures hold for the CPU
+                   "--backend", "cpu",
+                   "-t", str(args.threads or os.cpu_count() or 1), "-o", engine_path(scratch)]
         if values["mmap"] == "on":
             # WHY: without --mmap the weights are copied into RAM and small machines run out of memory
             command.append("--mmap")
         started = time.time()
-        if subprocess.call(command, env=environment) != 0 or not scratch.is_file():
+        if subprocess.call(command, env=environment, cwd=CACHE_ROOT) != 0 or not scratch.is_file():
             fail(EXIT_INVALID_OUTPUT, "engine run failed")
         with Image.open(scratch) as rendered:
             image = rendered.convert("RGB")

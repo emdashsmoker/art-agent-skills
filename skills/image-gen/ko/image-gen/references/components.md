@@ -29,7 +29,7 @@
 
 | 용도 | 구성 요소 | 배포처 | 라이선스 |
 |---|---|---|---|
-| 정밀과 고품질 프리셋 실행 | stable-diffusion.cpp 사전 빌드 CLI(릴리스 master-881-17860c0, 리눅스 x86_64) | https://github.com/leejet/stable-diffusion.cpp/releases/tag/master-881-17860c0 | MIT |
+| 정밀과 고품질 프리셋 실행 | stable-diffusion.cpp 사전 빌드 CLI(릴리스 master-881-17860c0, 리눅스 x86_64, macOS arm64와 x86_64 공용, 윈도우 x64) | https://github.com/leejet/stable-diffusion.cpp/releases/tag/master-881-17860c0 | MIT |
 
 ## 파이썬 패키지
 

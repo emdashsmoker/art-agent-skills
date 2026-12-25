@@ -188,7 +188,7 @@ Add a model choice to the pre-generation questions when any condition below appl
 | A person is the main subject (including full body or visible hands) | Standard, Precise, High quality |
 | Flat vector or paint-bleed texture requested | Flat, Light |
 | The environment check shows insufficient resources | Only the presets that can run |
-| The request has an input image (except a partial change handled by region_fix.py) | The presets that support the task (references/image-input.md) |
+| The request has an input image | The presets that support the task (references/image-input.md) |
 
 - For each choice, state the estimated time per image (marked as an estimate), the first download size, and the differences in quality and style. State each model's time per image and first download size in the generation setting and the generation resolution probe.py recommends for that model.
 - Drafts, mockups, and repeated checks are a normal pattern of image generation use. They are not a reason to ask about the model or to select Light.

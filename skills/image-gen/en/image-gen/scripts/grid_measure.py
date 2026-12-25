@@ -3,11 +3,11 @@
 WHY: guessing coordinates by eye is error prone, a trim meant for fingers can spread to the waist or thighs
 HOW: Pillow only, no detection model. With a region, that part is enlarged and gets a finer grid
 """
-import common  # noqa: F401  (prints paths in any language on Windows)
-
 import sys
 
 from PIL import Image, ImageDraw, ImageFont
+
+from common import read_input_image
 
 # WHY: too many lines make labels overlap, too few make reading coarse, so cap the lines per side
 MAX_LINES_PER_SIDE = 16
@@ -68,7 +68,8 @@ def draw_grid(view: Image.Image, region: tuple, step: int) -> Image.Image:
 def main() -> None:
     if len(sys.argv) < 3:
         sys.exit("usage: python3 grid_measure.py IN_PATH OUT_PATH [x0,y0,x1,y1] [STEP]")
-    image = Image.open(sys.argv[1]).convert("RGB")
+    # WHY: region_fix.py reads the file the same way, so the coordinates on the grid fit the image it redraws
+    image = read_input_image(sys.argv[1])
     region = parse_region(sys.argv[3], *image.size) if len(sys.argv) > 3 else (0, 0, *image.size)
     step = int(sys.argv[4]) if len(sys.argv) > 4 else choose_step(region)
     zoom = VIEW_LONG_SIDE / max(region[2] - region[0], region[3] - region[1])

@@ -880,7 +880,7 @@ def read_input_image(path):
     try:
         with Image.open(Path(path).expanduser()) as opened:
             image = ImageOps.exif_transpose(opened)
-            if image.has_transparency_data:
+            if "A" in image.getbands() or "transparency" in image.info:
                 layer = image.convert("RGBA")
                 image = Image.new("RGBA", layer.size, INPUT_BACKGROUND + (255,))
                 image.alpha_composite(layer)

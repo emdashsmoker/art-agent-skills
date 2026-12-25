@@ -4,16 +4,24 @@ WHY: one small flaw (a broken glasses rim, a missing strap, a gap in clothing th
      covered) should not force the user to throw away an image they otherwise like.
 HOW: a square area around the box goes through inpainting with LCM-LoRA (6 steps), the
      result is pasted back through a feathered mask. Box coordinates come from grid_measure.py.
+     --count redraws the same box with several seeds from one model load.
+     Two options change the redraw, both are off unless given. --preset flux2-klein-4b hands the square area to
+     Precise, which follows an instruction and takes minutes. --sharpen enlarges the redrawn area with
+     super-resolution when the area is larger than the redrawn image.
      Runs on the CPU, faster with a GPU that torch supports. --device cpu keeps it on the CPU.
 """
 import common  # noqa: F401
 
 import argparse
+import contextlib
 import os
+import sys
+import tempfile
 import time
+from pathlib import Path
 
-from common import (AUTO, DEVICE_CHOICES, EXIT_MISSING_DEPENDENCY, EXIT_QUERY_OR_ARGUMENT, fail, gpu_memory_guard,
-                    log)
+from common import (AUTO, DEVICE_CHOICES, EXIT_MISSING_DEPENDENCY, EXIT_QUERY_OR_ARGUMENT, IMAGE_TASK_PRESETS,
+                    REGION, fail, gpu_memory_guard, log, read_input_image)
 from probe import pick_device, pick_dtype, torch_dtype
 
 INPAINT_MODEL = "stable-diffusion-v1-5/stable-diffusion-inpainting"
@@ -66,10 +74,12 @@ def build_mask(box, crop):
 
     left, top, right, _ = crop
     scale = CROP_SIZE / (right - left)
-    pad = int((box[2] - box[0]) * MASK_PAD_RATIO)
+    # WHY: each direction takes its own margin, one margin for both spreads a wide flat box over the intact area above
+    #      and below it
+    pad_x, pad_y = int((box[2] - box[0]) * MASK_PAD_RATIO), int((box[3] - box[1]) * MASK_PAD_RATIO)
     mask = Image.new("L", (CROP_SIZE, CROP_SIZE), 0)
-    ImageDraw.Draw(mask).rectangle([(box[0] - pad - left) * scale, (box[1] - pad - top) * scale,
-                                    (box[2] + pad - left) * scale, (box[3] + pad - top) * scale], fill=255)
+    ImageDraw.Draw(mask).rectangle([(box[0] - pad_x - left) * scale, (box[1] - pad_y - top) * scale,
+                                    (box[2] + pad_x - left) * scale, (box[3] + pad_y - top) * scale], fill=255)
     return mask.filter(ImageFilter.GaussianBlur(MASK_BLUR))
 
 
@@ -91,19 +101,86 @@ def load_pipeline(device):
     return pipe.to(device), torch
 
 
-def inpaint(pipe, torch, image, box, prompt, seed, strength):
+def inpaint(pipe, torch, area, mask, prompt, seed, strength):
+    """The square area redrawn inside the mask by the inpainting model."""
     from PIL import Image
 
-    crop = square_crop_box(box, image.width, image.height)
-    crop_image = image.crop(crop).resize((CROP_SIZE, CROP_SIZE), Image.LANCZOS)
-    mask = build_mask(box, crop)
-    out = pipe(prompt=prompt, negative_prompt=NEGATIVE, image=crop_image, mask_image=mask,
-               num_inference_steps=STEPS, guidance_scale=GUIDANCE, strength=strength,
-               generator=torch.Generator().manual_seed(seed)).images[0]
-    side = crop[2] - crop[0]
+    return pipe(prompt=prompt, negative_prompt=NEGATIVE, image=area.resize((CROP_SIZE, CROP_SIZE), Image.LANCZOS),
+                mask_image=mask, num_inference_steps=STEPS, guidance_scale=GUIDANCE, strength=strength,
+                generator=torch.Generator().manual_seed(seed)).images[0]
+
+
+def redraw_with_preset(preset, area, prompt, seed, device, out_path):
+    """The square area redrawn as a whole by an engine preset, only the box of it is pasted back.
+
+    WHY: the preset sees the area alone, so the box gets every pixel of the generation size even in a large photo.
+         generate_sdcpp.py reads the generation answers from preflight.json, which lies next to the output.
+    """
+    from PIL import Image
+
+    import generate_sdcpp
+
+    drawn = Path(out_path).with_name("region-%d-%d.png" % (os.getpid(), seed))
+    with tempfile.TemporaryDirectory() as folder:
+        source = Path(folder) / "area.png"
+        area.save(source)
+        try:
+            # WHY: stdout belongs to the report of this script
+            with contextlib.redirect_stdout(sys.stderr):
+                generate_sdcpp.main([prompt, str(drawn), "--preset", preset, "--image", str(source),
+                                     "--seed", str(seed), "--device", device])
+            with Image.open(drawn) as image:
+                return image.convert("RGB")
+        finally:
+            drawn.unlink(missing_ok=True)
+
+
+def enlarge(redrawn, side, sharpen, device):
+    """The redrawn area at the size of the original area.
+
+    WHY: plain enlargement leaves the area softer than a clean photo around it. Super-resolution also removes grain,
+         so in a grainy photo the area looks smoother than its surroundings, and the user decides.
+    """
+    from PIL import Image
+
+    if sharpen and side > redrawn.width:
+        import torch
+
+        from finalize import build_network, super_resolve
+
+        with gpu_memory_guard(device):
+            redrawn = super_resolve(redrawn, build_network("general", torch), torch, device)
+    return redrawn.resize((side, side), Image.LANCZOS)
+
+
+def match_colors(redrawn, area, mask):
+    """The redrawn area with its overall colour shift taken out.
+
+    WHY: a preset redraws the whole area and shifts its colours slightly, which shows as an edge in a smooth
+         background such as a sky. The pixels outside the mask should have stayed, so their median difference is the shift.
+    """
+    import numpy
+    from PIL import Image
+
+    before, after = numpy.asarray(area, dtype=float), numpy.asarray(redrawn, dtype=float)
+    outside = numpy.asarray(mask.resize(redrawn.size)) == 0
+    if not outside.any():
+        return redrawn
+    shift = numpy.median((after - before)[outside], axis=0)
+    return Image.fromarray(numpy.clip(after - shift, 0, 255).round().astype(numpy.uint8))
+
+
+def paste_back(image, redrawn, crop, mask):
+    """The image with the redrawn area pasted through the feathered mask, the rest stays pixel for pixel."""
     patched = image.copy()
-    patched.paste(out.resize((side, side), Image.LANCZOS), crop[:2], mask.resize((side, side)))
+    patched.paste(redrawn, crop[:2], mask.resize(redrawn.size))
     return patched
+
+
+def output_path(out_path, index, count):
+    """The given path for one image, numbered paths such as name-01.png for several."""
+    path = Path(out_path)
+    return out_path if count == 1 else str(path.with_name("%s-%02d%s" % (path.stem, index + 1, path.suffix)))
 
 
 def main():
@@ -113,22 +190,43 @@ def main():
     parser.add_argument("box", help="x0,y0,x1,y1 in pixels")
     parser.add_argument("prompt", help="English prompt that describes the result")
     parser.add_argument("seed", nargs="?", type=int, default=DEFAULT_SEED)
-    parser.add_argument("strength", nargs="?", type=float, default=DEFAULT_STRENGTH)
+    parser.add_argument("strength", nargs="?", type=float, help="default: %g" % DEFAULT_STRENGTH)
+    parser.add_argument("--count", type=int, default=1, help="images from one model load, seed +1 each")
+    parser.add_argument("--preset", choices=IMAGE_TASK_PRESETS[REGION],
+                        help="redraw with this preset, write the prompt as an instruction, takes no strength")
+    parser.add_argument("--sharpen", action="store_true", help="enlarge the redrawn area with super-resolution")
     parser.add_argument("--device", default=AUTO, choices=DEVICE_CHOICES,
                         help="auto runs on the CPU and speeds up with a supported GPU, cpu always runs on the CPU")
     args = parser.parse_args()
-    from PIL import Image
-
+    if args.count < 1:
+        fail(EXIT_QUERY_OR_ARGUMENT, "--count must be 1 or more")
+    if args.preset and args.strength is not None:
+        fail(EXIT_QUERY_OR_ARGUMENT, "%s reads the area as a reference and takes no strength" % args.preset)
+    strength = DEFAULT_STRENGTH if args.strength is None else args.strength
     box = parse_box(args.box)
     started = time.time()
-    image = Image.open(args.in_path).convert("RGB")
-    ensure_box_fits(box, square_crop_box(box, image.width, image.height))
+    image = read_input_image(args.in_path)
+    crop = square_crop_box(box, image.width, image.height)
+    ensure_box_fits(box, crop)
+    area, mask, side = image.crop(crop), build_mask(box, crop), crop[2] - crop[0]
     device = pick_device(args.device)
-    with gpu_memory_guard(device):
-        pipe, torch = load_pipeline(device)
-        result = inpaint(pipe, torch, image, box, args.prompt, args.seed, args.strength)
-    result.save(args.out_path)
-    print("%s strength=%.2f %.1f sec" % (args.out_path, args.strength, time.time() - started))
+    if not args.preset:
+        with gpu_memory_guard(device):
+            pipe, torch = load_pipeline(device)
+    for index in range(args.count):
+        seed = args.seed + index
+        if args.preset:
+            redrawn = redraw_with_preset(args.preset, area, args.prompt, seed, args.device, args.out_path)
+        else:
+            with gpu_memory_guard(device):
+                redrawn = inpaint(pipe, torch, area, mask, args.prompt, seed, strength)
+        redrawn = enlarge(redrawn, side, args.sharpen, device)
+        if args.preset:
+            redrawn = match_colors(redrawn, area, mask)
+        path = output_path(args.out_path, index, args.count)
+        paste_back(image, redrawn, crop, mask).save(path)
+        print("%s %s %.1f sec" % (path, args.preset or "strength=%.2f" % strength, time.time() - started), flush=True)
+        started = time.time()
 
 
 if __name__ == "__main__":

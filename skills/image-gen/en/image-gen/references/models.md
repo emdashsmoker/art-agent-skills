@@ -196,6 +196,7 @@ A generation resolution above the optimized resolution adds working memory durin
 - The time scale is the measured time per image at each size divided by the time at the optimized resolution, recorded per preset in `RESOLUTION_TIME_SCALE` of probe.py. Sizes between the measured ones are interpolated linearly.
 - The time scale is larger or smaller than the pixel count ratio depending on the model architecture, so the measured value is used.
 - The time scale of Precise and High quality was measured with 4-bit files, and the same scale applies to the other quantization level and to the step counts of custom input.
+- For Precise with an input image as its reference, the time grows faster with the resolution than for a text request, so probe.py adjusts the time scale when it receives `--task`.
 - The estimated time per image of a chosen combination of generation setting and generation resolution is the estimate of that generation setting in the probe.py output multiplied by the `time_scale` of that resolution.
 
 ### Recommended generation resolution

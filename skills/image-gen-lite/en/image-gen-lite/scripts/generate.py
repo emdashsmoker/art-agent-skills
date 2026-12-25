@@ -465,6 +465,9 @@ RECOMMEND_MAX_TIME_RATIO = 1.5
 ENGINE_FIXED_GFLOP = 25600
 # WHY: a reference image adds its own tokens to every step, so a step takes this many times as long as a text step
 REFERENCE_STEP_RATIO = 1.7
+# WHY: the reference image is read at the size of the result, so a larger size costs more than the curve of a text
+#      request says. The share grows by this much per megapixel above the optimized size, timed at 1024x1024.
+REFERENCE_GROWTH_PER_MEGAPIXEL = 0.24
 
 
 def matmul_gflops(dtype_name, device=CPU):
@@ -724,20 +727,23 @@ def generation_size(name, resolution, custom_size, ratio):
     return engine_size(pixels, ratio, ENGINE_MAX_PIXELS[name])
 
 
-def time_scale(name, pixels):
-    """Seconds per image at this pixel count relative to the optimized resolution."""
+def time_scale(name, pixels, with_image=False):
+    """Seconds per image at this pixel count relative to the optimized resolution, for an input image or text."""
     points = PRESETS[name]["time_scale"]
     index = 1
     while index < len(points) - 1 and pixels > points[index][0]:
         index += 1
     (low_pixels, low_scale), (high_pixels, high_scale) = points[index - 1], points[index]
-    return max(low_scale + (high_scale - low_scale) * (pixels - low_pixels) / (high_pixels - low_pixels), 0.0)
+    scale = low_scale + (high_scale - low_scale) * (pixels - low_pixels) / (high_pixels - low_pixels)
+    if with_image and IMAGE_INPUT_MODES[name] == REFERENCE:
+        scale *= 1 + REFERENCE_GROWTH_PER_MEGAPIXEL * max(pixels - points[0][0], 0) / 1e6
+    return max(scale, 0.0)
 
 
-def resolution_estimate(name, base, size):
+def resolution_estimate(name, base, size, with_image=False):
     """Seconds per image and memory at this size, for the generation setting values in base."""
     pixels = size[0] * size[1]
-    scale = time_scale(name, pixels)
+    scale = time_scale(name, pixels, with_image)
     return {"size": "%dx%d" % size, "pixels": pixels, "time_scale": round(scale, 2),
             "seconds": rounded_seconds(base["seconds"] * scale),
             "fits_memory": fits_memory(name, base["weights"], base.get("mmap", "on"), base.get("text_encoder"), pixels)}
@@ -751,7 +757,7 @@ def recommended_base(settings):
     return settings[choice]
 
 
-def resolution_suggestion(name, block, base, size_for):
+def resolution_suggestion(name, block, base, size_for, with_image=False):
     """The largest size between the two resolutions that keeps the time limit, when only the optimized one keeps it.
 
     WHY: a machine too slow for the training resolution may still afford more pixels than the optimized size.
@@ -764,20 +770,20 @@ def resolution_suggestion(name, block, base, size_for):
     step = DIFFUSERS_EDGE_MULTIPLE if PRESETS[name]["backend"] == "diffusers" else SUGGESTION_EDGE_STEP
     edge = round(high ** 0.5) - step
     while edge * edge > low:
-        estimate = resolution_estimate(name, base, size_for(name, CUSTOM, (edge, edge)))
+        estimate = resolution_estimate(name, base, size_for(name, CUSTOM, (edge, edge)), with_image)
         if estimate["seconds"] <= RECOMMEND_MAX_SECONDS and estimate["fits_memory"]:
             return {"custom": {"width": edge, "height": edge}, "size": estimate["size"], "seconds": estimate["seconds"]}
         edge -= step
     return None
 
 
-def resolution_block(name, settings, size_for):
+def resolution_block(name, settings, size_for, with_image=False):
     """Both resolutions with the recommended generation setting, the recommended resolution, a custom suggestion."""
     base = recommended_base(settings)
-    block = {resolution: resolution_estimate(name, base, size_for(name, resolution, None))
+    block = {resolution: resolution_estimate(name, base, size_for(name, resolution, None), with_image)
              for resolution in (OPTIMIZED, MODEL_DEFAULT)}
     block["recommended"] = recommended_setting(block[OPTIMIZED], block[MODEL_DEFAULT])
-    block["custom_suggestion"] = resolution_suggestion(name, block, base, size_for)
+    block["custom_suggestion"] = resolution_suggestion(name, block, base, size_for, with_image)
     if block["custom_suggestion"]:
         block["recommended"] = CUSTOM
     return block
@@ -808,7 +814,7 @@ def check_machine(custom_request=None, resolution_request=None, ratio=ENGINE_DEF
         settings["custom_suggestion"] = custom_suggestion(name, settings, machine, image_request)
         if settings["custom_suggestion"]:
             settings["recommended"] = CUSTOM
-        settings["resolution"] = resolution_block(name, settings, size_for)
+        settings["resolution"] = resolution_block(name, settings, size_for, bool(image_request))
         presets[name] = settings
     ram = total_ram_gb()
     report = {"memory_total_gb": round(ram, 1) if ram else None, "native_bf16": native,
@@ -829,7 +835,7 @@ def check_machine(custom_request=None, resolution_request=None, ratio=ENGINE_DEF
             base = dict(report["custom_estimate"], mmap=custom_request[1].get("mmap", "on"),
                         text_encoder=custom_request[1].get("text_encoder"))
         report["custom_resolution_estimate"] = dict(
-            resolution_estimate(name, base, size_for(name, CUSTOM, size)), preset=name)
+            resolution_estimate(name, base, size_for(name, CUSTOM, size), bool(image_request)), preset=name)
     report["note"] = "estimate only, report it as an estimate and replace it with the measured time of the first image"
     print(json.dumps(report, ensure_ascii=False, indent=1))
 

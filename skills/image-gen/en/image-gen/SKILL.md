@@ -302,7 +302,7 @@ Example for a request with a person:
 > 12. [Region redrawing method] Only if item 3 is a or c. Decides which model redraws a defect that remains in one part, such as a broken glasses rim, a missing strap, or a distorted face. It also applies to hands if item 5 is on. Times are estimates for this environment.
 >    a) Basic method (recommended): within a minute per part. In complex shapes the defect may remain or the look of a face may change. Downloads about 2.3GB on the first run
 >    b) Precise (FLUX.2 klein 4B), optimized resolution (recommended for Precise): redraws at 448x448, about 9 minutes per part. Renders distorted faces, fingers, and complex shapes more accurately. Downloads about 5.2GB on the first run
->    c) Precise, default resolution: redraws at 1024x1024, about 40 minutes per part. Details stay less blurry when the part is large, such as a face in a large photo. For a small part the difference from b may be small
+>    c) Precise, default resolution: redraws at 1024x1024, about 45 minutes per part. Details are sharper when the part is large, such as a face in a large photo. For a small part the difference from b is small
 >    d) Precise, custom input: name one side or width x height. Only the pixel count is used, the shape is a square (example: 12-d 768)
 
 The example of item 11, the generation setting, and the example of the model choice item when a model choice condition applies are in the generation setting question section of references/models.md. The example of the generation resolution item is in the generation resolution section of the same file. The times in the example illustrate the format only. Use probe.py's estimates in actual questions.

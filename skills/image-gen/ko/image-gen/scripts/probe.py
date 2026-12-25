@@ -59,6 +59,9 @@ QUANT_SETTING = {quant: setting for setting, quant in SETTING_QUANT.items()}
 ENGINE_FIXED_GFLOP = 25600
 # WHY: a reference image adds its own tokens to every step, so a step takes this many times as long as a text step
 REFERENCE_STEP_RATIO = 1.7
+# WHY: the reference image is read at the size of the result, so a larger size costs more than the curve of a text
+#      request says. The share grows by this much per megapixel above the optimized size, timed at 1024x1024.
+REFERENCE_GROWTH_PER_MEGAPIXEL = 0.24
 # WHY: the answer on how much of the original to keep comes after the estimate, the middle answer stands for it
 ESTIMATE_SOURCE_KEEP = "balanced"
 # WHY: the default setting is recommended when it fits memory and keeps the wait short: at most this many
@@ -419,14 +422,16 @@ def custom_suggestion(preset, settings, machine, task=None):
     return None
 
 
-def time_scale(preset, pixels):
-    """Seconds per image at this pixel count relative to the optimized resolution."""
+def time_scale(preset, pixels, task=None):
+    """Seconds per image at this pixel count relative to the optimized resolution, for a task of an input image or text."""
     points = RESOLUTION_TIME_SCALE[preset]
     index = 1
     while index < len(points) - 1 and pixels > points[index][0]:
         index += 1
     (low_pixels, low_scale), (high_pixels, high_scale) = points[index - 1], points[index]
     scale = low_scale + (high_scale - low_scale) * (pixels - low_pixels) / (high_pixels - low_pixels)
+    if task and IMAGE_INPUT_MODES[preset] == REFERENCE:
+        scale *= 1 + REFERENCE_GROWTH_PER_MEGAPIXEL * max(pixels - points[0][0], 0) / 1e6
     return max(scale, 0.0)
 
 
@@ -446,10 +451,10 @@ def generation_dims(preset, resolution, custom_size, ratio, task=None):
     return engine_size(engine_pixels(preset, resolution, custom_size), ratio, ENGINE_MAX_PIXELS[preset])
 
 
-def resolution_estimate(preset, base, dims):
+def resolution_estimate(preset, base, dims, task=None):
     """Seconds per image and memory at this size, for the generation setting values in base."""
     pixels = dims[0] * dims[1]
-    scale = time_scale(preset, pixels)
+    scale = time_scale(preset, pixels, task)
     return {"size": "%dx%d" % dims, "pixels": pixels,
             "time_scale": round(scale, 2), "seconds": rounded_seconds(base["seconds"] * scale),
             "fits_memory": fits_memory(preset, base["weights"], base.get("mmap", "on"), base.get("text_encoder"),
@@ -477,7 +482,8 @@ def resolution_suggestion(preset, block, base, ratio, task=None):
     step = DIFFUSERS_EDGE_MULTIPLE if preset in DIFFUSERS_EDGES else SUGGESTION_EDGE_STEP
     edge = round(high ** 0.5) - step
     while edge * edge > low:
-        estimate_for_edge = resolution_estimate(preset, base, generation_dims(preset, CUSTOM, (edge, edge), ratio, task))
+        estimate_for_edge = resolution_estimate(preset, base, generation_dims(preset, CUSTOM, (edge, edge), ratio, task),
+                                                task)
         if estimate_for_edge["seconds"] <= RECOMMEND_MAX_SECONDS and estimate_for_edge["fits_memory"]:
             return {"custom": {"width": edge, "height": edge}, "size": estimate_for_edge["size"],
                     "seconds": estimate_for_edge["seconds"]}
@@ -488,7 +494,7 @@ def resolution_suggestion(preset, block, base, ratio, task=None):
 def resolution_block(preset, settings, ratio, task=None):
     """Both resolutions with the recommended generation setting, the recommended resolution, a custom suggestion."""
     base = recommended_base(settings)
-    block = {name: resolution_estimate(preset, base, generation_dims(preset, name, None, ratio, task))
+    block = {name: resolution_estimate(preset, base, generation_dims(preset, name, None, ratio, task), task)
              for name in (OPTIMIZED, MODEL_DEFAULT)}
     block["recommended"] = recommended_setting(block[OPTIMIZED], block[MODEL_DEFAULT])
     block["custom_suggestion"] = resolution_suggestion(preset, block, base, ratio, task)
@@ -535,7 +541,7 @@ def estimate(machines, custom_request=None, resolution_request=None, ratio=ENGIN
             base = dict(result["custom_estimate"], mmap=custom_request[1].get("mmap", "on"),
                         text_encoder=custom_request[1].get("text_encoder"))
         dims = generation_dims(preset, CUSTOM, resolution_request[1], ratio, task)
-        result["custom_resolution_estimate"] = dict(resolution_estimate(preset, base, dims), preset=preset)
+        result["custom_resolution_estimate"] = dict(resolution_estimate(preset, base, dims, task), preset=preset)
     result["note"] = "estimate only, report it as an estimate and replace it with the measured time of the first image"
     return result
 

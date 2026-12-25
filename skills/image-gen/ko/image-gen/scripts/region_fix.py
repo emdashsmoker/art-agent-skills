@@ -91,21 +91,26 @@ def build_mask(box, crop):
 
 
 def build_fade(box, crop):
-    """The paste mask for a preset: opaque in the box, fading out over the whole margin up to the edge of the area.
+    """The paste mask for a preset: opaque in the box, fading out over the margin that the long side of the box has.
 
     WHY: a preset draws an arm or a strand of hair a few pixels beside the original, so a narrow feather cuts it off at
-         the box. Over the whole margin the two run into each other, and a slight colour difference fades as well.
+         the box. Over a wide margin the two run into each other, and a slight colour difference fades as well.
+         Beside the short side of the box the area reaches further. The preset may finish a hand there that the edge of
+         the area cuts off, so the fade keeps the same width on every side.
     """
     import numpy
     from PIL import Image
 
     side = crop[2] - crop[0]
+    width = max(box[2] - box[0], box[3] - box[1]) * BOX_PAD_RATIO / 2
     from_start = numpy.arange(1, side + 1)
     from_end = from_start[::-1]
 
     def fade(start, end):
-        """1 between start and end, falling towards both edges of the area. A box at the edge stays opaque there."""
-        return numpy.minimum(from_start / max(start, 1), from_end / max(side - end, 1)).clip(0, 1)
+        """1 between start and end, falling to 0 within the width or at the edge of the area. A box at the edge stays opaque."""
+        before, after = max(min(width, start), 1), max(min(width, side - end), 1)
+        rising, falling = (from_start - max(start - before, 0)) / before, (from_end - max(side - end - after, 0)) / after
+        return numpy.minimum(rising, falling).clip(0, 1)
 
     level = numpy.minimum(fade(box[0] - crop[0], box[2] - crop[0]),
                           fade(box[1] - crop[1], box[3] - crop[1])[:, None])

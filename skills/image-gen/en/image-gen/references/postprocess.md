@@ -124,6 +124,7 @@ PY scripts/region_fix.py in.png out_region.png 117,167,227,267 "a natural open h
 PY scripts/region_fix.py in.png out_region.png 176,48,372,322 "Repair the face. Draw clear and natural facial features with two symmetrical eyes, a nose and a mouth. Keep the same person, the expression, the head direction, the hair, the lighting and everything else unchanged." 42 --preset flux2-klein-4b
 ```
 
+- A run takes from several minutes to tens of minutes, so start it with the background execution the runtime environment provides and monitor the log. If the agent environment can be reset between conversation turns, finish the run and the wait within the same turn.
 - The model sees only the area cut out around the box. Name only what is visible in that area, and state both the repaired state and what to keep. Leave out wording that refers to something outside the area, such as the person on the right.
 - Include the whole defective part in the box. For a face, set the box from the forehead to the chin. Measuring coordinates and splitting a large box work as in the basic method.
 - The face is drawn anew, so its look and skin tone can change slightly. Open the result next to the original and compare.

@@ -124,6 +124,7 @@ PY scripts/region_fix.py in.png out_region.png 117,167,227,267 "a natural open h
 PY scripts/region_fix.py in.png out_region.png 176,48,372,322 "Repair the face. Draw clear and natural facial features with two symmetrical eyes, a nose and a mouth. Keep the same person, the expression, the head direction, the hair, the lighting and everything else unchanged." 42 --preset flux2-klein-4b
 ```
 
+- 실행에 수 분에서 수십 분이 소요되므로 실행 환경이 제공하는 백그라운드 실행 수단을 사용하고 로그로 진행 상황을 확인한다. 에이전트 실행 환경이 대화 턴 사이에 초기화될 수 있으면 실행과 대기를 같은 턴 안에서 완료한다.
 - 모델은 상자와 주변 여백을 잘라 낸 영역만 참조한다. 프롬프트에는 그 영역에 보이는 대상만 기재하고, 고칠 상태와 유지할 요소를 함께 지시한다. 영역 밖의 대상을 기준으로 한 표현(예: 오른쪽 사람)은 사용하지 않는다.
 - 상자에는 결함이 있는 부위 전체를 포함한다. 얼굴은 이마에서 턱까지 지정한다. 좌표 측정과 큰 상자의 분할은 기본 방식과 같다.
 - 얼굴은 새로 그려지므로 인상과 얼굴빛이 조금 달라질 수 있다. 원본과 나란히 열어 비교한다.

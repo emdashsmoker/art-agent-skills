@@ -27,7 +27,7 @@ Changelog rules
 - (Push) Commit on top of the latest main and push directly to main.
 -->
 
-## 2026-12-25
+## 2026-12-26
 
 ### image-gen
 - Added image input to generation: sketch to picture, content edit, style change and partial change of a picture or photo (`--image`, `preflight.py --task`) (#98)

@@ -1,7 +1,7 @@
 """Redraw one measured rectangle with SD 1.5 inpainting, everything outside stays as it was.
 
-WHY: one small flaw (a broken glasses rim, a missing strap, unrequested exposure) should not
-     force the user to throw away an image they otherwise like.
+WHY: one small flaw (a broken glasses rim, a missing strap, a gap in clothing that should be
+     covered) should not force the user to throw away an image they otherwise like.
 HOW: a square area around the box goes through inpainting with LCM-LoRA (6 steps), the
      result is pasted back through a feathered mask. Box coordinates come from grid_measure.py.
      Runs on the CPU, faster with a GPU that torch supports. --device cpu keeps it on the CPU.
@@ -20,7 +20,8 @@ INPAINT_MODEL = "stable-diffusion-v1-5/stable-diffusion-inpainting"
 LCM_LORA = "latent-consistency/lcm-lora-sdv1-5"
 STEPS, GUIDANCE = 6, 1.5
 # WHY: 0.65 extends existing shapes without redrawing them over each other,
-#      covering skin with another material needs 1.0 because lower strength keeps the original colours
+#      adding fabric over a bare area, such as lengthening a short sleeve, needs 1.0 because lower
+#      strength keeps the original colours
 DEFAULT_STRENGTH = 0.65
 CROP_SIZE = 512
 # WHY: a wider square lets the model see surrounding colours and folds

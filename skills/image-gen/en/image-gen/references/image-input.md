@@ -30,10 +30,9 @@ Determine one task by the result the user wants from the input image.
 
 ## Preparing the input image
 
-The generation scripts, region_fix.py, and grid_measure.py clean the input image themselves. Cleaning turns the image upright according to its orientation tag (EXIF) and fills transparent areas with white. The original file does not change.
+The generation scripts, region_fix.py, grid_measure.py, edge_trim.py, and finalize.py clean the input image themselves. Cleaning turns the image upright according to its orientation tag (EXIF) and fills transparent areas with white. The original file does not change.
 
-- Pass the original path to these scripts. grid_measure.py and region_fix.py clean the image in the same way, so the coordinates match.
-- For edge trimming, face restoration, and final upscaling, pass a generated result or a result of region_fix.py.
+- Pass the original path. These scripts all clean the image in the same way, so the coordinates measured with grid_measure.py match in the other scripts.
 - The scripts stop with exit code 2 when they cannot read the format. Ask for a file converted to PNG or JPEG.
 
 ### Size and ratio
@@ -83,8 +82,8 @@ PY scripts/probe.py --estimate --task style --ratio 4000:3000    # the width and
 
 | Method | Suitable requests | Notes |
 |---|---|---|
-| Basic method | Replacing a simple object or material, a quick check | Complex shapes and connections of thin lines often need several seeds |
-| Precise | Connecting thin rims or straps, complex objects, replacements told in a sentence | Takes long per image. In a small part with few pixels, the instruction is sometimes applied only in part. A faint color difference may remain at the edge in a smooth background, such as a sky or a wall |
+| Basic method | Replacing a simple object or material in bright, even light, a quick check | Complex shapes and connections of thin lines often need several seeds. In a dark scene or colored light, the new object sometimes differs in brightness from its surroundings |
+| Precise | Connecting thin rims or straps, complex objects, dark scenes or colored light, small smeared faces, removing objects, replacements told in a sentence | Takes long per image. In a small part with few pixels, the instruction is sometimes applied only in part. A faint color difference may remain at the edge in a smooth background, such as a sky or a wall |
 
 - With both methods, include in the box the whole range the new object will take. An object larger than the box is cut at the edge.
 - Write the prompt for Precise as a sentence that instructs what to change and what to keep.
@@ -149,6 +148,8 @@ Follow the prompt section of SKILL.md and write the prompt for each task as belo
 | Partial change, basic method | State only the finished state inside the box (region redrawing section of postprocess.md) | `a round red paper lantern hanging from a wooden beam, photorealistic` |
 | Partial change, Precise | Instruct what to replace and then state the elements to keep | `Replace the lamp with a round red paper lantern hanging from the beam. Keep everything else unchanged.` |
 
+- For a sketch filled with colors, add an instruction to keep the colors as well as the layout. Example: `Keep the layout and the colors of the drawing.`
+- For a change to an anime style with Standard, put `digital painting, 2d illustration` first. The result is close to a semi-realistic digital painting. If clear line art and flat colors are needed, use Precise.
 - Standard and High quality do not understand instructions and follow a description of the finished picture. If a subject in the input image is left out, it may turn into another object.
 
 ## Generation

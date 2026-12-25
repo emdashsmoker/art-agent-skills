@@ -15,6 +15,8 @@ from enum import Enum
 
 from PIL import Image, ImageDraw
 
+from common import read_input_image
+
 # WHY: the cut line adds only a small margin to the defect box, a large margin cuts healthy parts too
 DEFAULT_PAD_PX = 4
 # WHY: the cut depth comes from the defect box and applicability from the keep box, a fixed cap ignores defect depth so none by default
@@ -211,7 +213,8 @@ def main() -> None:
     if args.long_side is not None and (not args.ratio or args.long_side <= 0):
         parser.error("--long-side needs --ratio and a positive value")
 
-    image = Image.open(args.in_path).convert("RGB")
+    # WHY: grid_measure.py reads the file the same way, so the measured coordinates fit
+    image = read_input_image(args.in_path)
     defect = union(args.defect)
     edges = [Edge(args.edge)] if args.edge else list(Edge)
     edge, window = choose_window(image.size, defect, args.keep, args.pad, edges, args.ratio)

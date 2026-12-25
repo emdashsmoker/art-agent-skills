@@ -38,6 +38,13 @@ MASK_PAD_RATIO = 0.15
 MASK_BLUR = 8
 NEGATIVE = "deformed, tangled, broken, blurry"
 DEFAULT_SEED = 42
+# Colour matching of an area redrawn by a preset: grids from coarse to fine, and the difference (0-255) above which a pixel
+# counts as changed on purpose.
+SHIFT_GRIDS = (2, 4, 8, 16, 32)
+SHIFT_LIMIT = 40
+SHIFT_BLUR = 2
+SHIFT_CONFIDENCE = 8
+MIN_SHARE = 1e-3
 # WHY: fp16 weight files are expanded in RAM when run in float32
 FP32_MIN_RAM_GB = 6.0
 
@@ -153,21 +160,50 @@ def enlarge(redrawn, side, sharpen, device):
     return redrawn.resize((side, side), Image.LANCZOS)
 
 
-def match_colors(redrawn, area, mask):
-    """The redrawn area with its overall colour shift taken out.
+def local_shift(difference, known):
+    """The colour difference at every pixel, carried smoothly from the known pixels into the unknown ones.
 
-    WHY: a preset redraws the whole area and shifts its colours slightly, which shows as an edge in a smooth
-         background such as a sky. The pixels outside the mask should have stayed, so their median difference is the shift.
+    HOW: averages the known pixels on a coarse grid and refines it on finer grids where known pixels are near.
     """
     import numpy
     from PIL import Image
 
-    before, after = numpy.asarray(area, dtype=float), numpy.asarray(redrawn, dtype=float)
+    def resized(values, size, method):
+        return numpy.asarray(Image.fromarray(values.astype(numpy.float32)).resize(size, method))
+
+    full = known.shape[::-1]
+    shift = numpy.zeros_like(difference) + numpy.median(difference[known], axis=0)
+    for cells in SHIFT_GRIDS:
+        grid = (cells, cells)
+        share = resized(known, grid, Image.BOX)
+        near = resized(numpy.clip(share * SHIFT_CONFIDENCE, 0, 1), full, Image.BILINEAR)
+        for channel in range(3):
+            total = resized(difference[..., channel] * known, grid, Image.BOX)
+            coarse = resized(shift[..., channel], grid, Image.BOX)
+            average = numpy.where(share > MIN_SHARE, total / numpy.maximum(share, MIN_SHARE), coarse)
+            shift[..., channel] += (resized(average, full, Image.BILINEAR) - shift[..., channel]) * near
+    return shift
+
+
+def match_colors(redrawn, area, mask):
+    """The redrawn area without the colour shift the preset adds.
+
+    WHY: a preset redraws the whole area and shifts its colours, a blue sky more than skin or hair, so one value for the
+         whole area leaves a rectangle in a smooth background. The pixels outside the mask should have stayed, so the
+         shift is read next to the box and carried into it. Pixels that changed on purpose, such as an object that
+         reaches over the box, are left out.
+    """
+    import numpy
+    from PIL import Image, ImageFilter
+
     outside = numpy.asarray(mask.resize(redrawn.size)) == 0
     if not outside.any():
         return redrawn
-    shift = numpy.median((after - before)[outside], axis=0)
-    return Image.fromarray(numpy.clip(after - shift, 0, 255).round().astype(numpy.uint8))
+    soft = ImageFilter.GaussianBlur(SHIFT_BLUR)
+    difference = numpy.asarray(redrawn.filter(soft), dtype=float) - numpy.asarray(area.filter(soft), dtype=float)
+    distance = numpy.abs(difference - numpy.median(difference[outside], axis=0)).max(axis=2)
+    shift = local_shift(difference, outside & (distance < SHIFT_LIMIT))
+    return Image.fromarray(numpy.clip(numpy.asarray(redrawn, dtype=float) - shift, 0, 255).round().astype(numpy.uint8))
 
 
 def paste_back(image, redrawn, crop, mask):

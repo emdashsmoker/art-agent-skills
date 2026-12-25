@@ -11,7 +11,7 @@ Determine one task by the result the user wants from the input image.
 | Partial change | One part changes and the rest stays | region_fix.py | Precise | `region` |
 | Sketch to picture | A sketch of lines or flat colors is finished into a picture | Precise | None | `sketch` |
 | Content edit | The edit is told in words, such as changing the season or adding an object | Precise | None | `edit` |
-| Style change | The composition stays and only the art style changes | Standard or High quality | Precise | `style` |
+| Style change | The composition stays and only the art style changes | Precise | High quality, Standard | `style` |
 
 - If it is unclear whether the user wants the input image changed or a new picture inspired by it (for example, "in the feel of this photo"), ask in one line. For inspiration, describe the style and colors of the input image in the prompt and follow the procedure for a text request.
 - Adding or replacing an object with a demand to leave the rest as it is counts as a partial change. Without such a demand, it is a content edit.
@@ -23,9 +23,9 @@ Determine one task by the result the user wants from the input image.
 
 ### How each preset works
 
-- Precise reads the input image as a reference and redraws it as the prompt instructs. It does not use a strength value. In a style change, it also tends to keep the shapes of people, objects, and props while changing only the style.
+- Precise reads the input image as a reference and redraws it as the prompt instructs. It does not use a strength value. In a style change, it also tends to keep a person's face and figure and the detailed shapes of objects and props while changing only the style.
 - Standard and High quality mix noise into the input image and draw it again. The higher the strength, the less of the original remains and the more strongly the style appears.
-- High quality keeps the overall composition, but the kind or color of props sometimes changes.
+- High quality keeps the overall composition, but a person's face and figure, and the kind or color of props, sometimes change.
 - Standard is the fastest, but with a photo as the input it tends to keep the photographic texture even at a high strength. The tendency is clear in photos where a person appears large, and the style takes better on pictures and landscapes.
 
 ## Preparing the input image
@@ -54,9 +54,9 @@ Requests with an input image follow the items and the format of the pre-generati
 | Item | With an input image |
 |---|---|
 | Upfront workaround | Record `off` without asking. Workaround staging changes the subject and the composition of the original |
-| Model choice | Ask. Mark the recommended preset of the task table "(recommended)". For a style change, mark High quality as recommended, or Standard if the user stated that speed comes first or High quality cannot run. Do not ask for a partial change handled by region_fix.py |
+| Model choice | Ask. Mark the recommended preset of the task table "(recommended)". For a style change, use Precise if the user stated that quality comes first, and Standard if the user stated that speed comes first. If Precise cannot run, mark Standard as recommended. Do not ask for a partial change handled by region_fix.py |
 | Generation setting, generation resolution | For a partial change handled by region_fix.py, record `optimized` without asking. The step count and the size of region_fix.py are fixed |
-| How much of the original to keep | Ask only for a style change, as the last number |
+| How much of the original to keep | Ask only for a style change, as the last number. It applies only to High quality and Standard, so state this condition with the actual item number in the first sentence. Do not ask when only Precise will be used |
 
 - Keep the question, choices, recommended value, and order of edge trim as they are.
 - State the estimated time per image and the first download size in every model choice. Calculate the time with the task and the ratio of the input image.
@@ -79,18 +79,18 @@ PY scripts/probe.py --estimate --task style --ratio 4000:3000    # the width and
 | New style first | `style` | Applies the style the most strongly, and detailed shapes and props change |
 
 - Mark balanced as recommended.
-- The answer applies as the strength of Standard and High quality. The strength of each preset is in `IMAGE_STRENGTHS` of common.py.
-- Precise has no strength value, so convey the answer in the prompt (prompt section).
+- The answer applies as the strength of High quality and Standard. The strength of each preset is in `IMAGE_STRENGTHS` of common.py.
+- Precise has no strength value and tends to reflect little of the differences in the wording that asks it to keep shapes, so it does not use this answer. If the user needs a result further from the original, present High quality with the new style first as a choice.
 
 ### Example questions
 
 This is an example for a request to turn a photo of objects into a watercolor. Items 1 to 6 are final upscaling, edge trim, candidate generation, candidate selection, spare candidate finishing, and the regeneration limit multiplier. Items 8 and 9 are the generation setting and the generation resolution, written as in the examples of models.md.
 
 > 7. [Model choice] These models keep the composition of the photo and change its style. Times are estimates for this environment.
->    a) Standard (DreamShaper 8 LCM): about 30 seconds per image. Photographic texture tends to remain. Downloads about 4.3GB on the first run
->    b) High quality (Z-Image Turbo) (recommended): about 8 minutes per image. The style is clear, and details of props may change. Downloads about 6.4GB on the first run
->    c) Precise (FLUX.2 klein 4B): about 9 minutes per image. Keeps the shapes of people and props the most. Downloads about 5.2GB on the first run
-> 10. [How much of the original to keep] Decides whether the shapes of the original or the new style comes first.
+>    a) Precise (FLUX.2 klein 4B) (recommended): about 9 minutes per image. Keeps the shapes of the original the most. Downloads about 5.2GB on the first run
+>    b) High quality (Z-Image Turbo): about 8 minutes per image. Detailed shapes and props may change. Downloads about 6.4GB on the first run
+>    c) Standard (DreamShaper 8 LCM): about 30 seconds per image. Photographic texture tends to remain. Downloads about 4.3GB on the first run
+> 10. [How much of the original to keep] Only if item 7 is not a. Decides whether the shapes of the original or the new style comes first.
 >    a) Original first: keeps the shapes and the layout the most. The style appears lightly
 >    b) Balanced (recommended): keeps the overall composition and applies the style clearly
 >    c) New style first: applies the style the most strongly. Detailed shapes and props differ from the original
@@ -99,7 +99,7 @@ The times in the example only illustrate the format. Use the estimates of probe.
 
 ## Recording answers
 
-Record the task with `--task` of preflight.py, and for a style change also record how much of the original to keep with `--source-keep`. The other arguments are the same as for a text request.
+Record the task with `--task` of preflight.py, and for a style change with High quality or Standard also record how much of the original to keep with `--source-keep`. The other arguments are the same as for a text request.
 
 ```
 # Style change with High quality, balanced
@@ -109,7 +109,7 @@ PY scripts/preflight.py --out ./outputs --subject other --display available --en
 PY scripts/preflight.py --out ./outputs --subject other --display available --enhance none --trim same --candidates 1 --upfront-workaround off --regen-scale 1 --gen-setting optimized --resolution optimized --task region --user-reply "{user reply}"
 ```
 
-- A preset that does not support the task, and a style change without the answer on how much of the original to keep, are refused with exit code 2. When a generation script receives `--image`, it also checks that the record has a task and that the preset supports it, and stops with exit code 2 otherwise.
+- A preset that does not support the task, and a style change with High quality or Standard that lacks the answer on how much of the original to keep, are refused with exit code 2. When a generation script receives `--image`, it also checks that the record has a task and that the preset supports it, and stops with exit code 2 otherwise.
 - Rerun preflight.py when the same conversation moves on to a text request or the task changes.
 
 ## Prompt
@@ -125,12 +125,11 @@ Follow the prompt section of SKILL.md and write the prompt for each task as belo
 | Partial change | State only the finished state inside the box (region redrawing section of postprocess.md) | `a round red paper lantern hanging from a wooden beam, photorealistic` |
 
 - Standard and High quality do not understand instructions and follow a description of the finished picture. If a subject in the input image is left out, it may turn into another object.
-- For a style change with Precise, reflect the answer on how much of the original to keep in the wording. For the original first, add an instruction to keep the shapes and the colors as well. For the new style first, add an instruction to simplify detailed shapes to suit the style.
 
 ## Generation
 
 ```
-# Sketch to picture, content edit: Precise
+# Sketch to picture, content edit, style change: Precise
 PY scripts/generate_sdcpp.py "{English prompt}" ./outputs/cottage.png --preset flux2-klein-4b --image sketch.png --seed 42
 
 # Style change: High quality

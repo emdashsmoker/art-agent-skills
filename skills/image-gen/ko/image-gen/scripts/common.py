@@ -200,7 +200,7 @@ IMAGE_INPUT_MODES = {"flux2-klein-4b": REFERENCE, "dreamshaper-8-lcm": INITIAL, 
 IMAGE_TASK_PRESETS = {
     SKETCH: ("flux2-klein-4b",),
     EDIT: ("flux2-klein-4b",),
-    STYLE: ("z-image-turbo", "dreamshaper-8-lcm", "flux2-klein-4b"),
+    STYLE: ("flux2-klein-4b", "z-image-turbo", "dreamshaper-8-lcm"),
     REGION: ("flux2-klein-4b",),
 }
 # Strength of the initial image per answer on how much of the original to keep.

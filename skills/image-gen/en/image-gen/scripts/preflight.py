@@ -12,9 +12,9 @@ import json
 import os
 import sys
 
-from common import (CUSTOM, EXIT_OK, EXIT_QUERY_OR_ARGUMENT, GEN_SETTINGS, IMAGE_TASK_PRESETS, IMAGE_TASKS,
-                    PREFLIGHT_FILENAME, REGION, RESOLUTIONS, SOURCE_KEEPS, STYLE, parse_gen_custom,
-                    parse_resolution_custom)
+from common import (CUSTOM, EXIT_OK, EXIT_QUERY_OR_ARGUMENT, GEN_SETTINGS, IMAGE_INPUT_MODES, IMAGE_TASK_PRESETS,
+                    IMAGE_TASKS, INITIAL, PREFLIGHT_FILENAME, REGION, RESOLUTIONS, SOURCE_KEEPS, STYLE,
+                    parse_gen_custom, parse_resolution_custom)
 
 AUTO = "auto"
 UNLIMITED = "unlimited"
@@ -157,8 +157,9 @@ def required_items(args, multiplier):
         face_scope = args.face_scope
         if args.postfix != "bypass":
             items.append("finger_inpaint")
-    # WHY: how far a style change may leave the original is a matter of taste, no other task takes the answer
-    if args.task == STYLE:
+    # WHY: how far a style change may leave the original is a matter of taste. The answer sets the strength of an
+    #      initial image, a reference image has none, so the answer is asked only where it changes the result
+    if args.task == STYLE and IMAGE_INPUT_MODES.get(args.preset) == INITIAL:
         items.append("source_keep")
     # WHY: with one image per target there is nothing to pick from and no spare to finish
     if multiplier is not None and multiplier >= 2:
@@ -222,7 +223,7 @@ def parse_arguments(argv):
     parser.add_argument("--preset", help="preset the user chose in the model question, omit when not asked")
     parser.add_argument("--task", choices=IMAGE_TASKS, help="what to do with the input image, omit for a text request")
     parser.add_argument("--source-keep", dest="source_keep", choices=SOURCE_KEEPS,
-                        help="with --task %s: how much of the original to keep" % STYLE)
+                        help="with --task %s on Standard and High quality: how much of the original to keep" % STYLE)
     for name, values in CHOICES.items():
         parser.add_argument(flag(name), dest=name, choices=values)
     parser.add_argument("--candidates", type=multiplier_answer, help="candidate multiplier: 1 or more, or auto")

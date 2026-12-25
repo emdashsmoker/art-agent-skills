@@ -97,14 +97,14 @@ If the request comes with an input image, such as a doodle, a picture, or a phot
 | Partial change | One part changes and the rest stays | Precise | `region` |
 | Sketch to picture | A sketch of lines or flat colors is finished into a picture | Precise | `sketch` |
 | Content edit | The edit is told in words, such as changing the season or adding an object | Precise | `edit` |
-| Style change | The composition stays and only the art style changes | Standard or High quality, Precise on request | `style` |
+| Style change | The composition stays and only the art style changes | Precise, High quality or Standard on request | `style` |
 
 - A preset the user specified takes priority over the table. If that preset does not support the task, present the presets that do and let the user choose.
 - Ask in one line only when it is unclear whether the image is to be edited or used as inspiration, as in "in the feel of this photo".
 - For a partial change, tell the user before generating that the whole picture may change slightly. Precise also redraws the areas outside the instruction.
 - The result keeps the ratio of the input image and may be smaller than the original. State the original size and the generation size in one line before generating.
-- In the model choice of the pre-generation questions, list only the presets that support the task and mark the recommended one "(recommended)". For a style change, mark High quality as recommended, or Standard if the user stated that speed comes first. Calculate the estimated time and the generation size with `PY scripts/generate.py --check --image sketch.png --task sketch`.
-- For a style change, ask how much of the original to keep as the last item. The choices are the original first (`source`), balanced (`balanced`, recommended), and the new style first (`style`). Pass the answer as `--source-keep`. Precise does not use this value, so convey the answer in the prompt.
+- In the model choice of the pre-generation questions, list only the presets that support the task and mark the recommended one "(recommended)". For a style change, use Precise if the user stated that quality comes first, and Standard if the user stated that speed comes first. Calculate the estimated time and the generation size with `PY scripts/generate.py --check --image sketch.png --task sketch`.
+- When High quality or Standard can be used for a style change, ask how much of the original to keep as the last item, and state in the first sentence that it applies only to those two presets. The choices are the original first (`source`), balanced (`balanced`, recommended), and the new style first (`style`). Pass the answer as `--source-keep`. Precise does not use this value and changes the style while keeping the shapes of the original.
 - For a style change with Standard, recommend the default setting. Standard runs only the step count multiplied by the strength, so the optimized setting leaves almost no steps. State in the choice that Standard tends to keep the photographic texture of a photo.
 - For Precise, state the change first in the prompt and then the elements to keep. For Standard and High quality, put the technique and materials of the style first and briefly describe the subject visible in the input image.
 - The script leaves the original file as it is and uses an upright copy whose transparent areas are filled with white. It stops with exit code 2 when `--task` is missing or the preset does not support the task.

@@ -124,7 +124,7 @@ If the request comes with an input image, such as a doodle, a picture, or a phot
 | Partial change | One part changes and the rest stays | region_fix.py redraws that part only |
 | Sketch to picture | A sketch of lines or flat colors is finished into a picture | Precise preset |
 | Content edit | The edit is told in words, such as changing the season or adding an object | Precise preset |
-| Style change | The composition stays and only the art style changes | Standard or High quality preset |
+| Style change | The composition stays and only the art style changes | Precise preset |
 
 - A preset the user specified takes priority over the table. If that preset does not support the task, present the presets that do and let the user choose.
 - Ask in one line only when it is unclear whether the image is to be edited or used as inspiration, as in "in the feel of this photo".
@@ -221,7 +221,7 @@ Before the first image, ask every applicable item from the table below in one me
 | Model choice | A model choice condition applies | The user specified a model, or stated that speed or quality comes first |
 | Generation setting | Every request | The user specified a step count or quantization level (record it as custom input), only Light or Flat will be used, or the default setting does not fit memory |
 | Generation resolution | Every request | The user specified a generation size (record it as custom input), only Standard or Light will be used, or the default resolution does not fit memory |
-| How much of the original to keep | Style change of an input image | Every other request |
+| How much of the original to keep | Style change of an input image | Every other request, or only Precise will be used |
 
 - If even one person appears in the frame, treat the request as one with a person, regardless of size, share of the frame, or style. Small, distant people show the most severe face defects, so a small share is not a reason to skip. If uncertain, treat it as a request with a person.
 - A precise object is one recognized by how its parts connect: a bicycle, glasses, a chair, a ladder, a keyboard.

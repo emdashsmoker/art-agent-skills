@@ -116,7 +116,7 @@ IMAGE_INPUT_MODES = {"flux2-klein-4b": REFERENCE, "dreamshaper-8-lcm": INITIAL, 
 IMAGE_TASK_PRESETS = {
     SKETCH: ("flux2-klein-4b",),
     EDIT: ("flux2-klein-4b",),
-    STYLE: ("z-image-turbo", "dreamshaper-8-lcm", "flux2-klein-4b"),
+    STYLE: ("flux2-klein-4b", "z-image-turbo", "dreamshaper-8-lcm"),
     REGION: ("flux2-klein-4b",),
 }
 # Strength of the initial image per answer on how much of the original to keep.
@@ -904,6 +904,8 @@ def check_image_flags(args, preset_named=True):
         fail(EXIT_ARGUMENT, "--image needs --task, one of %s" % ", ".join(IMAGE_TASKS))
     if args.source_keep and args.task != STYLE:
         fail(EXIT_ARGUMENT, "--source-keep goes only with --task %s" % STYLE)
+    if args.source_keep and preset_named and IMAGE_INPUT_MODES.get(args.preset) == REFERENCE:
+        fail(EXIT_ARGUMENT, "%s reads the input image as a reference and takes no --source-keep" % args.preset)
     if preset_named and args.preset not in IMAGE_TASK_PRESETS[args.task]:
         fail(EXIT_ARGUMENT, "%s does not carry out the task %s, it takes %s"
              % (args.preset, args.task, ", ".join(IMAGE_TASK_PRESETS[args.task])))
@@ -1293,7 +1295,8 @@ def parse_arguments(argv):
     parser.add_argument("--image", help="input image, needs --task; the result keeps its ratio")
     parser.add_argument("--task", choices=IMAGE_TASKS, help="what to do with the input image, required with --image")
     parser.add_argument("--source-keep", dest="source_keep", choices=SOURCE_KEEPS,
-                        help="with --task style: how much of the original to keep (%s when omitted)" % DEFAULT_SOURCE_KEEP)
+                        help="with --task style on Standard and High quality: how much of the original to keep "
+                             "(%s when omitted)" % DEFAULT_SOURCE_KEEP)
     parser.add_argument("--strength", type=image_strength,
                         help="with --image on Standard and High quality: 0-1, replaces the --source-keep value")
     parser.add_argument("--threads", type=int, default=0, help="0 uses all logical cores")

@@ -150,10 +150,14 @@ def redraw_record(preset, out_path):
 
     WHY: the generation setting and resolution were answered for the preset that draws the picture. When another preset
          repairs a part of it, they name steps, files, and sizes of a different model, so the tuned values apply.
+         The resolution of a repair is an answer of its own. A partial change has none and keeps the generation answer.
     """
     record = {**load_preflight(out_path), "task": REGION}
     if record.get("preset") != preset:
         record.update({"gen_setting": OPTIMIZED, "gen_custom": None, "resolution": OPTIMIZED, "resolution_custom": None})
+    if record.get("region_resolution"):
+        record.update({"resolution": record["region_resolution"],
+                       "resolution_custom": record.get("region_resolution_custom")})
     return record
 
 

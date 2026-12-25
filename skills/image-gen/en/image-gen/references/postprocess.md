@@ -129,7 +129,8 @@ PY scripts/region_fix.py in.png out_region.png 176,48,372,322 "Repair the face. 
 - The face is drawn anew, so its look and skin tone can change slightly. Open the result next to the original and compare.
 - If the box reaches over a smooth background such as a sky or a wall, check at the original size whether a rectangle of a different color is visible. If it is, narrow the box or change the seed and run it once more.
 - If an arm or a wrist crosses the edge of the box, check that the redrawn part continues into the original. If it looks displaced, widen the box along the arm and run it once more.
-- If the image was generated with Precise, the recorded generation setting and resolution apply. If another model generated it, the redraw uses the optimized setting and the optimized resolution, because the user's answers are values of the model that generated the image.
+- The resolution follows the value in the answer on the region redrawing method (`region_resolution`). A partial change of an input image follows the answer on the generation resolution. If the area of the box and its margin is larger than the redrawn size, the result is enlarged and becomes blurry, and a higher resolution reduces this blur. If the area is smaller, the result is reduced, so the resolution has little effect.
+- The generation setting follows the recorded value if the image was generated with Precise, and the optimized setting if another model generated it, because the user's answer is a value of the model that generated the image.
 
 ## Finger and limb redrawing
 

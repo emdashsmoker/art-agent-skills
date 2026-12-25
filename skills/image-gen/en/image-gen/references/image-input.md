@@ -61,7 +61,7 @@ Requests with an input image follow the items and the format of the pre-generati
 - Calculate the estimated time of a partial change with Precise with `--task region --ratio 1:1`. The basic method runs a model of the same family as Standard in 6 steps or fewer, so it is much faster than Precise.
 - The defect post-processing answer applies only to defects that appear in the result. Even if the answer is workarounds only, carry out the requested partial change with region_fix.py. The answer on the enlargement sharpness also applies only to the requested partial change.
 - A partial change has areas to preserve, so add a one-line warning to the final upscaling item. Example: "Upscaling also changes the texture of the areas that were not edited."
-- Leave the descriptions of prompt workarounds and composition workarounds out of the choices of defect post-processing and finger redrawing. Requests with an input image do not use these two stages (defect handling section).
+- Leave the descriptions of prompt workarounds and composition workarounds out of the choices of defect post-processing and finger and limb redrawing. Requests with an input image do not use these two stages (defect handling section).
 
 ```
 PY scripts/probe.py --estimate --task style --ratio 4000:3000    # the width and height of the input image in pixels can be given as the ratio
@@ -83,7 +83,7 @@ PY scripts/probe.py --estimate --task style --ratio 4000:3000    # the width and
 
 | Method | Suitable requests | Notes |
 |---|---|---|
-| Basic method | Replacing a simple object or material in bright, even light, a quick check | Complex shapes and connections of thin lines often need several seeds. In a dark scene or colored light, the new object sometimes differs in brightness from its surroundings |
+| Basic method | Replacing a simple object or material in bright, even light, erasing an extra limb or drawing a missing one, a quick check | Complex shapes and connections of thin lines often need several seeds. In a dark scene or colored light, the new object sometimes differs in brightness from its surroundings |
 | Precise | Connecting thin rims or straps, complex objects, dark scenes or colored light, small smeared faces, removing objects, replacements told in a sentence | Takes long per image. In a small part with few pixels, the instruction is sometimes applied only in part. A faint color difference may remain at the edge in a smooth background, such as a sky or a wall |
 
 - With both methods, include in the box the whole range the new object will take. An object larger than the box is cut at the edge.

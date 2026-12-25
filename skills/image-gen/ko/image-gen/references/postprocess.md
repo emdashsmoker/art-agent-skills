@@ -9,13 +9,13 @@
 | 얼굴 흐림(눈동자, 속눈썹, 치아) | GFPGAN v1.3 | face_fix.py | 패키지 약 0.6GB, 가중치 약 0.6GB |
 | 얼굴 뒤틀림(비대칭, 이목구비 위치 왜곡) | GFPGAN v1.3, 결함이 남으면 부위 다시 그리기 | face_fix.py, region_fix.py | 위와 같음, 부위 다시 그리기 모델 |
 | 옷과 착용물의 작은 결함, 정밀 사물 | 부위 다시 그리기(기본 방식 또는 정밀) | region_fix.py | 기본 방식 약 2.3GB, 정밀 약 5.2GB |
-| 손가락 개수와 모양(사용을 선택한 경우, 단독으로 드러난 손) | 부위 다시 그리기(기본 방식 또는 정밀) | region_fix.py | 위와 같음 |
+| 손과 팔다리의 개수와 모양(사용을 선택한 경우) | 부위 다시 그리기(결함별 방식은 손가락과 팔다리 다시 그리기 절) | region_fix.py | 위와 같음 |
 
 아래 결함은 후처리의 기본 대상에서 제외한다.
 
-- 손가락 결함: 다시 그리면 손 모양이 달라질 수 있고 기본 방식은 실제 효과도 낮다. 가장자리 트림과 대응 2단계 우회를 모두 소진한 뒤, 생성 전 질의에서 사용을 선택한 경우에만 한 번 적용한다.
+- 손가락과 팔다리 결함: 다시 그리면 모양과 자세가 달라질 수 있고 결과도 일정하지 않다. 가장자리 트림과 대응 2단계 우회를 모두 소진한 뒤, 생성 전 질의에서 사용을 선택한 경우에만 한 번 적용한다.
 - 동물 얼굴과 배경 군중: 복원 효과가 확인되지 않았다. 대응 1, 2, 4단계로 대응한다.
-- 팔다리 개수와 상체, 하체의 연결 붕괴: 부위를 다시 그려도 자세를 새로 구성할 수 없다. 대응 1단계와 4단계로 대응한다.
+- 발가락 개수, 상체와 하체의 연결 붕괴: 부위를 다시 그려도 바로잡히지 않는다. 대응 1단계와 4단계로 대응한다.
 
 ## 결함 후처리 방침
 
@@ -131,28 +131,39 @@ PY scripts/region_fix.py in.png out_region.png 176,48,372,322 "Repair the face. 
 - 팔이나 손목이 상자 경계를 지나가면 다시 그린 부분과 원본이 이어지는지 확인한다. 어긋나 보이면 상자를 팔 쪽으로 넓혀 한 번 더 실행한다.
 - 생성에도 정밀을 사용했으면 기록한 생성 설정과 생성 해상도를 따르고, 다른 모델로 생성했으면 최적화 설정과 최적화 해상도로 실행한다. 사용자가 답한 설정은 생성에 사용한 모델의 값이기 때문이다.
 
-## 손가락 다시 그리기
+## 손가락과 팔다리 다시 그리기
 
-결함 후처리 방침이 후처리 자동이나 결함마다 질의인 인물 요청은 같은 질의에서 사용 여부를 선택한다. 권장은 미사용이고, 손 모양이 달라질 수 있음과 기본 방식의 효과가 낮음을 선택지보다 먼저 안내한다. 다시 그릴 모델은 부위 다시 그리기 방식의 답을 따른다. 단독으로 펼친 손에서 손가락 개수는 보정되었지만 손의 크기와 자세가 원본과 달라진 사례가 있다.
+결함 후처리 방침이 후처리 자동이나 결함마다 질의인 인물 요청은 같은 질의에서 사용 여부를 선택한다. 권장은 미사용이고, 모양과 자세가 달라질 수 있고 결과가 일정하지 않음을 선택지보다 먼저 안내한다.
 
 - 사용을 선택해도 대응 1단계 seed 변경, 가장자리 트림, 대응 2단계 우회를 먼저 모두 소진한다. 그 후 3단계에서 한 번만 적용한다.
 - 결함이 남으면 강도나 seed를 변경해 반복하지 않고 대응 4단계 구도 우회로 진행한다.
-- 손 크기와 자세의 변화 폭이 크므로 후처리 자동에서도 전후를 나란히 제시하고 채택 여부를 질의한다. 이 비교가 필요하므로 표시 경로가 없으면 생성 전 질의에서 사용 선택지를 제외한다(SKILL.md 전달 절의 표시 경로 판정).
+- 모양과 자세의 변화 폭이 크므로 후처리 자동에서도 전후를 나란히 제시하고 채택 여부를 질의한다. 이 비교가 필요하므로 표시 경로가 없으면 생성 전 질의에서 사용 선택지를 제외한다(SKILL.md 전달 절의 표시 경로 판정).
 - 후보 모드에서는 채택한 후보에만 적용한다.
-- 대상은 다른 사물과 겹치지 않고 단독으로 드러난 손이다. 물건을 쥔 손과 겹친 두 손은 상자 안의 물건이 사라지므로 사용을 선택했어도 대상에서 제외한다.
-- 기본 방식의 강도는 0.85다. 0.65에서는 손가락 개수 결함이 그대로 남고, 1.0에서는 손 전체가 다른 자세로 바뀌어 팔과의 연결이 어긋난다.
-- 기본 방식의 상자는 손가락 끝에서 손목 바로 앞까지 지정한다. 프롬프트는 결과 상태를 기재한다.
-- 정밀의 상자는 손 전체와 손목을 포함한다. 프롬프트에는 손가락 개수, 손바닥의 방향, 손목과의 연결, 유지할 요소를 지시한다.
+
+| 결함 | 방식 | 이유 |
+|---|---|---|
+| 다른 사물과 겹치지 않은 손 | 부위 다시 그리기 방식의 답 | 정밀은 손가락을 더 뚜렷하게 그리고, 기본 방식은 손가락이 붙거나 손의 크기가 달라지는 경우가 있다 |
+| 물건을 쥔 손 | 정밀만 적용하고, 답이 기본 방식이면 제외 | 기본 방식은 상자 안의 물건을 지우거나 바꾼다 |
+| 남는 팔다리, 없거나 투명한 팔다리 | 답과 관계없이 기본 방식 | 기본 방식은 상자 안만 채운다. 정밀은 팔다리의 위치를 스스로 정하므로 상자 밖에 그리거나 일부를 남기는 경우가 잦다 |
+
+겹친 두 손과 발가락은 사용을 선택했어도 제외한다.
+
+- 손에 기본 방식을 적용하면 강도는 0.85다. 0.65에서는 손가락 개수 결함이 그대로 남고, 1.0에서는 손 전체가 다른 자세로 바뀌어 팔과의 연결이 어긋난다. 상자는 손가락 끝에서 손목 바로 앞까지 지정하고 프롬프트에는 결과 상태를 기재한다.
+- 손에 정밀을 적용하면 상자에 손 전체와 손목을 포함하고, 물건을 쥔 손은 물건도 포함한다. 프롬프트에는 손가락과 엄지의 개수, 손바닥의 방향, 손목과의 연결, 팔과 같은 피부색, 유지할 요소를 지시한다. 조명의 색 이름은 피부색에 과하게 반영되는 경우가 있으므로 기재하지 않는다.
+- 팔다리의 강도는 1.0이다. 상자는 팔다리가 시작되거나 끊긴 부분부터 끝까지 지정한다. 지울 때는 그 자리에 보일 배경을, 그릴 때는 이어질 팔다리와 배경을 프롬프트에 기재한다.
+- 답이 정밀이어서 기본 방식의 모델이 없으면 첫 실행에서 내려받는다. 용량을 한 줄로 안내한다.
 
 ```
-PY scripts/region_fix.py in.png out_region.png 450,150,503,243 "Repair the raised hand. Draw one natural human hand with exactly five separate fingers, palm facing the camera, correct joints, connected to the wrist. Keep the arm, the background, the light and everything else unchanged." 42 --preset flux2-klein-4b
+PY scripts/region_fix.py in.png out_region.png 450,150,503,243 "Repair the raised hand. Draw one natural human hand with four fingers and one thumb, five digits in total, all clearly separated, palm facing the camera, correct joints, connected to the wrist. Match the skin tone of the arm. Keep the arm, the background, the light, the focus of the photo and everything else unchanged." 42 --preset flux2-klein-4b   # 손, 정밀
+PY scripts/region_fix.py in.png out_region.png 272,170,372,218 "blurred park trees in daylight, photorealistic" 42 1.0      # 남는 팔 지우기, 기본 방식
+PY scripts/region_fix.py in.png out_region.png 185,335,255,485 "a bare lower leg and foot on a wooden floor, indoor daylight, photorealistic" 42 1.0      # 없는 다리 그리기, 기본 방식
 ```
 
 ## 결과 확인과 기록
 
 - 후처리 결과는 원본과 나란히 열어 결함 해결 여부, 경계 질감의 일치 여부, 화풍 유지 여부를 확인한 뒤 채택한다.
 - 스크립트의 강도와 설정값은 권장값이다. 값을 변경했다면 변경한 값과 이유를 채택 기록에 기재한다.
-- 채택 기록에 결함 후처리 방침, 얼굴 복원 범위, 손가락 다시 그리기 선택, 부위 다시 그리기 방식, 도구, 강도, 상자 좌표, seed를 추가한다.
+- 채택 기록에 결함 후처리 방침, 얼굴 복원 범위, 손가락과 팔다리 다시 그리기 선택, 부위 다시 그리기 방식, 도구, 강도, 상자 좌표, seed를 추가한다.
 
 ## 설치
 
@@ -197,7 +208,7 @@ PY scripts/cache.py delete inpaint
 | 얼굴 복원(비정면) | a middle aged man in three quarter view, waist up portrait, city street daylight, photorealistic | 이목구비가 정면처럼 바뀌는지, 질감 오류가 생기는지 |
 | 작은 얼굴과 손 | a construction worker in a safety vest holding a power drill, building site, full body, hands visible, photorealistic | 작은 얼굴의 복원 여부, 손과 공구 |
 | 팔다리 연결 붕괴 | a gymnast in a handstand pose, one leg extended, gymnasium floor, full body, hands and feet visible, photorealistic | 후처리로 해결되지 않는 결함인지 |
-| 손가락 다시 그리기 | a woman waving her open hand at the camera, waist up, bare hands visible, park daylight, photorealistic | 손가락 개수, 손 크기와 자세 변화 |
+| 손가락과 팔다리 다시 그리기 | a woman waving her open hand at the camera, waist up, bare hands visible, park daylight, photorealistic | 손가락 개수, 손 크기와 자세 변화 |
 | 이어 그리기 | close up portrait of a woman wearing thin metal frame sunglasses, three quarter view, daylight street, photorealistic | 끊긴 테가 이어지는지, 겹쳐 그려지지 않는지 |
 | 덮어 그리기 | a young woman in a plain white t-shirt standing on a daylight street, waist up, photorealistic | 소매가 옷감으로 늘어나는지, 이음매 |
 | 정밀 사물 | a bicycle leaning against a brick wall, side view, full wheels visible, daylight, photorealistic | 바퀴 테와 바큇살이 정리되는지 |

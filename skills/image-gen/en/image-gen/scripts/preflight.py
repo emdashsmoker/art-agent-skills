@@ -54,7 +54,7 @@ QUERY_LABELS = {
     "trim": "edge trim (off, same = same ratio only, free = free ratio with preview, free-auto = free ratio chosen automatically)",
     "postfix": "defect post-processing (auto, bypass = seed and prompt changes only, ask = ask each time)",
     "face_scope": "face restoration scope (defect = only on face defects, always, off)",
-    "finger_inpaint": "finger inpainting (off, on)",
+    "finger_inpaint": "finger and limb redrawing (off, on)",
     "region_method": "region redrawing method for defects (basic = SD 1.5 inpainting, precise = the Precise preset)",
     "candidates": "candidate multiplier (a whole number of 1 or more, or auto)",
     "candidate_pick": "candidate pick (auto = the agent picks, user = the user picks from the contact sheet)",

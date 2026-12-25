@@ -92,9 +92,9 @@ The answers to the existing items apply in candidate mode as below.
 | Edge trim | Applied only to defects of adopted candidates. With off, the adoption order has no rank 2 |
 | Defect post-processing | Automatic serves as rank 3 of the adoption order. Workarounds only treats candidates that need post-processing as having no means of repair. Ask each time asks only when the higher ranks fall short |
 | Face restoration scope | Always follows the spare candidate finishing value in force. Only on defects follows the defect post-processing rules. Off does not apply |
-| Finger redrawing | Applied only to adopted candidates |
+| Finger and limb redrawing | Applied only to adopted candidates |
 
-- Defect repairs (trimming, face restoration on defects, region redrawing, finger redrawing, and the like) apply to adopted images only, regardless of the answers. Each repair needs its own judgment and user confirmation per candidate, so repairing spares too would multiply questions and time by the number of candidates.
+- Defect repairs (trimming, face restoration on defects, region redrawing, finger and limb redrawing, and the like) apply to adopted images only, regardless of the answers. Each repair needs its own judgment and user confirmation per candidate, so repairing spares too would multiply questions and time by the number of candidates.
 - Always-on face restoration runs once per candidate.
 - If the user wants some spares, move each one's generated original to the output folder and run the same repairs and finishing as for adopted images. Final upscaling is applied only once, so start over from the generated original.
 

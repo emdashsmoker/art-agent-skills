@@ -9,13 +9,13 @@ This covers stage 3 of the fragile-subject procedure and always-on face restorat
 | Blurry face (pupils, lashes, teeth) | GFPGAN v1.3 | face_fix.py | about 0.6GB of packages, about 0.6GB of weights |
 | Distorted face (asymmetry, misplaced features) | GFPGAN v1.3, then region redrawing if it remains | face_fix.py, region_fix.py | As above, plus the region redrawing model |
 | Small defects in clothing and accessories, precise objects | Region redrawing (basic method or Precise) | region_fix.py | about 2.3GB for the basic method, about 5.2GB for Precise |
-| Number and shape of fingers (when selected, isolated hands) | Region redrawing (basic method or Precise) | region_fix.py | As above |
+| Number and shape of hands and limbs (when selected) | Region redrawing (the method for each defect is in the finger and limb redrawing section) | region_fix.py | As above |
 
 These defects are excluded from post-processing by default.
 
-- Finger defects: redrawing can change the shape of the hand, and the basic method is rarely effective in practice. Apply it once, only after edge trimming and the stage 2 workarounds are exhausted, and only if the user selected it in the pre-generation questions.
+- Finger and limb defects: redrawing can change the shape and the pose, and the results vary. Apply it once, only after edge trimming and the stage 2 workarounds are exhausted, and only if the user selected it in the pre-generation questions.
 - Animal faces and background crowds: restoration showed no benefit. Handle them with stages 1, 2, and 4.
-- Wrong number of limbs, or a broken connection between upper and lower body: redrawing a region cannot rebuild the pose. Handle them with stages 1 and 4.
+- Wrong number of toes, or a broken connection between upper and lower body: redrawing a region does not correct them. Handle them with stages 1 and 4.
 
 ## Defect post-processing policy
 
@@ -131,28 +131,39 @@ PY scripts/region_fix.py in.png out_region.png 176,48,372,322 "Repair the face. 
 - If an arm or a wrist crosses the edge of the box, check that the redrawn part continues into the original. If it looks displaced, widen the box along the arm and run it once more.
 - If the image was generated with Precise, the recorded generation setting and resolution apply. If another model generated it, the redraw uses the optimized setting and the optimized resolution, because the user's answers are values of the model that generated the image.
 
-## Finger redrawing
+## Finger and limb redrawing
 
-For requests with a person where the defect policy is automatic or ask each time, the same questions ask whether to use it. The recommendation is off, and before listing the choices the question states that the shape of the hand can change and that the basic method is rarely effective. The model follows the answer on the region redrawing method. In one case with a single open hand, the finger count was corrected but the hand's size and pose changed from the original.
+For requests with a person where the defect policy is automatic or ask each time, the same questions ask whether to use it. The recommendation is off, and before listing the choices the question states that the shape and the pose can change and that the results vary.
 
 - Even when selected, exhaust stage 1 seed changes, edge trimming, and stage 2 workarounds first. Then apply it once at stage 3.
 - If the defect remains, do not repeat it with other strengths or seeds. Go to the stage 4 composition workaround.
-- Hand size and pose can change significantly, so even in automatic mode present before and after side by side and ask whether to adopt. This comparison is required, so without a display path remove the on choice from the pre-generation questions (display path judgment in the delivery section of SKILL.md).
+- The shape and the pose can change significantly, so even in automatic mode present before and after side by side and ask whether to adopt. This comparison is required, so without a display path remove the on choice from the pre-generation questions (display path judgment in the delivery section of SKILL.md).
 - In candidate mode, apply it only to adopted candidates.
-- It applies to isolated hands that overlap nothing. A hand holding an object, or two overlapping hands, would lose the object inside the box, so exclude them even when the user selected this tool.
-- The strength of the basic method is 0.85. At 0.65 the wrong finger count stays, and at 1.0 the whole hand changes into another pose and no longer connects to the arm.
-- With the basic method, set the box from the fingertips to just before the wrist. Describe the desired result in the prompt.
-- With Precise, include the whole hand and the wrist in the box. State the number of fingers, the direction of the palm, the connection to the wrist, and what to keep in the prompt.
+
+| Defect | Method | Reason |
+|---|---|---|
+| A hand that overlaps nothing | The answer on the region redrawing method | Precise draws the fingers more clearly. With the basic method, fingers sometimes merge or the size of the hand changes |
+| A hand that holds an object | Precise only, excluded if the answer is the basic method | The basic method erases or changes the object inside the box |
+| An extra limb, a missing or transparent limb | The basic method, whatever the answer is | The basic method fills only the box. Precise decides the position of the limb itself, so it often draws outside the box or leaves a part |
+
+Exclude two overlapping hands and toes even when the user selected this tool.
+
+- For a hand with the basic method, the strength is 0.85. At 0.65 the wrong finger count stays, and at 1.0 the whole hand changes into another pose and no longer connects to the arm. Set the box from the fingertips to just before the wrist and describe the desired result in the prompt.
+- For a hand with Precise, include the whole hand and the wrist in the box, and the object if the hand holds one. State the number of fingers and the thumb, the direction of the palm, the connection to the wrist, the skin tone of the arm, and what to keep. Leave out the names of light colors, because they are sometimes applied to the skin too strongly.
+- For a limb, the strength is 1.0. Set the box from where the limb starts or breaks off to its end. To erase it, describe the background that should be visible there. To draw it, describe the limb that continues and the background.
+- If the answer is Precise, the model of the basic method is downloaded on the first run. State the size in one line.
 
 ```
-PY scripts/region_fix.py in.png out_region.png 450,150,503,243 "Repair the raised hand. Draw one natural human hand with exactly five separate fingers, palm facing the camera, correct joints, connected to the wrist. Keep the arm, the background, the light and everything else unchanged." 42 --preset flux2-klein-4b
+PY scripts/region_fix.py in.png out_region.png 450,150,503,243 "Repair the raised hand. Draw one natural human hand with four fingers and one thumb, five digits in total, all clearly separated, palm facing the camera, correct joints, connected to the wrist. Match the skin tone of the arm. Keep the arm, the background, the light, the focus of the photo and everything else unchanged." 42 --preset flux2-klein-4b   # hand, Precise
+PY scripts/region_fix.py in.png out_region.png 272,170,372,218 "blurred park trees in daylight, photorealistic" 42 1.0      # erase an extra arm, basic method
+PY scripts/region_fix.py in.png out_region.png 185,335,255,485 "a bare lower leg and foot on a wooden floor, indoor daylight, photorealistic" 42 1.0      # draw a missing leg, basic method
 ```
 
 ## Checking and recording
 
 - Open the post-processed result next to the original and check that the defect is resolved, that the texture at the boundary matches, and that the style has not changed. Then adopt it.
 - The strengths and settings in the scripts are recommended values. If you change one, record the new value and the reason in the adoption record.
-- Add the defect post-processing policy, face restoration scope, finger redrawing choice, region redrawing method, tool, strength, box coordinates, and seed to the adoption record.
+- Add the defect post-processing policy, face restoration scope, finger and limb redrawing choice, region redrawing method, tool, strength, box coordinates, and seed to the adoption record.
 
 ## Installation
 
@@ -197,7 +208,7 @@ After upgrading a tool or package, produce defects intentionally with the prompt
 | Face restoration (non-frontal) | a middle aged man in three quarter view, waist up portrait, city street daylight, photorealistic | Whether the features shift toward a frontal look, texture errors |
 | Small faces and hands | a construction worker in a safety vest holding a power drill, building site, full body, hands visible, photorealistic | Whether a small face gets restored, the hands and the tool |
 | Broken limb connections | a gymnast in a handstand pose, one leg extended, gymnasium floor, full body, hands and feet visible, photorealistic | Confirms a defect post-processing cannot fix |
-| Finger redrawing | a woman waving her open hand at the camera, waist up, bare hands visible, park daylight, photorealistic | Finger count, changes in hand size and pose |
+| Finger and limb redrawing | a woman waving her open hand at the camera, waist up, bare hands visible, park daylight, photorealistic | Finger count, changes in hand size and pose |
 | Extending | close up portrait of a woman wearing thin metal frame sunglasses, three quarter view, daylight street, photorealistic | The broken frame joins without being drawn twice |
 | Covering | a young woman in a plain white t-shirt standing on a daylight street, waist up, photorealistic | The sleeve extends as fabric, visible seams |
 | Precise objects | a bicycle leaning against a brick wall, side view, full wheels visible, daylight, photorealistic | Rims and spokes are rendered cleanly |

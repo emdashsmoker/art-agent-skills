@@ -212,7 +212,7 @@ Before the first image, ask every applicable item from the table below in one me
 | Edge trim | Every request | Never |
 | Defect post-processing | A person or a precise object appears | Never |
 | Face restoration scope | A person appears | Never |
-| Finger redrawing | A person appears | Defect post-processing is workarounds only |
+| Finger and limb redrawing | A person appears | Defect post-processing is workarounds only |
 | Candidate generation | Every request | Never |
 | Candidate selection | A display path exists | Candidate generation is 1x |
 | Spare candidate finishing | Every request | Candidate generation is 1x, or final upscaling is none while face restoration scope is other than always |
@@ -244,7 +244,7 @@ Before the first image, ask every applicable item from the table below in one me
 Question format:
 
 - Number only the applicable items from 1 in order, and write choices as a), b), c). Model choice, the generation setting, the generation resolution, and the region redrawing method take the last numbers in this order. Skip the items that do not apply and keep the numbers consecutive.
-- For a conditional item (finger redrawing, candidate selection, spare candidate finishing, region redrawing method), state its condition in the first sentence with the actual item numbers.
+- For a conditional item (finger and limb redrawing, candidate selection, spare candidate finishing, region redrawing method), state its condition in the first sentence with the actual item numbers.
 - Write a numbered list in plain conversation text. Do not use code blocks or tables.
 - Put the answer format and an example answer on the first line.
 - Fit the examples in the upfront workaround choices to the parts of the request where defects tend to appear. Example: for a bicycle request, name a futuristic e-bike without spokes for optimize and a replacement with a futuristic vehicle without wheels for maximum.
@@ -272,9 +272,9 @@ Example for a request with a person:
 >    a) Only on defects: applied according to item 3 when a face defect is found
 >    b) Always: applies face restoration to every image with a person, regardless of defects. Eyes and teeth become sharper (applies even if item 3 is b, about 1.2GB to install)
 >    c) Off: face restoration is neither installed nor used. Face defects are handled with seed changes and workarounds, and the clothing and accessory redrawing selected in item 3 remains as chosen
-> 5. [Finger redrawing] Only if item 3 is a or c. If used, it follows the method of item 12. Redrawing can change the shape of the hand and the basic method is rarely effective, so edge trimming, seed changes, and prompt workarounds are always tried first.
->    a) Off (recommended): remaining finger defects are handled with a composition that places the hands outside the frame
->    b) On: applied once to remaining defects, with a before and after comparison. Used only on hands that do not overlap other objects. Hand size and pose may change
+> 5. [Finger and limb redrawing] Only if item 3 is a or c. Redrawing can change the shape and the pose, and the results vary, so edge trimming, seed changes, and prompt workarounds are always tried first.
+>    a) Off (recommended): remaining defects are handled with a composition that places the hands or limbs outside the frame
+>    b) On: applied once to a remaining defect, and you see a before and after comparison. Hands are redrawn with the method of item 12, extra or missing limbs with the basic method. A hand that holds an object is redrawn only if item 12 is Precise
 > 6. [Candidate generation] I generate more candidates than the target count at once and select from them. This reduces the wait for regeneration after a defect. Counts and times are for a target of 1 image and are estimates for this runtime environment.
 >    a) 1x: 1 image, about 40 seconds
 >    b) 2x: 2 images, about 1 minute 20 seconds
@@ -299,7 +299,7 @@ Example for a request with a person:
 >    d) Automatic: I choose between 1x and 3x based on how often the subject breaks, where the image will be used, the generation speed of this runtime environment, and the working time, and tell you before generating
 >    e) Custom: enter a whole-number multiplier (example: 10-e 5)
 >    f) Unlimited (not recommended): if a defect remains after 3x, I keep generating with the best result's prompt and a new seed without asking. I report progress in one line each time the attempts reach the default limit count. If you chose ask each time for defect post-processing, free ratio previews for edge trim, or user selection for candidates, I still wait for your answer at those questions
-> 12. [Region redrawing method] Only if item 3 is a or c. Decides which model redraws a defect that remains in one part, such as a broken glasses rim, a missing strap, or a distorted face. It also applies to fingers if item 5 is on. Times are estimates for this environment.
+> 12. [Region redrawing method] Only if item 3 is a or c. Decides which model redraws a defect that remains in one part, such as a broken glasses rim, a missing strap, or a distorted face. It also applies to hands if item 5 is on. Times are estimates for this environment.
 >    a) Basic method (recommended): within a minute per part. In complex shapes the defect may remain or the look of a face may change. Downloads about 2.3GB on the first run
 >    b) Precise (FLUX.2 klein 4B): about 9 minutes per part. Renders distorted faces, fingers, and complex shapes more accurately. Downloads about 5.2GB on the first run
 
@@ -442,7 +442,7 @@ Stages 2 and 4 choose from workarounds the upfront workaround did not use. The d
 
 When the multiplier in force is 2 or more, subtract the number of pool swaps from the stage 1 limit for fragile subjects. Once the pool is exhausted, regenerate only as many times as stage 1 has left, then proceed to stage 2. For general defects, subtract the number of pool swaps from the seed change limit. The detailed rules and the regeneration limits are in references/defects.md.
 
-Choosing, tuning, installing, and cleaning up the post-processing tools (face restoration, region redrawing, finger redrawing) is covered in references/postprocess.md.
+Choosing, tuning, installing, and cleaning up the post-processing tools (face restoration, region redrawing, finger and limb redrawing) is covered in references/postprocess.md.
 
 ## Final upscaling
 
@@ -500,11 +500,11 @@ Without a display path, handle each point as below.
 |---|---|
 | User selection in candidate selection | Do not ask the item. Proceed with agent selection |
 | Free ratio allowed in edge trim | Remove the choice |
-| On in finger redrawing | Remove the choice, because it needs a before and after comparison |
+| On in finger and limb redrawing | Remove the choice, because it needs a before and after comparison |
 | Before and after comparison of face restoration in non-photographic styles | Select the version that suits the style yourself and give a one-line reason on delivery |
 | Regeneration limit reached | Describe the defect location in words and ask how to proceed |
 
-- After removing a choice, relabel the remaining choices from a) in order. Ask the finger redrawing item and record the answer even when only off remains.
+- After removing a choice, relabel the remaining choices from a) in order. Ask the finger and limb redrawing item and record the answer even when only off remains.
 
 ## Resources and cache
 

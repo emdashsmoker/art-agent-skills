@@ -12,8 +12,9 @@ import json
 import os
 import sys
 
-from common import (CUSTOM, EXIT_OK, EXIT_QUERY_OR_ARGUMENT, GEN_SETTINGS, PREFLIGHT_FILENAME, RESOLUTIONS,
-                    parse_gen_custom, parse_resolution_custom)
+from common import (CUSTOM, EXIT_OK, EXIT_QUERY_OR_ARGUMENT, GEN_SETTINGS, IMAGE_TASK_PRESETS, IMAGE_TASKS,
+                    PREFLIGHT_FILENAME, REGION, RESOLUTIONS, SOURCE_KEEPS, STYLE, parse_gen_custom,
+                    parse_resolution_custom)
 
 AUTO = "auto"
 UNLIMITED = "unlimited"
@@ -65,6 +66,8 @@ QUERY_LABELS = {
                    "default steps and 8-bit files, custom = values the user names, given with --gen-custom)",
     "resolution": "generation resolution (optimized = tuned size, default = the training resolution of the model, "
                   "custom = the size the user names, given with --resolution-custom)",
+    "source_keep": "how much of the original to keep in a style change (source = the original first, balanced, "
+                   "style = the new style first)",
 }
 
 # WHY: these answers show images to the user and wait for a choice, which needs a way to display images
@@ -154,6 +157,9 @@ def required_items(args, multiplier):
         face_scope = args.face_scope
         if args.postfix != "bypass":
             items.append("finger_inpaint")
+    # WHY: how far a style change may leave the original is a matter of taste, no other task takes the answer
+    if args.task == STYLE:
+        items.append("source_keep")
     # WHY: with one image per target there is nothing to pick from and no spare to finish
     if multiplier is not None and multiplier >= 2:
         if args.display == Display.AVAILABLE.value:
@@ -185,6 +191,18 @@ def custom_problems(args):
     return problems
 
 
+def task_problems(args):
+    """An input image needs a preset that carries out its task, a region task also runs without one."""
+    if args.task is None:
+        return ["--source-keep goes only with --task %s" % STYLE] if args.source_keep else []
+    suited = IMAGE_TASK_PRESETS[args.task]
+    if args.preset is None and args.task != REGION:
+        return ["--task %s needs --preset, one of %s" % (args.task, ", ".join(suited))]
+    if args.preset is not None and args.preset not in suited:
+        return ["%s does not carry out --task %s, it takes %s" % (args.preset, args.task, ", ".join(suited))]
+    return []
+
+
 def resolution_custom_answer(text):
     """The custom generation resolution, checked here so a typo never reaches a long run."""
     try:
@@ -202,6 +220,9 @@ def parse_arguments(argv):
     parser.add_argument("--user-reply", dest="user_reply", help="the user's reply, verbatim")
     # WHY: model choice is a conditional question, record the chosen preset name as given
     parser.add_argument("--preset", help="preset the user chose in the model question, omit when not asked")
+    parser.add_argument("--task", choices=IMAGE_TASKS, help="what to do with the input image, omit for a text request")
+    parser.add_argument("--source-keep", dest="source_keep", choices=SOURCE_KEEPS,
+                        help="with --task %s: how much of the original to keep" % STYLE)
     for name, values in CHOICES.items():
         parser.add_argument(flag(name), dest=name, choices=values)
     parser.add_argument("--candidates", type=multiplier_answer, help="candidate multiplier: 1 or more, or auto")
@@ -240,6 +261,9 @@ def main(argv=None):
     conflicts = display_conflicts(args)
     if conflicts:
         return refuse("Answers that need images on screen, ask again without them:", conflicts)
+    problems = task_problems(args)
+    if problems:
+        return refuse("The task of the input image does not fit, ask again and rerun:", problems)
     problems = auto_problems(args, "candidates")
     if problems:
         return refuse("Incomplete candidate multiplier record:", problems)
@@ -278,6 +302,9 @@ def main(argv=None):
         "resolution_custom": (dict(zip(("width", "height"), args.resolution_custom))
                               if args.resolution_custom else None),
     })
+    # WHY: a text request keeps the record it always had
+    if args.task:
+        record.update({"task": args.task, "source_keep": args.source_keep if "source_keep" in needed else None})
     os.makedirs(args.out, exist_ok=True)
     with open(os.path.join(args.out, PREFLIGHT_FILENAME), "w", encoding="utf-8") as handle:
         json.dump(record, handle, ensure_ascii=False, indent=2)

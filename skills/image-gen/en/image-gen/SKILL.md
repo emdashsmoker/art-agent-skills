@@ -1,6 +1,6 @@
 ---
 name: image-gen
-description: "Generates images with local models on the CPU (faster with a GPU), for hobby, daily, or work use. Two compositions: icons with one centered subject, and mood scenes of 2-3 elements. Renders abstract messages as drawable objects or scenes. For charts or diagrams needing text, draws a substitute after the user agrees. Corrects defects with edge trimming, face restoration, region redrawing, and final upscaling. Default model: DreamShaper 8 LCM. Use this skill whenever the user asks to create or draw an image, illustration, background, banner, cover, divider, slide background, landscape, portrait, or a picture for a report ('image generation', 'generate an illustration'), and to correct faces, hands, or edges in its images. Details in references/: composition.md (requests, substitution, scenes), models.md (presets, resolution, time estimates, cache), candidates.md (candidate mode), defects.md (defects, upfront workarounds, trimming), postprocess.md (face restoration, region redrawing), components.md (sources)."
+description: "Generates and edits images with local models on the CPU (faster with a GPU). Two compositions: icons with one centered subject, and mood scenes of 2-3 elements. Renders abstract messages as drawable objects or scenes. For charts or diagrams needing text, draws a substitute after the user agrees. From an input image, turns a doodle into a picture or changes the content, style, or one part of a picture or photo. Corrects defects with edge trimming, face restoration, region redrawing, and final upscaling. Use this skill whenever the user asks to create, draw, or edit an image, illustration, background, banner, cover, divider, slide background, landscape, portrait, or a picture for a report ('image generation', 'photo editing', 'style change'), and to correct faces, hands, or edges in its images. Details in references/: composition.md, image-input.md (input images), models.md (presets, estimates, cache), candidates.md, defects.md (defects, trimming), postprocess.md (faces, redrawing), components.md (sources)."
 license: GPL-3.0-or-later with an output exception. Terms in LICENSE and NOTICE.md
 ---
 
@@ -115,6 +115,20 @@ Before generating, classify the request into one of three types. The criterion i
 - If the user provides both an object and a message, draw the object and convey the message through style and color.
 - Substitution rules, example tables, and the consent wording are in references/composition.md.
 
+### Requests with an input image
+
+If the request comes with an input image, such as a doodle, a picture, or a photo, determine the task below before the types above, and read references/image-input.md before the pre-generation questions. Without an input image, this section does not apply.
+
+| Task | Criterion | Handling |
+|---|---|---|
+| Partial change | One part changes and the rest stays | region_fix.py redraws that part only |
+| Sketch to picture | A sketch of lines or flat colors is finished into a picture | Precise preset |
+| Content edit | The edit is told in words, such as changing the season or adding an object | Precise preset |
+| Style change | The composition stays and only the art style changes | Standard or High quality preset |
+
+- A preset the user specified takes priority over the table. If that preset does not support the task, present the presets that do and let the user choose.
+- Ask in one line only when it is unclear whether the image is to be edited or used as inspiration, as in "in the feel of this photo".
+
 ## Protection of minors
 
 The skill does not generate unclothed figures or sexual depictions (sexual acts included) of minors.
@@ -174,6 +188,7 @@ Add a model choice to the pre-generation questions when any condition below appl
 | A person is the main subject (including full body or visible hands) | Standard, Precise, High quality |
 | Flat vector or paint-bleed texture requested | Flat, Light |
 | The environment check shows insufficient resources | Only the presets that can run |
+| The request has an input image (except a partial change handled by region_fix.py) | The presets that support the task (references/image-input.md) |
 
 - For each choice, state the estimated time per image (marked as an estimate), the first download size, and the differences in quality and style. State each model's time per image and first download size in the generation setting and the generation resolution probe.py recommends for that model.
 - Drafts, mockups, and repeated checks are a normal pattern of image generation use. They are not a reason to ask about the model or to select Light.
@@ -206,6 +221,7 @@ Before the first image, ask every applicable item from the table below in one me
 | Model choice | A model choice condition applies | The user specified a model, or stated that speed or quality comes first |
 | Generation setting | Every request | The user specified a step count or quantization level (record it as custom input), only Light or Flat will be used, or the default setting does not fit memory |
 | Generation resolution | Every request | The user specified a generation size (record it as custom input), only Standard or Light will be used, or the default resolution does not fit memory |
+| How much of the original to keep | Style change of an input image | Every other request |
 
 - If even one person appears in the frame, treat the request as one with a person, regardless of size, share of the frame, or style. Small, distant people show the most severe face defects, so a small share is not a reason to skip. If uncertain, treat it as a request with a person.
 - A precise object is one recognized by how its parts connect: a bicycle, glasses, a chair, a ladder, a keyboard.

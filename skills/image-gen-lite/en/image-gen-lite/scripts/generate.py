@@ -15,6 +15,8 @@ HOW: SD 1.5 family presets run through diffusers. The engine presets (FLUX.2 [kl
      given with --resolution-size (custom). The SD 1.5 family generates square images because it was trained on
      square crops; the engine presets generate at the ratio of --width/--height because they were trained on
      several ratios. A different --width/--height is met by cropping to that ratio and resizing, which adds no detail.
+     --image gives an input image and --task what to do with it. Precise reads it as a reference, Standard and High
+     quality start from it at a strength, and every result keeps the ratio of the input image.
 """
 import argparse
 import hashlib
@@ -100,6 +102,35 @@ ENGINE_DEFAULT_RATIO = (3, 4)
 CUSTOM_MIN_PIXELS = 256 * 256
 CUSTOM_MAX_PIXELS = max(ENGINE_MAX_PIXELS.values())
 MEMORY_STEP_GB = 0.5
+# What the user wants done with an input image: a line drawing turned into a picture, an edit told in words,
+# another art style over the same composition, or one part changed while the rest stays. A text request has no task.
+IMAGE_TASKS = ("sketch", "edit", "style", "region")
+SKETCH, EDIT, STYLE, REGION = IMAGE_TASKS
+# WHY: a reference image is read next to the prompt, so the model redraws from it as the words ask. An initial image
+#      is noised and denoised again, so the strength decides how much of it remains. Each model takes one of the two.
+REFERENCE, INITIAL = "reference", "initial"
+IMAGE_INPUT_MODES = {"flux2-klein-4b": REFERENCE, "dreamshaper-8-lcm": INITIAL, "z-image-turbo": INITIAL}
+# Presets that carry out each task, the recommended one first.
+# WHY: an initial image keeps its colours and shapes together, a strength high enough to paint over blank paper or to
+#      follow an edit also loses the composition. Light runs a single step, which leaves nothing for a strength to share.
+IMAGE_TASK_PRESETS = {
+    SKETCH: ("flux2-klein-4b",),
+    EDIT: ("flux2-klein-4b",),
+    STYLE: ("z-image-turbo", "dreamshaper-8-lcm", "flux2-klein-4b"),
+    REGION: ("flux2-klein-4b",),
+}
+# Strength of the initial image per answer on how much of the original to keep.
+# WHY: compared on the same input image, the lowest value keeps small objects in place, the highest one is the most that
+#      still keeps the overall composition.
+SOURCE_KEEPS = ("source", "balanced", "style")
+IMAGE_STRENGTHS = {
+    "dreamshaper-8-lcm": {"source": 0.4, "balanced": 0.55, "style": 0.8},
+    "z-image-turbo": {"source": 0.4, "balanced": 0.6, "style": 0.7},
+}
+# WHY: the U-Net takes any multiple of 8, finer steps than the square sizes keep the ratio of the input image
+DIFFUSERS_INPUT_MULTIPLE = 8
+INPUT_BACKGROUND = (255, 255, 255)
+DEFAULT_SOURCE_KEEP = "balanced"
 DEFAULT_SEED = 42
 JPEG_QUALITY = 92
 SAFE_NAME_PATTERN = re.compile(r"[^a-z0-9]+")
@@ -432,6 +463,8 @@ RECOMMEND_MAX_TIME_RATIO = 1.5
 #      timings the engine logs for the default setting of Precise, is applied to both engine presets because
 #      they share the text encoder and decode the same image size
 ENGINE_FIXED_GFLOP = 25600
+# WHY: a reference image adds its own tokens to every step, so a step takes this many times as long as a text step
+REFERENCE_STEP_RATIO = 1.7
 
 
 def matmul_gflops(dtype_name, device=CPU):
@@ -506,13 +539,30 @@ def fits_memory(name, weights, mmap="on", text_encoder=None, pixels=None):
     return ram is not None and ram >= need
 
 
-def setting_estimate(name, gen_setting, machine):
+def timed_steps(name, steps, image_request):
+    """The step count one image takes as long as, with an input image counted in. image_request is (task, source_keep).
+
+    WHY: a reference image makes each step longer. An initial image skips the steps its strength leaves out,
+         diffusers rounds the rest down and the engine runs one step more.
+    """
+    if image_request is None:
+        return steps
+    if IMAGE_INPUT_MODES[name] == REFERENCE:
+        return steps * REFERENCE_STEP_RATIO
+    share = int(steps * IMAGE_STRENGTHS[name][image_request[1]])
+    return max(1, share if PRESETS[name]["backend"] == "diffusers" else min(share + 1, steps))
+
+
+def setting_estimate(name, gen_setting, machine, image_request=None):
     """Seconds per image and the weights this script would load for one preset and setting."""
     preset = PRESETS[name]
     weights = (pick_dtype(preset, "auto", device=machine["device"]) if preset["backend"] == "diffusers"
                else SETTING_QUANT[gen_setting])
     basis, speed = work_basis(weights, machine)
     seconds = WORK_GFLOP_PER_IMAGE[name][gen_setting][basis] / machine["gflops"][speed]
+    if image_request:
+        named = {"dtype" if preset["backend"] == "diffusers" else "quant": weights, "steps": setting_steps(name, gen_setting)}
+        seconds = custom_estimate(name, named, machine, image_request)["seconds"]
     result = {"seconds": rounded_seconds(seconds), "weights": weights,
               "fits_memory": fits_memory(name, weights)}
     if preset["backend"] == "sdcpp":
@@ -526,7 +576,7 @@ def guidance_passes(guidance):
     return 2 if guidance > 1 else 1
 
 
-def custom_estimate(name, custom, machine):
+def custom_estimate(name, custom, machine, image_request=None):
     """Seconds per image of a custom setting: the default setting changed by the named values.
 
     WHY: one image takes a fixed part plus a part per step. Presets whose two settings differ in steps
@@ -551,7 +601,7 @@ def custom_estimate(name, custom, machine):
     else:
         fixed = 0.0 if preset["backend"] == "diffusers" else min(ENGINE_FIXED_GFLOP, high_work)
         per_step = (high_work - fixed) / high_steps
-    work = fixed + per_step * custom.get("steps", high_steps) * pass_ratio
+    work = fixed + per_step * timed_steps(name, custom.get("steps", high_steps), image_request) * pass_ratio
     return {"seconds": rounded_seconds(work / machine["gflops"][speed]), "weights": weights,
             "fits_memory": fits_memory(name, weights, custom.get("mmap", "on"), custom.get("text_encoder"))}
 
@@ -565,7 +615,7 @@ def recommended_setting(optimized, default):
     return MODEL_DEFAULT if affordable else OPTIMIZED
 
 
-def custom_suggestion(name, settings, machine):
+def custom_suggestion(name, settings, machine, image_request=None):
     """The most steps between the two settings that keep the time limit, when only the optimized setting keeps it.
 
     WHY: a machine too slow for the default steps may still afford more steps than the optimized setting
@@ -575,7 +625,7 @@ def custom_suggestion(name, settings, machine):
             or settings[OPTIMIZED]["seconds"] > RECOMMEND_MAX_SECONDS):
         return None
     for steps in range(high - 1, low, -1):
-        estimate = custom_estimate(name, {"steps": steps}, machine)
+        estimate = custom_estimate(name, {"steps": steps}, machine, image_request)
         if estimate["seconds"] <= RECOMMEND_MAX_SECONDS:
             return {"custom": {"steps": steps}, "seconds": estimate["seconds"]}
     return None
@@ -639,6 +689,30 @@ def engine_size(pixels, ratio, max_pixels):
     return width, height
 
 
+def input_image_size(pixels, source_size, step, max_pixels):
+    """Width and height in multiples of step near the pixel count, at the ratio of the input image.
+
+    WHY: the shorter side is tried one step around its exact length and the size closest to the ratio wins,
+         so fitting the input cuts only a sliver of it. Several sizes can match equally, then the pixel count decides.
+    """
+    ratio = max(source_size) / min(source_size)
+    nearest = max(1, round((pixels / ratio) ** 0.5 / step))
+    sizes = [(short * step, round(short * ratio) * step) for short in range(max(1, nearest - 1), nearest + 2)]
+    allowed = [size for size in sizes if size[0] * size[1] <= max_pixels] or sizes[:1]
+    short, long = min(allowed, key=lambda size: (round(abs(size[1] / size[0] / ratio - 1), 6),
+                                                 abs(size[0] * size[1] - pixels)))
+    return (long, short) if source_size[0] >= source_size[1] else (short, long)
+
+
+def image_generation_size(name, resolution, custom_size, source_size):
+    """Width and height a resolution choice generates for an input image, at the ratio of that image."""
+    # WHY: a text size gives the pixel count after its range checks, the shape comes from the input image
+    width, height = generation_size(name, resolution, custom_size, ENGINE_DEFAULT_RATIO)
+    if PRESETS[name]["backend"] == "diffusers":
+        return input_image_size(width * height, source_size, DIFFUSERS_INPUT_MULTIPLE, width * height)
+    return input_image_size(width * height, source_size, ENGINE_SIDE_MULTIPLE, ENGINE_MAX_PIXELS[name])
+
+
 def generation_size(name, resolution, custom_size, ratio):
     """Width and height a resolution choice generates. ratio applies to the engine presets only."""
     if PRESETS[name]["backend"] == "diffusers":
@@ -677,7 +751,7 @@ def recommended_base(settings):
     return settings[choice]
 
 
-def resolution_suggestion(name, block, base, ratio):
+def resolution_suggestion(name, block, base, size_for):
     """The largest size between the two resolutions that keeps the time limit, when only the optimized one keeps it.
 
     WHY: a machine too slow for the training resolution may still afford more pixels than the optimized size.
@@ -690,41 +764,51 @@ def resolution_suggestion(name, block, base, ratio):
     step = DIFFUSERS_EDGE_MULTIPLE if PRESETS[name]["backend"] == "diffusers" else SUGGESTION_EDGE_STEP
     edge = round(high ** 0.5) - step
     while edge * edge > low:
-        estimate = resolution_estimate(name, base, generation_size(name, CUSTOM, (edge, edge), ratio))
+        estimate = resolution_estimate(name, base, size_for(name, CUSTOM, (edge, edge)))
         if estimate["seconds"] <= RECOMMEND_MAX_SECONDS and estimate["fits_memory"]:
             return {"custom": {"width": edge, "height": edge}, "size": estimate["size"], "seconds": estimate["seconds"]}
         edge -= step
     return None
 
 
-def resolution_block(name, settings, ratio):
+def resolution_block(name, settings, size_for):
     """Both resolutions with the recommended generation setting, the recommended resolution, a custom suggestion."""
     base = recommended_base(settings)
-    block = {resolution: resolution_estimate(name, base, generation_size(name, resolution, None, ratio))
+    block = {resolution: resolution_estimate(name, base, size_for(name, resolution, None))
              for resolution in (OPTIMIZED, MODEL_DEFAULT)}
     block["recommended"] = recommended_setting(block[OPTIMIZED], block[MODEL_DEFAULT])
-    block["custom_suggestion"] = resolution_suggestion(name, block, base, ratio)
+    block["custom_suggestion"] = resolution_suggestion(name, block, base, size_for)
     if block["custom_suggestion"]:
         block["recommended"] = CUSTOM
     return block
 
 
-def check_machine(custom_request=None, resolution_request=None, ratio=ENGINE_DEFAULT_RATIO):
+def check_machine(custom_request=None, resolution_request=None, ratio=ENGINE_DEFAULT_RATIO, image_request=None,
+                  source_size=None):
     """Print memory, CPU speed, per-preset estimates with the recommended generation setting and generation
-    resolution, and the estimates of the custom values given on the command line."""
+    resolution, and the estimates of the custom values given on the command line. An input image, given as its
+    (task, source_keep) and its size, leaves the presets that carry out the task."""
     device = pick_device()
     native = native_bf16_supported()
     engine_supported, engine_gpu_names = engine_state()
     machines = preset_machines(native, device, engine_gpu_names)
+    if image_request:
+        machines = {name: machines[name] for name in IMAGE_TASK_PRESETS[image_request[0]]}
+
+    def size_for(name, resolution, custom_size):
+        if image_request:
+            return image_generation_size(name, resolution, custom_size, source_size)
+        return generation_size(name, resolution, custom_size, ratio)
+
     presets = {}
     for name, machine in machines.items():
-        settings = {setting: setting_estimate(name, setting, machine) for setting in (OPTIMIZED, MODEL_DEFAULT)}
+        settings = {setting: setting_estimate(name, setting, machine, image_request) for setting in (OPTIMIZED, MODEL_DEFAULT)}
         settings["device"] = machine["device"]
         settings["recommended"] = recommended_setting(settings[OPTIMIZED], settings[MODEL_DEFAULT])
-        settings["custom_suggestion"] = custom_suggestion(name, settings, machine)
+        settings["custom_suggestion"] = custom_suggestion(name, settings, machine, image_request)
         if settings["custom_suggestion"]:
             settings["recommended"] = CUSTOM
-        settings["resolution"] = resolution_block(name, settings, ratio)
+        settings["resolution"] = resolution_block(name, settings, size_for)
         presets[name] = settings
     ram = total_ram_gb()
     report = {"memory_total_gb": round(ram, 1) if ram else None, "native_bf16": native,
@@ -736,7 +820,7 @@ def check_machine(custom_request=None, resolution_request=None, ratio=ENGINE_DEF
               "seconds_per_image": presets}
     if custom_request:
         name, custom = custom_request
-        report["custom_estimate"] = dict(custom_estimate(name, custom, machines[name]), preset=name, values=custom)
+        report["custom_estimate"] = dict(custom_estimate(name, custom, machines[name], image_request), preset=name, values=custom)
     if resolution_request:
         # WHY: the custom size is estimated with the custom setting values when both are given
         name, size = resolution_request
@@ -745,7 +829,7 @@ def check_machine(custom_request=None, resolution_request=None, ratio=ENGINE_DEF
             base = dict(report["custom_estimate"], mmap=custom_request[1].get("mmap", "on"),
                         text_encoder=custom_request[1].get("text_encoder"))
         report["custom_resolution_estimate"] = dict(
-            resolution_estimate(name, base, generation_size(name, CUSTOM, size, ratio)), preset=name)
+            resolution_estimate(name, base, size_for(name, CUSTOM, size)), preset=name)
     report["note"] = "estimate only, report it as an estimate and replace it with the measured time of the first image"
     print(json.dumps(report, ensure_ascii=False, indent=1))
 
@@ -783,18 +867,96 @@ def resolve_values(preset, args):
     return values
 
 
+# ---- input image -----------------------------------------------------------------------------
+
+def read_input_image(path):
+    """The input image upright and opaque, as a copy in memory. The file itself stays as it is.
+
+    WHY: phones store photos sideways with a rotation tag, and a plain RGB conversion turns transparent areas black.
+         Drawing programs show both the way this copy does.
+    """
+    from PIL import Image, ImageOps, UnidentifiedImageError
+
+    try:
+        with Image.open(Path(path).expanduser()) as opened:
+            image = ImageOps.exif_transpose(opened)
+            if image.has_transparency_data:
+                layer = image.convert("RGBA")
+                image = Image.new("RGBA", layer.size, INPUT_BACKGROUND + (255,))
+                image.alpha_composite(layer)
+            return image.convert("RGB")
+    except (UnidentifiedImageError, OSError) as error:
+        fail(EXIT_ARGUMENT, "cannot read the input image (%s), give a PNG or JPEG file" % error)
+
+
+def check_image_flags(args, preset_named=True):
+    """Stop when the input image and its flags do not belong together.
+
+    WHY: a preset that cannot carry out the task still returns a picture, so the pair is checked before the run.
+    """
+    if args.image is None:
+        named = [flag for flag, value in (("--task", args.task), ("--source-keep", args.source_keep),
+                                          ("--strength", args.strength)) if value is not None]
+        if named:
+            fail(EXIT_ARGUMENT, "%s goes only with --image" % ", ".join(named))
+        return
+    if args.task is None:
+        fail(EXIT_ARGUMENT, "--image needs --task, one of %s" % ", ".join(IMAGE_TASKS))
+    if args.source_keep and args.task != STYLE:
+        fail(EXIT_ARGUMENT, "--source-keep goes only with --task %s" % STYLE)
+    if preset_named and args.preset not in IMAGE_TASK_PRESETS[args.task]:
+        fail(EXIT_ARGUMENT, "%s does not carry out the task %s, it takes %s"
+             % (args.preset, args.task, ", ".join(IMAGE_TASK_PRESETS[args.task])))
+
+
+def load_image_input(args):
+    """Task, strength, and cleaned copy of the input image, None for a text request."""
+    check_image_flags(args)
+    if args.image is None:
+        return None
+    strength = args.strength
+    if IMAGE_INPUT_MODES[args.preset] == REFERENCE:
+        if strength is not None:
+            fail(EXIT_ARGUMENT, "%s reads the input image as a reference and takes no --strength" % args.preset)
+    elif strength is None:
+        strength = IMAGE_STRENGTHS[args.preset][args.source_keep or DEFAULT_SOURCE_KEEP]
+    return {"task": args.task, "path": args.image, "strength": strength, "image": read_input_image(args.image)}
+
+
+def fit_input_image(image, size):
+    """The input image at the generation size: scaled to cover it, the sliver beyond it cut evenly."""
+    from PIL import Image, ImageOps
+
+    return ImageOps.fit(image, size, Image.LANCZOS)
+
+
+def check_steps(steps, strength):
+    """WHY: an initial image runs only the share of the steps its strength names, rounded down, and may run none."""
+    if int(steps * strength) < 1:
+        fail(EXIT_ARGUMENT, "%d steps at strength %g run no step, use the default setting or a higher strength"
+             % (steps, strength))
+
+
+def image_input_report(image_input):
+    """Fields an image-input run adds to the result JSON, none for a text request."""
+    if image_input is None:
+        return {}
+    return {"task": image_input["task"], "input_image": image_input["path"], "strength": image_input["strength"]}
+
+
 # ---- diffusers backend -----------------------------------------------------------------------
 
-def load_pipeline(preset, dtype, threads, device):
+def load_pipeline(preset, dtype, threads, device, from_image=False):
     try:
         import torch
-        from diffusers import DPMSolverMultistepScheduler, LCMScheduler, StableDiffusionPipeline
+        from diffusers import (DPMSolverMultistepScheduler, LCMScheduler, StableDiffusionImg2ImgPipeline,
+                               StableDiffusionPipeline)
     except ImportError:
         fail(EXIT_DEPENDENCY, "torch or diffusers missing, install the dependencies in the skill environment")
     torch.set_num_threads(threads or os.cpu_count() or 1)
+    pipeline = StableDiffusionImg2ImgPipeline if from_image else StableDiffusionPipeline
     try:
-        pipe = StableDiffusionPipeline.from_pretrained(preset["model_id"], torch_dtype=torch_dtype(dtype),
-                                                       safety_checker=None)
+        pipe = pipeline.from_pretrained(preset["model_id"], torch_dtype=torch_dtype(dtype), safety_checker=None)
     except OSError as error:
         fail(EXIT_DOWNLOAD, "could not load %s (%s)" % (preset["model_id"], error))
     if preset["scheduler"] == "lcm":
@@ -814,28 +976,30 @@ def warn_if_truncated(pipe, prompt):
         log("WARNING: prompt has %d tokens, limit %d, ignored text: %s" % (len(token_ids), limit, dropped))
 
 
-def render_with_diffusers(preset, args, values, size):
+def render_with_diffusers(preset, args, values, size, image_input):
     """Yield (seed, image, seconds, device) for each requested image from one model load."""
     device = pick_device(args.device)
     dtype = pick_dtype(preset, values["dtype"], size[0] * size[1], device)
     check_memory(preset, dtype, size[0] * size[1])
     started = time.time()
     with gpu_memory_guard(device):
-        pipe = load_pipeline(preset, dtype, args.threads, device)
+        pipe = load_pipeline(preset, dtype, args.threads, device, from_image=image_input is not None)
     log("preset=%s setting=%s steps=%d guidance=%g device=%s dtype=%s resolution=%s %dx%d loaded in %.1fs, prompts "
         "stay on this machine" % (args.preset, args.gen_setting, values["steps"], values["guidance"], device, dtype,
                                   args.resolution, size[0], size[1], time.time() - started))
     warn_if_truncated(pipe, args.prompt)
     import torch
 
+    # WHY: the text pipeline takes the size, the image pipeline takes it from the fitted input image
+    canvas = ({"image": fit_input_image(image_input["image"], size), "strength": image_input["strength"]}
+              if image_input else {"width": size[0], "height": size[1]})
     for index in range(args.count):
         seed = args.seed + index
         started = time.time()
         # WHY: the noise comes from the CPU on every device, so one seed starts from the same noise
         with gpu_memory_guard(device):
             image = pipe(args.prompt, num_inference_steps=values["steps"], guidance_scale=values["guidance"],
-                         width=size[0], height=size[1],
-                         generator=torch.Generator().manual_seed(seed)).images[0]
+                         generator=torch.Generator().manual_seed(seed), **canvas).images[0]
         yield seed, image, time.time() - started, device
 
 
@@ -954,7 +1118,16 @@ def check_not_blank(image, advice):
              % (spread, advice))
 
 
-def render_with_sdcpp(preset, args, values, size):
+def image_input_arguments(name, image_input, copy_name):
+    """Engine arguments that hand over the input image, none for a text request."""
+    if image_input is None:
+        return []
+    if IMAGE_INPUT_MODES[name] == REFERENCE:
+        return ["-r", copy_name]
+    return ["-i", copy_name, "--strength", str(image_input["strength"])]
+
+
+def render_with_sdcpp(preset, args, values, size, image_input):
     """Yield (seed, image, seconds, device); the engine renders one image per process."""
     from PIL import Image
 
@@ -973,6 +1146,7 @@ def render_with_sdcpp(preset, args, values, size):
     models = ensure_engine_models(preset, values["quant"], values["text_encoder"])
     # WHY: the engine writes into its working folder, a full path may hold a folder name it cannot read
     scratch = CACHE_ROOT / ("engine-%d.png" % os.getpid())
+    input_copy = CACHE_ROOT / ("engine-input-%d.png" % os.getpid())
     for index in range(args.count):
         seed = args.seed + index
         command = [str(binary), "--diffusion-model", engine_path(models["diffusion"]),
@@ -986,8 +1160,15 @@ def render_with_sdcpp(preset, args, values, size):
             command.append("--mmap")
         if device == CPU:
             command += ["--backend", CPU]
+        command += image_input_arguments(args.preset, image_input, input_copy.name)
         started = time.time()
-        if subprocess.call(command, env=engine_environment(engine), cwd=CACHE_ROOT) != 0 or not scratch.is_file():
+        try:
+            if image_input:
+                fit_input_image(image_input["image"], size).save(input_copy)
+            finished = subprocess.call(command, env=engine_environment(engine), cwd=CACHE_ROOT) == 0
+        finally:
+            input_copy.unlink(missing_ok=True)
+        if not finished or not scratch.is_file():
             fail(EXIT_INVALID_OUTPUT, "engine run failed on the %s%s" % (device, advice))
         with Image.open(scratch) as rendered:
             image = rendered.convert("RGB")
@@ -1069,6 +1250,13 @@ def custom_guidance(text):
     return value
 
 
+def image_strength(text):
+    value = float(text)
+    if not 0.0 < value <= 1.0:
+        raise argparse.ArgumentTypeError("strength must be above 0 and up to 1")
+    return value
+
+
 def parse_arguments(argv):
     parser = argparse.ArgumentParser(description="local text-to-image, raw model output")
     parser.add_argument("--check", action="store_true",
@@ -1102,6 +1290,12 @@ def parse_arguments(argv):
     parser.add_argument("--resolution-size", dest="resolution_size", type=parse_resolution_size,
                         help="custom resolution: one number or WxH, its pixel count is kept (square for the "
                              "SD 1.5 family, the target ratio for the engine presets)")
+    parser.add_argument("--image", help="input image, needs --task; the result keeps its ratio")
+    parser.add_argument("--task", choices=IMAGE_TASKS, help="what to do with the input image, required with --image")
+    parser.add_argument("--source-keep", dest="source_keep", choices=SOURCE_KEEPS,
+                        help="with --task style: how much of the original to keep (%s when omitted)" % DEFAULT_SOURCE_KEEP)
+    parser.add_argument("--strength", type=image_strength,
+                        help="with --image on Standard and High quality: 0-1, replaces the --source-keep value")
     parser.add_argument("--threads", type=int, default=0, help="0 uses all logical cores")
     parser.add_argument("--device", default=AUTO, choices=DEVICE_CHOICES,
                         help="auto runs on the CPU and speeds up with a supported GPU, cpu always runs on the CPU")
@@ -1146,18 +1340,28 @@ def main(argv=None):
     if args.check:
         validate_resolution(args)
         custom = custom_values(preset, args) if args.gen_setting == CUSTOM else None
+        # WHY: --preset names the preset of the custom values only, a check without them covers every preset of the task
+        check_image_flags(args, preset_named=bool(custom or args.resolution == CUSTOM))
         sizes = (args.preset, args.resolution_size) if args.resolution == CUSTOM else None
         if sizes:
             # WHY: an SD 1.5 family edge out of range is reported here, before a long run
             generation_size(args.preset, CUSTOM, args.resolution_size, target_ratio(args))
-        check_machine((args.preset, custom) if custom else None, sizes, target_ratio(args))
+        check_machine((args.preset, custom) if custom else None, sizes, target_ratio(args),
+                      (args.task, args.source_keep or DEFAULT_SOURCE_KEEP) if args.image else None,
+                      read_input_image(args.image).size if args.image else None)
         return 0
     validate(args)
     values = resolve_values(preset, args)
-    size = generation_size(args.preset, args.resolution, args.resolution_size, target_ratio(args))
+    image_input = load_image_input(args)
+    if image_input:
+        size = image_generation_size(args.preset, args.resolution, args.resolution_size, image_input["image"].size)
+        if image_input["strength"] and preset["backend"] == "diffusers":
+            check_steps(values["steps"], image_input["strength"])
+    else:
+        size = generation_size(args.preset, args.resolution, args.resolution_size, target_ratio(args))
     render = render_with_sdcpp if preset["backend"] == "sdcpp" else render_with_diffusers
     basename = args.name or SAFE_NAME_PATTERN.sub("_", " ".join(args.prompt.split()[:6]).lower()).strip("_")[:60] or "image"
-    for index, (seed, image, seconds, device) in enumerate(render(preset, args, values, size)):
+    for index, (seed, image, seconds, device) in enumerate(render(preset, args, values, size, image_input)):
         if args.width:
             image = fit_to_size(image, args.width, args.height, args.anchor_x, args.anchor_y)
         destination = output_path(args.out, basename, args.format, index, args.count, args.overwrite)
@@ -1167,7 +1371,7 @@ def main(argv=None):
                           "gen_setting": args.gen_setting, "steps": values["steps"], "device": device,
                           "resolution": args.resolution,
                           "generation_size": "%dx%d" % size, "size": "%dx%d" % image.size,
-                          "seconds": round(seconds, 1)}, ensure_ascii=False), flush=True)
+                          "seconds": round(seconds, 1), **image_input_report(image_input)}, ensure_ascii=False), flush=True)
     return 0
 
 

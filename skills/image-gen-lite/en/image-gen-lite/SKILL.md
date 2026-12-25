@@ -1,6 +1,6 @@
 ---
 name: "image-gen-lite"
-description: "Generates images with local models. Generation runs on the CPU of the environment that runs the skill, and optional GPU acceleration makes it faster. Suits any use, including hobbies, daily life, and work documents. Generates in two compositions: an icon with one object in the center, and a scene that conveys a mood with 2-3 elements. Replaces an abstract message with an object or scene that can be drawn. For requests that need text and numbers, such as flowcharts or charts, explains the limitations and draws a substitute picture after the user agrees. Make sure to use this skill whenever the user asks to make an image, generate a picture, or create an illustration, a background image, a banner image, a cover image, a section divider image, a slide background, a picture for a report, a landscape picture, a picture of a person, a picture as a PNG, or a picture drawn with AI ('image generation', 'generate an illustration'), or otherwise requests image generation."
+description: "Generates and edits images with local models. Generation runs on the CPU, and optional GPU acceleration makes it faster. Generates in two compositions: an icon with one object in the center, and a scene that conveys a mood with 2-3 elements. Replaces an abstract message with an object or scene that can be drawn. For requests that need text and numbers, such as flowcharts or charts, explains the limitations and draws a substitute picture after the user agrees. From an input image, turns a doodle into a picture or changes the content, style, or one part of a picture or photo. Make sure to use this skill whenever the user asks to make an image, generate a picture, or create an illustration, a background image, a banner image, a cover image, a section divider image, a slide background, a picture for a report, a landscape picture, a picture of a person, or a picture drawn with AI ('image generation', 'generate an illustration', 'photo editing', 'style change'), or otherwise requests image generation or editing."
 license: GPL-3.0-or-later with an output exception. Terms in LICENSE and NOTICE.md
 ---
 
@@ -87,6 +87,36 @@ Before generating, classify the request into one of three types. The criterion i
 - The substitute may differ from what the user pictures, so present one substitute and one alternative together in the substitution check item of the pre-generation questions. If the user answers with a different object, draw that object.
 - If the composition is a scene, present the substitute as a scene of 2-3 elements, including the substituted object, together with a time of day and a color family. Example: a scene substitute for teamwork is a rowing boat with a crew rowing together on a lake, morning sunlight, and a calm blue color family.
 - Example notice for a diagram request: "Diffusion models cannot draw the text and connectors of a flowchart accurately. Instead, I can generate a picture of three objects that symbolize the steps, placed side by side. You can add the text in an editing tool. Shall I proceed this way?"
+
+### Requests with an input image
+
+If the request comes with an input image, such as a doodle, a picture, or a photo, determine the task below before the types above. Without an input image, this section does not apply.
+
+| Task | Criterion | Preset | `--task` |
+|---|---|---|---|
+| Partial change | One part changes and the rest stays | Precise | `region` |
+| Sketch to picture | A sketch of lines or flat colors is finished into a picture | Precise | `sketch` |
+| Content edit | The edit is told in words, such as changing the season or adding an object | Precise | `edit` |
+| Style change | The composition stays and only the art style changes | Standard or High quality, Precise on request | `style` |
+
+- A preset the user specified takes priority over the table. If that preset does not support the task, present the presets that do and let the user choose.
+- Ask in one line only when it is unclear whether the image is to be edited or used as inspiration, as in "in the feel of this photo".
+- For a partial change, tell the user before generating that the whole picture may change slightly. Precise also redraws the areas outside the instruction.
+- The result keeps the ratio of the input image and may be smaller than the original. State the original size and the generation size in one line before generating.
+- In the model choice of the pre-generation questions, list only the presets that support the task and mark the recommended one "(recommended)". For a style change, mark High quality as recommended, or Standard if the user stated that speed comes first. Calculate the estimated time and the generation size with `PY scripts/generate.py --check --image sketch.png --task sketch`.
+- For a style change, ask how much of the original to keep as the last item. The choices are the original first (`source`), balanced (`balanced`, recommended), and the new style first (`style`). Pass the answer as `--source-keep`. Precise does not use this value, so convey the answer in the prompt.
+- For a style change with Standard, recommend the default setting. Standard runs only the step count multiplied by the strength, so the optimized setting leaves almost no steps. State in the choice that Standard tends to keep the photographic texture of a photo.
+- For Precise, state the change first in the prompt and then the elements to keep. For Standard and High quality, put the technique and materials of the style first and briefly describe the subject visible in the input image.
+- The script leaves the original file as it is and uses an upright copy whose transparent areas are filled with white. It stops with exit code 2 when `--task` is missing or the preset does not support the task.
+- The output JSON adds the task (`task`), the input image path (`input_image`), and the strength (`strength`). Include them in the reproduction details.
+
+```
+# Sketch to picture, Precise preset
+PY scripts/generate.py --preset flux2-klein-4b --image sketch.png --task sketch --prompt "Turn this line drawing into a digital painting of a cottage with a red roof and a round leafy tree under a blue sky. Keep the layout of the drawing." --out ./outputs --name cottage
+
+# Style change, Standard preset
+PY scripts/generate.py --image street.jpg --task style --source-keep balanced --gen-setting default --prompt "watercolor painting, loose brush strokes, wet washes, white paper, a woman walking a dog on a street" --out ./outputs --name street_watercolor
+```
 
 ## Protection of minors
 

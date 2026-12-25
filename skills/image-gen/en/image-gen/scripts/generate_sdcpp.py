@@ -10,6 +10,8 @@ HOW: downloads a pinned release binary (SHA-256 checked) and the model files fro
      (default); a custom setting may change the step count or the quantization level.
      The recorded generation resolution sets the pixel count, --ratio sets the shape: both models were
      trained on several aspect ratios, so the image is generated at the ratio of its target.
+     --image gives an input image. Precise reads it as a reference, High quality starts from it at a strength,
+     and the result keeps the ratio of the input.
      One image per run. common.ENGINE_ASSETS pins one binary each for Linux, macOS, and Windows. All run on the
      CPU, and a supported GPU speeds them up. --device cpu keeps the run on the CPU.
 """
@@ -28,12 +30,13 @@ import urllib.request
 import zipfile
 
 from common import (AUTO, CACHE_ROOT, CPU, CUSTOM, DEVICE_CHOICES, ENGINE_ASSETS, ENGINE_CUSTOM_KEYS,
-                    ENGINE_DEFAULT_RATIO, ENGINE_MAX_PIXELS, ENGINE_MAX_RATIO, ENGINE_RELEASE_URL, ENGINE_STEPS,
-                    EXIT_INTEGRITY_FAILURE, EXIT_INVALID_OUTPUT, EXIT_MISSING_DEPENDENCY, EXIT_NETWORK_FAILURE,
-                    EXIT_QUERY_OR_ARGUMENT, EXIT_RESOURCE_SHORTAGE, EXIT_UNSUPPORTED_PLATFORM, GPU, MODEL_DEFAULT,
-                    SETTING_QUANT, check_custom_keys, clamp_ratio, engine_directory, engine_environment, engine_gpus,
-                    engine_memory_gb, engine_path, engine_pixels, engine_size, fail, load_preflight, log, parse_ratio,
-                    platform_engine, recorded_gen_setting, recorded_resolution)
+                    ENGINE_DEFAULT_RATIO, ENGINE_MAX_PIXELS, ENGINE_MAX_RATIO, ENGINE_RELEASE_URL, ENGINE_SIDE_MULTIPLE,
+                    ENGINE_STEPS, EXIT_INTEGRITY_FAILURE, EXIT_INVALID_OUTPUT, EXIT_MISSING_DEPENDENCY, EXIT_NETWORK_FAILURE,
+                    EXIT_QUERY_OR_ARGUMENT, EXIT_RESOURCE_SHORTAGE, EXIT_UNSUPPORTED_PLATFORM, GPU, IMAGE_INPUT_MODES,
+                    MODEL_DEFAULT, REFERENCE, SETTING_QUANT, check_custom_keys, clamp_ratio, engine_directory,
+                    engine_environment, engine_gpus, engine_memory_gb, engine_path, engine_pixels, engine_size, fail,
+                    fit_input_image, image_input_report, input_image_size, load_image_input, load_preflight, log,
+                    parse_ratio, platform_engine, recorded_gen_setting, recorded_resolution, strength_argument)
 from probe import total_ram_gb
 
 
@@ -101,6 +104,25 @@ def generation_size(preset_name, record, ratio_given):
     except ValueError as error:
         fail(EXIT_QUERY_OR_ARGUMENT, "%s. Ask again and rerun preflight.py" % error)
     return resolution, engine_size(pixels, ratio, ENGINE_MAX_PIXELS[preset_name])
+
+
+def image_generation_size(preset_name, record, source_size):
+    """Width and height from the recorded resolution and the ratio of the input image."""
+    resolution, custom_size = recorded_resolution(record)
+    try:
+        pixels = engine_pixels(preset_name, resolution, custom_size)
+    except ValueError as error:
+        fail(EXIT_QUERY_OR_ARGUMENT, "%s. Ask again and rerun preflight.py" % error)
+    return resolution, input_image_size(pixels, source_size, ENGINE_SIDE_MULTIPLE, ENGINE_MAX_PIXELS[preset_name])
+
+
+def image_input_arguments(preset_name, image_input, copy_name):
+    """Engine arguments that hand over the input image, none for a text request."""
+    if image_input is None:
+        return []
+    if IMAGE_INPUT_MODES[preset_name] == REFERENCE:
+        return ["-r", copy_name]
+    return ["-i", copy_name, "--strength", str(image_input["strength"])]
 
 
 def sha256_of(path):
@@ -220,6 +242,9 @@ def main(argv=None):
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
     parser.add_argument("--ratio", type=ratio_argument,
                         help="W:H of the target, default: the custom size the user named, then 3:4")
+    parser.add_argument("--image", help="input image, needs the task recorded with preflight.py --task")
+    parser.add_argument("--strength", type=strength_argument,
+                        help="with --image on High quality: 0-1, default: the recorded --source-keep answer")
     parser.add_argument("--threads", type=int, default=0)
     parser.add_argument("--device", default=AUTO, choices=DEVICE_CHOICES,
                         help="auto runs on the CPU and speeds up with a supported GPU, cpu always runs on the CPU")
@@ -229,7 +254,13 @@ def main(argv=None):
     record = load_preflight(args.out_path)
     gen_setting, custom = recorded_gen_setting(record)
     values = resolve_values(args.preset, gen_setting, custom)
-    resolution, size = generation_size(args.preset, record, args.ratio)
+    image_input = load_image_input(args.image, args.strength, record, args.preset)
+    if image_input is None:
+        resolution, size = generation_size(args.preset, record, args.ratio)
+    elif args.ratio:
+        fail(EXIT_QUERY_OR_ARGUMENT, "--ratio goes only without --image, the result keeps the ratio of the input image")
+    else:
+        resolution, size = image_generation_size(args.preset, record, image_input["image"].size)
     check_memory(args.preset, values, size)
     engine = platform_engine()
     if engine is None:
@@ -251,10 +282,19 @@ def main(argv=None):
         command.append("--mmap")
     if device == CPU:
         command += ["--backend", CPU]
+    # WHY: same reason as the output, the copy sits in the working folder under an English name
+    input_copy = CACHE_ROOT / ("engine-input-%d.png" % os.getpid())
+    command += image_input_arguments(args.preset, image_input, input_copy.name)
     # WHY: a size larger than the GPU memory holds ends without an image there, the CPU completes the same request
     advice = ", rerun with --device cpu" if device == GPU else ""
     started = time.time()
-    if subprocess.call(command, env=engine_environment(engine), cwd=CACHE_ROOT) != 0 or not rendered.is_file():
+    try:
+        if image_input:
+            fit_input_image(image_input["image"], size).save(input_copy)
+        finished = subprocess.call(command, env=engine_environment(engine), cwd=CACHE_ROOT) == 0
+    finally:
+        input_copy.unlink(missing_ok=True)
+    if not finished or not rendered.is_file():
         fail(EXIT_INVALID_OUTPUT, "engine run failed on the %s%s" % (device, advice))
     shutil.move(rendered, args.out_path)
     check_not_blank(args.out_path, advice)
@@ -262,7 +302,7 @@ def main(argv=None):
                       "gen_setting": gen_setting, "steps": values["steps"], "quant": values["quant"], "mmap": values["mmap"],
                       "text_encoder": values["text_encoder"], "device": device, "resolution": resolution,
                       "size": "%dx%d" % size,
-                      "seconds": round(time.time() - started, 1)}, ensure_ascii=False))
+                      "seconds": round(time.time() - started, 1), **image_input_report(image_input)}, ensure_ascii=False))
     return 0
 
 

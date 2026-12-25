@@ -272,7 +272,7 @@ Example for a request with a person:
 >    a) Only on defects: applied according to item 3 when a face defect is found
 >    b) Always: applies face restoration to every image with a person, regardless of defects. Eyes and teeth become sharper (applies even if item 3 is b, about 1.2GB to install)
 >    c) Off: face restoration is neither installed nor used. Face defects are handled with seed changes and workarounds, and the clothing and accessory redrawing selected in item 3 remains as chosen
-> 5. [Finger redrawing] Only if item 3 is a or c. It is rarely effective on fingers, so edge trimming, seed changes, and prompt workarounds are always tried first.
+> 5. [Finger redrawing] Only if item 3 is a or c. If used, it follows the method of item 12. Redrawing can change the shape of the hand and the basic method is rarely effective, so edge trimming, seed changes, and prompt workarounds are always tried first.
 >    a) Off (recommended): remaining finger defects are handled with a composition that places the hands outside the frame
 >    b) On: applied once to remaining defects, with a before and after comparison. Used only on hands that do not overlap other objects. Hand size and pose may change
 > 6. [Candidate generation] I generate more candidates than the target count at once and select from them. This reduces the wait for regeneration after a defect. Counts and times are for a target of 1 image and are estimates for this runtime environment.
@@ -299,9 +299,9 @@ Example for a request with a person:
 >    d) Automatic: I choose between 1x and 3x based on how often the subject breaks, where the image will be used, the generation speed of this runtime environment, and the working time, and tell you before generating
 >    e) Custom: enter a whole-number multiplier (example: 10-e 5)
 >    f) Unlimited (not recommended): if a defect remains after 3x, I keep generating with the best result's prompt and a new seed without asking. I report progress in one line each time the attempts reach the default limit count. If you chose ask each time for defect post-processing, free ratio previews for edge trim, or user selection for candidates, I still wait for your answer at those questions
-> 12. [Region redrawing method] Only if item 3 is a or c. Decides which model redraws a defect that remains in one part, such as a broken glasses rim, a missing strap, or a distorted face. Times are estimates for this environment.
+> 12. [Region redrawing method] Only if item 3 is a or c. Decides which model redraws a defect that remains in one part, such as a broken glasses rim, a missing strap, or a distorted face. It also applies to fingers if item 5 is on. Times are estimates for this environment.
 >    a) Basic method (recommended): within a minute per part. In complex shapes the defect may remain or the look of a face may change. Downloads about 2.3GB on the first run
->    b) Precise (FLUX.2 klein 4B): about 9 minutes per part. Renders distorted faces and complex shapes more accurately. Downloads about 5.2GB on the first run
+>    b) Precise (FLUX.2 klein 4B): about 9 minutes per part. Renders distorted faces, fingers, and complex shapes more accurately. Downloads about 5.2GB on the first run
 
 The example of item 11, the generation setting, and the example of the model choice item when a model choice condition applies are in the generation setting question section of references/models.md. The example of the generation resolution item is in the generation resolution section of the same file. The times in the example illustrate the format only. Use probe.py's estimates in actual questions.
 

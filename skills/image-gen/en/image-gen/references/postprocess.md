@@ -9,11 +9,11 @@ This covers stage 3 of the fragile-subject procedure and always-on face restorat
 | Blurry face (pupils, lashes, teeth) | GFPGAN v1.3 | face_fix.py | about 0.6GB of packages, about 0.6GB of weights |
 | Distorted face (asymmetry, misplaced features) | GFPGAN v1.3, then region redrawing if it remains | face_fix.py, region_fix.py | As above, plus the region redrawing model |
 | Small defects in clothing and accessories, precise objects | Region redrawing (basic method or Precise) | region_fix.py | about 2.3GB for the basic method, about 5.2GB for Precise |
-| Number and shape of fingers (when selected, isolated hands) | Region redrawing with the basic method at strength 0.85 | region_fix.py | about 2.3GB |
+| Number and shape of fingers (when selected, isolated hands) | Region redrawing (basic method or Precise) | region_fix.py | As above |
 
 These defects are excluded from post-processing by default.
 
-- Finger defects: redrawing is rarely effective on them in practice. Apply it once, only after edge trimming and the stage 2 workarounds are exhausted, and only if the user selected it in the pre-generation questions.
+- Finger defects: redrawing can change the shape of the hand, and the basic method is rarely effective in practice. Apply it once, only after edge trimming and the stage 2 workarounds are exhausted, and only if the user selected it in the pre-generation questions.
 - Animal faces and background crowds: restoration showed no benefit. Handle them with stages 1, 2, and 4.
 - Wrong number of limbs, or a broken connection between upper and lower body: redrawing a region cannot rebuild the pose. Handle them with stages 1 and 4.
 
@@ -132,15 +132,20 @@ PY scripts/region_fix.py in.png out_region.png 176,48,372,322 "Repair the face. 
 
 ## Finger redrawing
 
-For requests with a person where the defect policy is automatic or ask each time, the same questions ask whether to use it. The recommendation is off, and the question states that it is rarely effective before listing the choices. In one case with a single open hand, the finger count was corrected but the hand's size and pose changed from the original.
+For requests with a person where the defect policy is automatic or ask each time, the same questions ask whether to use it. The recommendation is off, and before listing the choices the question states that the shape of the hand can change and that the basic method is rarely effective. The model follows the answer on the region redrawing method. In one case with a single open hand, the finger count was corrected but the hand's size and pose changed from the original.
 
 - Even when selected, exhaust stage 1 seed changes, edge trimming, and stage 2 workarounds first. Then apply it once at stage 3.
 - If the defect remains, do not repeat it with other strengths or seeds. Go to the stage 4 composition workaround.
 - Hand size and pose can change significantly, so even in automatic mode present before and after side by side and ask whether to adopt. This comparison is required, so without a display path remove the on choice from the pre-generation questions (display path judgment in the delivery section of SKILL.md).
 - In candidate mode, apply it only to adopted candidates.
 - It applies to isolated hands that overlap nothing. A hand holding an object, or two overlapping hands, would lose the object inside the box, so exclude them even when the user selected this tool.
-- The strength is 0.85. At 0.65 the wrong finger count stays, and at 1.0 the whole hand changes into another pose and no longer connects to the arm.
-- Set the box from the fingertips to just before the wrist. Describe the desired result in the prompt.
+- The strength of the basic method is 0.85. At 0.65 the wrong finger count stays, and at 1.0 the whole hand changes into another pose and no longer connects to the arm.
+- With the basic method, set the box from the fingertips to just before the wrist. Describe the desired result in the prompt.
+- With Precise, include the whole hand and the wrist in the box. State the number of fingers, the direction of the palm, the connection to the wrist, and what to keep in the prompt.
+
+```
+PY scripts/region_fix.py in.png out_region.png 450,150,503,243 "Repair the raised hand. Draw one natural human hand with exactly five separate fingers, palm facing the camera, correct joints, connected to the wrist. Keep the arm, the background, the light and everything else unchanged." 42 --preset flux2-klein-4b
+```
 
 ## Checking and recording
 

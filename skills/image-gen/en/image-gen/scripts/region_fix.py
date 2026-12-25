@@ -90,6 +90,29 @@ def build_mask(box, crop):
     return mask.filter(ImageFilter.GaussianBlur(MASK_BLUR))
 
 
+def build_fade(box, crop):
+    """The paste mask for a preset: opaque in the box, fading out over the whole margin up to the edge of the area.
+
+    WHY: a preset draws an arm or a strand of hair a few pixels beside the original, so a narrow feather cuts it off at
+         the box. Over the whole margin the two run into each other, and a slight colour difference fades as well.
+    """
+    import numpy
+    from PIL import Image
+
+    side = crop[2] - crop[0]
+    from_start = numpy.arange(1, side + 1)
+    from_end = from_start[::-1]
+
+    def fade(start, end):
+        """1 between start and end, falling towards both edges of the area. A box at the edge stays opaque there."""
+        return numpy.minimum(from_start / max(start, 1), from_end / max(side - end, 1)).clip(0, 1)
+
+    level = numpy.minimum(fade(box[0] - crop[0], box[2] - crop[0]),
+                          fade(box[1] - crop[1], box[3] - crop[1])[:, None])
+    smooth = level * level * (3 - 2 * level)
+    return Image.fromarray((smooth * 255).round().astype(numpy.uint8))
+
+
 def load_pipeline(device):
     try:
         import torch
@@ -130,7 +153,7 @@ def redraw_record(preset, out_path):
 
 
 def redraw_with_preset(preset, area, prompt, seed, device, out_path):
-    """The square area redrawn as a whole by an engine preset, only the box of it is pasted back.
+    """The square area redrawn as a whole by an engine preset, the box and a fading margin are pasted back.
 
     WHY: the preset sees the area alone, so the box gets every pixel of the generation size even in a large photo.
     """
@@ -272,7 +295,7 @@ def main():
         if args.preset:
             redrawn = match_colors(redrawn, area, mask)
         path = output_path(args.out_path, index, args.count)
-        paste_back(image, redrawn, crop, mask).save(path)
+        paste_back(image, redrawn, crop, build_fade(box, crop) if args.preset else mask).save(path)
         print("%s %s %.1f sec" % (path, args.preset or "strength=%.2f" % strength, time.time() - started), flush=True)
         started = time.time()
 

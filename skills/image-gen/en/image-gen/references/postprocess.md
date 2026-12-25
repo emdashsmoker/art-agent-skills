@@ -128,6 +128,7 @@ PY scripts/region_fix.py in.png out_region.png 176,48,372,322 "Repair the face. 
 - Include the whole defective part in the box. For a face, set the box from the forehead to the chin. Measuring coordinates and splitting a large box work as in the basic method.
 - The face is drawn anew, so its look and skin tone can change slightly. Open the result next to the original and compare.
 - If the box reaches over a smooth background such as a sky or a wall, check at the original size whether a rectangle of a different color is visible. If it is, narrow the box or change the seed and run it once more.
+- If an arm or a wrist crosses the edge of the box, check that the redrawn part continues into the original. If it looks displaced, widen the box along the arm and run it once more.
 - If the image was generated with Precise, the recorded generation setting and resolution apply. If another model generated it, the redraw uses the optimized setting and the optimized resolution, because the user's answers are values of the model that generated the image.
 
 ## Finger redrawing

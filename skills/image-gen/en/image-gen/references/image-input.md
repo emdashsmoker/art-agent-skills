@@ -150,7 +150,7 @@ Follow the prompt section of SKILL.md and write the prompt for each task as belo
 | Partial change, Precise | Instruct what to replace and then state the elements to keep | `Replace the lamp with a round red paper lantern hanging from the beam. Keep everything else unchanged.` |
 
 - For a sketch filled with colors, add an instruction to keep the colors as well as the layout. Example: `Keep the layout and the colors of the drawing.`
-- For a change to an anime style with Standard, put `digital painting, 2d illustration` first. The result is close to a semi-realistic digital painting. If clear line art and flat colors are needed, use Precise.
+- For cel shading with Standard, put `digital painting, 2d illustration` first. The result is close to a semi-realistic digital painting. If clear line art and flat colors are needed, use Precise.
 - Standard and High quality do not understand instructions and follow a description of the finished picture. If a subject in the input image is left out, it may turn into another object.
 
 ## Generation

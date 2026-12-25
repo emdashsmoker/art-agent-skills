@@ -41,6 +41,7 @@ CHOICES = {
     "postfix": ["auto", "bypass", "ask"],
     "face_scope": ["defect", "always", "off"],
     "finger_inpaint": ["off", "on"],
+    "region_method": ["basic", "precise"],
     "candidate_pick": ["auto", "user"],
     "spare_finish": SPARE_FINISH_DECISIONS + [AUTO],
     "upfront_workaround": ["off", "optimize", "max"],
@@ -54,6 +55,7 @@ QUERY_LABELS = {
     "postfix": "defect post-processing (auto, bypass = seed and prompt changes only, ask = ask each time)",
     "face_scope": "face restoration scope (defect = only on face defects, always, off)",
     "finger_inpaint": "finger inpainting (off, on)",
+    "region_method": "region redrawing method for defects (basic = SD 1.5 inpainting, precise = the Precise preset)",
     "candidates": "candidate multiplier (a whole number of 1 or more, or auto)",
     "candidate_pick": "candidate pick (auto = the agent picks, user = the user picks from the contact sheet)",
     "spare_finish": "spare candidate finishing (adopted = adopted images only, all = every candidate, auto)",
@@ -152,6 +154,9 @@ def required_items(args, multiplier):
     face_scope = None
     if args.subject in (Subject.PERSON.value, Subject.PRECISE_OBJECT.value):
         items.append("postfix")
+        # WHY: Precise redraws a distorted part better and takes minutes and gigabytes more, so the user weighs it
+        if args.postfix != "bypass" and args.task != REGION:
+            items.append("region_method")
     if args.subject == Subject.PERSON.value:
         items.append("face_scope")
         face_scope = args.face_scope

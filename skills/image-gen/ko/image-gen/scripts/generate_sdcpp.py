@@ -234,7 +234,8 @@ def check_not_blank(path, advice):
              % (spread, advice))
 
 
-def main(argv=None):
+def main(argv=None, record=None):
+    """One image. record holds the answers to run with, default: the preflight.json next to the output."""
     parser = argparse.ArgumentParser(description="engine preset generation, one image per run")
     parser.add_argument("prompt", help="natural-language English prompt")
     parser.add_argument("out_path", help="PNG file path")
@@ -251,7 +252,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if not args.out_path.lower().endswith(".png"):
         fail(EXIT_QUERY_OR_ARGUMENT, "out_path must end with .png")
-    record = load_preflight(args.out_path)
+    record = record or load_preflight(args.out_path)
     gen_setting, custom = recorded_gen_setting(record)
     values = resolve_values(args.preset, gen_setting, custom)
     image_input = load_image_input(args.image, args.strength, record, args.preset)

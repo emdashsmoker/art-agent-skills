@@ -8,8 +8,8 @@ This covers stage 3 of the fragile-subject procedure and always-on face restorat
 |---|---|---|---|
 | Blurry face (pupils, lashes, teeth) | GFPGAN v1.3 | face_fix.py | about 0.6GB of packages, about 0.6GB of weights |
 | Distorted face (asymmetry, misplaced features) | GFPGAN v1.3, then region redrawing if it remains | face_fix.py, region_fix.py | As above, plus the region redrawing model |
-| Small defects in clothing and accessories, precise objects | SD 1.5 inpainting | region_fix.py | about 2.3GB of models |
-| Number and shape of fingers (when selected, isolated hands) | SD 1.5 inpainting at strength 0.85 | region_fix.py | As above |
+| Small defects in clothing and accessories, precise objects | Region redrawing (basic method or Precise) | region_fix.py | about 2.3GB for the basic method, about 5.2GB for Precise |
+| Number and shape of fingers (when selected, isolated hands) | Region redrawing with the basic method at strength 0.85 | region_fix.py | about 2.3GB |
 
 These defects are excluded from post-processing by default.
 
@@ -48,6 +48,7 @@ GFPGAN v1.3 restores sharp pupils and lashes. On faces with misplaced eyes it fo
 PY scripts/face_fix.py in.png out_face.png
 ```
 
+- If the region redrawing method is Precise and the scope is only on face defects, redraw a distorted face with Precise without GFPGAN first. GFPGAN keeps misplaced features where they are. Use GFPGAN for a face that is only blurry.
 - If distortion remains after GFPGAN, check the condition of the 4x result restoration section below first. If it still remains, redraw the face box with region redrawing. Apply it once in this case too and compare before and after.
 - The weights download from a GitHub release on first use and are checked by SHA-256. facexlib downloads its helper models (face detection and face parsing) into the cache folder.
 - The `detections` field of the output JSON records, for each detected area, its box coordinates (`box`), detection score (`score`), and whether it was restored (`restored`).
@@ -94,6 +95,15 @@ PY scripts/finalize.py adopted.png final.png --size 768x1024 --x4-in adopted_x4_
 
 If the whole image is satisfactory except for one defect, redraw only that part. Examples: a broken glasses frame, a missing strap, tangled bicycle spokes.
 
+The model follows the region redrawing method (`region_method`) of the pre-generation questions. A partial change of an input image follows the answer on the partial change method.
+
+| Method | Model | Characteristics |
+|---|---|---|
+| Basic method (`basic`) | SD 1.5 inpainting | Fast. Takes a prompt that describes the result and a strength |
+| Precise (`precise`) | FLUX.2 klein 4B | Takes minutes per image. Takes a sentence that tells what to change and no strength. Draws distorted faces and complex shapes more accurately |
+
+### Basic method
+
 - Extending: fixes that continue an existing shape, such as a broken frame or a strap that vanishes halfway, use strength 0.65. At 0.85 the shape is drawn over itself and the result deteriorates.
 - Covering: fixes that put another material over skin, such as covering exposed skin with fabric or lengthening a short sleeve, use strength 1.0. Lower strengths follow the original colors and the material does not change.
 - Fixing a distorted face starts at strength 0.65. Fit the box to the face outline and exclude hair where possible. Hair and lighting inside the box are redrawn too and can change color from the original.
@@ -107,6 +117,18 @@ PY scripts/region_fix.py in.png out_region.png 387,173,460,267 "thin gold metal 
 PY scripts/region_fix.py in.png out_region.png 313,260,377,347 "white cotton t-shirt sleeve fabric covering the upper arm, soft fabric folds, photorealistic" 42 1.0      # covering
 PY scripts/region_fix.py in.png out_region.png 117,167,227,267 "a natural open human hand with five fingers, palm facing the camera, photorealistic" 42 0.85          # fingers, when selected
 ```
+
+### Precise
+
+```
+PY scripts/region_fix.py in.png out_region.png 176,48,372,322 "Repair the face. Draw clear and natural facial features with two symmetrical eyes, a nose and a mouth. Keep the same person, the expression, the head direction, the hair, the lighting and everything else unchanged." 42 --preset flux2-klein-4b
+```
+
+- The model sees only the area cut out around the box. Name only what is visible in that area, and state both the repaired state and what to keep. Leave out wording that refers to something outside the area, such as the person on the right.
+- Include the whole defective part in the box. For a face, set the box from the forehead to the chin. Measuring coordinates and splitting a large box work as in the basic method.
+- The face is drawn anew, so its look and skin tone can change slightly. Open the result next to the original and compare.
+- If the box reaches over a smooth background such as a sky or a wall, check at the original size whether a rectangle of a different color is visible. If it is, narrow the box or change the seed and run it once more.
+- If the image was generated with Precise, the recorded generation setting and resolution apply. If another model generated it, the redraw uses the optimized setting and the optimized resolution, because the user's answers are values of the model that generated the image.
 
 ## Finger redrawing
 
@@ -124,7 +146,7 @@ For requests with a person where the defect policy is automatic or ask each time
 
 - Open the post-processed result next to the original and check that the defect is resolved, that the texture at the boundary matches, and that the style has not changed. Then adopt it.
 - The strengths and settings in the scripts are recommended values. If you change one, record the new value and the reason in the adoption record.
-- Add the defect post-processing policy, face restoration scope, finger redrawing choice, tool, strength, box coordinates, and seed to the adoption record.
+- Add the defect post-processing policy, face restoration scope, finger redrawing choice, region redrawing method, tool, strength, box coordinates, and seed to the adoption record.
 
 ## Installation
 

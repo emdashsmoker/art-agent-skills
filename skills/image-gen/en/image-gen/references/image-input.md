@@ -51,6 +51,7 @@ Requests with an input image follow the items and the format of the pre-generati
 | Upfront workaround | Record `off` without asking. Workaround staging changes the subject and the composition of the original |
 | Model choice | Ask. Mark the recommended preset of the task table "(recommended)". For a style change, use Precise if the user stated that quality comes first, and Standard if the user stated that speed comes first. If Precise cannot run, mark Standard as recommended. For a partial change, offer the basic method and Precise, and mark the basic method as recommended |
 | Generation setting, generation resolution | They do not apply to a partial change with the basic method, so state this condition with the actual item number in the first sentence. Do not ask when the user specified the basic method. Record `optimized` for the basic method |
+| Region redrawing method | Do not ask for a partial change. If a defect appears in the result, use the answer on the partial change method. For the other tasks, ask under the condition in SKILL.md |
 | Enlargement sharpness | Ask for a partial change when the longer side of the box is larger than 320px, as the last number |
 | How much of the original to keep | Ask only for a style change, as the last number. It applies only to High quality and Standard, so state this condition with the actual item number in the first sentence. Do not ask when only Precise will be used |
 
@@ -58,7 +59,7 @@ Requests with an input image follow the items and the format of the pre-generati
 - State the estimated time per image and the first download size in every model choice. Calculate the time with the task and the ratio of the input image.
 - When Standard is a choice for a style change, recommend the default setting for Standard. Standard runs only the step count multiplied by the strength, so the optimized setting leaves almost no steps. If probe.py suggests a custom input, recommend that suggestion.
 - Calculate the estimated time of a partial change with Precise with `--task region --ratio 1:1`. The basic method runs a model of the same family as Standard in 6 steps or fewer, so it is much faster than Precise.
-- The defect post-processing answer applies only to defects that appear in the result. Even if the answer is workarounds only, carry out the requested partial change with region_fix.py. The answers on the partial change method and the enlargement sharpness also apply only to the requested partial change.
+- The defect post-processing answer applies only to defects that appear in the result. Even if the answer is workarounds only, carry out the requested partial change with region_fix.py. The answer on the enlargement sharpness also applies only to the requested partial change.
 - A partial change has areas to preserve, so add a one-line warning to the final upscaling item. Example: "Upscaling also changes the texture of the areas that were not edited."
 - Leave the descriptions of prompt workarounds and composition workarounds out of the choices of defect post-processing and finger redrawing. Requests with an input image do not use these two stages (defect handling section).
 

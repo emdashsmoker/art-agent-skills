@@ -8,8 +8,8 @@
 |---|---|---|---|
 | 얼굴 흐림(눈동자, 속눈썹, 치아) | GFPGAN v1.3 | face_fix.py | 패키지 약 0.6GB, 가중치 약 0.6GB |
 | 얼굴 뒤틀림(비대칭, 이목구비 위치 왜곡) | GFPGAN v1.3, 결함이 남으면 부위 다시 그리기 | face_fix.py, region_fix.py | 위와 같음, 부위 다시 그리기 모델 |
-| 옷과 착용물의 작은 결함, 정밀 사물 | SD 1.5 인페인팅 | region_fix.py | 모델 약 2.3GB |
-| 손가락 개수와 모양(사용을 선택한 경우, 단독으로 드러난 손) | SD 1.5 인페인팅 강도 0.85 | region_fix.py | 위와 같음 |
+| 옷과 착용물의 작은 결함, 정밀 사물 | 부위 다시 그리기(기본 방식 또는 정밀) | region_fix.py | 기본 방식 약 2.3GB, 정밀 약 5.2GB |
+| 손가락 개수와 모양(사용을 선택한 경우, 단독으로 드러난 손) | 부위 다시 그리기 기본 방식, 강도 0.85 | region_fix.py | 약 2.3GB |
 
 아래 결함은 후처리의 기본 대상에서 제외한다.
 
@@ -48,6 +48,7 @@ GFPGAN v1.3은 눈동자와 속눈썹의 흐림을 선명하게 복원한다. �
 PY scripts/face_fix.py in.png out_face.png
 ```
 
+- 부위 다시 그리기 방식의 답이 정밀이면 결함 시에만의 얼굴 뒤틀림은 GFPGAN을 거치지 않고 정밀로 다시 그린다. GFPGAN은 뒤틀린 눈코입의 위치를 원본대로 유지하기 때문이다. 흐림만 있는 얼굴에는 GFPGAN을 사용한다.
 - 뒤틀림이 GFPGAN 적용 후에도 남으면 아래 4배 결과물 복원 절의 조건을 먼저 확인한다. 그 뒤에도 남으면 부위 다시 그리기로 얼굴 상자를 다시 그린다. 이 경우도 한 번만 적용하고 전후를 비교한다.
 - 가중치는 첫 사용 시 GitHub 릴리스에서 내려받고 SHA-256으로 확인한다. 보조 모델(얼굴 탐지, 얼굴 영역 분할)은 facexlib가 캐시 폴더 안에 내려받는다.
 - 출력 JSON의 `detections`에는 탐지한 영역마다 상자 좌표(`box`), 탐지 점수(`score`), 복원 여부(`restored`)가 기록된다.
@@ -94,6 +95,15 @@ PY scripts/finalize.py adopted.png final.png --size 768x1024 --x4-in adopted_x4_
 
 산출물 전체는 만족스럽지만 결함이 한 부위에만 남은 경우 해당 부위만 다시 그린다. 대상 예는 끊긴 안경테, 사라진 끈, 엉킨 바큇살이다.
 
+모델은 생성 전 질의의 부위 다시 그리기 방식(`region_method`)을 따른다. 입력 이미지의 부분 교체에서는 부분 교체 방식의 답을 따른다.
+
+| 방식 | 모델 | 특징 |
+|---|---|---|
+| 기본 방식(`basic`) | SD 1.5 인페인팅 | 빠르다. 결과 상태를 서술하는 프롬프트와 강도를 사용한다 |
+| 정밀(`precise`) | FLUX.2 klein 4B | 장당 수 분이 걸린다. 변경할 내용을 지시하는 문장을 사용하고 강도는 없다. 뒤틀린 얼굴과 복잡한 형태를 더 정확하게 그린다 |
+
+### 기본 방식
+
 - 이어 그리기: 끊긴 테나 중간에 사라진 끈처럼 기존 형태를 잇는 보정은 강도 0.65를 사용한다. 0.85로 높이면 형태가 겹쳐 그려져 결과가 악화된다.
 - 덮어 그리기: 드러난 피부를 옷감으로 가리기, 짧은 소매 늘리기처럼 피부 위에 다른 재질을 덧그리는 보정은 강도 1.0을 사용한다. 강도가 낮으면 원본 색을 따라가 재질이 바뀌지 않는다.
 - 얼굴 뒤틀림 보정은 강도 0.65에서 시작한다. 상자는 얼굴 윤곽에 맞춰 지정하고 머리카락은 가능한 한 제외한다. 상자 안의 머리카락과 조명도 새로 그려지므로 원본과 색이 달라질 수 있다.
@@ -107,6 +117,18 @@ PY scripts/region_fix.py in.png out_region.png 387,173,460,267 "thin gold metal 
 PY scripts/region_fix.py in.png out_region.png 313,260,377,347 "white cotton t-shirt sleeve fabric covering the upper arm, soft fabric folds, photorealistic" 42 1.0      # 덮어 그리기
 PY scripts/region_fix.py in.png out_region.png 117,167,227,267 "a natural open human hand with five fingers, palm facing the camera, photorealistic" 42 0.85          # 손가락, 사용을 선택한 경우
 ```
+
+### 정밀
+
+```
+PY scripts/region_fix.py in.png out_region.png 176,48,372,322 "Repair the face. Draw clear and natural facial features with two symmetrical eyes, a nose and a mouth. Keep the same person, the expression, the head direction, the hair, the lighting and everything else unchanged." 42 --preset flux2-klein-4b
+```
+
+- 모델은 상자와 주변만 잘라 낸 영역을 본다. 프롬프트에는 그 영역에 보이는 대상만 기재하고, 고칠 상태와 유지할 요소를 함께 지시한다. 영역 밖의 대상을 기준으로 한 표현(예: 오른쪽 사람)은 사용하지 않는다.
+- 상자에는 결함이 있는 부위 전체를 포함한다. 얼굴은 이마에서 턱까지 지정한다. 좌표 측정과 큰 상자의 분할은 기본 방식과 같다.
+- 얼굴은 새로 그려지므로 인상과 얼굴빛이 조금 달라질 수 있다. 원본과 나란히 열어 비교한다.
+- 하늘이나 벽처럼 매끈한 배경에 상자가 걸치면 네모난 색 차이가 보이는지 원래 크기에서 확인한다. 보이면 상자를 좁히거나 seed를 바꿔 한 번 더 실행한다.
+- 생성에도 정밀을 사용했으면 기록한 생성 설정과 생성 해상도를 따르고, 다른 모델로 생성했으면 최적화 설정과 최적화 해상도로 실행한다. 사용자가 답한 설정은 생성에 사용한 모델의 값이기 때문이다.
 
 ## 손가락 다시 그리기
 
@@ -124,7 +146,7 @@ PY scripts/region_fix.py in.png out_region.png 117,167,227,267 "a natural open h
 
 - 후처리 결과는 원본과 나란히 열어 결함 해결 여부, 경계 질감의 일치 여부, 화풍 유지 여부를 확인한 뒤 채택한다.
 - 스크립트의 강도와 설정값은 권장값이다. 값을 변경했다면 변경한 값과 이유를 채택 기록에 기재한다.
-- 채택 기록에 결함 후처리 방침, 얼굴 복원 범위, 손가락 다시 그리기 선택, 도구, 강도, 상자 좌표, seed를 추가한다.
+- 채택 기록에 결함 후처리 방침, 얼굴 복원 범위, 손가락 다시 그리기 선택, 부위 다시 그리기 방식, 도구, 강도, 상자 좌표, seed를 추가한다.
 
 ## 설치
 

@@ -21,7 +21,7 @@ import time
 from pathlib import Path
 
 from common import (AUTO, DEVICE_CHOICES, EXIT_MISSING_DEPENDENCY, EXIT_QUERY_OR_ARGUMENT, IMAGE_TASK_PRESETS,
-                    REGION, fail, gpu_memory_guard, log, read_input_image)
+                    OPTIMIZED, REGION, fail, gpu_memory_guard, load_preflight, log, read_input_image)
 from probe import pick_device, pick_dtype, torch_dtype
 
 INPAINT_MODEL = "stable-diffusion-v1-5/stable-diffusion-inpainting"
@@ -117,11 +117,22 @@ def inpaint(pipe, torch, area, mask, prompt, seed, strength):
                 generator=torch.Generator().manual_seed(seed)).images[0]
 
 
+def redraw_record(preset, out_path):
+    """The recorded answers as the redraw uses them.
+
+    WHY: the generation setting and resolution were answered for the preset that draws the picture. When another preset
+         repairs a part of it, they name steps, files, and sizes of a different model, so the tuned values apply.
+    """
+    record = {**load_preflight(out_path), "task": REGION}
+    if record.get("preset") != preset:
+        record.update({"gen_setting": OPTIMIZED, "gen_custom": None, "resolution": OPTIMIZED, "resolution_custom": None})
+    return record
+
+
 def redraw_with_preset(preset, area, prompt, seed, device, out_path):
     """The square area redrawn as a whole by an engine preset, only the box of it is pasted back.
 
     WHY: the preset sees the area alone, so the box gets every pixel of the generation size even in a large photo.
-         generate_sdcpp.py reads the generation answers from preflight.json, which lies next to the output.
     """
     from PIL import Image
 
@@ -135,7 +146,8 @@ def redraw_with_preset(preset, area, prompt, seed, device, out_path):
             # WHY: stdout belongs to the report of this script
             with contextlib.redirect_stdout(sys.stderr):
                 generate_sdcpp.main([prompt, str(drawn), "--preset", preset, "--image", str(source),
-                                     "--seed", str(seed), "--device", device])
+                                     "--seed", str(seed), "--device", device],
+                                    redraw_record(preset, out_path))
             with Image.open(drawn) as image:
                 return image.convert("RGB")
         finally:

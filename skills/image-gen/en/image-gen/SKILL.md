@@ -221,12 +221,13 @@ Before the first image, ask every applicable item from the table below in one me
 | Model choice | A model choice condition applies | The user specified a model, or stated that speed or quality comes first |
 | Generation setting | Every request | The user specified a step count or quantization level (record it as custom input), only Light or Flat will be used, or the default setting does not fit memory |
 | Generation resolution | Every request | The user specified a generation size (record it as custom input), only Standard or Light will be used, or the default resolution does not fit memory |
+| Region redrawing method | A person or a precise object appears | Defect post-processing is workarounds only, partial change of an input image, or Precise does not fit memory (record the basic method) |
 | How much of the original to keep | Style change of an input image | Every other request, or only Precise will be used |
 
 - If even one person appears in the frame, treat the request as one with a person, regardless of size, share of the frame, or style. Small, distant people show the most severe face defects, so a small share is not a reason to skip. If uncertain, treat it as a request with a person.
 - A precise object is one recognized by how its parts connect: a bicycle, glasses, a chair, a ladder, a keyboard.
 - Omit only the items the user has already answered. Also ask the items that have a recommended option.
-- If the user delegates ("you decide", "use the defaults"), present the recommended combination in one line and obtain confirmation. Example: "Shall I proceed with 1-b, 2-b, 3-a, 4-a, 5-a, 6-a, 9-a, 10-a, 11-b?" For non-photographic styles the recommended combination sets face restoration to off. Example: "Shall I proceed with 1-b, 2-b, 3-a, 4-c, 5-a, 6-a, 9-a, 10-a, 11-b?" The recommended candidate generation is 1x. The upfront workaround remains at its default, off. The regeneration limit multiplier remains at its default, 1x. The generation setting and the generation resolution are the ones probe.py recommends for the model in use.
+- If the user delegates ("you decide", "use the defaults"), present the recommended combination in one line and obtain confirmation. Example: "Shall I proceed with 1-b, 2-b, 3-a, 4-a, 5-a, 6-a, 9-a, 10-a, 11-b, 12-a?" For non-photographic styles the recommended combination sets face restoration to off. Example: "Shall I proceed with 1-b, 2-b, 3-a, 4-c, 5-a, 6-a, 9-a, 10-a, 11-b, 12-a?" The recommended candidate generation is 1x. The upfront workaround remains at its default, off. The regeneration limit multiplier remains at its default, 1x. The generation setting and the generation resolution are the ones probe.py recommends for the model in use.
 - Ask about final upscaling, edge trimming, candidate generation, the upfront workaround, the regeneration limit multiplier, the generation setting, and the generation resolution even when only objects appear.
 - Before asking, make the display path judgment from the delivery section. Without a display path, reduce the items and choices as specified in that section's table.
 - Candidate generation generates more candidates than the target count at once and selects from them. It performs defect handling step 1 (regenerate with the same prompt and a new seed) in advance, at generation time. The default 1x generates only the target count.
@@ -234,6 +235,7 @@ Before the first image, ask every applicable item from the table below in one me
 - Take a custom answer as a whole-number multiplier. When each target image has its own prompt, a total count alone does not decide how many images each prompt gets.
 - In the choices of spare candidate finishing, name only the batch processes the user can select in this question. For objects only, name final upscaling alone.
 - The choices of the generation setting item and the generation resolution item, the record when each is not asked, and their question examples follow the generation setting question section and the generation resolution section of references/models.md.
+- The region redrawing method decides which model redraws the part where a defect remains. The basic method is recommended. Calculate the estimated time of Precise with `probe.py --estimate --task region --ratio 1:1`. If the request generates with Precise, state in the choice that nothing more is downloaded.
 - Judge the 10-image condition of the model choice question by the target count. The multiplier is answered in the same question, so whether to ask the model question cannot depend on the multiplier answer.
 - If automatic resolves to 1x, the answers for candidate selection and spare candidate finishing are not used.
 - The upfront workaround avoids the parts where diffusion models often produce defects from the first image, before any defect is seen. It applies to people, animals, objects, buildings, and scene elements alike. The default, off, generates the image as requested first. Once a defect appears, edge trimming and seed changes are applied first, and workarounds start at defect handling stage 2 only if the defect remains. Optimize preserves the subject and scene, and adds only staging that removes, hides, or places defect-prone parts outside the frame. Maximum preserves only the message and where the image will be used, and extends to composition changes, element removal, and subject replacement.
@@ -241,8 +243,8 @@ Before the first image, ask every applicable item from the table below in one me
 
 Question format:
 
-- Number only the applicable items from 1 in order, and write choices as a), b), c). Model choice, the generation setting, and the generation resolution take the last numbers in this order. Skip the items that do not apply and keep the numbers consecutive.
-- For a conditional item (finger redrawing, candidate selection, spare candidate finishing), state its condition in the first sentence with the actual item numbers.
+- Number only the applicable items from 1 in order, and write choices as a), b), c). Model choice, the generation setting, the generation resolution, and the region redrawing method take the last numbers in this order. Skip the items that do not apply and keep the numbers consecutive.
+- For a conditional item (finger redrawing, candidate selection, spare candidate finishing, region redrawing method), state its condition in the first sentence with the actual item numbers.
 - Write a numbered list in plain conversation text. Do not use code blocks or tables.
 - Put the answer format and an example answer on the first line.
 - Fit the examples in the upfront workaround choices to the parts of the request where defects tend to appear. Example: for a bicycle request, name a futuristic e-bike without spokes for optimize and a replacement with a futuristic vehicle without wheels for maximum.
@@ -252,7 +254,7 @@ Question format:
 
 Example for a request with a person:
 
-> Before generating, I would like to confirm the items below. Please answer with the item number and choice letter. (Example: 1-b, 2-c, 3-a, 4-b, 5-a, 6-d, 7-b, 8-c, 9-a, 10-a, 11-b)
+> Before generating, I would like to confirm the items below. Please answer with the item number and choice letter. (Example: 1-b, 2-c, 3-a, 4-b, 5-a, 6-d, 7-b, 8-c, 9-a, 10-a, 11-b, 12-a)
 > 1. [Final upscaling] Applied once at the end, after defect fixes and trimming.
 >    a) None: trimming and enlargement to the target size leave some blur
 >    b) general: suitable for most styles
@@ -263,7 +265,7 @@ Example for a request with a person:
 >    c) Free ratio allowed: when b does not resolve it, I present preview candidates with other ratios (for example a wider frame) and apply the ratio you select
 >    d) Free ratio, automatic: when b does not resolve it, I select the candidate closest to the original framing, apply it, and let you know. The aspect ratio may change
 > 3. [Defect post-processing] People's faces, clothing, and accessories may show shape defects.
->    a) Automatic post-processing: defects remaining after seed changes and prompt workarounds are corrected automatically with face restoration and region redrawing (about 1.2GB to install, about 2.3GB more for region redrawing)
+>    a) Automatic post-processing: defects remaining after seed changes and prompt workarounds are corrected automatically with face restoration and region redrawing (about 1.2GB to install, about 2.3GB or 5.2GB more for region redrawing, depending on item 12)
 >    b) Workarounds only: proceeds without installation, using seed changes, prompt workarounds, and composition workarounds
 >    c) Ask each time: I will ask each time post-processing is needed
 > 4. [Face restoration scope] For a person whose face is turned at an angle or to the side, restoration can make the face look unnatural, so I compare it with the original and use the better one.
@@ -297,6 +299,9 @@ Example for a request with a person:
 >    d) Automatic: I choose between 1x and 3x based on how often the subject breaks, where the image will be used, the generation speed of this runtime environment, and the working time, and tell you before generating
 >    e) Custom: enter a whole-number multiplier (example: 10-e 5)
 >    f) Unlimited (not recommended): if a defect remains after 3x, I keep generating with the best result's prompt and a new seed without asking. I report progress in one line each time the attempts reach the default limit count. If you chose ask each time for defect post-processing, free ratio previews for edge trim, or user selection for candidates, I still wait for your answer at those questions
+> 12. [Region redrawing method] Only if item 3 is a or c. Decides which model redraws a defect that remains in one part, such as a broken glasses rim, a missing strap, or a distorted face. Times are estimates for this environment.
+>    a) Basic method (recommended): within a minute per part. In complex shapes the defect may remain or the look of a face may change. Downloads about 2.3GB on the first run
+>    b) Precise (FLUX.2 klein 4B): about 9 minutes per part. Renders distorted faces and complex shapes more accurately. Downloads about 5.2GB on the first run
 
 The example of item 11, the generation setting, and the example of the model choice item when a model choice condition applies are in the generation setting question section of references/models.md. The example of the generation resolution item is in the generation resolution section of the same file. The times in the example illustrate the format only. Use probe.py's estimates in actual questions.
 
@@ -311,8 +316,8 @@ If the upfront workaround answer is optimize or maximum, or the regeneration lim
 After the user answers, write preflight.json to the output folder with preflight.py. The generation scripts stop with exit code 2 when this file is missing, and preflight.py stops with exit code 2 and lists missing items when a required answer is absent. Do not record values filled in without asking.
 
 ```
-# A person appears, answer "1-b, 2-c, 3-a, 4-b, 5-a, 6-d, 7-b, 8-c, 9-b, 10-d, 11-b", automatic judgment chose 3x candidates, all candidates, and a 3x regeneration limit, the Standard model has one resolution so it was not asked
-PY scripts/preflight.py --out ./outputs --subject person --display available --enhance general --trim free --postfix auto --face-scope always --finger-inpaint off --candidates auto --candidates-resolved 3 --candidates-reason "full body framing with hands visible" --candidate-pick user --spare-finish auto --spare-finish-resolved all --spare-finish-reason "user selection with always-on face restoration" --upfront-workaround optimize --regen-scale auto --regen-scale-resolved 3 --regen-scale-reason "full body framing with hands visible, about 35 seconds per image" --gen-setting default --resolution optimized --user-reply "1-b, 2-c, 3-a, 4-b, 5-a, 6-d, 7-b, 8-c, 9-b, 10-d, 11-b"
+# A person appears, answer "1-b, 2-c, 3-a, 4-b, 5-a, 6-d, 7-b, 8-c, 9-b, 10-d, 11-b, 12-a", automatic judgment chose 3x candidates, all candidates, and a 3x regeneration limit, the Standard model has one resolution so it was not asked
+PY scripts/preflight.py --out ./outputs --subject person --display available --enhance general --trim free --postfix auto --face-scope always --finger-inpaint off --region-method basic --candidates auto --candidates-resolved 3 --candidates-reason "full body framing with hands visible" --candidate-pick user --spare-finish auto --spare-finish-resolved all --spare-finish-reason "user selection with always-on face restoration" --upfront-workaround optimize --regen-scale auto --regen-scale-resolved 3 --regen-scale-reason "full body framing with hands visible, about 35 seconds per image" --gen-setting default --resolution optimized --user-reply "1-b, 2-c, 3-a, 4-b, 5-a, 6-d, 7-b, 8-c, 9-b, 10-d, 11-b, 12-a"
 
 # Objects only, with a model choice, answer "1-b, 2-b, 3-a, 6-a, 7-a, 8-b", Light was chosen so the generation setting and the generation resolution were not asked
 PY scripts/preflight.py --out ./outputs --subject other --display available --enhance general --trim same --candidates 1 --upfront-workaround off --regen-scale 1 --preset sdxs --gen-setting optimized --resolution optimized --user-reply "1-b, 2-b, 3-a, 6-a, 7-a, 8-b"
@@ -327,6 +332,7 @@ PY scripts/preflight.py --out ./outputs --subject other --display available --en
 - `--regen-scale` is the regeneration limit multiplier: `1` to `3` for 1x to 3x, the entered whole number for custom, `auto` for automatic, and `unlimited` for unlimited. With `auto`, enter the decided multiplier (a whole number of 1 or more) in `--regen-scale-resolved` and a one-line reason in `--regen-scale-reason`.
 - Candidate selection and spare candidate finishing are needed only when the multiplier in force is 2 or more. Unused items are recorded as null. Later steps use the values recorded in `candidates_resolved`, `spare_finish_resolved`, and `regen_scale_resolved`.
 - `--gen-setting` is `optimized` for the optimized setting, `default` for the default setting, and `custom` for custom input. Custom input records only the values the user named, as in `--gen-custom "steps=8"`. The generation scripts set the step count, guidance, loading precision, quantized files, and memory mapping from this record and stop with exit code 2 when the record has none. `--resolution` uses the same three values, and custom input records the size the user named, as in `--resolution-custom 768` or `--resolution-custom 1024x576`.
+- `--region-method` is `basic` for the basic method and `precise` for Precise.
 - `--user-reply` contains the user's answer verbatim.
 - Later images in the same conversation reuse the record in the same output folder. If the user changes a choice or the presence of a person changes, rerun preflight.py.
 - If the style newly changes to photographic or watercolor, ask only the final upscaling item again. If the style switches between photographic and non-photographic, ask only the face restoration scope item again.

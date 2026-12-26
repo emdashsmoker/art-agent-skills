@@ -1,2 +1,2 @@
-0936026511d8f1cfd1fd919961a31b11a5edb5cedf5fac30a3acb4a7aaa1a078  image-gen-en.skill
-cd46ac7ab554f5af28bb46ae7fe07c9a872027bd16f7cd12400d7118485adeb8  image-gen-ko.skill
+10beba55cb456caedbd47fe3e068a7b36bd382a85c7864f3c7b2506c9c13364b  image-gen-en.skill
+a67e7938720251bed341fdf7f3e9bb51219b61c8427e4695f4f739ecd9ca759e  image-gen-ko.skill

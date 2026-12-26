@@ -30,7 +30,7 @@ When the candidate multiplier is 1x and the regeneration limit is 0, deliver the
 - Replace `scripts/` with the path of the scripts folder inside this skill's folder.
 - Run commands from the user's working folder. Save results to the path the user specifies. If none is given, use the output folder the environment defines. If that is also absent, save to the working folder and give the user the absolute path.
 - The script runs with the same commands on Linux, macOS, and Windows. The precise and high-quality presets run on Linux x86_64, Apple Silicon macOS, and Windows x64.
-- Every file the skill downloads is stored in the cache folder `~/.cache/image-gen-lite`. Set the environment variable `IMAGE_GEN_LITE_HOME` to change its location.
+- The files the skill downloads are stored in the cache folder `~/.cache/image-gen-lite`. Set the environment variable `IMAGE_GEN_LITE_HOME` to change its location. When `HF_HOME` or `HF_HUB_CACHE` is set without `IMAGE_GEN_LITE_HOME`, Hugging Face models are stored in the folder the user named there (the shared model folder).
 - The engine of the precise and high-quality presets is downloaded from GitHub (`leejet/stable-diffusion.cpp`). If the runtime environment has a tool that attaches a GitHub repository to the session, call it with that repository before the first run. Pass the owner and the repository name, the parts before and after `/`, as separate values.
 
 ## Setup
@@ -453,10 +453,10 @@ If the regeneration limit is 1 or more, check by the adoption criteria before de
 - Check free disk space right before downloading. If it is smaller than the download size in the preset table or the default-setting download size in the generation setting section, say so and offer smaller presets or the optimized setting as choices.
 - Run generation processes one at a time. Running two at once can end in termination for lack of memory.
 - If a process is terminated for lack of memory, clean up leftover processes and retry once. If memory is still insufficient, offer the lighter presets that can run.
-- The skill deletes only files inside its cache folder. It does not modify files outside it or the model caches of other programs.
-- Models are downloaded to a dedicated Hugging Face cache (`hf`) inside the cache folder. Delete downloaded models only when disk space runs low or the user asks for it. Get the user's confirmation before deleting. Delete models by repository with the cache deletion feature of huggingface_hub (`delete_revisions(...).execute()` on the result of `scan_cache_dir` for the `hf/hub` folder). The Hugging Face cache can keep the real files in a shared store and only links in the `models--` folders, so deleting a `models--` folder alone may not free disk space. The repository names are in `PRESETS` of generate.py.
+- The skill deletes only files inside its cache folder. It does not modify files outside it or the model caches of other programs. The one exception is this skill's models in the shared model folder that the user permitted to delete.
+- Models are downloaded to a dedicated Hugging Face cache (`hf`) inside the cache folder or to the shared model folder. The actual location is `model_cache` in the `--check` output. Delete downloaded models only when disk space runs low or the user asks for it. Get the user's confirmation before deleting, and when `shared_model_cache` is true, also mention that other tools may use the models. Delete models by repository with the cache deletion feature of huggingface_hub (`delete_revisions(...).execute()` on the result of `scan_cache_dir` for the `model_cache` folder). The Hugging Face cache can keep the real files in a `blobs` folder common to the whole cache and only links in the `models--` folders, so deleting a `models--` folder alone may not free disk space. The repository names are in `PRESETS` of generate.py.
 - The precise and high-quality presets share the text encoder repository (`unsloth/Qwen3-4B-GGUF`) and the engine folder (`sdcpp`). Keep the repository and the folder while either preset is still in use.
-- When the skill is no longer used, deleting the whole cache folder removes every file the skill installed. Delete it only after the user confirms.
+- When the skill is no longer used, deleting the whole cache folder removes every file the skill installed except the models in the shared model folder. Delete it only after the user confirms.
 - In environments that wipe files when the session ends, set up the virtual environment and models again in the next session.
 
 ## Failures

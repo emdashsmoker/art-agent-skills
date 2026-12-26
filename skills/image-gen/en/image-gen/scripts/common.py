@@ -3,13 +3,14 @@
 WHY: every script must use the same cache root, the same preflight rule, and the same
      output checks, otherwise one script could write where another one deletes.
 HOW: import this module first. It points the Hugging Face cache at a folder owned by
-     this skill, so deleting skill caches never touches models used by other tools.
+     this skill, unless the user named a folder for the models of all Hugging Face tools.
 """
 import argparse
 import json
 import math
 import os
 import platform
+import shutil
 import subprocess
 import sys
 from contextlib import contextmanager
@@ -17,11 +18,18 @@ from pathlib import Path
 
 # WHY: one root for everything this skill downloads, overridable for shared machines
 CACHE_ROOT = Path(os.environ.get("IMAGE_GEN_HOME", str(Path.home() / ".cache" / "image-gen"))).expanduser().absolute()
-HF_HOME = CACHE_ROOT / "hf"
-# WHY: must be set before huggingface_hub or diffusers is imported, they read it once at import. A value already in the
-#      environment is replaced for this process, otherwise models land in the cache of other tools and cache.py misses them
-os.environ["HF_HOME"] = str(HF_HOME)
-os.environ["HF_HUB_CACHE"] = str(HF_HOME / "hub")
+# WHY: a user may keep the models of all Hugging Face tools in one folder, and that choice holds here too. A folder named
+#      for this skill is the more specific choice and comes first, without either the models stay below the cache root
+MODEL_FOLDER_VARIABLES = ("HF_HUB_CACHE", "HUGGINGFACE_HUB_CACHE", "HF_HOME")
+SHARED_MODEL_CACHE = not os.environ.get("IMAGE_GEN_HOME") and any(map(os.environ.get, MODEL_FOLDER_VARIABLES))
+# WHY: must be set before huggingface_hub or diffusers is imported, they read it once at import
+if not SHARED_MODEL_CACHE:
+    os.environ["HF_HOME"] = str(CACHE_ROOT / "hf")
+    os.environ["HF_HUB_CACHE"] = str(CACHE_ROOT / "hf" / "hub")
+# WHY: the same order as huggingface_hub, so the disk check and cache.py look where the models are
+MODEL_CACHE = Path(os.path.expandvars(os.path.expanduser(
+    os.environ.get("HF_HUB_CACHE") or os.environ.get("HUGGINGFACE_HUB_CACHE")
+    or os.path.join(os.environ["HF_HOME"], "hub")))).absolute()
 os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
 # WHY: read once when torch is imported, an operation Apple GPUs do not have yet then runs on the CPU
 os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
@@ -226,6 +234,13 @@ def log(message):
 def fail(exit_code, message):
     log("ERROR: " + message)
     sys.exit(exit_code)
+
+
+def free_disk_gb(path):
+    """Free space on the disk that holds this folder, which may not exist yet."""
+    while not path.exists():
+        path = path.parent
+    return shutil.disk_usage(path).free / 1024 ** 3
 
 
 @contextmanager

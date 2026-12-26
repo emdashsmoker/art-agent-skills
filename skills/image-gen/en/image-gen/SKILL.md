@@ -31,7 +31,7 @@ Diffusion models cannot draw text, exact connector lines, numbers, or exact coun
 - Replace `scripts/` with the path of the scripts folder inside this skill's folder.
 - Run commands from the user's working folder. Save results to the path the user specifies. If none is given, use the output folder the environment defines. If that is also absent, save to the working folder and give the user the absolute path.
 - The scripts run with the same commands on Linux, macOS, and Windows. The precise and high-quality presets run on Linux x86_64, Apple Silicon macOS, and Windows x64.
-- Every file the skill downloads is stored in the cache folder `~/.cache/image-gen`. Set the environment variable `IMAGE_GEN_HOME` to change its location.
+- The files the skill downloads are stored in the cache folder `~/.cache/image-gen`. Set the environment variable `IMAGE_GEN_HOME` to change its location. When `HF_HOME` or `HF_HUB_CACHE` is set without `IMAGE_GEN_HOME`, Hugging Face models are stored in the folder the user named there (the shared model folder).
 - Features that download files from GitHub are the engine of the precise and high-quality presets (`leejet/stable-diffusion.cpp`), final upscaling (`xinntao/Real-ESRGAN`) and face restoration with GFPGAN (`TencentARC/GFPGAN`, `xinntao/facexlib`). If the runtime environment has a tool that attaches a GitHub repository to the session, call it with the matching repository before each feature's first run. Pass the parts before and after `/` as separate owner and repository name values. Follow any access route the tool's reply specifies. Skip this step when no such tool exists or the call is refused.
 
 ## Setup
@@ -83,7 +83,7 @@ probe.py prints one JSON object. Determine the next step from the values below.
 |---|---|---|
 | `hub_reachable` | Whether the model hub is reachable | If false and the model is not cached, explain the reason and stop |
 | `dependencies` | Installed packages | If torch, diffusers, or transformers is false, return to setup |
-| `free_disk_gb` | Free disk space at the cache folder | Compare with the download sizes in the preset table |
+| `free_disk_gb` | Free disk space at the folder that stores the models (`model_cache`) | Compare with the download sizes in the preset table |
 | `memory.total_gb` | Total memory | If insufficient, generate.py stops with exit code 6 before running |
 | `cpu.native_bf16` | CPU support for bfloat16 instructions | Used to choose the precision (references/models.md) |
 | `torch_device` | The device that runs Standard, Light, Flat, and post-processing | `cpu` is the base value. A GPU name means acceleration applies. Proceed as usual with every value |
@@ -536,7 +536,8 @@ Without a display path, handle each point as below.
 - Check disk and memory again right before each download and each run. The models, face restoration, region redrawing, and final upscaling each download weights, so free space keeps changing within one conversation.
 - Run generation, face restoration, region redrawing, and final upscaling as separate processes, one at a time. Confirm the previous process has exited before starting the next. Running two at once can exhaust memory and cause termination.
 - If a process is terminated for lack of memory, clean up leftover processes and retry once. If memory is still insufficient, offer the lighter presets that can run. If the terminated process is a post-processing tool, handle it by the rule on tools that cannot run in the pre-generation questions section.
-- The skill deletes only files inside its cache folder. It does not modify files outside it or the model caches of other programs. The one exception is candidate mode spare files that the user asked to delete (the spare deletion section of references/candidates.md).
+- The skill deletes only files inside its cache folder. It does not modify files outside it or the model caches of other programs. The exceptions are this skill's models in the shared model folder that the user permitted to delete, and candidate mode spare files that the user asked to delete (the spare deletion section of references/candidates.md).
+- Other tools may use the models in the shared model folder as well, so name the target and delete it only after the user permits it, even when disk space runs low. `shared_model_cache` of `cache.py list` tells whether the shared model folder is in use.
 - Delete the downloaded caches only when disk space runs low or the user asks for it. If disk space runs low, delete post-processing weights that are no longer needed first, then presets this task does not use. Keep files you will use again in the same conversation, because downloading them again takes time.
 - Record what you deleted and the free space afterwards.
 - In environments that wipe files when the session ends, set up the virtual environment and models again in the next session.
@@ -544,7 +545,7 @@ Without a display path, handle each point as below.
 ```
 PY scripts/cache.py list
 PY scripts/cache.py delete sdxs
-PY scripts/cache.py delete all    # the whole cache except the virtual environment
+PY scripts/cache.py delete all    # the whole cache except the virtual environment and the shared model folder
 ```
 
 ## Failures

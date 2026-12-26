@@ -14,7 +14,6 @@ import importlib.util
 import json
 import os
 import platform
-import shutil
 import subprocess
 import sys
 import time
@@ -24,9 +23,9 @@ from common import (AUTO, CACHE_ROOT, CPU, CUSTOM, DIFFUSERS_CUSTOM_KEYS, DIFFUS
                     DIFFUSERS_INPUT_MULTIPLE, DIFFUSERS_SETTING_VALUES, ENGINE_CUSTOM_KEYS, ENGINE_DEFAULT_RATIO,
                     ENGINE_MAX_PIXELS, ENGINE_PIXELS, ENGINE_SIDE_MULTIPLE, ENGINE_STEPS, EXIT_MISSING_DEPENDENCY,
                     IMAGE_INPUT_MODES, IMAGE_STRENGTHS, IMAGE_TASK_PRESETS, IMAGE_TASKS,
-                    MEMORY_REQUIREMENTS_GB, MODEL_DEFAULT, OPTIMIZED, REFERENCE, SETTING_QUANT, diffusers_memory_gb,
+                    MEMORY_REQUIREMENTS_GB, MODEL_CACHE, MODEL_DEFAULT, OPTIMIZED, REFERENCE, SETTING_QUANT, diffusers_memory_gb,
                     diffusers_size, engine_directory, engine_gpus, engine_memory_gb, engine_pixels, engine_size, fail,
-                    input_image_size, log, parse_gen_custom, parse_ratio, parse_resolution_custom, platform_engine)
+                    free_disk_gb, input_image_size, log, parse_gen_custom, parse_ratio, parse_resolution_custom, platform_engine)
 
 HUB_URL = "https://huggingface.co"
 HUB_TIMEOUT_SECONDS = 10
@@ -222,13 +221,6 @@ def available_ram_gb():
     except OSError:
         return None
     return None
-
-
-def free_disk_gb():
-    path = CACHE_ROOT
-    while not path.exists():
-        path = path.parent
-    return shutil.disk_usage(path).free / 1024 ** 3
 
 
 def hub_reachable():
@@ -587,7 +579,7 @@ def main(argv=None):
         "engine_device": engine_device_label(engine_supported, engine_gpu_names),
         "memory": {"total_gb": round(total_ram_gb() or 0, 1) or None,
                    "available_gb": round(available_ram_gb(), 1) if available_ram_gb() else None},
-        "cache_root": str(CACHE_ROOT), "free_disk_gb": round(free_disk_gb(), 1),
+        "cache_root": str(CACHE_ROOT), "model_cache": str(MODEL_CACHE), "free_disk_gb": round(free_disk_gb(MODEL_CACHE), 1),
         "hub_reachable": hub_reachable(),
         "dependencies": dependencies,
         # WHY: the engine presets use a prebuilt engine that is pinned for some platforms only

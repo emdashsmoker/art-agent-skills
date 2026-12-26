@@ -29,7 +29,7 @@ license: GPL-3.0-or-later with an output exception. Terms in LICENSE and NOTICE.
 - `scripts/`는 이 스킬 폴더 안의 scripts 폴더 경로로 대체해 사용한다.
 - 명령은 사용자의 작업 폴더에서 실행한다. 결과 파일은 사용자가 지정한 경로에 저장한다. 지정한 경로가 없으면 실행 환경이 지정한 산출 폴더에 저장하고, 산출 폴더도 없으면 작업 폴더에 저장한 뒤 절대 경로를 안내한다.
 - 스크립트는 리눅스, macOS, 윈도우에서 같은 명령으로 동작한다. 정밀과 고품질 프리셋은 리눅스 x86_64, Apple Silicon macOS, 윈도우 x64에서 동작한다.
-- 스킬이 내려받는 모든 파일은 캐시 폴더 `~/.cache/image-gen`에 저장된다. 환경변수 `IMAGE_GEN_HOME`으로 위치를 변경할 수 있다.
+- 스킬이 내려받는 파일은 캐시 폴더 `~/.cache/image-gen`에 저장된다. 환경변수 `IMAGE_GEN_HOME`으로 위치를 변경할 수 있다. `IMAGE_GEN_HOME` 없이 `HF_HOME`이나 `HF_HUB_CACHE`가 지정되어 있으면 Hugging Face 모델은 사용자가 지정한 그 폴더(공용 모델 폴더)에 저장한다.
 - GitHub에서 파일을 내려받는 기능은 정밀과 고품질 프리셋의 엔진(`leejet/stable-diffusion.cpp`), 화질 보정(`xinntao/Real-ESRGAN`), GFPGAN 얼굴 복원(`TencentARC/GFPGAN`, `xinntao/facexlib`)이다. 세션에 GitHub 저장소를 연결하는 도구가 실행 환경에 있으면 각 기능의 첫 실행 전에 해당 저장소를 대상으로 호출한다. 소유자와 저장소 이름은 `/` 앞뒤를 각각 별도로 전달한다. 도구 응답이 안내하는 접근 경로를 따른다. 도구가 없거나 호출이 거부되면 이 단계를 생략한다.
 
 ## 환경 준비
@@ -81,7 +81,7 @@ probe.py는 JSON 하나를 출력한다. 아래 값에 따라 다음 조치를 �
 |---|---|---|
 | `hub_reachable` | 모델 저장소 접속 가능 여부 | false이고 캐시에도 모델이 없으면 이유를 안내하고 작업을 중단한다 |
 | `dependencies` | 패키지 설치 여부 | torch, diffusers, transformers 중 false가 있으면 환경 준비 단계로 돌아간다 |
-| `free_disk_gb` | 캐시 폴더의 디스크 여유 공간 | 프리셋 표의 내려받기 용량과 비교한다 |
+| `free_disk_gb` | 모델을 저장하는 폴더(`model_cache`)의 디스크 여유 공간 | 프리셋 표의 내려받기 용량과 비교한다 |
 | `memory.total_gb` | 전체 메모리 | 부족하면 generate.py가 실행 전에 종료 코드 6으로 중단된다 |
 | `cpu.native_bf16` | CPU의 bfloat16 명령 지원 | 생성 정밀도 선택에 사용된다(references/models.md) |
 | `torch_device` | 표준, 경량, 플랫과 후처리를 실행할 장치 | `cpu`가 기본값이다. GPU 이름이 표시되면 가속이 적용된다. 모든 값에서 그대로 진행한다 |
@@ -534,7 +534,8 @@ PY scripts/finalize.py ./outputs/banner_trim.png ./outputs/banner_final.png --si
 - 디스크와 메모리는 내려받기와 실행 직전마다 새로 확인한다. 모델, 얼굴 복원, 부위 다시 그리기, 화질 보정이 각각 가중치를 내려받으므로 같은 대화 안에서도 여유 공간이 계속 변한다.
 - 생성, 얼굴 복원, 부위 다시 그리기, 화질 보정은 각각 별도 프로세스로 하나씩 실행한다. 앞 프로세스의 종료를 확인한 뒤 다음 프로세스를 실행한다. 두 프로세스를 동시에 실행하면 메모리 부족으로 종료될 수 있다.
 - 메모리 부족으로 종료되면 남은 프로세스를 정리하고 한 번 다시 시도한다. 재시도 후에도 부족하면 실행 가능한 더 가벼운 프리셋을 선택지로 제시한다. 종료된 프로세스가 후처리 도구이면 생성 전 질의 절의 실행할 수 없는 도구 규칙에 따라 처리한다.
-- 스킬은 캐시 폴더 안의 파일만 삭제한다. 캐시 폴더 밖의 파일과 다른 프로그램의 모델 캐시는 변경하지 않는다. 예외는 사용자가 삭제를 요청한 후보 모드의 여분 파일이다(references/candidates.md의 여분 삭제 절).
+- 스킬은 캐시 폴더 안의 파일만 삭제한다. 캐시 폴더 밖의 파일과 다른 프로그램의 모델 캐시는 변경하지 않는다. 예외는 사용자가 삭제를 허락한 공용 모델 폴더의 스킬 모델과 사용자가 삭제를 요청한 후보 모드의 여분 파일이다(references/candidates.md의 여분 삭제 절).
+- 공용 모델 폴더의 모델은 다른 도구도 사용할 수 있으므로, 디스크가 부족할 때도 대상을 안내하고 사용자 허락을 받은 뒤 삭제한다. 공용 모델 폴더의 사용 여부는 `cache.py list`의 `shared_model_cache`로 확인한다.
 - 내려받은 캐시는 디스크가 부족하거나 사용자가 요청할 때만 삭제한다. 디스크가 부족하면 사용을 마친 후처리 가중치, 이번 작업에 사용하지 않는 프리셋 순서로 삭제한다. 같은 대화에서 다시 사용할 파일은 다시 내려받는 시간이 소요되므로 작업이 끝날 때까지 유지한다.
 - 삭제한 대상과 삭제 후의 여유 공간을 기록한다.
 - 세션 종료 시 파일이 삭제되는 실행 환경에서는 다음 세션에서 가상환경과 모델을 다시 준비한다.
@@ -542,7 +543,7 @@ PY scripts/finalize.py ./outputs/banner_trim.png ./outputs/banner_final.png --si
 ```
 PY scripts/cache.py list
 PY scripts/cache.py delete sdxs
-PY scripts/cache.py delete all    # 가상환경을 제외한 캐시 전체
+PY scripts/cache.py delete all    # 가상환경과 공용 모델 폴더를 제외한 캐시 전체
 ```
 
 ## 실패 대응

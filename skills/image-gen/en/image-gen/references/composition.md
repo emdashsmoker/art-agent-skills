@@ -29,7 +29,7 @@ Use substitution for message requests and diagram requests. With the upfront wor
 - Convey direction and state by choosing a subject that carries that meaning itself. Phrases such as "rising" or "collapsing" are rarely reflected.
 - More elements mean more omissions and misplacements, so keep elements few. Exact counts are not reflected, so do not make a count the message.
 - Keep the subject description short. Limit mood words to color and time of day.
-- For subjects outside the tables below, try at least two seeds before judging whether the style is reflected.
+- For subjects outside the tables below, do not judge from a single result that the style is not reflected. Edit the prompt only when candidates with other seeds or the seed changes of the general defect response also fail to reflect it. Count an image generated for this comparison as a seed change of the general defect response.
 
 ### Icon substitution examples
 

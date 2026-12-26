@@ -30,7 +30,7 @@ When the candidate multiplier is 1x and the regeneration limit is 0, deliver the
 - Replace `scripts/` with the path of the scripts folder inside this skill's folder.
 - Run commands from the user's working folder. Save results to the path the user specifies. If none is given, use the output folder the environment defines. If that is also absent, save to the working folder and give the user the absolute path.
 - The script runs with the same commands on Linux, macOS, and Windows. The precise and high-quality presets run on Linux x86_64, Apple Silicon macOS, and Windows x64.
-- Every file the skill downloads is stored in the cache folder `~/.cache/image-gen-lite`. Set the environment variable `IMAGE_GEN_LITE_HOME` to change its location.
+- The files the skill downloads are stored in the cache folder `~/.cache/image-gen-lite`. Set the environment variable `IMAGE_GEN_LITE_HOME` to change its location. When `HF_HOME` or `HF_HUB_CACHE` is set without `IMAGE_GEN_LITE_HOME`, Hugging Face models are stored in the folder the user named there (the shared model folder).
 - The engine of the precise and high-quality presets is downloaded from GitHub (`leejet/stable-diffusion.cpp`). If the runtime environment has a tool that attaches a GitHub repository to the session, call it with that repository before the first run. Pass the owner and the repository name, the parts before and after `/`, as separate values.
 
 ## Setup
@@ -47,7 +47,7 @@ PY -m pip install --no-cache-dir diffusers transformers accelerate safetensors p
 - Install torchvision together with torch from the same index. If another package pulls in a CUDA build of torchvision, it fails with `operator torchvision::nms does not exist`.
 - `--no-cache-dir` keeps downloaded installers out of the shared pip cache.
 - If a virtual environment cannot be created (for example the venv module is missing), ask the user whether to install into the current Python environment. Install there only with permission. If the package protection of the system Python refuses the install, use the option that turns the protection off only in a disposable execution environment that is discarded when the session ends. In an environment that persists after the session (a personal desktop, a container environment that stays in use while a service is maintained, and so on), tell the user what is needed to create a virtual environment (installing the venv module and so on).
-- Without permission to install with pip, generation is not possible. Explain the reason and stop.
+- Without permission to install with pip, generation is not possible in this environment. Explain the reason, offer possible alternatives, and proceed as the user chooses.
 - Generation is also not possible where Python cannot run. Explain the reason, and provide the English prompt and the preset settings so the user can generate in an environment where Python runs.
 - If the virtual environment already exists, skip installation and only check it with `PY -c "import torch, diffusers"`.
 
@@ -86,7 +86,7 @@ Before generating, classify the request into one of three types. The criterion i
 - Substitution turns the message into an object or scene only once. Examples: growth becomes a pot with a sprouting seedling, cooperation becomes two clasped hands, security becomes a closed padlock, speed becomes a racing bicycle, and connection becomes two islands joined by a bridge.
 - The substitute may differ from what the user pictures, so present one substitute and one alternative together in the substitution check item of the pre-generation questions. If the user answers with a different object, draw that object.
 - If the composition is a scene, present the substitute as a scene of 2-3 elements, including the substituted object, together with a time of day and a color family. Example: a scene substitute for teamwork is a rowing boat with a crew rowing together on a lake, morning sunlight, and a calm blue color family.
-- Example notice for a diagram request: "Diffusion models cannot draw the text and connectors of a flowchart accurately. Instead, I can generate a picture of three objects that symbolize the steps, placed side by side. You can add the text in an editing tool. Shall I proceed this way?"
+- Example notice for a diagram request: "Diffusion models cannot draw the text and connectors of a flowchart accurately. Instead, I can generate a picture of a staircase that symbolizes steps leading from one to the next. You can add the text in an editing tool. Shall I proceed this way?"
 
 ### Requests with an input image
 
@@ -100,10 +100,11 @@ If the request comes with an input image, such as a doodle, a picture, or a phot
 | Style change | The composition stays and only the art style changes | Precise, High quality or Standard on request | `style` |
 
 - A preset the user specified takes priority over the table. If that preset does not support the task, present the presets that do and let the user choose.
+- When no preset that supports the task can run, offer alternatives based on what the input image shows and on the purpose of the request, and proceed as the user chooses. One example is describing the subject, layout, and colors of the input image in a prompt to generate a new picture with another model, without the input image. Also state what may differ from the original.
 - Ask in one line only when it is unclear whether the image is to be edited or used as inspiration, as in "in the feel of this photo".
 - For a partial change, tell the user before generating that the whole picture may change slightly. Precise also redraws the areas outside the instruction.
 - The result keeps the ratio of the input image and may be smaller than the original. State the original size and the generation size in one line before generating.
-- In the model choice of the pre-generation questions, list only the presets that support the task and mark the recommended one "(recommended)". For a style change, use Precise if the user stated that quality comes first, and Standard if the user stated that speed comes first. Calculate the estimated time and the generation size with `PY scripts/generate.py --check --image sketch.png --task sketch`.
+- In the model choice of the pre-generation questions, list only the presets that support the task and mark the recommended one "(recommended)" in place of "(default)". Use this recommended preset as the default of the model choice. For a style change, use Precise if the user stated that quality comes first, and Standard if the user stated that speed comes first. Calculate the estimated time and the generation size with `PY scripts/generate.py --check --image sketch.png --task sketch`.
 - When High quality or Standard can be used for a style change, ask how much of the original to keep as the last item, and state in the first sentence that it applies only to those two presets. The choices are the original first (`source`), balanced (`balanced`, recommended), and the new style first (`style`). Pass the answer as `--source-keep`. Precise does not use this value and changes the style while keeping the shapes of the original.
 - For a style change with Standard, recommend the default setting. Standard runs only the step count multiplied by the strength, so the optimized setting leaves almost no steps. State in the choice that Standard tends to keep the photographic texture of a photo.
 - For Precise, state the change first in the prompt and then the elements to keep. For Standard and High quality, put the technique and materials of the style first and briefly describe the subject visible in the input image. For a sketch filled with colors, add an instruction to keep the layout and the colors. For cel shading with Standard, put `digital painting, 2d illustration` first; the result is close to a semi-realistic digital painting. If clear line art and flat colors are needed, use Precise.
@@ -130,7 +131,7 @@ The skill does not generate unclothed figures or sexual depictions (sexual acts 
 There are two compositions: icon and scene. Do not ask about the composition. Decide it in the order below.
 
 1. If the user specifies a composition, follow it.
-2. If the user directly describes the setting around the subject (a street, a beach, a room, and so on) or a time of day, generate a scene. Use the described setting and time of day as the scene's elements and time of day.
+2. If the user names a place as the subject, or directly describes the setting around the subject (a street, a beach, a room, and so on) or a time of day, generate a scene. Use the described setting and time of day as the scene's elements and time of day.
 3. If the intended use is known, decide by the main use in the table below.
 4. If the intended use is also unknown, generate an icon, which shows the subject most clearly.
 
@@ -147,7 +148,7 @@ There are two compositions: icon and scene. Do not ask about the composition. De
 If the user specifies a style, follow it. Otherwise, do not ask. Choose one recommended style and report it.
 
 - Choose the recommended style by its technique name, to fit the mood of the request and the intended use. Without grounds to choose, use digital painting.
-- Choose the recommended style to match each model's traits in the presets section. Example: shapes collapse with flat vector on the Standard model, so do not recommend flat vector for it. For the Flat model, recommend flat vector or watercolor with paint bleed.
+- Choose the recommended style to match each model's traits in the presets section. Example: flat vector shapes collapse on the Standard model in the optimized setting, so do not recommend flat vector for it before the generation setting is decided. For the Flat model, recommend flat vector or watercolor with paint bleed.
 - If the model is chosen in the same pre-generation questions, report the style for the default Standard model. If the recommended style does not suit the model set by the answer, switch to a style that suits that model. Report the switched style in one line before generation.
 - When asking the pre-generation questions, report the recommended style in one line within them (see the question format). If the user writes a different style in the answer, follow that style.
 - When generating without questions, report the recommended style in one line before generation. Proceed without waiting for confirmation.
@@ -158,14 +159,14 @@ A preset is a combination of a model and fixed settings. Change the style with t
 
 | Preset | Role | Suitable styles | Generation size (optimized resolution) | First download |
 |---|---|---|---|---|
-| `dreamshaper-8-lcm` | Standard | Photographic, illustration, painting, watercolor | 512x512 | about 4.3GB |
+| `dreamshaper-8-lcm` | Standard | Photographic, illustration, painting, watercolor, flat vector (default setting) | 512x512 | about 4.3GB |
 | `sdxs` | Light, fastest | General styles, simpler detail | 512x512 | about 2.1GB |
 | `tiny-sd` | Flat | Flat vector with solid fills, watercolor with paint bleed | 384x384 | about 1.1GB |
 | `flux2-klein-4b` | Precise | Natural-language instructions, the most accurate anatomy and object structure | 384x512 | about 5.2GB |
 | `z-image-turbo` | High quality, slowest | Photographic, the most realistic texture and fine detail of people and objects | 384x512 | about 6.4GB |
 
 - Generation time depends on the runtime environment's CPU and on GPU acceleration, so report the measured time after the first image.
-- Standard renders photographic texture, shallow depth of field, and watercolor bleed in fine detail. Shapes collapse with flat vector keywords. Cel shading instructions tend to produce a semi-realistic digital painting. In full-body figures, hands often smear or the toes get cut off.
+- Standard renders photographic texture, shallow depth of field, and watercolor bleed in fine detail. Flat vector instructions smear the edges and collapse the shapes in the optimized setting, and keep the shapes and edges in the default setting. Cel shading instructions tend to produce a semi-realistic digital painting. In full-body figures, hands often smear or the toes get cut off.
 - Light mostly places scene elements as instructed. It tends to produce an illustration look even when asked for a photographic style, and the same person sometimes appears twice.
 - Flat renders solid fills with crisp edges, paint bleed, and blank paper better than the other presets. Its shape stability is low, so it often draws a picture frame border as well or cuts off a person's head at the top of the frame.
 - Precise accepts natural sentences as they are. It follows instructions and renders shapes more accurately than High quality. It renders the anatomy of people and objects and props with complex, precise shapes more reliably than High quality. Its texture is less realistic than that of High quality but more realistic than that of Standard.
@@ -174,6 +175,13 @@ A preset is a combination of a model and fixed settings. Change the style with t
 - Precise and High quality use the same text encoder file (about 2.5GB). After one preset is downloaded, the first download of the other is smaller by that amount.
 - Precise and High quality run on Linux x86_64, Apple Silicon macOS (arm64), and Windows x64, so leave them out of the choices in any other runtime environment. Check the operating system with `PY -c "import platform; print(platform.system(), platform.machine())"`.
 - Before generating with the precise or high-quality preset, check that free disk space is larger than the download size. During generation they read the weights from disk with `--mmap`, so they run even with little memory, but more slowly.
+
+When a flat vector request or a paint-bleed texture request has no input image, list only the models below in the model choice question, lettered from a) in order. For a flat vector request, also choose among the models below when the model is not asked because the user said that speed comes first.
+
+| Request | A person is the main subject | Any other main subject |
+|---|---|---|
+| Flat vector | Standard, Precise, High quality | Flat, Standard, Precise, High quality |
+| Paint-bleed texture | Standard, Precise, High quality | Flat, Standard, Light |
 
 ### Generation setting
 
@@ -188,13 +196,14 @@ The generation setting decides the step count and the way weights are loaded for
 - Standard, Light, and Flat load in float32 or bfloat16 by CPU and memory in both the optimized and default settings. With GPU acceleration they load in float16. bfloat16 keeps the exponent range of float32 and lowers only the mantissa precision, so the generated images differ little.
 - `PY scripts/generate.py --check` measures the memory of the runtime environment and the matrix-multiply speed of the device that will generate for a few seconds, then prints in JSON the estimated seconds per image by preset and setting, the device the estimate assumes (`device`), whether memory suffices (`fits_memory`), the recommended setting (`recommended`), and a custom suggestion (`custom_suggestion`).
 - `--check` recommends the default setting when it fits memory and its estimated time per image is either 60 seconds or less or at most 1.5 times the optimized estimate. For a preset whose two settings differ in steps, such as Standard, when the default setting misses that time condition and the optimized setting takes 60 seconds or less, the most steps that fit within 60 seconds are printed as a custom suggestion and custom input (`custom`) is recommended. Otherwise the optimized setting is recommended.
+- When Standard is a choice for a flat vector request, recommend the default setting for Standard regardless of what `--check` recommends. If `--check` suggests a custom input, state only the suggested combination with its estimated time and keep the recommendation mark on the default setting.
 - The estimate of a preset with GPU acceleration is an approximation: the workload calibrated on a CPU divided by the speed of the GPU. Where only Precise and High quality are accelerated by the GPU, their estimates are also based on the CPU, so they can finish sooner than estimated.
 - Choose the generation setting with `--gen-setting optimized`, `--gen-setting default`, or `--gen-setting custom`. Without it, the optimized setting is used.
 - For custom input, add the needed values to `--gen-setting custom`: `--steps` (1-50), `--guidance` (0-20; Standard, Light, Flat), `--dtype` (`fp32`, `bf16`; Standard, Light, Flat), `--quant` (`q4`, `q8`; Precise, High quality), `--mmap` (`on`, `off`; Precise, High quality), `--text-encoder` (`q4`, `q8`; Precise, High quality). Values left out follow the default setting, and a value that does not apply to the preset stops the script with exit code 2.
 - The estimate of custom input appears as `custom_estimate` when the check runs with the same values, as in `PY scripts/generate.py --check --preset dreamshaper-8-lcm --gen-setting custom --steps 8`.
 - Values the model card does not give are not guaranteed to work, so mention it in one line when the chosen values include one. Light requires 1 step and guidance 0 by its model card, and Precise and High quality are distilled for their fixed step counts.
 - With 8-bit files (the default setting or `--quant q8`), the script stops with exit code 6 before generating when memory is below the requirement. When the 8-bit files of Precise and High quality cannot stay in memory, they are read from disk again at every step and generation slows down sharply.
-- The text encoder quantization (`--text-encoder`) follows `--quant` unless named, and that default should be kept. Changing it can alter how details of the prompt are read, so consider `--text-encoder q4` conservatively, only when memory or disk is very short and no other adjustment works. A combination whose level differs from the diffusion model uses the memory requirement of the higher level.
+- The text encoder quantization (`--text-encoder`) follows `--quant` unless named, and that default should be kept. Changing it can alter how details of the prompt are read, so consider `--text-encoder q4` conservatively, only when memory or disk is very short and no other adjustment works. For a combination whose level differs from the diffusion model, the memory requirement follows the level of the diffusion model (`--quant`) with memory mapping on, and the higher of the two levels with it off.
 - Memory mapping stays on unless named. Turning it off loads all weights into memory, so the run can end when memory runs short, and every run adds the time to read the weights. Offer off only when `mmap_off_fits_memory` from `--check` is true. If memory is below the requirement (total memory of 7.0GB (4-bit) and 10.0GB (8-bit) for Precise, 7.0GB (4-bit) and 12.0GB (8-bit) for High quality), the script stops with exit code 6 before generating.
 
 ### Generation resolution
@@ -221,8 +230,9 @@ The generation resolution is the pixel size the model draws. It is kept apart fr
 
 - Change the model used for the first image only with the user's permission within the same conversation. A model change involves gigabytes of downloads, a change in time per image, and a different style and look. All of these fall outside the cost and result the user expected.
 - Change the generation setting and the generation resolution after the first image only with the user's permission as well. A change of the generation setting alters the time per image and the rendering, and Precise and High quality download several more gigabytes. A change of the generation resolution alters the composition even with the same seed.
+- When the model changes, decide the generation setting and the generation resolution again for the new model, because the recommended values and the values that can be set differ by model. When you offer or confirm the change, state the values `--check` recommends for the new model (the default setting for Standard on a flat vector request), so that the user permits them in the same answer.
 - Candidate selection and regeneration stay within the chosen model, generation setting, and generation resolution and change only the seed.
-- If a preset cannot run, state the cause in one line (insufficient disk, insufficient memory, download error, unsupported operating system) and offer the presets that can run as choices. If the 8-bit files lack memory, include the optimized setting of the same preset among the choices. If a large generation resolution lacks memory, include the optimized resolution of the same preset among the choices. If no preset can run, explain the reason and stop.
+- If a preset cannot run, state the cause in one line (insufficient disk, insufficient memory, download error, unsupported operating system) and offer the presets that can run as choices. If the 8-bit files lack memory, include the optimized setting of the same preset among the choices. If a large generation resolution lacks memory, include the optimized resolution of the same preset among the choices. If no preset can run, explain the reason and offer alternatives that still serve the purpose of the request.
 
 ## Pre-generation questions
 
@@ -241,7 +251,7 @@ Before the first generation, ask all applicable items in the table below at once
 
 - Omit only the items the user has already answered. Also ask the items that have a recommended option.
 - For a request that puts quality first, use the High quality model. For full-body framing of a person, or when the main subject is an object or prop with a complex, precise shape, use the Precise model, whose shape accuracy is higher. Where neither model can run, use the Standard model.
-- When the user delegates with phrases such as "up to you" or "use the defaults", present the default combination in one line and get confirmation. Example: "Shall I proceed with 1-a, 2-b, 3-a, 4-a, 5-a?" The defaults are the Standard model, the generation setting and the generation resolution `--check` recommends for Standard, a 1x candidate multiplier, and a regeneration limit of 0.
+- When the user delegates with phrases such as "up to you" or "use the defaults", present the default combination in one line and get confirmation. Example: "Shall I proceed with 1-a, 2-b, 3-a, 4-a, 5-a?" The defaults are the Standard model (with an input image, the recommended preset of the task), the generation setting and the generation resolution `--check` recommends for that model, a 1x candidate multiplier, and a regeneration limit of 0. When Standard is used for a flat vector request, the generation setting follows the recommendation in the generation setting section.
 - In the generation setting choices, state for each setting the step count or quantization level, the estimated time per image from `--check` (marked as an estimate), and the first download size, and mark the recommended setting with "(recommended)". In the custom input choice, state the values that can be set and an example answer, and if `--check` prints a custom suggestion, add the suggested combination with its estimated time. If the model choice item is in the same question, state the times of every offered model whose two settings differ. If the recommended setting differs by model, replace the single "(recommended)" with the models that get each setting, as in "(recommended for Standard)" or "(recommended for Precise and High quality)". Time per image and memory requirements differ by preset, so the recommendation is decided per preset.
 - When the generation setting is not asked (only Light or Flat will be used, or the default setting lacks memory), generate in the optimized setting. If the request already names a step count or quantization level, do not ask and generate with custom input. If it was not asked for lack of memory, give the reason in one line after the first line of the question.
 - In the generation resolution choices, state for each resolution the size, the estimated time per image from `--check` (based on the recommended generation setting, marked as an estimate), and the difference in staging, and mark the recommended resolution with "(recommended)". In the item description, add one line saying that the composition changes with the size even with the same seed. In the custom input choice, state how to name a size and an example answer, and if `--check` prints a custom suggestion, add the suggested size with its estimated time. If the model choice item is in the same question, state the sizes and times of every offered model whose two resolutions differ, and if the recommended resolution differs by model, mark it in the same way as the generation setting.
@@ -249,7 +259,7 @@ Before the first generation, ask all applicable items in the table below at once
 - The candidate multiplier is multiplied by the target number of images to set how many images are generated at once. If the multiplier is 2 or more, pick the target number of images after generation as the candidate selection section describes. With automatic, choose from 1x to 3x as the automatic decision section describes. Take custom input as a whole-number multiplier.
 - The regeneration limit is the maximum number of regenerations per target image. If it is 1 or more, check after generation as the regeneration section describes and regenerate only when needed. With automatic, choose from 0 to 3 as the automatic decision section describes. Mark unlimited as not recommended, and follow it if the user chooses it.
 - Word the model choices by carrying over the role, suitable styles, generation size, and first download from the preset table.
-- Later requests in the same conversation reuse the answers to the first questions. If the user changes a choice, or a conditional item (size, substitution check, diagram consent) newly applies, ask only that item again. For items answered with automatic, decide again for each request and report the values.
+- Later requests in the same conversation reuse the answers to the first questions. If the user changes a choice, or a conditional item (size, substitution check, diagram consent) newly applies, ask only that item again. If the style newly changes to flat vector and the model and generation setting in use do not meet the flat vector criteria of the presets section (Light, Standard in the optimized setting, and the like), ask the model choice or generation setting item again as well. For items answered with automatic, decide again for each request and report the values.
 
 Question format:
 
@@ -265,7 +275,7 @@ Example for a named subject request with objects only and no style specified:
 > Before generating, I would like to confirm the items below. Please answer with the item number and choice letter. (Example: 1-a, 2-b, 3-a, 4-a, 5-a)
 > I will use digital painting, the recommended style. If you want a different style, add it at the end of your answer. (Example: 1-a, 2-b, 3-a, 4-a, 5-a, watercolor)
 > 1. [Model choice] The model you will keep using in this conversation. Generation time depends on the runtime environment, and I will report the measured time after the first image.
->    a) Standard (DreamShaper 8 LCM) (default): photographic, illustration, painting, and watercolor in general. 512x512, first download about 4.3GB
+>    a) Standard (DreamShaper 8 LCM) (default): photographic, illustration, painting, and watercolor in general, and flat vector (default setting). 512x512, first download about 4.3GB
 >    b) Light (SDXS): fastest. Detail is simpler, and photographic styles also come out like illustrations. 512x512, about 2.1GB
 >    c) Flat (tiny-sd): suits flat vector with solid fills and paint bleed. Shape stability is low. 384x384, about 1.1GB
 >    d) Precise (FLUX.2 klein 4B): follows natural-language instructions and renders anatomy and object structure most accurately. Second slowest. 384x512, about 5.2GB
@@ -443,11 +453,11 @@ If the regeneration limit is 1 or more, check by the adoption criteria before de
 
 - Check free disk space right before downloading. If it is smaller than the download size in the preset table or the default-setting download size in the generation setting section, say so and offer smaller presets or the optimized setting as choices.
 - Run generation processes one at a time. Running two at once can end in termination for lack of memory.
-- If a process is terminated for lack of memory, clean up leftover processes and retry once. If memory is still insufficient, offer the lighter presets that can run.
-- The skill deletes only files inside its cache folder. It does not modify files outside it or the model caches of other programs.
-- Models are downloaded to a dedicated Hugging Face cache (`hf`) inside the cache folder. To delete the model of another preset, delete its `models--<owner>--<name>` folder under `hf/hub`. Get the user's confirmation before deleting.
-- The precise and high-quality presets share the text encoder folder (`models--unsloth--Qwen3-4B-GGUF`) and the engine folder (`sdcpp`). Keep both folders while either preset is still in use.
-- When the skill is no longer used, deleting the whole cache folder removes every file the skill installed. Delete it only after the user confirms.
+- If a process is terminated for lack of memory, clean up leftover processes and retry once. If memory is still insufficient, find out why a run that was judged to fit was terminated, and offer alternatives that suit the situation, such as a fix for the accurately identified cause, a smaller resolution, or a lighter setting or preset.
+- The skill deletes only files inside its cache folder. It does not modify files outside it or the model caches of other programs. The one exception is this skill's models in the shared model folder that the user permitted to delete.
+- Models are downloaded to a dedicated Hugging Face cache (`hf`) inside the cache folder or to the shared model folder. The actual location is `model_cache` in the `--check` output. Delete downloaded models only when disk space runs low or the user asks for it. Get the user's confirmation before deleting, and when `shared_model_cache` is true, also mention that other tools may use the models. Delete models by repository with the cache deletion feature of huggingface_hub (`delete_revisions(...).execute()` on the result of `scan_cache_dir` for the `model_cache` folder). The Hugging Face cache can keep the real files in a `blobs` folder common to the whole cache and only links in the `models--` folders, so deleting a `models--` folder alone may not free disk space. The repository names are in `PRESETS` of generate.py.
+- The precise and high-quality presets share the text encoder repository (`unsloth/Qwen3-4B-GGUF`) and the engine folder (`sdcpp`). Keep the repository and the folder while either preset is still in use.
+- When the skill is no longer used, deleting the whole cache folder removes every file the skill installed except the models in the shared model folder. Delete it only after the user confirms.
 - In environments that wipe files when the session ends, set up the virtual environment and models again in the next session.
 
 ## Failures
@@ -455,7 +465,7 @@ If the regeneration limit is 1 or more, check by the adoption criteria before de
 | Symptom | Cause | Action |
 |---|---|---|
 | Exit code 2 | Missing argument or value out of range | Correct the argument as the message indicates |
-| Exit code 3 | Model or engine download failed | Check the network and run again. If it fails repeatedly, explain the reason and stop |
+| Exit code 3 | Model or engine download failed | Check the network and run again. If it fails repeatedly, explain the reason and offer possible alternatives |
 | Exit code 4 | Missing dependency | Return to setup |
 | Exit code 5 | Saving the result file failed (no write permission, insufficient disk space) | Check write permission and free disk space at the save path, then run again |
 | Exit code 6 | Insufficient memory or disk | If the message names GPU memory, add `--device cpu` to the same command to generate on the CPU, and give the updated time estimate. For memory or disk, clean up as the resources and cache section describes, or offer a lighter preset. If the 8-bit files lack memory, include the optimized setting among the choices, and if a large generation resolution lacks memory, include the optimized resolution |

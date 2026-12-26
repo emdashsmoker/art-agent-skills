@@ -33,9 +33,9 @@ from common import (AUTO, CACHE_ROOT, CPU, CUSTOM, DEVICE_CHOICES, ENGINE_ASSETS
                     ENGINE_DEFAULT_RATIO, ENGINE_MAX_PIXELS, ENGINE_MAX_RATIO, ENGINE_RELEASE_URL, ENGINE_SIDE_MULTIPLE,
                     ENGINE_STEPS, EXIT_INTEGRITY_FAILURE, EXIT_INVALID_OUTPUT, EXIT_MISSING_DEPENDENCY, EXIT_NETWORK_FAILURE,
                     EXIT_QUERY_OR_ARGUMENT, EXIT_RESOURCE_SHORTAGE, EXIT_UNSUPPORTED_PLATFORM, GPU, IMAGE_INPUT_MODES,
-                    MODEL_DEFAULT, REFERENCE, SETTING_QUANT, check_custom_keys, clamp_ratio, engine_directory,
+                    MODEL_CACHE, MODEL_DEFAULT, REFERENCE, SETTING_QUANT, check_custom_keys, clamp_ratio, engine_directory,
                     engine_environment, engine_gpus, engine_memory_gb, engine_path, engine_pixels, engine_size, fail,
-                    fit_input_image, image_input_report, input_image_size, load_image_input, load_preflight, log,
+                    fit_input_image, free_disk_gb, image_input_report, input_image_size, load_image_input, load_preflight, log,
                     parse_ratio, platform_engine, recorded_gen_setting, recorded_resolution, strength_argument)
 from probe import total_ram_gb
 
@@ -218,7 +218,7 @@ def ensure_models(preset_name, quant, text_encoder):
     missing_gb = sum(item["size_gb"] for item in files.values()
                      if not isinstance(try_to_load_from_cache(item["repository"], item["name"],
                                                               revision=item["revision"]), str))
-    free_gb = shutil.disk_usage(CACHE_ROOT if CACHE_ROOT.exists() else CACHE_ROOT.parent).free / 1024 ** 3
+    free_gb = free_disk_gb(MODEL_CACHE)
     if missing_gb and free_gb < missing_gb + DISK_MARGIN_GB:
         fail(EXIT_RESOURCE_SHORTAGE, "free disk %.1fGB, %s still needs about %.1fGB" % (free_gb, preset_name, missing_gb))
     return {role: hf_hub_download(item["repository"], item["name"], revision=item["revision"])

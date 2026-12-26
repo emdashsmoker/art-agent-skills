@@ -35,7 +35,7 @@ Example (add to item 5 of image-gen's example, and continue the choice letters a
 
 > 5. [Face restoration tool] (after image-gen's item description) CodeFormer is distributed under a license that allows non-commercial use only (S-Lab License 1.0). Selecting g or h, or naming CodeFormer in a combination in f, indicates that you agree to this condition. For a commercial purpose, or if you do not agree, select a choice without CodeFormer. For a person whose face is turned at an angle or to the side, CodeFormer uses w=0.5.
 >    f) Combination: (after image-gen's examples) 5-f GFPGAN, then CodeFormer if it fails; 5-f CodeFormer, then SD 1.5 or Precise if it fails; 5-f SD 1.5, then CodeFormer on its result
->    g) CodeFormer, stepwise: corrects asymmetry and misplaced features. Starts at w=0.5 and lowers to 0.25, then 0.0, while a defect remains. Blurry faces use GFPGAN, and the two tools download about 1.8GB in total on the first run
+>    g) CodeFormer, stepwise: corrects blur, asymmetry, and misplaced features with CodeFormer only. Starts at w=0.5 and lowers to 0.25, then 0.0, while a defect remains. Downloads about 0.8GB on the first run
 >    h) CodeFormer, aggressive: corrects in one pass with w=0.0 from the start. The look of the face may change from the original. The download size is the same as for g
 
 If the answer holds CodeFormer, run image-gen's preflight.py, then run this add-on's record script right after it. In image-gen's `--face-tool`, give the tools without CodeFormer in the same order, or `gfpgan` if none is left. The record script changes `face_tool` in the same record to the whole answer with CodeFormer and adds the strength. Run it again whenever image-gen's record is rewritten.
@@ -54,10 +54,10 @@ PY scripts/preflight_codeformer.py --out ./outputs --face-tool gfpgan,codeformer
 
 The restoration procedure of CodeFormer is the same as the GFPGAN procedure of image-gen. Every step and condition that the image-gen documents state for GFPGAN also applies to a face restored with CodeFormer, because those documents name only the tools that image-gen provides.
 
-- 4x result restoration: when final upscaling was chosen, run image-gen's 4x result restoration on every adopted image restored with CodeFormer. Apply CodeFormer to the 4x super-resolution result of final upscaling, compare it with the working-size restoration path, and adopt the result with fewer defects. The rule to run it even when no face defect shows, the images to compare, the adoption criteria, and the order of the steps are the same as in image-gen.
+- 4x result restoration: when final upscaling was chosen, run image-gen's 4x result restoration on every adopted image restored with CodeFormer. Apply CodeFormer to the 4x super-resolution result of final upscaling, compare it with the working-size restoration path, and adopt the result with fewer defects. A combination that joins Precise and CodeFormer with a plus is restored at the working size only, in either order, as in image-gen. The rule to run it even when no face defect shows, the images to compare, the adoption criteria, and the order of the steps are the same as in image-gen.
 - Checking the restored image: check for false face detections, compare a non-frontal face with the original, and compare before and after in non-photographic styles by the same criteria.
 - Scope: the order of always-on restoration, the scope in candidate mode, and the order of a combination are also the same. In a combination, use the tool after CodeFormer when a defect remains after every w that the rules below allow.
-- Rules specific to CodeFormer: the tool for each defect, the choice of w, the script, and the installation follow the sections below. Replace face_fix.py in image-gen's commands with face_fix_codeformer.py of this add-on and give w.
+- Rules specific to CodeFormer: the choice of the tool and w, the script, and the installation follow the sections below. Replace face_fix.py in image-gen's commands with face_fix_codeformer.py of this add-on and give w.
 
 ```
 PY scripts/face_fix_codeformer.py adopted_x4.png adopted_x4_face.png 0.5   # 4x result restoration, the same w as working-size restoration
@@ -65,20 +65,19 @@ PY scripts/face_fix_codeformer.py adopted_x4.png adopted_x4_face.png 0.5   # 4x 
 
 ### Choosing the face tool
 
-If the answer on the face restoration tool is CodeFormer alone, use the tools in the table below. For a combination, follow the tools and the order the user named, and apply the rules below to the w of CodeFormer.
+If the answer on the face restoration tool is CodeFormer alone, use CodeFormer only, whatever the face restoration scope and the kind of defect are. For a combination, follow the tools and the order the user named. In both cases, choose the w of CodeFormer by the table and the rules below.
 
-| Face defect | Tool |
+| Face before restoration | Starting value of w |
 |---|---|
-| Blur (pupils, lashes, teeth) | GFPGAN |
-| Distortion (asymmetry, misplaced features) | CodeFormer (the starting value follows the selected strength) |
-| Always-on scope | CodeFormer. w=0.5 when no defect is visible, the starting value of the selected strength when a defect is visible |
+| A defect is visible (blur, asymmetry, misplaced features, and the like) | The starting value of the selected strength (0.5 for stepwise, 0.0 for aggressive) |
+| No defect is visible (always-on scope) | 0.5 |
 
 - If a defect remains after every w that the rules below allow, use the next tool of the combination. Without a next tool, proceed to image-gen's next response stage.
 - To choose w for the always-on scope, examine the angle of the face and any defect in the generated original before restoration. The face defect judgment after restoration follows image-gen's rules.
 - Stepwise starts at w=0.5 and lowers to 0.25, then 0.0, while a defect remains. A lower w changes the original look more, but resolving the defect takes priority.
-- Restoring again with a lower w is a defect repair in image-gen's stage 3. In candidate mode, restore again with a lower w on adopted images only. Follow image-gen's stage 3 rules as they are, including the defect post-processing answer. With defect post-processing set to workarounds only, do not lower w, and use the next tool of the combination. Without a next tool, proceed to image-gen's stages 2 and 4.
+- Restoring again with a lower w is a defect repair in image-gen's stage 3. In candidate mode, restore again with a lower w on adopted images only. Follow image-gen's stage 3 rules as they are, including the defect post-processing answer. With defect post-processing set to workarounds only, do not lower w, and use the next tool of the combination. Without a next tool, proceed to image-gen's next response stage.
 - When restoring again with a lower w, do not apply it to an image that was already restored. A result restored again from a restored image cannot be reproduced from the recorded w. In a combination that applies CodeFormer to the result of the tool before it, use that result as the input every time.
-- The tool and w of 4x result restoration also follow the table above. When lowering w in 4x result restoration, use the 4x result before CodeFormer was applied as the input.
+- The same rules apply to the tool and w of 4x result restoration. When lowering w in 4x result restoration, use the 4x result before CodeFormer was applied as the input.
 - Use the same w on the working-size restoration path and the 4x result restoration path that image-gen compares. With different w values, it cannot be told whether a difference between the two results comes from the path or from w.
 - When the conditions of image-gen's 4x result restoration are met, finish 4x result restoration and the comparison at the current w before lowering w. A comparison that keeps w preserves more of the original look. If a defect remains in the result adopted by the comparison, lower w by one step, run the restoration on both paths again, and compare.
 - At w=0.0 the face can look like a different person. If the same person appears in several images, compare them.
@@ -101,18 +100,19 @@ PY scripts/face_fix_codeformer.py in.png out_face.png 0.5
 
 ### Installation
 
-If the answer on the face restoration tool holds CodeFormer, install right after image-gen's GFPGAN install.
+If the answer on the face restoration tool holds CodeFormer, install it. If the answer is a combination with GFPGAN, finish image-gen's GFPGAN install first. If the answer is CodeFormer alone, do not install GFPGAN, even though image-gen's `--face-tool` was given `gfpgan`.
 
 ```
 PY -m pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu codeformer-pip
-PY <image-gen folder>/scripts/patch_basicsr.py
+PY <image-gen folder>/scripts/patch_basicsr.py   # only when GFPGAN was installed
 PY scripts/patch_codeformer.py
 ```
 
 - The CPU index is passed for the same reason as in image-gen's GFPGAN install.
+- patch_basicsr.py edits the basicsr package that is installed with GFPGAN, and it stops when basicsr is missing. For an answer without GFPGAN, skip the GFPGAN install and this command.
 - patch_codeformer.py deletes the `torch.jit.script` decorator, which PyTorch no longer provides, only inside the codeformer package, and passes `weights_only=False` to the same package's `torch.load` calls so that they still read legacy-format weights, which recent PyTorch refuses by default.
 - Reinstalling codeformer-pip undoes these edits, so if a `torch.jit` attribute error or a `weights_only` error appears while importing codeformer or loading its weights, run this script and try again.
-- If GFPGAN cannot be installed, skip this add-on too.
+- If the answer is a combination with GFPGAN and GFPGAN cannot be installed, explain the reason and offer possible alternatives, such as proceeding with the other tools of the combination.
 - On import, codeformer-pip downloads weights (about 0.6GB) under the current folder and writes results to `output/out.png`. Its face helper would also download the detection and parsing weights again into the package's install folder. face_fix_codeformer.py changes its working folder to a `codeformer` folder inside image-gen's cache folder and points the face helper to the same folder before importing it. All weights are stored in that one folder, and no files are created in the user's folders, the skill folder, or the virtual environment.
 - The weights are downloaded from the releases of the GitHub repository `sczhou/CodeFormer`. If the runtime environment has a tool that attaches a GitHub repository to the session, call it before the first run. Pass the owner `sczhou` and the repository name `CodeFormer` as separate values. Follow any access route the tool's reply specifies. Skip this step when no such tool exists or the call is refused.
 
@@ -123,4 +123,5 @@ PY scripts/face_fix_codeformer.py --cleanup
 PY -m pip uninstall codeformer-pip
 ```
 
+- The conditions for deletion are the same as in image-gen. Delete the cache folder only when disk space runs low or the user asks for it, and the package only when the user asks for it.
 - `--cleanup` deletes only the `codeformer` folder inside image-gen's cache folder. image-gen's `cache.py delete all` also deletes that folder.

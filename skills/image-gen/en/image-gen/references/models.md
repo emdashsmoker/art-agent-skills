@@ -21,10 +21,10 @@ Steps, guidance, and scheduler are fixed in the scripts for each generation sett
 
 ### How each preset behaves
 
-- Standard (`dreamshaper-8-lcm`): dense detail in photographic texture, shallow depth of field, and watercolor bleed. It covers photographic, illustration, and watercolor styles depending on the style keywords. Abstract style phrases such as `minimal editorial style` can shift toward portrait photos, and a technique name such as `watercolor illustration` restores the scene. Flat vector keywords smear the shapes and then break the subject apart. Cel shading instructions tend to produce a semi-realistic digital painting in place of line art and flat cel colors. Full-body people often show mismatched clothing on the left and right or smeared hands, and square full-body frames often cut off the feet.
-- Light (`sdxs`): the fastest, and it tends to place scene elements as instructed. Detail is simpler than Standard. Its output tends to resemble a digital painting even when a photographic style is requested. Flat requests are rendered semi-flat with residual shading. The same person can appear twice, and unrequested props can appear.
-- Flat (`tiny-sd`): better than the other presets at flat vector with solid fills and crisp edges, and at paint bleed with paper margins. Its shapes are less stable than Light's, and the subject can look detached from the background. It sometimes adds a cropped picture frame, and with people it often cuts the head off at the top. For watercolor that needs stable shapes, use Standard with `watercolor illustration`.
-- If Flat omits the subject, try one more seed. If it is still missing, propose an alternative to the user: Light with `flat vector art, solid flat colors, no shading`. Change the preset only with permission.
+- Standard (`dreamshaper-8-lcm`): dense detail in photographic texture, shallow depth of field, and watercolor bleed. It covers photographic, illustration, and watercolor styles depending on the style keywords. Abstract style phrases such as `minimal editorial style` can shift toward portrait photos, and a technique name such as `watercolor illustration` restores the scene. Flat vector instructions smear the edges and break the shapes in the optimized setting, and keep the shapes and crisp edges in the default setting. Cel shading instructions tend to produce a semi-realistic digital painting in place of line art and flat cel colors. Full-body people often show mismatched clothing on the left and right or smeared hands, and square full-body frames often cut off the feet.
+- Light (`sdxs`): the fastest, and it tends to place scene elements as instructed. Detail is simpler than Standard. Its output tends to resemble a digital painting even when a photographic style is requested. The same person can appear twice, and unrequested props can appear.
+- Flat (`tiny-sd`): better than the other presets at flat vector with solid fills and crisp edges, and at paint bleed with paper margins. Its shapes are less stable than those of Standard and Light, and the subject can look detached from the background. It sometimes adds a cropped picture frame, and with people it often cuts the head off at the top. For watercolor that needs stable shapes, use Standard with `watercolor illustration`.
+- If Flat omits the subject, try a seed change first. If it is still missing at the limits of the general defects section of defects.md, where you ask how to proceed, offer a change to another preset that suits the requested style as a choice, following the model lock section of SKILL.md: Standard, Precise, or High quality for flat vector, and Standard or Light for paint bleed. Change the preset only with permission.
 - Flat's weights are distributed as PyTorch pickle files (.bin). diffusers and transformers load them in weights-only mode.
 
 ## Precision
@@ -87,7 +87,8 @@ Write the generation setting item of the pre-generation questions in SKILL.md by
 - In the choices, state for each setting the step count or quantization level, the estimated time per image from probe.py (marked as an estimate), and the first download size, and mark the setting probe.py recommends with "(recommended)".
 - In the custom input choice, state the values that can be set and an example answer. If probe.py prints a custom suggestion (`custom_suggestion`), state the suggested combination with its estimated time and mark it with "(recommended)".
 - If the model choice item is in the same question, state the times of every offered model whose two settings differ. If the recommended setting differs by model, replace the single "(recommended)" with the models that get each setting, as in "(recommended for Standard)" or "(recommended for Precise and High quality)". Time per image and memory requirements differ by preset, so the recommendation is decided per preset.
-- In the model choices, state each model's time per image and first download size in the generation setting probe.py recommends for that model.
+- In the model choices, state each model's time per image and first download size in the generation setting and the generation resolution probe.py recommends for that model.
+- When Standard is a choice for a flat vector request, recommend the default setting for Standard regardless of what probe.py recommends, because the optimized setting smears the edges and breaks the shapes, and the default setting keeps them. If probe.py suggests a custom input, state only the suggested combination with its estimated time and keep the recommendation mark on the default setting. State the time of Standard in the model choices in this recommended setting as well.
 - When the generation setting is not asked (only Light or Flat will be used, or the default setting lacks memory), record `optimized`. If it was not asked for lack of memory, give the reason in one line after the first line of the question.
 - If the request already names a step count or quantization level, do not ask the item and record it as custom input.
 
@@ -108,7 +109,7 @@ Custom input changes only the values the user names and takes the rest from the 
 - Before generating, compute the estimated time per image and whether memory suffices with `PY scripts/probe.py --estimate --custom "steps=8" --custom-preset dreamshaper-8-lcm`, and report it in one line.
 - Values the model card does not give are not guaranteed to work, so mention it in one line when the chosen values include one. Light requires 1 step and guidance 0 by its model card, and Precise and High quality are distilled for their fixed step counts.
 - Memory mapping stays on unless named. Turning it off loads all weights into memory, so the run can end when memory runs short, and every run adds the time to read the weights. Offer off only when `mmap_off_fits_memory` from probe.py is true. If memory is below the requirement in the engine preset section, the generation script stops with exit code 6.
-- The text encoder quantization (`text_encoder`) follows `quant` unless named, and that default should be kept. Changing it can alter how details of the prompt are read, so consider `text_encoder=q4` conservatively, only when memory or disk is very short and no other adjustment works. A combination whose level differs from the diffusion model uses the memory requirement of the higher level.
+- The text encoder quantization (`text_encoder`) follows `quant` unless named, and that default should be kept. Changing it can alter how details of the prompt are read, so consider `text_encoder=q4` conservatively, only when memory or disk is very short and no other adjustment works. For a combination whose level differs from the diffusion model, the memory requirement follows the level of the diffusion model (`quant`) with memory mapping on, and the higher of the two levels with it off.
 - A custom suggestion changes only the step count and takes the other values from the default setting.
 
 ### Question examples
@@ -129,7 +130,7 @@ Example when probe.py prints a custom suggestion:
 
 If a model choice condition applies, put model choice at the number before the generation setting and move the generation setting to the next number. Example:
 
-> 12. [Model choice] A person is the main subject, so the rate of shape defects depends on the model. Times follow the generation setting recommended in item 13 and are estimates for this runtime environment.
+> 12. [Model choice] A person is the main subject, so the rate of shape defects depends on the model. Times follow the generation setting and the generation resolution recommended in items 13 and 14 and are estimates for this runtime environment.
 >    a) Standard (DreamShaper 8 LCM): about 35 seconds per image, 512px, frequent hand and clothing defects
 >    b) Precise (FLUX.2 klein 4B): about 5 minutes 30 seconds per image, 384x512, the most accurate instruction following and shapes. Downloads about 8.8GB on the first run
 >    c) High quality (Z-Image Turbo): about 11 minutes 30 seconds per image, 384x512, the most realistic texture and fine detail. In full-body framing, face, hand, and foot defects are more frequent than with Precise. Downloads about 11.1GB on the first run
@@ -230,12 +231,12 @@ Example for a request where the user said quality comes first, so the High quali
 >    b) Default resolution: generates at about 1MP (880x1184 at 3:4), the training resolution of the model. About 1 hour 16 minutes per image, with sharp eyes, fingers, and skin texture
 >    c) Custom: name one side or width x height. Only the pixel count is used, and the ratio follows the target format (example: 13-c 768x768)
 
-Example for a flat vector request with objects only, where model choice (Flat, Light) is asked as item 8 after the first seven items. The two models have the same generation settings, so the generation setting item is skipped and the generation resolution takes the number right after model choice:
+Example for a flat vector request with objects only, where model choice (Flat, Standard, Precise, High quality) is asked as item 8 after the first seven items and the generation setting as item 9. The generation resolution takes the next number:
 
-> 9. [Generation resolution] This sets the pixel size the model draws. The composition changes with the size even with the same seed. Light has one resolution, 512x512. Times are estimates for this runtime environment.
->    a) Optimized resolution: Flat generates at 384x384. About 10 seconds per image, and the head of a person is often cut off at the top of the frame
->    b) Default resolution (recommended): Flat generates at 512x512, its training resolution. About 17 seconds per image
->    c) Custom: name one side of a square. It is rounded to a multiple of 64 within 256-768 (example: 9-c 640)
+> 10. [Generation resolution] This sets the pixel size the model draws. The composition changes with the size even with the same seed. Standard has one resolution, 512x512. Times are based on the generation setting recommended in item 9 and are estimates for this runtime environment.
+>    a) Optimized resolution (recommended for Precise and High quality): Flat generates at 384x384, Precise and High quality at about 0.2MP (384x512 at 3:4). Per image, Flat about 10 seconds, Precise about 5 minutes 30 seconds, High quality about 11 minutes 30 seconds, and parts of the subject can be left out
+>    b) Default resolution (recommended for Flat): generates at the training resolution of the model. Flat at 512x512, Precise and High quality at about 1MP (880x1184 at 3:4). Per image, Flat about 17 seconds, Precise about 25 minutes, High quality about 1 hour 16 minutes, with the most stable shapes
+>    c) Custom: name one side or width x height. Only the pixel count is used, and the ratio follows the rules of the preset (example: 10-c 640)
 
 A request with a person that meets a model choice condition puts the generation resolution after model choice and the generation setting. Example continuing items 12 and 13 of the generation setting question section:
 
@@ -284,7 +285,7 @@ PY scripts/generate_sdcpp.py "an adult woman in a black coat standing on a city 
 
 ## Cache
 
-Everything the skill downloads is stored under the cache folder (`~/.cache/image-gen`, movable with `IMAGE_GEN_HOME`). Models are downloaded into the skill's own Hugging Face cache (`hf`) inside that folder. It is separate from the Hugging Face cache other tools use, so deleting it affects no other tool. A model that exists elsewhere is downloaded once more.
+The files the skill downloads are stored under the cache folder (`~/.cache/image-gen`, movable with `IMAGE_GEN_HOME`). By default, models are downloaded into the skill's own Hugging Face cache (`hf`) inside that folder. This cache is separate from the caches of other tools, so deleting it affects no other tool, and a model that exists elsewhere is downloaded once more. When `HF_HOME` or `HF_HUB_CACHE` is set without `IMAGE_GEN_HOME`, models are downloaded into the shared model folder the user named, and models already there are used as they are. Delete models in the shared model folder only after the user permits it, following the resources and cache section of SKILL.md.
 
 | cache.py target | Deleted |
 |---|---|
@@ -294,11 +295,11 @@ Everything the skill downloads is stored under the cache folder (`~/.cache/image
 | `inpaint` | The SD 1.5 inpainting model and LCM-LoRA (used for face restoration and region redrawing) |
 | `face` | The GFPGAN weight folder (`face`) |
 | `sr` | The final upscaling weight folder (`sr`) |
-| `all` | The whole cache folder except the virtual environment (`venv`) |
+| `all` | The whole cache folder except the virtual environment (`venv`). Models in the shared model folder stay |
 
 - Deletion works by model repository, so the precise and high-quality targets delete the files of both generation settings.
 - The precise and high-quality presets share the text encoder repository and the executable folder (`sdcpp`). Deleting one of the two targets keeps the shared files while the other preset still has its model files, and deletes them too when it does not.
-- The Hugging Face cache keeps real files in a shared store and only links in the model folders. Deleting a model folder does not free disk space, so delete through cache.py.
-- Keep the default preset's cache while the conversation continues. If disk space is insufficient for the next download, delete caches of the other presets first.
-- A deleted model is downloaded again when used. Delete after a series of images is finished.
-- To remove everything the skill installed, run `cache.py delete all` and then delete the virtual environment folder (`venv`). Delete the virtual environment only after the user confirms.
+- The Hugging Face cache keeps real files in a `blobs` folder common to the whole cache and only links in the model folders. Deleting a model folder does not free disk space, so delete through cache.py.
+- Keep the caches of the presets this task uses while the conversation continues. If disk space is insufficient for the next download, delete in the order given in the resources and cache section of SKILL.md.
+- A deleted model is downloaded again when used. If the user asks for deletion, delete after a series of images is finished.
+- To remove everything the skill installed in the cache folder, run `cache.py delete all` and then delete the virtual environment folder (`venv`). Delete the virtual environment only after the user confirms. In the shared model folder, delete only the targets the user permits, one at a time.

@@ -1,10 +1,11 @@
-"""List or delete what this skill downloaded. Nothing outside the skill cache root is touched.
+"""List or delete what this skill downloaded. Nothing else is touched.
 
 WHY: models and post-processing weights take gigabytes. Deleting by hand risks removing
      files that belong to other tools, so deletion goes through this script only.
-HOW: model repositories live in the skill's own Hugging Face cache (HF_HOME under the cache
-     root) and are removed with the library's cache API, which also frees the shared blob store.
-     Folders for weights and the engine binary are removed directly.
+HOW: model repositories live in a Hugging Face cache, below the cache root or in the folder the user
+     named for all Hugging Face tools, and are removed with the library's cache API, which also frees
+     the shared blob store. Folders for weights and the engine binary are removed directly.
+     Other tools may use the models in a folder of the user, so "all" leaves them there.
 """
 import common  # noqa: F401
 
@@ -13,7 +14,7 @@ import json
 import shutil
 import sys
 
-from common import CACHE_ROOT, EXIT_QUERY_OR_ARGUMENT, HF_HOME, fail
+from common import CACHE_ROOT, EXIT_QUERY_OR_ARGUMENT, MODEL_CACHE, SHARED_MODEL_CACHE, fail, free_disk_gb, log
 
 TARGETS = {
     "dreamshaper-8-lcm": {"repos": ["Lykon/dreamshaper-8-lcm"], "folders": []},
@@ -33,6 +34,7 @@ ENGINE_PRESETS = ("flux2-klein-4b", "z-image-turbo")
 ENGINE_SHARED = {"repos": ["unsloth/Qwen3-4B-GGUF"], "folders": ["sdcpp"]}
 # WHY: the virtual environment is the skill's installation, not a cache, so "all" keeps it
 KEPT_FOLDERS = {"venv"}
+SKILL_REPOS = {repo for spec in [*TARGETS.values(), ENGINE_SHARED] for repo in spec["repos"]}
 
 
 def folder_size_gb(path):
@@ -46,21 +48,22 @@ def scan():
         from huggingface_hub import scan_cache_dir
     except ImportError:
         return None
-    hub = HF_HOME / "hub"
-    return scan_cache_dir(hub) if hub.exists() else None
+    return scan_cache_dir(MODEL_CACHE) if MODEL_CACHE.exists() else None
 
 
 def list_caches():
-    report = {"cache_root": str(CACHE_ROOT), "repos": {}, "folders": {}}
+    report = {"cache_root": str(CACHE_ROOT), "model_cache": str(MODEL_CACHE), "shared_model_cache": SHARED_MODEL_CACHE,
+              "repos": {}, "folders": {}}
     info = scan()
     if info:
         for repo in info.repos:
-            report["repos"][repo.repo_id] = round(repo.size_on_disk / 1024 ** 3, 2)
+            if repo.repo_id in SKILL_REPOS:
+                report["repos"][repo.repo_id] = round(repo.size_on_disk / 1024 ** 3, 2)
     if CACHE_ROOT.exists():
         for child in CACHE_ROOT.iterdir():
             if child.is_dir() and child.name not in KEPT_FOLDERS | {"hf"}:
                 report["folders"][child.name] = round(folder_size_gb(child), 2)
-    report["free_disk_gb"] = round(shutil.disk_usage(CACHE_ROOT if CACHE_ROOT.exists() else CACHE_ROOT.parent).free / 1024 ** 3, 1)
+    report["free_disk_gb"] = round(free_disk_gb(MODEL_CACHE), 1)
     print(json.dumps(report, ensure_ascii=False, indent=1))
 
 
@@ -98,6 +101,8 @@ def delete(target):
                 if child.name not in KEPT_FOLDERS:
                     shutil.rmtree(child, ignore_errors=True) if child.is_dir() else child.unlink()
                     removed.append(child.name)
+        if SHARED_MODEL_CACHE:
+            log("models in %s stay, other tools may use them, delete them by target when the user agrees" % MODEL_CACHE)
         return removed
     removed = delete_spec(TARGETS[target])
     if target in ENGINE_PRESETS and not other_engine_preset_cached(target):
@@ -115,11 +120,10 @@ def main(argv=None):
     if args.command == "list":
         list_caches()
         return 0
-    if not CACHE_ROOT.exists():
+    if not CACHE_ROOT.exists() and not MODEL_CACHE.exists():
         fail(EXIT_QUERY_OR_ARGUMENT, "no cache at %s" % CACHE_ROOT)
     removed = delete(args.target)
-    free = shutil.disk_usage(CACHE_ROOT).free / 1024 ** 3
-    print(json.dumps({"removed": removed, "free_disk_gb": round(free, 1)}, ensure_ascii=False))
+    print(json.dumps({"removed": removed, "free_disk_gb": round(free_disk_gb(MODEL_CACHE), 1)}, ensure_ascii=False))
     return 0
 
 

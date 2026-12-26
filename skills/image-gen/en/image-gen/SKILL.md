@@ -31,7 +31,7 @@ Diffusion models cannot draw text, exact connector lines, numbers, or exact coun
 - Replace `scripts/` with the path of the scripts folder inside this skill's folder.
 - Run commands from the user's working folder. Save results to the path the user specifies. If none is given, use the output folder the environment defines. If that is also absent, save to the working folder and give the user the absolute path.
 - The scripts run with the same commands on Linux, macOS, and Windows. The precise and high-quality presets run on Linux x86_64, Apple Silicon macOS, and Windows x64.
-- Every file the skill downloads is stored in the cache folder `~/.cache/image-gen`. Set the environment variable `IMAGE_GEN_HOME` to change its location.
+- The files the skill downloads are stored in the cache folder `~/.cache/image-gen`. Set the environment variable `IMAGE_GEN_HOME` to change its location. When `HF_HOME` or `HF_HUB_CACHE` is set without `IMAGE_GEN_HOME`, Hugging Face models are stored in the folder the user named there (the shared model folder).
 - Features that download files from GitHub are the engine of the precise and high-quality presets (`leejet/stable-diffusion.cpp`), final upscaling (`xinntao/Real-ESRGAN`) and face restoration with GFPGAN (`TencentARC/GFPGAN`, `xinntao/facexlib`). If the runtime environment has a tool that attaches a GitHub repository to the session, call it with the matching repository before each feature's first run. Pass the parts before and after `/` as separate owner and repository name values. Follow any access route the tool's reply specifies. Skip this step when no such tool exists or the call is refused.
 
 ## Setup
@@ -48,7 +48,7 @@ PY -m pip install --no-cache-dir diffusers transformers accelerate safetensors p
 - Install torchvision together with torch from the same index. If only torch is installed, the post-processing packages install a CUDA build of torchvision and fail with `operator torchvision::nms does not exist`.
 - `--no-cache-dir` keeps downloaded installers out of the shared pip cache, so no cache remains to be cleaned afterwards.
 - If a virtual environment cannot be created (for example the venv module is missing), ask the user whether to install into the current Python environment. Install there only with permission. If the package protection of the system Python refuses the install, use the option that turns the protection off only in a disposable execution environment that is discarded when the session ends. In an environment that persists after the session (a personal desktop, a container environment that stays in use while a service is maintained, and so on), tell the user what is needed to create a virtual environment (installing the venv module and so on).
-- Without permission to install with pip, generation is not possible. Explain the reason and stop.
+- Without permission to install with pip, generation is not possible in this environment. Explain the reason, offer possible alternatives, and proceed as the user chooses.
 - Generation is also not possible where Python cannot run. Explain the reason, and provide the English prompt and the preset settings so the user can generate in an environment where Python runs.
 - Install post-processing dependencies only when the user chooses post-processing, following the install section of references/postprocess.md.
 
@@ -63,12 +63,12 @@ With the base install above, every preset and all post-processing complete on th
 |---|---|---|
 | NVIDIA | The CUDA index the official PyTorch install guide (https://pytorch.org/get-started/locally/) gives for the GPU and its driver | Standard, Light, Flat, all post-processing |
 | AMD | The ROCm index the official install guide gives for the operating system of the runtime environment | Standard, Light, Flat, all post-processing |
-| Intel | The XPU index of the official install guide | Standard, Light, Flat, region redrawing, final upscaling |
-| Apple Silicon | The index of the base install (it includes Apple GPU support) | Standard, Light, Flat, region redrawing, final upscaling |
+| Intel | The XPU index of the official install guide | Standard, Light, Flat, SD 1.5 inpainting (face restoration, region redrawing), final upscaling |
+| Apple Silicon | The index of the base install (it includes Apple GPU support) | Standard, Light, Flat, SD 1.5 inpainting (face restoration, region redrawing), final upscaling |
 
 - A GPU build of PyTorch is a larger download than the base install. Check the free disk space first and tell the user the size in one line.
 - To add acceleration to a skill environment already in use, tell the user the download size, get permission, and reinstall torch and torchvision with the index from the table and `--force-reinstall`.
-- The scripts choose the device by themselves, so leave it out of the pre-generation questions. With `--device cpu`, every script runs on the CPU. Use the option to generate a size larger than the GPU memory holds, or where the CPU is faster than an integrated GPU.
+- The scripts choose the device by themselves, so leave it out of the pre-generation questions. With `--device cpu`, the generation scripts and the post-processing scripts run on the CPU. Use the option to generate a size larger than the GPU memory holds, or where the CPU is faster than an integrated GPU.
 - `device` in the output JSON records the device that was used. The same seed can give different fine details on another device, so include the device in the reproduction details.
 
 ## Environment check
@@ -81,9 +81,9 @@ probe.py prints one JSON object. Determine the next step from the values below.
 
 | Value | Meaning | Action |
 |---|---|---|
-| `hub_reachable` | Whether the model hub is reachable | If false and the model is not cached, explain the reason and stop |
+| `hub_reachable` | Whether the model hub is reachable | If false and the model is not cached, explain the reason and offer possible alternatives |
 | `dependencies` | Installed packages | If torch, diffusers, or transformers is false, return to setup |
-| `free_disk_gb` | Free disk space at the cache folder | Compare with the download sizes in the preset table |
+| `free_disk_gb` | Free disk space at the folder that stores the models (`model_cache`) | Compare with the download sizes in the preset table |
 | `memory.total_gb` | Total memory | If insufficient, generate.py stops with exit code 6 before running |
 | `cpu.native_bf16` | CPU support for bfloat16 instructions | Used to choose the precision (references/models.md) |
 | `torch_device` | The device that runs Standard, Light, Flat, and post-processing | `cpu` is the base value. A GPU name means acceleration applies. Proceed as usual with every value |
@@ -138,7 +138,7 @@ The skill does not generate unclothed figures or sexual depictions (sexual acts 
 
 ## Composition
 
-There are two compositions: icon and scene. Follow the user's choice if they specify one. Otherwise decide based on where the image will be used. If that is also unknown, create an icon.
+There are two compositions: icon and scene. Follow the user's choice if they specify one. If they specify none but name a place as the subject, or directly describe the setting around the subject (a street, a beach, a room, and so on) or a time of day, create a scene and use the described setting and time of day as its elements and time of day. If neither applies, decide based on where the image will be used. If that is also unknown, create an icon.
 
 | Composition | Look | Main use | Prompt order |
 |---|---|---|---|
@@ -155,14 +155,14 @@ A preset is a combination of a model and fixed settings. Change the style throug
 
 | Preset | Role | Suitable styles | Generation resolution (optimized, default) | First download |
 |---|---|---|---|---|
-| `dreamshaper-8-lcm` | Standard, default | Photographic, illustration, painting, watercolor | 512x512, 512x512 | about 4.3GB |
+| `dreamshaper-8-lcm` | Standard, default | Photographic, illustration, painting, watercolor, flat vector (default setting) | 512x512, 512x512 | about 4.3GB |
 | `sdxs` | Light, fastest | General styles, simpler detail | 512x512, 512x512 | about 2.1GB |
 | `tiny-sd` | Flat | Flat vector with solid fills, watercolor with paint bleed | 384x384, 512x512 | about 1.1GB |
 | `flux2-klein-4b` | Precise | Natural-language instructions, the most accurate anatomy and object structure | about 0.2MP (384x512 equivalent), about 1MP (1024x1024 equivalent) | about 5.2GB |
 | `z-image-turbo` | High quality, slowest | Photographic, the most realistic texture and fine detail of people and objects | about 0.2MP (384x512 equivalent), about 1MP (1024x1024 equivalent) | about 6.4GB |
 
 - With no style or quality requirement, use Standard.
-- Standard produces broken shapes with flat vector keywords. Use Flat or Light for flat vector requests.
+- In the optimized setting, Standard smears the edges of flat vector art and breaks its shapes. In the default setting it keeps the shapes and edges, so recommend the default setting when Standard is used for a flat vector request (the generation setting question section of references/models.md). Use Flat, Standard, Precise, or High quality for flat vector requests.
 - Flat often cuts off heads or adds picture frames when a person is the main subject. For a person as the main subject, use Standard, Precise, or High quality.
 - Light tends to produce an illustration-like look even when a photographic style is requested.
 - High quality renders the skin and hair of people and the materials and surfaces of objects more realistically than the other presets. Its shape accuracy is lower than that of Precise, so shape defects in the faces, hands, and feet of people and in objects and props with complex, precise shapes are more frequent than with Precise. Shape defects of people are more frequent still in full-body framing, where the person appears small.
@@ -184,9 +184,10 @@ Add a model choice to the pre-generation questions when any condition below appl
 
 | Condition | Choices |
 |---|---|
-| 10 or more images in one request | Standard, Light |
+| 10 or more images in one request | Standard, Light. For a flat vector request, leave out Light |
 | A person is the main subject (including full body or visible hands) | Standard, Precise, High quality |
-| Flat vector or paint-bleed texture requested | Flat, Light |
+| Flat vector requested, and the main subject is not a person | Flat, Standard, Precise, High quality |
+| Paint-bleed texture requested, and the main subject is not a person | Flat, Standard, Light |
 | The environment check shows insufficient resources | Only the presets that can run |
 | The request has an input image | The presets that support the task (references/image-input.md) |
 
@@ -198,9 +199,10 @@ Add a model choice to the pre-generation questions when any condition below appl
 
 - Change the model used for the first image only with the user's permission within the same conversation. A model change involves gigabytes of downloads, a longer time per image, and a different style and look. All of these fall outside the cost and result the user expected.
 - Correct defects within the selected model: seed changes, edge trimming, prompt workarounds, post-processing, and composition workarounds. Do not switch models as an automatic fix.
-- If a different model would help, offer it as one option when the regeneration limit is reached, with its download size, estimated time per image, and what would change. If the user selects it, rerun preflight.py with only `--preset` changed, then switch.
+- If a different model would help, offer it as one option when the regeneration limit is reached, with its download size, estimated time per image, and what would change.
+- When the model changes, decide the generation setting and the generation resolution again for the new model. The recommended values and the values that can be set differ by model, so a run with the record of the previous model can take longer than the stated time or stop. When you offer or confirm the change, state the values probe.py recommends for the new model (the default setting for Standard on a flat vector request), so that the user permits them in the same answer. If the user selects the change, rerun preflight.py with only `--preset` and the arguments of those two items changed, then switch.
 - Change the generation setting and the generation resolution after the first image only with the user's permission as well. A change of the generation setting alters the time per image and the rendering, and Precise and High quality may download several more gigabytes. A change of the generation resolution alters the composition even with the same seed. When the regeneration limit is reached in the optimized setting or at the optimized resolution, a change to the default setting or the default resolution may be offered as one option in the same way as a model change. If the user selects it, rerun preflight.py with only the arguments of that item changed (`--gen-setting` and `--gen-custom`, `--resolution` and `--resolution-custom`).
-- If a preset cannot run, state the cause in one line (insufficient disk, the process was terminated for lack of memory, download error) and offer the presets that can run. If the 8-bit files lack memory, include the optimized setting of the same preset among the choices. If a large generation resolution lacks memory, include the optimized resolution of the same preset among the choices. If deleting caches of non-default presets frees enough disk, retry without asking. If no preset can run, explain the reason and stop.
+- If a preset cannot run, state the cause in one line (insufficient disk, the process was terminated for lack of memory, download error) and offer the presets that can run. If the 8-bit files lack memory, include the optimized setting of the same preset among the choices. If a large generation resolution lacks memory, include the optimized resolution of the same preset among the choices. If deleting caches in the order of the resources and cache section frees enough disk, retry without asking. If no preset can run, explain the reason and offer alternatives that still serve the purpose of the request.
 
 ## Pre-generation questions
 
@@ -222,22 +224,24 @@ Before the first image, ask every applicable item from the table below in one me
 | Model choice | A model choice condition applies | The user specified a model, or stated that speed or quality comes first |
 | Generation setting | Every request | The user specified a step count or quantization level (record it as custom input), only Light or Flat will be used, or the default setting does not fit memory |
 | Generation resolution | Every request | The user specified a generation size (record it as custom input), only Standard or Light will be used, or the default resolution does not fit memory |
-| Region redrawing method | A person or a precise object appears | Defect post-processing is workarounds only, partial change of an input image, or Precise does not fit memory (record the basic method) |
+| Region redrawing method | A person or a precise object appears | Defect post-processing is workarounds only, partial change of an input image, or Precise cannot run or does not fit memory (record the basic method) |
 | How much of the original to keep | Style change of an input image | Every other request, or only Precise will be used |
 
 - If even one person appears in the frame, treat the request as one with a person, regardless of size, share of the frame, or style. Small, distant people show the most severe face defects, so a small share is not a reason to skip. If uncertain, treat it as a request with a person.
 - A precise object is one recognized by how its parts connect: a bicycle, glasses, a chair, a ladder, a keyboard.
 - Omit only the items the user has already answered. Also ask the items that have a recommended option.
-- If the user delegates ("you decide", "use the defaults"), present the recommended combination in one line and obtain confirmation. Example: "Shall I proceed with 1-b, 2-b, 3-a, 4-a, 5-a, 6-a-a, 7-a, 10-a, 11-a, 12-b, 13-a?" For non-photographic styles the recommended combination sets face restoration to off. Example: "Shall I proceed with 1-b, 2-b, 3-a, 4-c, 6-a-a, 7-a, 10-a, 11-a, 12-b, 13-a?" The recommended face restoration tool is GFPGAN. The recommended candidate generation is 1x. The upfront workaround remains at its default, off. The regeneration limit multiplier remains at its default, 1x. The generation setting and the generation resolution are the ones probe.py recommends for the model in use.
+- If the user delegates ("you decide", "use the defaults"), present the recommended combination in one line and obtain confirmation. Example: "Shall I proceed with 1-b, 2-b, 3-a, 4-a, 5-a, 6-a-a, 7-a, 10-a, 11-a, 12-b, 13-a?" For non-photographic styles the recommended combination sets face restoration to off. Example: "Shall I proceed with 1-b, 2-b, 3-a, 4-c, 6-a-a, 7-a, 10-a, 11-a, 12-b, 13-a?" The recommended face restoration tool is GFPGAN. The recommended candidate generation is 1x. The upfront workaround remains at its default, off. The regeneration limit multiplier remains at its default, 1x. The generation setting and the generation resolution are the ones probe.py recommends for the model in use. When Standard is used for a flat vector request, the generation setting follows the recommendation in the generation setting question section of references/models.md.
 - Ask about final upscaling, edge trimming, candidate generation, the upfront workaround, the regeneration limit multiplier, the generation setting, and the generation resolution even when only objects appear.
 - Before asking, make the display path judgment from the delivery section. Without a display path, reduce the items and choices as specified in that section's table.
+- Leave models and tools that cannot run in the runtime environment out of the choices and examples of every item. Judge whether one can run by `engine_presets_supported` and `fits_memory` from probe.py and by the memory thresholds in the precision section of references/models.md. Relabel the remaining choices as in the display path judgment of the delivery section. When an item has only one choice left after that, do not ask it, record that value, and give the reason in one line after the first line of the question. Finger and limb redrawing is still asked, as the display path judgment says.
+- When a feature such as face restoration or region redrawing has no tool left that can run, also leave out the choices that use the feature, and state the unavailable feature and the reason in one line after the first line of the question. A defect that needs the feature skips stage 3 and goes to the next response stage.
 - Candidate generation generates more candidates than the target count at once and selects from them. It performs defect handling step 1 (regenerate with the same prompt and a new seed) in advance, at generation time. The default 1x generates only the target count.
 - For fixed multiplier choices, state the total count (target count times multiplier) and the estimated time from probe.py, and note that it is an estimate. For the automatic choice, state the range of total counts and times from 1x up to 3x, the upper end of the recommended range.
 - Take a custom answer as a whole-number multiplier. When each target image has its own prompt, a total count alone does not decide how many images each prompt gets.
 - In the choices of spare candidate finishing, name only the batch processes the user can select in this question. For objects only, name final upscaling alone.
 - The choices of the generation setting item and the generation resolution item, the record when each is not asked, and their question examples follow the generation setting question section and the generation resolution section of references/models.md.
 - The face restoration tool decides which tool corrects a face. GFPGAN is recommended because it takes less time and preserves the original look. The choices of Precise, their recommendation mark, the way to calculate the size and the estimated time of each resolution, and leaving out a resolution that does not fit memory are the same as for the region redrawing method below. State the estimated time for one face. The combination is a free answer in which the user names the tools and their order, so the choice text gives only typical examples. If a combination holds Precise without a resolution, use the optimized resolution and tell the user in one line before generating. This answer applies to faces, and the answer on the region redrawing method applies to parts other than the face. The characteristics of each tool and the order of a combination are in the face restoration tool section of references/postprocess.md.
-- The region redrawing method decides which model redraws the part where a defect remains. The basic method is recommended because it takes less time and a smaller download. Automatic post-processing redraws a part whenever a defect remains, so the recommendation follows the use of resources. Split Precise into one choice per resolution and mark the optimized resolution "recommended for Precise". Calculate the size, the estimated time, and the memory fit of each resolution with `probe.py --estimate --task region --ratio 1:1`, and add `--custom-resolution 768 --custom-preset flux2-klein-4b` for a size the user names. Leave out a resolution that does not fit memory. If the request generates with Precise, state in the choice that nothing more is downloaded.
+- The region redrawing method decides which model redraws the part where a defect remains. The basic method is recommended because it takes less time and a smaller download. Automatic post-processing redraws a part whenever a defect remains, so the recommendation follows the use of resources. Split Precise into one choice per resolution and mark the optimized resolution "recommended for Precise". Calculate the size, the estimated time, and the memory fit of each resolution with `probe.py --estimate --task region --ratio 1:1`, and add `--custom-resolution 768 --custom-preset flux2-klein-4b` for a size the user names. Leave out a resolution that does not fit memory. When the request does not generate with Precise, the redraw runs in the optimized setting (the Precise section of references/postprocess.md), so before leaving a resolution out, calculate it again with `--custom "quant=q4" --custom-resolution {size} --custom-preset flux2-klein-4b` added and judge by `fits_memory` in `custom_resolution_estimate`. If the request generates with Precise, state in the choice that nothing more is downloaded.
 - Judge the 10-image condition of the model choice question by the target count. The multiplier is answered in the same question, so whether to ask the model question cannot depend on the multiplier answer.
 - If automatic resolves to 1x, the answers for candidate selection and spare candidate finishing are not used.
 - The upfront workaround avoids the parts where diffusion models often produce defects from the first image, before any defect is seen. It applies to people, animals, objects, buildings, and scene elements alike. The default, off, generates the image as requested first. Once a defect appears, edge trimming and seed changes are applied first, and workarounds start at defect handling stage 2 only if the defect remains. Optimize preserves the subject and scene, and adds only staging that removes, hides, or places defect-prone parts outside the frame. Maximum preserves only the message and where the image will be used, and extends to composition changes, element removal, and subject replacement.
@@ -269,7 +273,7 @@ Example for a request with a person:
 >    d) Free ratio, automatic: when b does not resolve it, I select the candidate closest to the original framing, apply it, and let you know. The aspect ratio may change
 > 3. [Defect post-processing] People's faces, clothing, and accessories may show shape defects.
 >    a) Automatic post-processing: defects remaining after seed changes and prompt workarounds are corrected automatically with face restoration and region redrawing (the download size depends on the tools chosen in items 5 and 13)
->    b) Workarounds only: proceeds without installation, using seed changes, prompt workarounds, and composition workarounds
+>    b) Workarounds only: proceeds without installation, using seed changes, prompt workarounds, and composition workarounds. If item 4 is b, only the face restoration tool is installed
 >    c) Ask each time: I will ask each time post-processing is needed
 > 4. [Face restoration scope] For a person whose face is turned at an angle or to the side, restoration can make the face look unnatural, so I compare it with the original and use the better one.
 >    a) Only on defects: applied according to item 3 when a face defect is found
@@ -312,8 +316,8 @@ Example for a request with a person:
 >    c) 3x
 >    d) Automatic: I choose between 1x and 3x based on how often the subject breaks, where the image will be used, the generation speed of this runtime environment, and the working time, and tell you before generating
 >    e) Custom: enter a whole-number multiplier (example: 11-e 5)
->    f) Unlimited (not recommended): if a defect remains after 3x, I keep generating with the best result's prompt and a new seed without asking. I report progress in one line each time the attempts reach the default limit count. If you chose ask each time for defect post-processing, free ratio previews for edge trim, or user selection for candidates, I still wait for your answer at those questions
-> 13. [Region redrawing method] Only if item 3 is a or c. Decides which model redraws a defect that remains in one part other than the face, such as a broken glasses rim or a missing strap. It also applies to hands if item 6 is on. Times are estimates for this environment.
+>    f) Unlimited (not recommended): if a defect remains after 3x, I keep generating with the best result's prompt and a new seed without asking. I report progress in one line each time the attempts reach the default limit count. If you chose an answer that needs your confirmation, such as ask each time for defect post-processing, free ratio previews for edge trim, on for finger and limb redrawing, or user selection for candidates, I still wait for your answer at those questions
+> 13. [Region redrawing method] Only if item 3 is a or c. Decides which model redraws a defect that remains in one part other than the face, such as a broken glasses rim or a missing strap. It also applies to the hands and toes you turn on in item 6. Times are estimates for this environment.
 >    a) SD 1.5 inpainting, the basic method (recommended): within a minute per part. In complex shapes the defect may remain. Downloads about 2.3GB on the first run, only once if item 5 is SD 1.5 as well
 >    b) Precise (FLUX.2 klein 4B), optimized resolution (recommended for Precise): redraws at 448x448, about 9 minutes per part. Renders fingers and complex shapes more accurately. Downloads about 5.2GB on the first run, only once if item 5 is Precise as well
 >    c) Precise, default resolution: redraws at 1024x1024, about 45 minutes per part. Details are sharper when the part is large in a large photo. For a small part the difference from b is small
@@ -332,15 +336,17 @@ If the upfront workaround answer is optimize or maximum, or the regeneration lim
 After the user answers, write preflight.json to the output folder with preflight.py. The generation scripts stop with exit code 2 when this file is missing, and preflight.py stops with exit code 2 and lists missing items when a required answer is absent. Do not record values filled in without asking.
 
 ```
-# A person appears, answer "1-b, 2-c, 3-a, 4-b, 5-a, 6-a-a, 7-d, 8-b, 9-c, 10-b, 11-d, 12-b, 13-a", automatic judgment chose 3x candidates, all candidates, and a 3x regeneration limit, the Standard model has one resolution so it was not asked
+# A person appears, answer "1-b, 2-c, 3-a, 4-b, 5-a, 6-a-a, 7-d, 8-b, 9-c, 10-b, 11-d, 12-b, 13-a", automatic judgment chose 3x candidates, all candidates, and a 3x regeneration limit, the user specified the Standard model so the model choice and the generation resolution were not asked
 PY scripts/preflight.py --out ./outputs --subject person --display available --enhance general --trim free --postfix auto --face-scope always --face-tool gfpgan --finger-inpaint off --toe-inpaint off --region-method basic --candidates auto --candidates-resolved 3 --candidates-reason "full body framing with hands visible" --candidate-pick user --spare-finish auto --spare-finish-resolved all --spare-finish-reason "user selection with always-on face restoration" --upfront-workaround optimize --regen-scale auto --regen-scale-resolved 3 --regen-scale-reason "full body framing with hands visible, about 35 seconds per image" --gen-setting default --resolution optimized --user-reply "1-b, 2-c, 3-a, 4-b, 5-a, 6-a-a, 7-d, 8-b, 9-c, 10-b, 11-d, 12-b, 13-a"
 
-# Objects only, with a model choice, answer "1-b, 2-b, 3-a, 6-a, 7-a, 8-b", Light was chosen so the generation setting and the generation resolution were not asked
-PY scripts/preflight.py --out ./outputs --subject other --display available --enhance general --trim same --candidates 1 --upfront-workaround off --regen-scale 1 --preset sdxs --gen-setting optimized --resolution optimized --user-reply "1-b, 2-b, 3-a, 6-a, 7-a, 8-b"
+# Flat vector request with objects only, with a model choice (Flat, Standard, Precise, High quality), answer "1-b, 2-b, 3-a, 6-a, 7-a, 8-a, 9-b, 10-b" that selects Flat
+PY scripts/preflight.py --out ./outputs --subject other --display available --enhance general --trim same --candidates 1 --upfront-workaround off --regen-scale 1 --preset tiny-sd --gen-setting default --resolution default --user-reply "1-b, 2-b, 3-a, 6-a, 7-a, 8-a, 9-b, 10-b"
 ```
 
 - `--subject` is `person` when a person appears, `precise-object` when a precise object appears without a person, and `other` otherwise.
 - `--display` is the result of the display path judgment in the delivery section: `available` with a display path, `none` without one. With `none`, `--trim free`, `--finger-inpaint on`, `--toe-inpaint on`, and `--candidate-pick user` are refused with exit code 2.
+- `--preset` is the preset that generates the image. Record it also when the model choice was not asked because the user specified a model or stated that speed or quality comes first. Region redrawing reads this record to judge whether Precise generated the image and sets its generation setting accordingly (the Precise section of references/postprocess.md). It may be omitted when Standard generates a request without an input image. A request with an input image follows the recording answers section of references/image-input.md.
+- `--enhance` is `none` for none, and the other values match the choice names. `--trim` is `off` for off, `same` for same ratio only, `free` for free ratio allowed, and `free-auto` for free ratio, automatic. `--postfix` is `auto` for automatic post-processing, `bypass` for workarounds only, and `ask` for ask each time. `--face-scope` is `defect` for only on defects, `always` for always, and `off` for off.
 - `--candidates` is a whole-number multiplier or `auto`. With `auto`, enter the decided multiplier (a whole number of 1 or more) in `--candidates-resolved` and a one-line reason in `--candidates-reason`.
 - `--candidate-pick` is `auto` for agent selection and `user` for user selection.
 - `--spare-finish` is `adopted` for adopted only, `all` for all candidates, and `auto` for automatic. With `auto`, enter the decided value in `--spare-finish-resolved` and a one-line reason in `--spare-finish-reason`.
@@ -354,6 +360,7 @@ PY scripts/preflight.py --out ./outputs --subject other --display available --en
 - `--user-reply` contains the user's answer verbatim.
 - Later images in the same conversation reuse the record in the same output folder. If the user changes a choice or the presence of a person changes, rerun preflight.py.
 - If the style newly changes to photographic or watercolor, ask only the final upscaling item again. If the style switches between photographic and non-photographic, ask only the face restoration scope item again. If face restoration comes into use with the new answer, ask the face restoration tool item with it.
+- If the style newly changes to flat vector, check whether the recorded model and generation setting meet the flat vector criteria of the presets section. If they do not (Light, Standard in the optimized setting, and the like), ask the model choice or generation setting item again as well.
 
 ## Prompt
 
@@ -391,7 +398,7 @@ PY scripts/generate.py --preset tiny-sd --prompt "flat vector illustration of a 
 - Standard, Light, and Flat generate square images. Their training images are square, so rectangular generation repeats or stretches the subject. The exception is a custom portrait size of Standard (the generation resolution section of references/models.md). Other ratios are obtained by cropping after generation. Precise and High quality generate directly at the target ratio given with `--ratio` of generate_sdcpp.py.
 - `--width` and `--height` must be given together. `--anchor-x` and `--anchor-y` set the crop anchor: 0.0 is left or top, 0.5 is the center, 1.0 is right or bottom. For upright subjects such as people, towers, and lighthouses, keep the top with `--anchor-y 0.0`. For sky and horizon scenes, place the horizon in the lower third.
 - If final upscaling is chosen, outputs are saved at working size with only the target ratio (a 1024x576 target from a 512px square becomes 512x288). finalize.py produces the target size at the end.
-- If final upscaling is off, outputs are enlarged to the target size at this step. Plain enlargement adds pixels without adding detail. Outputs with a side below 512px are enlarged to 512px.
+- If final upscaling is off, generate.py enlarges outputs to the target size at this step. Plain enlargement adds pixels without adding detail. Outputs with a side below 512px are enlarged to 512px. generate_sdcpp.py saves the result at the generation size, so if there is a target size, crop the result to the target ratio with Pillow in the skill's virtual environment and then resize it to the target size.
 - Generate several images with `--count`. Each additional call of the script adds model loading time.
 - If a file exists at the same path, the new file is saved with a number appended. Use `--overwrite` only when overwriting is intended.
 - stdout prints one JSON line per image with the path, prompt, seed, preset, device, precision, generation resolution and generation size, size, and seconds.
@@ -432,7 +439,7 @@ The items in parentheses are examples. A shape problem is a shape that differs f
 
 For fragile subjects, inspect the full frame first, then enlarge the parts where defects tend to appear (faces, hands and feet, joints between parts, and the like) and inspect them again. A part drawn small rarely shows its defects in the full frame.
 
-- Create the enlarged view by giving grid_measure.py a region. Enlarge each defect-prone part separately, with a region that the part nearly fills. An approximate region is sufficient. A region that contains several parts has a low zoom, so small defects such as fingers appear as small as in the full frame.
+- Create the enlarged view by giving grid_measure.py a region. Enlarge each defect-prone part separately, with a region that the part nearly fills. An approximate region is sufficient. A region that contains several parts has a low zoom, so small defects such as fingers appear as small as in the full frame. grid_measure.py overwrites a file at the same path, so give enlarged views file names that differ from those of the outputs and the restored images.
 - Count arms and legs in the full frame. Count fingers and toes one by one on the enlarged view, for each hand and foot. Hands touching or pressed against the floor, the waist, the back, a thigh, clothing, hair, and the like are easy to miss, because the finger edges blend into the surface they touch. Fingers and toes are hard to judge, so when hands or feet are exposed, the ideal result shows all five clearly and correctly.
 - On the enlarged view of a face, check that the eyes, nose, and mouth are all there. Compare their position, spacing, size, and left-right balance with the placement criteria in defects.md.
 - Follow the outline of large parts such as the belly, waist, thighs, and chest in the full frame. A part whose outline breaks off, melts into clothing, the background, or another body part, or twists in a way the pose does not explain is body distortion.
@@ -441,8 +448,8 @@ For fragile subjects, inspect the full frame first, then enlarge the parts where
 
 Record the check result in one line per image. Write the parts you inspected and what you observed, and for items without a defect, write the basis for that judgment. Write the body count as the number you counted for each part. For a face, write the angle of the face, whether the eyes, nose, and mouth are there, and how they compare with the placement criteria. For fragile subjects, list the enlarged files in an enlarged item at the start of the record. If the record of an image to adopt has no such item, the check is not finished, so enlarge first. In candidate mode, the adoption ranking and the defects reported in user selection are based on this record.
 
-- Example: `reader-01: enlarged (reader-01_face.png, reader-01_hand_l.png, reader-01_hand_r.png), body count wrong (right hand 6 fingers, touching the bottom edge), no face defect (three-quarter view, all features there, far eye narrower by the angle, both eyes level, nose and mouth on the turned center line), no anatomical defect (elbows and knees bend naturally), no count defect, no connection defect (glasses frame intact)`
-- Example: `reader-02: enlarged (reader-02_face.png, reader-02_hand_l.png, reader-02_hand_r.png), body count right (2 arms, 2 legs, left hand 5 fingers, right hand 3 fingers plus 2 behind the newspaper, toes covered by shoes), no face defect (profile, far eye hidden by the head, visible eye, nose, and mouth in natural order and spacing), no anatomical defect (hands holding the newspaper look natural), no count defect, connection defect (left glasses frame broken, far from the edges)`
+- Example: `reader-01: enlarged (reader-01_zoom_face.png, reader-01_zoom_hand_l.png, reader-01_zoom_hand_r.png), body count wrong (right hand 6 fingers, touching the bottom edge), no face defect (three-quarter view, all features there, far eye narrower by the angle, both eyes level, nose and mouth on the turned center line), no anatomical defect (elbows and knees bend naturally), no count defect, no connection defect (glasses frame intact)`
+- Example: `reader-02: enlarged (reader-02_zoom_face.png, reader-02_zoom_hand_l.png, reader-02_zoom_hand_r.png), body count right (2 arms, 2 legs, left hand 5 fingers, right hand 3 fingers plus 2 behind the newspaper, toes covered by shoes), no face defect (profile, far eye hidden by the head, visible eye, nose, and mouth in natural order and spacing), no anatomical defect (hands holding the newspaper look natural), no count defect, connection defect (left glasses frame broken, far from the edges)`
 - Omit items that do not apply (such as body count, face, and anatomical defects in an image with objects only).
 
 When the multiplier in force is 2 or more, adopt the target count as described in the candidate adoption section of references/candidates.md. Apply the answers to the existing items as described in the scope in candidate mode section of the same file.
@@ -484,7 +491,7 @@ Final upscaling enlarges 4x with super-resolution and then scales down to the ta
 PY scripts/finalize.py ./outputs/banner_trim.png ./outputs/banner_final.png --size 1024x576 --x4-out ./outputs/banner_x4.png
 ```
 
-- Without `--size` the result is 768x768. The mode follows the answer in preflight.json.
+- Without `--size` the result is 768x768, and an input that is not square is cropped to a square. For an input that is not square, give a size with the same ratio (example: 768x1024 for 3:4). The mode follows the answer in preflight.json.
 - If trimming changed the ratio, pass the `target=WxH` printed by edge_trim.py to `--size` unchanged. Passing the original target crops back to the original ratio and cuts off the parts you preserved.
 - `--x4-out` saves the 4x result before the downscale for the post-upscaling recheck. The recheck covers adopted images, so pass it for adopted images only.
 - `--x4-in` skips super-resolution and downscales the given 4x result to the target size. Use it only when face restoration was applied to the 4x result of the input image. It cannot be combined with `--x4-out`.
@@ -528,16 +535,17 @@ Without a display path, handle each point as below.
 
 - Check disk and memory again right before each download and each run. The models, face restoration, region redrawing, and final upscaling each download weights, so free space keeps changing within one conversation.
 - Run generation, face restoration, region redrawing, and final upscaling as separate processes, one at a time. Confirm the previous process has exited before starting the next. Running two at once can exhaust memory and cause termination.
-- If a process is terminated for lack of memory, clean up leftover processes and retry once. If memory is still insufficient, offer the lighter presets that can run.
-- The skill deletes only files inside its cache folder. It does not modify files outside it or the model caches of other programs. The one exception is candidate mode spare files that the user asked to delete (the spare deletion section of references/candidates.md).
-- If disk space runs low, delete post-processing weights that are no longer needed first, then presets other than the default. Keep files you will use again in the same conversation, because downloading them again takes time.
+- If a process is terminated for lack of memory, clean up leftover processes and retry once. If memory is still insufficient, find out why a run that was judged to fit was terminated, and offer alternatives that suit the situation, such as a fix for the accurately identified cause, a smaller resolution, or a lighter setting or preset.
+- The skill deletes only files inside its cache folder. It does not modify files outside it or the model caches of other programs. The exceptions are this skill's models in the shared model folder that the user permitted to delete, and candidate mode spare files that the user asked to delete (the spare deletion section of references/candidates.md).
+- Other tools may use the models in the shared model folder as well, so name the target and delete it only after the user permits it, even when disk space runs low. `shared_model_cache` of `cache.py list` tells whether the shared model folder is in use.
+- Delete the downloaded caches only when disk space runs low or the user asks for it. If disk space runs low, delete post-processing weights that are no longer needed first, then presets this task does not use. Keep files you will use again in the same conversation, because downloading them again takes time.
 - Record what you deleted and the free space afterwards.
 - In environments that wipe files when the session ends, set up the virtual environment and models again in the next session.
 
 ```
 PY scripts/cache.py list
 PY scripts/cache.py delete sdxs
-PY scripts/cache.py delete all    # the whole cache except the virtual environment
+PY scripts/cache.py delete all    # the whole cache except the virtual environment and the shared model folder
 ```
 
 ## Failures
@@ -546,11 +554,12 @@ PY scripts/cache.py delete all    # the whole cache except the virtual environme
 |---|---|---|
 | Exit code 2, no preflight.json | Pre-generation questions were skipped | Ask the items and record them with preflight.py |
 | Exit code 2, argument error | Missing argument or value out of range | Correct the argument as the message indicates. For BOX_TOO_LARGE, split the box |
-| Exit code 3 | Weight or engine download failed | Run again. If it fails repeatedly, disable final upscaling or remove the precise and high-quality presets from the choices, and inform the user |
+| Exit code 3 | Weight or engine download failed | Run again. If it fails repeatedly, explain the reason and offer possible alternatives, such as proceeding without that feature or preset |
 | Exit code 4 | Missing dependency | Return to setup or the post-processing install |
-| Exit code 6 | Not enough memory or disk | If the message names GPU memory, add `--device cpu` to the same command to generate on the CPU, and give the updated time estimate. For disk, delete non-default preset caches with cache.py and retry. For memory, follow the steps in the model lock section. If the 8-bit files lack memory, include the optimized setting among the choices, and if a large generation resolution lacks memory, include the optimized resolution |
+| Exit code 5 | Saving the result file failed (no write permission, insufficient disk space) | Check write permission and free disk space at the save path, then run again |
+| Exit code 6 | Not enough memory or disk | If the message names GPU memory, add `--device cpu` to the same command to generate on the CPU, and give the updated time estimate. For disk, delete caches with cache.py in the order of the resources and cache section and retry. For memory, follow the steps in the model lock section. If the 8-bit files lack memory, include the optimized setting among the choices, and if a large generation resolution lacks memory, include the optimized resolution |
 | Exit code 7 | Output check failed | Regenerate with another seed. If the message suggests `--device cpu` or GPU acceleration is in use, first generate with the same seed and `--device cpu` |
-| Exit code 8 | Weight hash mismatch, the damaged file was deleted | Run again to download a fresh copy. If it fails repeatedly, disable that feature and inform the user |
+| Exit code 8 | Weight hash mismatch, the damaged file was deleted | Run again to download a fresh copy. If it fails repeatedly, explain the reason and offer possible alternatives, such as proceeding without that feature |
 | Exit code 9 | The operating system does not support the precise and high-quality presets, or the engine cannot start | If the message names a missing component, tell the user how to install it. If that does not solve it, offer other presets |
 | Style ignored | Non-English prompt or abstract style words | Rewrite in English and place a technique name first |
 | Smeared shapes | Preset settings were changed | Restore the steps, guidance, and scheduler fixed in the script for the generation setting |

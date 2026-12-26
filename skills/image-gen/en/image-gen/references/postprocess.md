@@ -22,7 +22,7 @@ These defects are excluded from post-processing by default.
 For requests with a person or a precise object, ask about the policy once before the first image. Apply the answer to later images in the same conversation. If the user changes it, apply the new value from the next defect onward.
 
 - Automatic post-processing (`auto`): once stage 2 is exhausted, enter stage 3 without asking and adopt the corrected result. This answer also counts as consent to install the dependencies.
-- Workarounds only (`bypass`): stage 3 is skipped, so the post-processing dependencies are not installed. Edge trimming requires no installation, so it remains available if the trim answer allows it.
+- Workarounds only (`bypass`): stage 3 is skipped, so the post-processing dependencies are not installed. With the face restoration scope always, only the face restoration tool is installed. Edge trimming requires no installation, so it remains available if the trim answer allows it.
 - Ask each time (`ask`): ask about the tool and whether to proceed each time stage 3 is reached. List the answer on the face restoration tool first for a face defect, and the answer on the region redrawing method first for any other defect.
 
 ## Face restoration scope
@@ -38,7 +38,7 @@ For non-photographic styles (flat vector, line art, cel shading and so on), mark
 
 When face restoration is applied to a face whose angle the visual check judged as a three-quarter view or profile (a non-frontal face), compare the original and the restored image by the same visual check criteria and adopt the one with fewer defects. GFPGAN was trained mostly on frontal face photographs and aligns faces to a frontal reference before restoring them, so a non-frontal face can come out with unnatural features or texture errors. If both show the same defects, adopt the restored image, whose pupils and teeth are sharper. If the original is adopted, use it in place of the restored image in all later steps. Under every answer, including automatic mode and always-on scope, make this comparison yourself without asking the user. Three-quarter views are a common face angle, so asking at each comparison would often interrupt automatic progress. In non-photographic styles, the before-and-after question above takes the place of this comparison. For a face restored with SD 1.5 inpainting or Precise, make the same comparison at every face angle, because both draw the whole face anew and its look and expression can change. Record the comparison result and the reason for the choice in one line in the adoption record.
 
-Outputs where no face is detected (back views, distant figures) are saved with the same pixels as the input. Use them as normal outputs.
+Outputs where no face is detected (back views, distant figures) are saved with the same pixels as the input. Use them as normal outputs. Run SD 1.5 inpainting and Precise only on outputs with a face to set a box on.
 
 ## Face restoration tool
 
@@ -54,7 +54,7 @@ Face restoration uses the tool answered in the pre-generation questions (`face_t
 - Run SD 1.5 inpainting as described in the basic method section under region redrawing. Both items use the same model.
 - Run Precise as described in the Precise section under region redrawing and add `--face`. `--face` applies the resolution in the answer on the face restoration tool (`face_resolution`).
 - Measure a box for SD 1.5 inpainting and Precise with grid_measure.py for each face in the image to restore. With several faces, run them one at a time and use each result as the input of the next run.
-- Install and use only the tools in the answer. If a face defect remains after the selected tool, proceed to the next response stage, because stage 3 applies each tool once.
+- Install and use only the tools in the answer. If a face defect remains after the selected tool and, where 4x result restoration applies, after that comparison, proceed to the next response stage, because stage 3 applies each tool once.
 
 ### Combination
 
@@ -68,7 +68,7 @@ If the answer is a combination, follow the tools and the order the user named, a
 - Read an answer that does not show the joint (such as "GFPGAN, Precise") as the next tool if the tool before it fails.
 - If the user also named a tool for each kind of defect, a condition to stop, and the like, that condition comes first.
 - With several faces, apply the next tool only to the faces where a defect remains. The input is then the image in which the tool before was applied only to the faces without a remaining defect. For GFPGAN, name those faces with `--keep`.
-- With the scope always, apply the first step, up to the first comma, to every image with a person and the next steps only to faces where a defect remains. Spares in candidate mode get the first step only. A combination with the scope always runs to its last step even when the defect policy is workarounds only.
+- With the scope always, apply the first step, up to the first comma, to every image with a person and the next steps only to faces where a defect remains. Spares in candidate mode get the first step only. A combination with the scope always runs to its last step even when the defect policy is workarounds only. When the policy is ask each time, ask before using the next step.
 - Compare the results of all the steps and adopt the one with the fewest defects. If the defects are equal between steps, adopt the one closer to the original look. Add the tools tried and the comparison result to the adoption record.
 - If a face defect remains after the last tool, proceed to the next response stage.
 
@@ -221,18 +221,18 @@ PY scripts/patch_torch_load.py                                                  
   - In `get_version()` of setup.py, pass a new empty dict to `exec` as its globals, and read `__version__` from that dict instead of `locals()`.
   - Install from the extracted folder with `PY -m pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu <folder>`, then run the gfpgan install again.
   - Delete the temporary folder afterwards.
-  - If the install still fails, try once more with an earlier Python (3.12 or 3.11, both confirmed to install). Recreating the virtual environment deletes it, so ask the user first. If no earlier Python exists or the install fails again, disable face restoration and inform the user.
+  - If the install still fails, try once more with an earlier Python (3.12 or 3.11, both confirmed to install). Recreating the virtual environment deletes it, so ask the user first. If no earlier Python exists or the install fails again, explain the reason and offer possible alternatives, such as another face restoration tool that needs no extra installation.
 
 ## Cleanup
 
-If post-processing is no longer needed, delete its caches.
+Delete the post-processing caches only when disk space runs low or the user asks for it (the resources and cache section of SKILL.md).
 
 ```
 PY scripts/cache.py delete face
 PY scripts/cache.py delete inpaint
 ```
 
-To remove the packages as well, run `PY -m pip uninstall gfpgan basicsr facexlib`. Only packages inside the virtual environment are removed.
+If the user asks to remove the packages as well, run `PY -m pip uninstall gfpgan basicsr facexlib`. Only packages inside the virtual environment are removed.
 
 ## Validation
 

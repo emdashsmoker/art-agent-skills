@@ -31,7 +31,7 @@ Choose b) all candidates only in the cases below.
 - The request shows an intent to receive every alternative.
 
 - When the answer on the face restoration tool holds Precise, choose b only for a request for every alternative. Precise takes from several minutes to tens of minutes per face, so the wait grows with the number of candidates.
-- When only final upscaling applies, keep a. Final upscaling mostly changes sharpness and size, so it has little effect on comparing framing and expression.
+- When only final upscaling applies and the request shows no intent to receive every alternative, keep a. Final upscaling mostly changes sharpness and size, so it has little effect on comparing framing and expression.
 - Before generation starts, report the choice and a one-line reason. Then proceed without waiting for confirmation.
 
 ## Candidate pool
@@ -55,7 +55,7 @@ PY scripts/generate_sdcpp.py "an elderly man reading a newspaper on a park bench
 
 When the multiplier in force is 2 or more, check the whole candidate pool, then adopt the target count.
 
-1. Check every candidate on its original file with the items of the visual check section in SKILL.md. When face restoration scope is always, follow the spare candidate finishing value in force. With all candidates, restore every candidate once and check the restored images. With adopted only, check the originals, then restore only the adopted images and judge them on the restored versions. Compare three-quarter view and profile faces with the original at each restoration, following the non-frontal face rule in postprocess.md. For a candidate whose original was adopted, use the original in place of the restored image in later steps.
+1. Check every candidate on its original file with the items of the visual check section in SKILL.md. When face restoration scope is always, follow the spare candidate finishing value in force. With all candidates, restore every candidate once and check the restored images. With adopted only, check the originals, then restore only the adopted images and judge them on the restored versions. Compare three-quarter view and profile faces, and faces restored with SD 1.5 inpainting or Precise, with the original at each restoration, following the non-frontal face rule in postprocess.md. For a candidate whose original was adopted, use the original in place of the restored image in later steps.
 2. Build the contact sheet from all candidates. If every candidate received face restoration, use the restored images. Otherwise use the generated originals. Final upscaling comes after adoption, so the sheet does not reflect it.
 3. Adopt according to the candidate selection answer.
 4. If spare candidate finishing is all candidates and final upscaling was selected, apply final upscaling once to each spare. The input is the restored image if there is one, the generated original otherwise. finalize.py reads preflight.json from the output folder, so apply it in the output folder before moving. Skip it if the user asked to delete the spares.
@@ -70,14 +70,14 @@ PY scripts/contact_sheet.py "./outputs/reader-0?_face.png" --out ./outputs/reade
 - The contact sheet is for choosing framing and expression. Judge small defects on the original candidate files.
 - With agent selection, adopt the target count in the adoption order below and continue through to completion. Record the adopted candidates, their ranks, and the reasons.
 - With user selection, present the contact sheet right after generation and let the user select by number. Report the defects found in each candidate, one line each. Ask in one line whether to delete the spares, so the same reply can answer it (the spare deletion section below). Run defect handling and finishing on the selected candidates.
-- If a candidate the user selected has a defect with no means of repair, report the defect and ask whether to select again from the remaining candidates or proceed to defect handling stage 2.
+- If a candidate the user selected has a defect with no means of repair, report the defect and ask whether to select again from the remaining candidates or proceed to defect handling. Defect handling follows the same order as for filling slots the pool cannot fill, described below.
 - Without a display path, do not ask for user selection and proceed with agent selection.
 
 The agent adoption order:
 
 1. Candidates without defects
 2. Candidates whose only defects trimming resolves (trim answer other than off). Candidates resolved by same-ratio trimming come before those that need free-ratio trimming.
-3. Candidates whose only defects post-processing resolves (defect post-processing answer is automatic or ask each time). Face defects that always-on face restoration resolves fall in this rank regardless of the defect post-processing answer.
+3. Candidates whose only defects post-processing resolves (defect post-processing answer is automatic or ask each time). Face defects that always-on face restoration resolves fall in this rank regardless of the defect post-processing answer. Finger, toe, and limb defects stay out of this rank even when their redrawing was selected, because seed changes and workarounds come first. If trimming does not resolve such a defect, candidate adoption treats it as a defect with no means of repair.
 
 - Within a rank, select the candidate closest to the subject, framing, and style of the original request.
 - Do not adopt candidates with defects that have no means of repair. General defects that need a new image (style, color, count, and so on) belong here too.
@@ -96,7 +96,7 @@ The answers to the existing items apply in candidate mode as below.
 | Finger and limb redrawing | Applied only to adopted candidates |
 
 - Defect repairs (trimming, face restoration on defects, region redrawing, finger and limb redrawing, and the like) apply to adopted images only, regardless of the answers. Each repair needs its own judgment and user confirmation per candidate, so repairing spares too would multiply questions and time by the number of candidates.
-- Always-on face restoration runs once per candidate.
+- Always-on face restoration runs once per candidate. If the answer on the face restoration tool is a combination, apply its next steps only to the faces of adopted images where a defect remains.
 - If the user wants some spares, move each one's generated original to the output folder and run the same repairs and finishing as for adopted images. Final upscaling is applied only once, so start over from the generated original.
 
 ## Spare deletion

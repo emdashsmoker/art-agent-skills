@@ -36,8 +36,18 @@ from pathlib import Path
 
 # WHY: one root for every download, overridable for shared machines
 CACHE_ROOT = Path(os.environ.get("IMAGE_GEN_LITE_HOME", str(Path.home() / ".cache" / "image-gen-lite"))).expanduser().absolute()
+# WHY: a user may keep the models of all Hugging Face tools in one folder, and that choice holds here too. A folder named
+#      for this skill is the more specific choice and comes first, without either the models stay below the cache root
+MODEL_FOLDER_VARIABLES = ("HF_HUB_CACHE", "HUGGINGFACE_HUB_CACHE", "HF_HOME")
+SHARED_MODEL_CACHE = not os.environ.get("IMAGE_GEN_LITE_HOME") and any(map(os.environ.get, MODEL_FOLDER_VARIABLES))
 # WHY: must be set before huggingface_hub or diffusers is imported, they read it once at import
-os.environ.setdefault("HF_HOME", str(CACHE_ROOT / "hf"))
+if not SHARED_MODEL_CACHE:
+    os.environ["HF_HOME"] = str(CACHE_ROOT / "hf")
+    os.environ["HF_HUB_CACHE"] = str(CACHE_ROOT / "hf" / "hub")
+# WHY: the same order as huggingface_hub, so the disk check looks at the disk that holds the models
+MODEL_CACHE = Path(os.path.expandvars(os.path.expanduser(
+    os.environ.get("HF_HUB_CACHE") or os.environ.get("HUGGINGFACE_HUB_CACHE")
+    or os.path.join(os.environ["HF_HOME"], "hub")))).absolute()
 os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
 # WHY: read once when torch is imported, an operation Apple GPUs do not have yet then runs on the CPU
 os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
@@ -426,9 +436,11 @@ def check_memory(preset, weights, pixels, mmap="on", text_encoder=None):
 
 
 def free_disk_gb():
-    root = CACHE_ROOT if CACHE_ROOT.exists() else CACHE_ROOT.parent
-    root.mkdir(parents=True, exist_ok=True)
-    return shutil.disk_usage(root).free / 1024 ** 3
+    """Free space on the disk that holds the models, whose folder may not exist yet."""
+    path = MODEL_CACHE
+    while not path.exists():
+        path = path.parent
+    return shutil.disk_usage(path).free / 1024 ** 3
 
 
 # ---- machine check ---------------------------------------------------------------------------
@@ -818,6 +830,7 @@ def check_machine(custom_request=None, resolution_request=None, ratio=ENGINE_DEF
         presets[name] = settings
     ram = total_ram_gb()
     report = {"memory_total_gb": round(ram, 1) if ram else None, "native_bf16": native,
+              "model_cache": str(MODEL_CACHE), "shared_model_cache": SHARED_MODEL_CACHE,
               "torch_device": torch_device_label(device),
               "engine_supported": engine_supported,
               "engine_device": engine_device_label(engine_supported, engine_gpu_names),

@@ -12,7 +12,8 @@ import json
 import os
 import sys
 
-from common import (CUSTOM, EXIT_OK, EXIT_QUERY_OR_ARGUMENT, GEN_SETTINGS, PREFLIGHT_FILENAME, RESOLUTIONS,
+from common import (CUSTOM, EXIT_OK, EXIT_QUERY_OR_ARGUMENT, GEN_SETTINGS, IMAGE_INPUT_MODES, IMAGE_TASK_PRESETS,
+                    IMAGE_TASKS, INITIAL, PREFLIGHT_FILENAME, REGION, RESOLUTIONS, SOURCE_KEEPS, STYLE,
                     parse_gen_custom, parse_resolution_custom)
 
 AUTO = "auto"
@@ -21,6 +22,7 @@ WHOLE_NUMBER_HINT = "use a whole number of 1 or more"
 AUTO_OR_WHOLE_NUMBER_HINT = "use auto or a whole number of 1 or more"
 REGEN_SCALE_HINT = "use auto, unlimited, or a whole number of 1 or more"
 SPARE_FINISH_DECISIONS = ["adopted", "all"]
+PRECISE_METHOD = "precise"
 
 
 class Subject(str, enum.Enum):
@@ -40,6 +42,8 @@ CHOICES = {
     "postfix": ["auto", "bypass", "ask"],
     "face_scope": ["defect", "always", "off"],
     "finger_inpaint": ["off", "on"],
+    "region_method": ["basic", PRECISE_METHOD],
+    "region_resolution": list(RESOLUTIONS),
     "candidate_pick": ["auto", "user"],
     "spare_finish": SPARE_FINISH_DECISIONS + [AUTO],
     "upfront_workaround": ["off", "optimize", "max"],
@@ -52,7 +56,11 @@ QUERY_LABELS = {
     "trim": "edge trim (off, same = same ratio only, free = free ratio with preview, free-auto = free ratio chosen automatically)",
     "postfix": "defect post-processing (auto, bypass = seed and prompt changes only, ask = ask each time)",
     "face_scope": "face restoration scope (defect = only on face defects, always, off)",
-    "finger_inpaint": "finger inpainting (off, on)",
+    "finger_inpaint": "finger and limb redrawing (off, on)",
+    "region_method": "region redrawing method for defects (basic = SD 1.5 inpainting, precise = the Precise preset)",
+    "region_resolution": "resolution of region redrawing with Precise (optimized = tuned size, default = the training "
+                         "resolution of the model, custom = the size the user names, given with "
+                         "--region-resolution-custom)",
     "candidates": "candidate multiplier (a whole number of 1 or more, or auto)",
     "candidate_pick": "candidate pick (auto = the agent picks, user = the user picks from the contact sheet)",
     "spare_finish": "spare candidate finishing (adopted = adopted images only, all = every candidate, auto)",
@@ -65,6 +73,8 @@ QUERY_LABELS = {
                    "default steps and 8-bit files, custom = values the user names, given with --gen-custom)",
     "resolution": "generation resolution (optimized = tuned size, default = the training resolution of the model, "
                   "custom = the size the user names, given with --resolution-custom)",
+    "source_keep": "how much of the original to keep in a style change (source = the original first, balanced, "
+                   "style = the new style first)",
 }
 
 # WHY: these answers show images to the user and wait for a choice, which needs a way to display images
@@ -149,11 +159,20 @@ def required_items(args, multiplier):
     face_scope = None
     if args.subject in (Subject.PERSON.value, Subject.PRECISE_OBJECT.value):
         items.append("postfix")
+        # WHY: Precise redraws a distorted part better and takes minutes and gigabytes more, so the user weighs it
+        if args.postfix != "bypass" and args.task != REGION:
+            items.append("region_method")
+            if args.region_method == PRECISE_METHOD:
+                items.append("region_resolution")
     if args.subject == Subject.PERSON.value:
         items.append("face_scope")
         face_scope = args.face_scope
         if args.postfix != "bypass":
             items.append("finger_inpaint")
+    # WHY: how far a style change may leave the original is a matter of taste. The answer sets the strength of an
+    #      initial image, a reference image has none, so the answer is asked only where it changes the result
+    if args.task == STYLE and IMAGE_INPUT_MODES.get(args.preset) == INITIAL:
+        items.append("source_keep")
     # WHY: with one image per target there is nothing to pick from and no spare to finish
     if multiplier is not None and multiplier >= 2:
         if args.display == Display.AVAILABLE.value:
@@ -172,7 +191,7 @@ def custom_answer(text):
 
 
 def custom_problems(args):
-    """--gen-custom goes with --gen-setting custom and only with it, --resolution-custom with --resolution custom."""
+    """A named value goes with the answer custom of its item and only with it."""
     problems = []
     if args.gen_setting == CUSTOM and not args.gen_custom:
         problems.append("--gen-setting custom needs --gen-custom, the values the user named (for example steps=6)")
@@ -182,7 +201,23 @@ def custom_problems(args):
         problems.append("--resolution custom needs --resolution-custom, the size the user named (for example 768)")
     if args.resolution != CUSTOM and args.resolution_custom:
         problems.append("--resolution-custom goes only with --resolution custom")
+    if args.region_resolution == CUSTOM and not args.region_resolution_custom:
+        problems.append("--region-resolution custom needs --region-resolution-custom, the size the user named (for example 768)")
+    if args.region_resolution != CUSTOM and args.region_resolution_custom:
+        problems.append("--region-resolution-custom goes only with --region-resolution custom")
     return problems
+
+
+def task_problems(args):
+    """An input image needs a preset that carries out its task, a region task also runs without one."""
+    if args.task is None:
+        return ["--source-keep goes only with --task %s" % STYLE] if args.source_keep else []
+    suited = IMAGE_TASK_PRESETS[args.task]
+    if args.preset is None and args.task != REGION:
+        return ["--task %s needs --preset, one of %s" % (args.task, ", ".join(suited))]
+    if args.preset is not None and args.preset not in suited:
+        return ["%s does not carry out --task %s, it takes %s" % (args.preset, args.task, ", ".join(suited))]
+    return []
 
 
 def resolution_custom_answer(text):
@@ -191,6 +226,11 @@ def resolution_custom_answer(text):
         return parse_resolution_custom(text)
     except ValueError as error:
         raise argparse.ArgumentTypeError(str(error))
+
+
+def size_record(size):
+    """The size as the record holds it, null when the user named none."""
+    return dict(zip(("width", "height"), size)) if size else None
 
 
 def parse_arguments(argv):
@@ -202,6 +242,9 @@ def parse_arguments(argv):
     parser.add_argument("--user-reply", dest="user_reply", help="the user's reply, verbatim")
     # WHY: model choice is a conditional question, record the chosen preset name as given
     parser.add_argument("--preset", help="preset the user chose in the model question, omit when not asked")
+    parser.add_argument("--task", choices=IMAGE_TASKS, help="what to do with the input image, omit for a text request")
+    parser.add_argument("--source-keep", dest="source_keep", choices=SOURCE_KEEPS,
+                        help="with --task %s on Standard and High quality: how much of the original to keep" % STYLE)
     for name, values in CHOICES.items():
         parser.add_argument(flag(name), dest=name, choices=values)
     parser.add_argument("--candidates", type=multiplier_answer, help="candidate multiplier: 1 or more, or auto")
@@ -221,6 +264,8 @@ def parse_arguments(argv):
                         help="with --gen-setting custom: key=value pairs of steps, guidance, dtype, quant")
     parser.add_argument("--resolution-custom", dest="resolution_custom", type=resolution_custom_answer,
                         help="with --resolution custom: the size the user named, one number or WxH")
+    parser.add_argument("--region-resolution-custom", dest="region_resolution_custom", type=resolution_custom_answer,
+                        help="with --region-resolution custom: the size the user named, one number or WxH")
     parser.add_argument("--spare-finish-resolved", dest="spare_finish_resolved", choices=SPARE_FINISH_DECISIONS,
                         help="with --spare-finish auto: the choice the agent decided")
     parser.add_argument("--spare-finish-reason", dest="spare_finish_reason",
@@ -240,6 +285,9 @@ def main(argv=None):
     conflicts = display_conflicts(args)
     if conflicts:
         return refuse("Answers that need images on screen, ask again without them:", conflicts)
+    problems = task_problems(args)
+    if problems:
+        return refuse("The task of the input image does not fit, ask again and rerun:", problems)
     problems = auto_problems(args, "candidates")
     if problems:
         return refuse("Incomplete candidate multiplier record:", problems)
@@ -275,9 +323,12 @@ def main(argv=None):
         "regen_scale_resolved": resolved_value(args, "regen_scale"),
         "regen_scale_reason": args.regen_scale_reason,
         "gen_custom": args.gen_custom,
-        "resolution_custom": (dict(zip(("width", "height"), args.resolution_custom))
-                              if args.resolution_custom else None),
+        "resolution_custom": size_record(args.resolution_custom),
+        "region_resolution_custom": size_record(args.region_resolution_custom) if "region_resolution" in needed else None,
     })
+    # WHY: a text request keeps the record it always had
+    if args.task:
+        record.update({"task": args.task, "source_keep": args.source_keep if "source_keep" in needed else None})
     os.makedirs(args.out, exist_ok=True)
     with open(os.path.join(args.out, PREFLIGHT_FILENAME), "w", encoding="utf-8") as handle:
         json.dump(record, handle, ensure_ascii=False, indent=2)

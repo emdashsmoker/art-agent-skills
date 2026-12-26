@@ -5,6 +5,7 @@ WHY: every script must use the same cache root, the same preflight rule, and the
 HOW: import this module first. It points the Hugging Face cache at a folder owned by
      this skill, so deleting skill caches never touches models used by other tools.
 """
+import argparse
 import json
 import math
 import os
@@ -183,6 +184,36 @@ DIFFUSERS_MEMORY_GB_PER_MEGAPIXEL = {
 #      document limit of each model is used, growth is uneven between sizes
 ENGINE_MEMORY_GB_PER_MEGAPIXEL = {"flux2-klein-4b": 0.64, "z-image-turbo": 0.46}
 MEMORY_STEP_GB = 0.5
+
+# What the user wants done with an input image: a line drawing turned into a picture, an edit told in words,
+# another art style over the same composition, or one part changed while the rest stays. Read only for a request
+# with an input image, a text request has no task.
+IMAGE_TASKS = ("sketch", "edit", "style", "region")
+SKETCH, EDIT, STYLE, REGION = IMAGE_TASKS
+# WHY: a reference image is read next to the prompt, so the model redraws from it as the words ask. An initial image
+#      is noised and denoised again, so the strength decides how much of it remains. Each model takes one of the two.
+REFERENCE, INITIAL = "reference", "initial"
+IMAGE_INPUT_MODES = {"flux2-klein-4b": REFERENCE, "dreamshaper-8-lcm": INITIAL, "z-image-turbo": INITIAL}
+# Presets that carry out each task, the recommended one first. region_fix.py carries out a region task without a preset.
+# WHY: an initial image keeps its colours and shapes together, a strength high enough to paint over blank paper or to
+#      follow an edit also loses the composition. Light runs a single step, which leaves nothing for a strength to share.
+IMAGE_TASK_PRESETS = {
+    SKETCH: ("flux2-klein-4b",),
+    EDIT: ("flux2-klein-4b",),
+    STYLE: ("flux2-klein-4b", "z-image-turbo", "dreamshaper-8-lcm"),
+    REGION: ("flux2-klein-4b",),
+}
+# Strength of the initial image per answer on how much of the original to keep.
+# WHY: compared on the same input image, the lowest value keeps small objects in place, the highest one is the most that
+#      still keeps the overall composition.
+SOURCE_KEEPS = ("source", "balanced", "style")
+IMAGE_STRENGTHS = {
+    "dreamshaper-8-lcm": {"source": 0.4, "balanced": 0.55, "style": 0.8},
+    "z-image-turbo": {"source": 0.4, "balanced": 0.6, "style": 0.7},
+}
+# WHY: the U-Net takes any multiple of 8, finer steps than the square sizes keep the ratio of the input image
+DIFFUSERS_INPUT_MULTIPLE = 8
+INPUT_BACKGROUND = (255, 255, 255)
 
 
 def log(message):
@@ -461,6 +492,93 @@ def check_custom_keys(custom, allowed, preset_name):
     if unused:
         fail(EXIT_QUERY_OR_ARGUMENT, "%s does not take %s in a custom setting, it takes %s. "
              "Ask again and rerun preflight.py" % (preset_name, ", ".join(unused), ", ".join(allowed)))
+
+
+def strength_argument(text):
+    """'0.55' -> 0.55, above 0 and up to 1, for the --strength option of both generation scripts."""
+    try:
+        value = float(text)
+    except ValueError:
+        value = 0.0
+    if not 0.0 < value <= 1.0:
+        raise argparse.ArgumentTypeError("strength must be a number above 0 and up to 1, for example 0.55")
+    return value
+
+
+def read_input_image(path):
+    """The input image upright and opaque, as a copy in memory. The file itself stays as it is.
+
+    WHY: phones store photos sideways with a rotation tag, and a plain RGB conversion turns transparent areas black.
+         Drawing programs show both the way this copy does.
+    """
+    from PIL import Image, ImageOps, UnidentifiedImageError
+
+    try:
+        with Image.open(Path(path).expanduser()) as opened:
+            image = ImageOps.exif_transpose(opened)
+            if "A" in image.getbands() or "transparency" in image.info:
+                layer = image.convert("RGBA")
+                image = Image.new("RGBA", layer.size, INPUT_BACKGROUND + (255,))
+                image.alpha_composite(layer)
+            return image.convert("RGB")
+    except (UnidentifiedImageError, OSError) as error:
+        fail(EXIT_QUERY_OR_ARGUMENT, "cannot read the input image (%s), give a PNG or JPEG file" % error)
+
+
+def input_image_size(pixels, source_size, step, max_pixels):
+    """Width and height in multiples of step near the pixel count, at the ratio of the input image.
+
+    WHY: the shorter side is tried one step around its exact length and the size closest to the ratio wins,
+         so fitting the input cuts only a sliver of it.
+    """
+    ratio = max(source_size) / min(source_size)
+    nearest = max(1, round((pixels / ratio) ** 0.5 / step))
+    sizes = [(short * step, round(short * ratio) * step) for short in range(max(1, nearest - 1), nearest + 2)]
+    allowed = [size for size in sizes if size[0] * size[1] <= max_pixels] or sizes[:1]
+    # WHY: several sizes can match the ratio equally, a square matches at every step, so the pixel count decides next
+    short, long = min(allowed, key=lambda size: (round(abs(size[1] / size[0] / ratio - 1), 6),
+                                                 abs(size[0] * size[1] - pixels)))
+    return (long, short) if source_size[0] >= source_size[1] else (short, long)
+
+
+def load_image_input(path, strength, record, preset_name):
+    """Task, strength, and cleaned copy of the input image, None for a text request.
+
+    WHY: a preset that cannot carry out the task still returns a picture, so the pair is checked before the run.
+    """
+    if path is None:
+        if strength is not None:
+            fail(EXIT_QUERY_OR_ARGUMENT, "--strength goes only with --image")
+        return None
+    task = record.get("task")
+    if task not in IMAGE_TASKS:
+        fail(EXIT_QUERY_OR_ARGUMENT, "preflight.json has no task for the input image, rerun preflight.py with --task")
+    if preset_name not in IMAGE_TASK_PRESETS[task]:
+        fail(EXIT_QUERY_OR_ARGUMENT, "%s does not carry out the task %s, it takes %s. Ask again and rerun preflight.py"
+             % (preset_name, task, ", ".join(IMAGE_TASK_PRESETS[task])))
+    if IMAGE_INPUT_MODES[preset_name] == REFERENCE:
+        if strength is not None:
+            fail(EXIT_QUERY_OR_ARGUMENT, "%s reads the input image as a reference and takes no --strength" % preset_name)
+    elif strength is None:
+        if record.get("source_keep") not in SOURCE_KEEPS:
+            fail(EXIT_QUERY_OR_ARGUMENT, "preflight.json has no answer on how much of the original to keep, "
+                 "ask the user and rerun preflight.py with --source-keep")
+        strength = IMAGE_STRENGTHS[preset_name][record["source_keep"]]
+    return {"task": task, "path": str(path), "strength": strength, "image": read_input_image(path)}
+
+
+def fit_input_image(image, size):
+    """The input image at the generation size: scaled to cover it, the sliver beyond it cut evenly."""
+    from PIL import Image, ImageOps
+
+    return ImageOps.fit(image, size, Image.LANCZOS)
+
+
+def image_input_report(image_input):
+    """Fields an image-input run adds to the result JSON, none for a text request."""
+    if image_input is None:
+        return {}
+    return {"task": image_input["task"], "input_image": image_input["path"], "strength": image_input["strength"]}
 
 
 def verify_image(path, image_format, expected_size):

@@ -27,6 +27,35 @@ Changelog rules
 - (Push) Commit on top of the latest main and push directly to main.
 -->
 
+## 2026-12-26
+
+### image-gen
+- Added image input to generation: sketch to picture, content edit, style change and partial change of a picture or photo (`--image`, `preflight.py --task`) (#98)
+- Added the Precise preset to region redrawing for distorted faces and complex shapes, at the optimized, default or a custom resolution (`region_fix.py --preset`) (#98)
+- Added the region redrawing method as the last item of the pre-generation questions (`preflight.py --region-method`, `--region-resolution`) (#98)
+- Added several redraws from one model load and a sharper enlargement of a large redrawn area (`region_fix.py --count`, `--sharpen`) (#98)
+- Changed finger redrawing to cover hands that hold an object (Precise only) and extra or missing limbs (#98)
+- Changed the redraw margin of a wide or tall box to the length of each side (#98)
+- Fixed edge trimming, upscaling and measuring of photos with a rotation tag and of transparent pictures (#98)
+
+* 낙서 변환, 내용 편집, 화풍 변경, 부분 교체를 위한 이미지 입력 기능 추가 (`--image`, `preflight.py --task`) (#98)
+* 뒤틀린 얼굴과 복잡한 형태의 부위 다시 그리기용 정밀 프리셋 추가 (`region_fix.py --preset`, 최적화, 기본값, 직접 입력 해상도) (#98)
+* 생성 전 질의의 마지막 항목으로 부위 다시 그리기 방식 추가 (`preflight.py --region-method`, `--region-resolution`) (#98)
+* 한 번의 모델 적재를 통한 여러 장 다시 그리기와 넓은 영역의 선명한 확대 추가 (`region_fix.py --count`, `--sharpen`) (#98)
+* 손가락 다시 그리기의 대상 범위 변경 (물건을 쥔 손(정밀 전용), 초과하거나 누락된 팔다리 포함) (#98)
+* 가로나 세로로 긴 상자의 다시 그리기 여백을 변마다의 길이 기준으로 변경 (#98)
+* 회전 정보가 있는 사진과 투명한 그림의 가장자리 트림, 화질 보정, 좌표 측정 오류 수정 (#98)
+
+### image-gen-addon-codeformer
+- Changed the question numbers and the face tool order to match the region redrawing item of `image-gen` (#98)
+
+* `image-gen`의 부위 다시 그리기 항목에 맞춘 질의 번호와 얼굴 도구 순서 변경 (#98)
+
+### image-gen-lite
+- Added image input to generation: sketch to picture, content edit, style change and partial change of a picture or photo (`--image`, `--task`) (#98)
+
+* 낙서 변환, 내용 편집, 화풍 변경, 부분 교체를 위한 이미지 입력 기능 추가 (`--image`, `--task`) (#98)
+
 ## 2026-12-23
 
 ### image-gen

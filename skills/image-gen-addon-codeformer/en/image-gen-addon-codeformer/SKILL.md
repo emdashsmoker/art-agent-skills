@@ -23,12 +23,12 @@ CodeFormer is distributed under the S-Lab License 1.0. The license allows use an
 
 ### Pre-generation questions
 
-Insert a face restoration strength item right after image-gen's face restoration scope item. The numbers of the following items increase by one. Item numbers cited in the conditions and time notes of other items are adjusted in the same way (for example, candidate selection's "Only if item 6 is not a" becomes "Only if item 7 is not a", and the generation resolution's "based on the generation setting recommended in item 11" becomes "recommended in item 12").
+Insert a face restoration strength item right after image-gen's face restoration scope item. The numbers of the following items increase by one. Item numbers cited in the conditions and time notes of other items are adjusted in the same way (for example, candidate selection's "Only if item 6 is not a" becomes "Only if item 7 is not a", and the generation resolution's "based on the generation setting recommended in item 11" becomes "recommended in item 12", and finger and limb redrawing's "the method of item 12" becomes "the method of item 13").
 
 - Ask when a person appears and face restoration can run. Do not ask when face restoration scope is off. Do not ask when the scope is "only on defects" and defect post-processing is "workarounds only", because restoration does not run in that combination.
 - Add the one-line terms of use to this item's description. Selecting a or b counts as consent. c) Do not use is the choice for users who decline or have a commercial purpose.
 - If the user already stated the strength, do not ask for the strength. Still present the one-line terms of use and confirm consent in the same questions.
-- In the recommended combination for delegated answers, the recommendation for this item is stepwise. Write the other numbers of the combination with the adjusted numbers as well. For example, image-gen's "1-b, 2-b, 3-a, 4-a, 5-a, 6-a, 9-a, 10-a, 11-b" becomes "1-b, 2-b, 3-a, 4-a, 5-b, 6-a, 7-a, 10-a, 11-a, 12-b". When presenting the recommended combination, include the one-line terms of use and obtain consent in the same confirmation.
+- In the recommended combination for delegated answers, the recommendation for this item is stepwise. Write the other numbers of the combination with the adjusted numbers as well. For example, image-gen's "1-b, 2-b, 3-a, 4-a, 5-a, 6-a, 9-a, 10-a, 11-b, 12-a" becomes "1-b, 2-b, 3-a, 4-a, 5-b, 6-a, 7-a, 10-a, 11-a, 12-b, 13-a". When presenting the recommended combination, include the one-line terms of use and obtain consent in the same confirmation.
 
 Example (insert after item 4 of image-gen's example):
 
@@ -40,7 +40,7 @@ Example (insert after item 4 of image-gen's example):
 After the user answers, run this add-on's record script right after image-gen's preflight.py. Run it again whenever image-gen's record is rewritten.
 
 ```
-PY scripts/preflight_codeformer.py --out ./outputs --face-strength stepwise --user-reply "1-b, 2-c, 3-a, 4-b, 5-b, 6-a, 7-d, 8-b, 9-c, 10-a, 11-a, 12-b"
+PY scripts/preflight_codeformer.py --out ./outputs --face-strength stepwise --user-reply "1-b, 2-c, 3-a, 4-b, 5-b, 6-a, 7-d, 8-b, 9-c, 10-a, 11-a, 12-b, 13-a"
 ```
 
 - `scripts/` is the scripts folder inside this add-on's folder. `PY` is the Python of image-gen's virtual environment.
@@ -52,9 +52,10 @@ PY scripts/preflight_codeformer.py --out ./outputs --face-strength stepwise --us
 | Face defect | image-gen alone | With this add-on |
 |---|---|---|
 | Blur (pupils, lashes, teeth) | GFPGAN | GFPGAN |
-| Distortion (asymmetry, misplaced features) | GFPGAN, then region redrawing if it remains | CodeFormer (strength per the face restoration strength answer), then region redrawing if it remains |
+| Distortion (asymmetry, misplaced features) | GFPGAN, then region redrawing if it remains. Precise without GFPGAN if the region redrawing method is Precise | CodeFormer (strength per the face restoration strength answer), then region redrawing if it remains |
 | Always-on scope | GFPGAN | CodeFormer. w=0.5 when no defect is visible, the starting value of the strength answer when a defect is visible |
 
+- CodeFormer comes first for a distortion, whatever the answer on the region redrawing method is. If a defect remains, region redrawing follows that answer (basic method or Precise). CodeFormer takes less time than Precise.
 - To choose w for the always-on scope, examine the angle of the face and any defect in the generated original before restoration. The face defect judgment after restoration follows image-gen's rules.
 - Stepwise starts at w=0.5 and lowers to 0.25, then 0.0, while a defect remains. A lower w changes the original look more, but resolving the defect takes priority.
 - Restoring again with a lower w is a defect repair in image-gen's stage 3. In candidate mode, restore again with a lower w on adopted images only. Follow image-gen's stage 3 rules as they are, including the defect post-processing answer. With defect post-processing set to workarounds only, do not lower w, and proceed to image-gen's stages 2 and 4.

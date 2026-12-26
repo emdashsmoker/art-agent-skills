@@ -7,6 +7,7 @@ HOW: generation is square, these presets were trained on square crops and repeat
      also takes a custom portrait size up to the height its model card states. When
      final upscaling is chosen, the output keeps the working size and only the target ratio,
      finalize.py later upscales once. When it is not chosen, the output is resized here.
+     --image gives an input image: Standard starts from it at a strength and keeps its ratio, not a square.
      A GPU that torch supports speeds up the run, --device cpu keeps it on the CPU. The noise always comes
      from the CPU, so one seed starts from the same noise on both.
 """
@@ -20,10 +21,11 @@ import sys
 import time
 from pathlib import Path
 
-from common import (AUTO, CUSTOM, DEVICE_CHOICES, DIFFUSERS_CUSTOM_KEYS, DIFFUSERS_SETTING_VALUES,
-                    EXIT_MISSING_DEPENDENCY, EXIT_QUERY_OR_ARGUMENT, EXIT_RESOURCE_SHORTAGE, EXIT_WRITE_FAILURE,
-                    MODEL_DEFAULT, check_custom_keys, diffusers_memory_gb, diffusers_size, fail, gpu_memory_guard,
-                    load_preflight, log, recorded_gen_setting, recorded_resolution, verify_image)
+from common import (AUTO, CUSTOM, DEVICE_CHOICES, DIFFUSERS_CUSTOM_KEYS, DIFFUSERS_INPUT_MULTIPLE,
+                    DIFFUSERS_SETTING_VALUES, EXIT_MISSING_DEPENDENCY, EXIT_QUERY_OR_ARGUMENT, EXIT_RESOURCE_SHORTAGE,
+                    EXIT_WRITE_FAILURE, MODEL_DEFAULT, check_custom_keys, diffusers_memory_gb, diffusers_size, fail,
+                    fit_input_image, gpu_memory_guard, image_input_report, input_image_size, load_image_input,
+                    load_preflight, log, recorded_gen_setting, recorded_resolution, strength_argument, verify_image)
 from probe import pick_device, pick_dtype, torch_dtype, total_ram_gb
 
 DEFAULT_PRESET = "dreamshaper-8-lcm"
@@ -70,6 +72,19 @@ def generation_size(preset_name, record):
         fail(EXIT_QUERY_OR_ARGUMENT, "%s. Ask again and rerun preflight.py" % error)
 
 
+def image_generation_size(size, source_size):
+    """The pixel count of the generation resolution at the ratio of the input image."""
+    pixels = size[0] * size[1]
+    return input_image_size(pixels, source_size, DIFFUSERS_INPUT_MULTIPLE, pixels)
+
+
+def check_steps(steps, strength):
+    """WHY: an initial image runs only the share of the steps its strength names, rounded down, and none for a low one."""
+    if int(steps * strength) < 1:
+        fail(EXIT_QUERY_OR_ARGUMENT, "%d steps at strength %g run no step, use the default setting or a higher strength"
+             % (steps, strength))
+
+
 def check_memory(preset_name, dtype, size):
     import torch
 
@@ -80,15 +95,17 @@ def check_memory(preset_name, dtype, size):
              % (ram, need, size[0], size[1]))
 
 
-def load_pipeline(preset, dtype, threads, device):
+def load_pipeline(preset, dtype, threads, device, from_image=False):
     try:
         import torch
-        from diffusers import DPMSolverMultistepScheduler, LCMScheduler, StableDiffusionPipeline
+        from diffusers import (DPMSolverMultistepScheduler, LCMScheduler, StableDiffusionImg2ImgPipeline,
+                               StableDiffusionPipeline)
     except ImportError:
         fail(EXIT_MISSING_DEPENDENCY, "torch or diffusers missing, install the dependencies in the skill environment")
     torch.set_num_threads(threads or os.cpu_count() or 1)
     # NOTE: newer diffusers also accepts dtype=, torch_dtype is kept for older releases
-    pipe = StableDiffusionPipeline.from_pretrained(preset["model_id"], torch_dtype=dtype, safety_checker=None)
+    pipeline = StableDiffusionImg2ImgPipeline if from_image else StableDiffusionPipeline
+    pipe = pipeline.from_pretrained(preset["model_id"], torch_dtype=dtype, safety_checker=None)
     if preset["scheduler"] == "lcm":
         pipe.scheduler = LCMScheduler.from_config(pipe.scheduler.config)
     elif preset["scheduler"] == "dpm":
@@ -179,6 +196,9 @@ def parse_arguments(argv):
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
     parser.add_argument("--count", type=int, default=1, help="images from one model load, seed +1 each")
     parser.add_argument("--preset", choices=sorted(PRESETS), help="default: preflight record, then %s" % DEFAULT_PRESET)
+    parser.add_argument("--image", help="input image, needs the task recorded with preflight.py --task")
+    parser.add_argument("--strength", type=strength_argument,
+                        help="with --image: 0-1, default: the recorded --source-keep answer")
     parser.add_argument("--dtype", default="auto", choices=["auto", "fp32", "bf16"])
     parser.add_argument("--threads", type=int, default=0, help="0 uses all logical cores")
     parser.add_argument("--device", default=AUTO, choices=DEVICE_CHOICES,
@@ -208,6 +228,10 @@ def main(argv=None):
     gen_setting, custom = recorded_gen_setting(record)
     values = resolve_values(preset_name, gen_setting, custom)
     resolution, size = generation_size(preset_name, record)
+    image_input = load_image_input(args.image, args.strength, record, preset_name)
+    if image_input:
+        check_steps(values["steps"], image_input["strength"])
+        size = image_generation_size(size, image_input["image"].size)
     device = pick_device(args.device)
     # WHY: an explicit --dtype on the command line overrides the recorded custom value
     dtype = choose_dtype(preset_name, args.dtype if args.dtype != "auto" else values["dtype"], size, device)
@@ -215,7 +239,7 @@ def main(argv=None):
     defer_upscaling = record["enhance"] != "none"
     started = time.time()
     with gpu_memory_guard(device):
-        pipe = load_pipeline(preset, dtype, args.threads, device)
+        pipe = load_pipeline(preset, dtype, args.threads, device, from_image=image_input is not None)
     log("preset=%s setting=%s steps=%d guidance=%g device=%s dtype=%s resolution=%s %dx%d loaded in %.1fs, "
         "prompts stay on this machine" % (preset_name, gen_setting, values["steps"], values["guidance"], device,
                                           str(dtype).replace("torch.", ""), resolution, size[0], size[1],
@@ -223,14 +247,16 @@ def main(argv=None):
     warn_if_truncated(pipe, args.prompt)
     import torch
 
+    # WHY: the text pipeline takes the size, the image pipeline takes it from the fitted input image
+    canvas = ({"image": fit_input_image(image_input["image"], size), "strength": image_input["strength"]}
+              if image_input else {"height": size[1], "width": size[0]})
     basename = args.name or SAFE_NAME_PATTERN.sub("-", "-".join(args.prompt.split()[:6]).lower()).strip("-.")[:60] or "image"
     for index in range(args.count):
         seed = args.seed + index
         started = time.time()
         with gpu_memory_guard(device):
             image = pipe(args.prompt, num_inference_steps=values["steps"], guidance_scale=values["guidance"],
-                         height=size[1], width=size[0],
-                         generator=torch.Generator().manual_seed(seed)).images[0]
+                         generator=torch.Generator().manual_seed(seed), **canvas).images[0]
         seconds = time.time() - started
         image, expected = shape_output(image, args, size, defer_upscaling)
         destination = output_path(args.out, basename, args.format, index, args.count, args.overwrite)
@@ -240,7 +266,8 @@ def main(argv=None):
                           "gen_setting": gen_setting, "steps": values["steps"], "guidance": values["guidance"],
                           "device": device, "dtype": str(dtype).replace("torch.", ""), "resolution": resolution,
                           "generation_size": "%dx%d" % size, "size": "%dx%d" % expected,
-                          "seconds": round(seconds, 1), "final_upscaling": record["enhance"]}, ensure_ascii=False))
+                          "seconds": round(seconds, 1), "final_upscaling": record["enhance"],
+                          **image_input_report(image_input)}, ensure_ascii=False))
     if defer_upscaling:
         log("Outputs are working size. After defect handling and trimming, run finalize.py once on the adopted image.")
     return 0

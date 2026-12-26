@@ -25,7 +25,7 @@ import urllib.request
 
 from common import (AUTO, CACHE_ROOT, DEVICE_CHOICES, EXIT_INTEGRITY_FAILURE, EXIT_MISSING_DEPENDENCY,
                     EXIT_NETWORK_FAILURE, EXIT_QUERY_OR_ARGUMENT, fail, gpu_memory_guard, load_preflight, log, parse_size,
-                    verify_image)
+                    read_input_image, verify_image)
 from probe import pick_device
 
 UPSCALE = 4
@@ -168,7 +168,7 @@ def main(argv=None):
     except ImportError:
         fail(EXIT_MISSING_DEPENDENCY, "torch or Pillow missing in the skill environment")
     torch.set_num_threads(args.threads or os.cpu_count() or 1)
-    source = Image.open(args.input)
+    source = read_input_image(args.input)
     if size[0] > source.width * UPSCALE or size[1] > source.height * UPSCALE:
         log("WARNING: target exceeds 4x the input, the extra part is plain enlargement")
     started = time.time()

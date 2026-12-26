@@ -80,7 +80,7 @@ Edge trimming needs no installation and loses almost nothing of the original int
 
 The answers in preflight.json decide whether to enter stage 3.
 
-- With `postfix` set to `auto`, enter without asking. With `bypass`, skip stage 3. With `ask`, ask about the tool and whether to proceed each time.
+- With `postfix` set to `auto`, enter without asking. With `bypass`, skip stage 3. Face restoration with `face_scope` set to `always` runs to the last tool of a combination even with `bypass`. With `ask`, ask about the tool and whether to proceed each time.
 - With `face_scope` set to `off`, face defects skip stage 3 and go to stage 4 once stage 2 is exhausted.
 - The stage 3 tool for a face defect follows `face_tool` (the face restoration tool section of postprocess.md).
 - If a face defect remains after working-size restoration with GFPGAN or SD 1.5 inpainting, try 4x result restoration in postprocess.md first. If it still remains and the answer is a combination, use the next tool. The same applies when `face_scope` is `always`.

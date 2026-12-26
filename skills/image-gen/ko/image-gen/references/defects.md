@@ -80,7 +80,7 @@ SKILL.md의 결함 대응 절을 상세히 기술한 문서다. 생성이 끝나
 
 3단계 진입 여부는 preflight.json의 답에 따라 정한다.
 
-- `postfix`가 `auto`면 질의 없이 진입한다. `bypass`면 3단계를 생략한다. `ask`면 진입할 때마다 도구와 진입 여부를 질의한다.
+- `postfix`가 `auto`면 질의 없이 진입한다. `bypass`면 3단계를 생략한다. `face_scope`가 `always`인 얼굴 복원은 `bypass`에서도 조합의 마지막 도구까지 진행한다. `ask`면 진입할 때마다 도구와 진입 여부를 질의한다.
 - `face_scope`가 `off`면 얼굴 결함은 3단계를 생략하고 2단계를 모두 소진한 뒤 4단계로 진행한다.
 - 얼굴 결함의 3단계 도구는 `face_tool`을 따른다(postprocess.md의 얼굴 복원 도구 절).
 - GFPGAN이나 SD 1.5 인페인팅으로 작업 크기 얼굴을 복원한 뒤에도 얼굴 결함이 남으면 postprocess.md의 4배 결과물 복원을 먼저 시도한다. 그 뒤에도 결함이 남고 답이 조합이면 다음 도구를 사용한다. `face_scope`가 `always`인 경우도 같다.

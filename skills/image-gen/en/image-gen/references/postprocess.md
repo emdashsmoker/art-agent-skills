@@ -30,7 +30,7 @@ For requests with a person or a precise object, ask about the policy once before
 For requests with a person, the same questions offer three choices: only on defects, always, or off. This item is independent of the defect post-processing policy. In 512px outputs, even faces judged defect-free have blurry pupils and teeth, so some users want restoration regardless of defects.
 
 - Only on defects (`defect`): apply at stage 3, following the defect post-processing policy, only when a face defect is found.
-- Always (`always`): apply face restoration once to every output with a person right after generation, and perform the visual check on the restored image. Apply it to regenerated results too. Install the packages and the model that the face restoration tool answer needs even when the defect policy is workarounds only. The region redrawing of stage 3 is not used in that case. The order is generation, face restoration, final upscaling. A face for which 4x result restoration is adopted is restored after final upscaling (the 4x result restoration section under Using face restoration).
+- Always (`always`): apply face restoration once to every output with a person right after generation, and perform the visual check on the restored image. Apply it to regenerated results too. Install the packages and the model that the face restoration tool answer needs even when the defect policy is workarounds only. Region redrawing of parts other than the face is not used in that case. The order is generation, face restoration, final upscaling. A face for which 4x result restoration is adopted is restored after final upscaling (the 4x result restoration section under Using face restoration).
 - In candidate mode, always (`always`) follows the spare candidate finishing value in force (`spare_finish_resolved`). With `adopted`, apply it to adopted images only. With `all`, apply it once to every candidate.
 - Off (`off`): do not install a face restoration tool. Handle face defects with stages 1, 2, and 4. Off covers face restoration only, so region redrawing of clothing, accessories, and precise objects still follows the defect post-processing policy.
 
@@ -53,22 +53,23 @@ Face restoration uses the tool answered in the pre-generation questions (`face_t
 - Run GFPGAN as described in the using face restoration section below.
 - Run SD 1.5 inpainting as described in the basic method section under region redrawing. Both items use the same model.
 - Run Precise as described in the Precise section under region redrawing and add `--face`. `--face` applies the resolution in the answer on the face restoration tool (`face_resolution`).
-- Measure a box for SD 1.5 inpainting and Precise with grid_measure.py for each face confirmed in the visual check. With several faces, run them one at a time and use each result as the input of the next run.
+- Measure a box for SD 1.5 inpainting and Precise with grid_measure.py for each face in the image to restore. With several faces, run them one at a time and use each result as the input of the next run.
 - Install and use only the tools in the answer. If a face defect remains after the selected tool, proceed to the next response stage, because stage 3 applies each tool once.
 
 ### Combination
 
-If the answer is a combination, follow the tools and the order the user named.
+If the answer is a combination, follow the tools and the order the user named, and apply each step once.
 
 | Joint | Record | Procedure |
 |---|---|---|
-| The next tool if the tool before it fails | Comma (`gfpgan,sd15`) | Use the next tool only when a face defect remains after the restoration and the 4x result comparison of the tool before it. The input is the unrestored image, so that a shape the tool before drew wrongly does not carry over into the next result |
+| The next tool if the tool before it fails | Comma (`gfpgan,sd15`) | Use the next tool only when a face defect remains after the restoration of the tool before it and, where 4x result restoration applies, after that comparison. The input is the unrestored image, so that a shape the tool before drew wrongly does not carry over into the next result |
 | The next tool on the result before it | Plus (`sd15+gfpgan`) | Use the result of the tool before as the input of the next tool. The joined tools count as one restoration. An example is SD 1.5 inpainting to correct the placement and GFPGAN to sharpen it |
 
 - Read an answer that does not show the joint (such as "GFPGAN, Precise") as the next tool if the tool before it fails.
 - If the user also named a tool for each kind of defect, a condition to stop, and the like, that condition comes first.
-- With the scope always, apply the first tool to every image with a person and the next tools only to faces where a defect remains. A combination is an answer on face restoration, so all of its tools are used even when the defect policy is workarounds only.
-- Compare the results of all the tools used and adopt the one with the fewest defects. If the defects are equal, adopt the one closer to the original look. Add the tools tried and the comparison result to the adoption record.
+- With several faces, apply the next tool only to the faces where a defect remains. The input is then the image in which the tool before was applied only to the faces without a remaining defect. For GFPGAN, name those faces with `--keep`.
+- With the scope always, apply the first step, up to the first comma, to every image with a person and the next steps only to faces where a defect remains. Spares in candidate mode get the first step only. A combination with the scope always runs to its last step even when the defect policy is workarounds only.
+- Compare the results of all the steps and adopt the one with the fewest defects. If the defects are equal between steps, adopt the one closer to the original look. Add the tools tried and the comparison result to the adoption record.
 - If a face defect remains after the last tool, proceed to the next response stage.
 
 ## Using face restoration
@@ -101,16 +102,16 @@ PY scripts/face_fix.py in.png out_face.png --keep 212,40,286,130
 GFPGAN and SD 1.5 inpainting redraw a face at a fixed size and paste it back at the original size. When a face is small at the working size, the restored face is also shrunk small and then goes through final upscaling. Depending on the model, the restoration effect then does not survive or new defects such as blotches around the eyes appear. On the 4x result of final upscaling the same face is four times larger, so the restoration result is shrunk less. Some models get clearer facial features from working-size restoration. Therefore apply face restoration at the working size first. Try 4x result restoration under the conditions below and compare it with the working-size restoration path.
 
 - Apply 4x result restoration only to requests where final upscaling was chosen. If final upscaling is none, use working-size restoration only.
-- The target is every adopted image that received working-size restoration with GFPGAN or SD 1.5 inpainting. Precise takes long, so restore with Precise, alone or joined with a plus, at the working size only. Try it after the post-upscaling recheck even when no face defect shows. Which restoration path gives the better result depends on the pixel size of the face and on the image. At the optimized resolution, the precise and high-quality presets generate at a small size, so their results vary widely from image to image. With high quality they vary especially widely.
+- The target is every adopted image that received working-size restoration with GFPGAN or SD 1.5 inpainting. A restoration that uses Precise, including the tools joined to it with a plus, runs at the working size only, because it takes long. Try it after the post-upscaling recheck even when no face defect shows. Which restoration path gives the better result depends on the pixel size of the face and on the image. At the optimized resolution, the precise and high-quality presets generate at a small size, so their results vary widely from image to image. With high quality they vary especially widely.
 - Face anomalies that final upscaling creates (such as blotches around the eyes) are also filtered out by this comparison, because 4x result restoration runs regardless of the defect judgment of the post-upscaling recheck.
 - The same conditions apply to always-on restoration and to response stage 3. It redraws only the face of the existing image, so try it before regeneration and before region redrawing.
 - Spares in candidate mode do not go through the post-upscaling recheck, so they use the working-size restoration path only.
 
 1. Run finalize.py with `--x4-out` on the image before face restoration to produce an unrestored 4x result. Keep the trimming and region redrawing results as they are. If the working-size restoration result has no 4x result yet, produce one the same way.
-2. Run face restoration on the unrestored 4x result. Check for false face detections the same way. Coordinates are those of the 4x result. For SD 1.5 inpainting, multiply the box coordinates used at the working size by 4 and give the same prompt, seed, and strength. A face on the 4x result is often larger than the redrawn size and is enlarged before it is pasted, so add `--sharpen`.
+2. Run face restoration on the unrestored 4x result. Check for false face detections the same way. Coordinates are those of the 4x result. For SD 1.5 inpainting, multiply the box coordinates used at the working size by 4 and give the same prompt, seed, and strength. A face on the 4x result is often larger than the redrawn size and is enlarged before it is pasted, so add `--sharpen`. Apply tools joined with a plus to the 4x result in the same order.
 3. Enlarge the face regions of the unrestored 4x result, the 4x result of the working-size restoration, and the 4x result restoration with grid_measure.py and compare them. Adopt the result with the fewest defects under the visual check criteria. If the defects are equal, adopt the result with sharper pupils, lashes, and teeth. On a face that shows no defect, the two paths differ in how much of the restoration effect remains. If the sharpness is also equal, keep the working-size restoration path.
 4. If 4x result restoration is adopted, run finalize.py with `--x4-in` to produce the target-size result. Final upscaling is not applied again, so the texture does not accumulate.
-5. If a defect remains in the adopted result, proceed to the next step of defect handling.
+5. If a defect remains in the adopted result, use the next tool of the combination. Without a next tool, proceed to the next step of defect handling.
 6. If the working-size image is changed after 4x result restoration is adopted, start again from step 1.
 
 ```
@@ -153,7 +154,7 @@ PY scripts/region_fix.py in.png out_face.png 244,65,327,182 "a natural face of a
 ### Precise
 
 ```
-PY scripts/region_fix.py in.png out_region.png 176,48,372,322 "Repair the face. Draw clear and natural facial features with two symmetrical eyes, a nose and a mouth. Keep the same person, the expression, the head direction, the hair, the lighting and everything else unchanged." 42 --preset flux2-klein-4b
+PY scripts/region_fix.py in.png out_region.png 176,48,372,322 "Repair the face. Draw clear and natural facial features with two symmetrical eyes, a nose and a mouth. Keep the same person, the expression, the head direction, the hair, the lighting and everything else unchanged." 42 --preset flux2-klein-4b --face
 ```
 
 - A run takes from several minutes to tens of minutes, so start it with the background execution the runtime environment provides and monitor the log. If the agent environment can be reset between conversation turns, finish the run and the wait within the same turn.

@@ -44,7 +44,7 @@ bfloat16 연산을 하드웨어로 처리하는 명령은 AVX512_BF16과 AMX에 
 | `dreamshaper-8-lcm` | 6.0GB | 3.5GB |
 | `sdxs` | 3.5GB | 2.5GB |
 | `tiny-sd` | 4.0GB | 3.0GB |
-| 부위 다시 그리기 | 6.0GB | 3.5GB |
+| SD 1.5 인페인팅(얼굴 복원, 부위 다시 그리기) | 6.0GB | 3.5GB |
 
 기준은 float32 가중치 파일 크기에 생성 중 작업 메모리를 더한 값이다. GPU 가속에는 bfloat16 기준을 적용한다. 전체 메모리가 bfloat16 기준보다 적으면 generate.py가 종료 코드 6으로 중단된다.
 
@@ -291,8 +291,8 @@ PY scripts/generate_sdcpp.py "an adult woman in a black coat standing on a city 
 | `dreamshaper-8-lcm`, `sdxs`, `tiny-sd` | 해당 모델 저장소 |
 | `flux2-klein-4b` | 정밀 프리셋의 확산 모델 저장소와 VAE 저장소 |
 | `z-image-turbo` | 고품질 프리셋의 확산 모델 저장소와 VAE 저장소 |
-| `inpaint` | 부위 다시 그리기 모델과 LCM-LoRA |
-| `face` | 얼굴 복원 가중치 폴더(`face`) |
+| `inpaint` | SD 1.5 인페인팅 모델과 LCM-LoRA(얼굴 복원과 부위 다시 그리기에 사용) |
+| `face` | GFPGAN 가중치 폴더(`face`) |
 | `sr` | 화질 보정 가중치 폴더(`sr`) |
 | `all` | 가상환경(`venv`)을 제외한 캐시 폴더 전체 |
 

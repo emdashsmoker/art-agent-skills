@@ -44,7 +44,7 @@ The optimized and default settings follow the same precision rule. bfloat16 keep
 | `dreamshaper-8-lcm` | 6.0GB | 3.5GB |
 | `sdxs` | 3.5GB | 2.5GB |
 | `tiny-sd` | 4.0GB | 3.0GB |
-| Region redrawing | 6.0GB | 3.5GB |
+| SD 1.5 inpainting (face restoration, region redrawing) | 6.0GB | 3.5GB |
 
 Each threshold is the float32 weight file size plus working memory during generation. GPU acceleration takes the bfloat16 threshold. If total memory is below the bfloat16 threshold, generate.py stops with exit code 6.
 
@@ -291,8 +291,8 @@ Everything the skill downloads is stored under the cache folder (`~/.cache/image
 | `dreamshaper-8-lcm`, `sdxs`, `tiny-sd` | That model repository |
 | `flux2-klein-4b` | The diffusion model repository and the VAE repository of the precise preset |
 | `z-image-turbo` | The diffusion model repository and the VAE repository of the high-quality preset |
-| `inpaint` | The region redrawing model and LCM-LoRA |
-| `face` | The face restoration weight folder (`face`) |
+| `inpaint` | The SD 1.5 inpainting model and LCM-LoRA (used for face restoration and region redrawing) |
+| `face` | The GFPGAN weight folder (`face`) |
 | `sr` | The final upscaling weight folder (`sr`) |
 | `all` | The whole cache folder except the virtual environment (`venv`) |
 

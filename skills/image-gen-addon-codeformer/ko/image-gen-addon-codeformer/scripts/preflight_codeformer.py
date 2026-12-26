@@ -2,16 +2,21 @@
 
 WHY: image-gen records its own answers and knows nothing about this add-on. The add-on keeps
      its answer in the same file so later steps read one record.
-HOW: run right after image-gen's preflight.py --face-tool gfpgan, and again whenever that record is rewritten.
+HOW: run right after image-gen's preflight.py, and again whenever that record is rewritten. image-gen records the
+     other tools of a combination (gfpgan when CodeFormer is the only one), this script records the whole answer.
      The answer is recorded only when face restoration can actually run.
 """
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
 PREFLIGHT_FILENAME = "preflight.json"
-FACE_TOOL = "codeformer"
+CODEFORMER, PRECISE = "codeformer", "precise"
+FACE_TOOLS = ("gfpgan", "sd15", PRECISE, CODEFORMER)
+# WHY: same notation as image-gen, a comma starts a tool to try when a defect remains, a plus applies a tool to the result before it
+FACE_TOOL_JOINTS = "[,+]"
 STRENGTHS = ["aggressive", "stepwise"]
 EXIT_OK = 0
 EXIT_QUERY_REQUIRED = 2
@@ -25,9 +30,21 @@ def strength_required(record):
     return not (scope == "off" or (scope == "defect" and postfix == "bypass"))
 
 
+def face_tool_answer(text):
+    """CodeFormer alone, or a combination of tools that holds it."""
+    answer = "".join(text.split())
+    tools = re.split(FACE_TOOL_JOINTS, answer)
+    if CODEFORMER not in tools or any(tool not in FACE_TOOLS for tool in tools):
+        raise argparse.ArgumentTypeError("use codeformer, or join it with %s in order, such as gfpgan,codeformer"
+                                         % ", ".join(tool for tool in FACE_TOOLS if tool != CODEFORMER))
+    return answer
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="record the CodeFormer strength answer")
     parser.add_argument("--out", required=True, help="output directory holding image-gen's preflight.json")
+    parser.add_argument("--face-tool", dest="face_tool", type=face_tool_answer, default=CODEFORMER,
+                        help="codeformer, or the whole combination in order, such as gfpgan,codeformer")
     parser.add_argument("--face-strength", dest="face_strength", choices=STRENGTHS)
     parser.add_argument("--user-reply", dest="user_reply", help="the user's reply, verbatim")
     args = parser.parse_args(argv)
@@ -43,8 +60,12 @@ def main(argv=None):
     if needed and not (args.user_reply or "").strip():
         sys.stderr.write("--user-reply is required, record the user's reply verbatim\n")
         return EXIT_QUERY_REQUIRED
+    if needed and PRECISE in re.split(FACE_TOOL_JOINTS, args.face_tool) and not record.get("face_resolution"):
+        sys.stderr.write("the combination uses precise, run image-gen preflight.py first with precise in --face-tool "
+                         "and its --face-resolution\n")
+        return EXIT_QUERY_REQUIRED
     if needed:
-        record["face_tool"] = FACE_TOOL
+        record["face_tool"] = args.face_tool
     record["codeformer_strength"] = args.face_strength if needed else None
     record["codeformer_user_reply"] = args.user_reply if needed else None
     path.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")

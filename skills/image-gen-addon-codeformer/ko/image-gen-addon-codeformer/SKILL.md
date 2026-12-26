@@ -8,7 +8,7 @@ license: GPL-3.0-or-later with an output exception. Terms in LICENSE and NOTICE.
 
 이 애드온은 image-gen 스킬의 얼굴 복원을 확장한다. image-gen은 GFPGAN으로 흐린 얼굴을 선명하게 복원하지만, 눈의 위치가 어긋나거나 좌우가 비대칭인 얼굴은 원본을 따라가 결함이 일부 남는다. CodeFormer는 사전 학습한 얼굴 부품 사전(codebook)으로 얼굴을 재구성하므로 결함으로 판정된 비대칭과 이목구비 위치 왜곡도 보정한다. 충실도 가중치 w가 낮을수록 얼굴 부품 사전으로 재구성하는 비중이 커져 보정이 강해지고, 높을수록 원본 인상을 유지한다.
 
-아래 생성 전 질의 규칙은 image-gen과 함께 로드되었을 때 항상 적용한다. 그 밖의 규칙은 얼굴 복원 도구의 답이 CodeFormer일 때 image-gen의 해당 규칙을 대체한다. 대체하지 않은 규칙은 image-gen의 규칙을 그대로 따른다.
+아래 생성 전 질의 규칙은 image-gen과 함께 로드되었을 때 항상 적용한다. 그 밖의 규칙은 얼굴 복원 도구의 답에 CodeFormer가 있을 때 image-gen의 해당 규칙을 대체한다. 대체하지 않은 규칙은 image-gen의 규칙을 그대로 따른다.
 
 ## 사용 조건
 
@@ -23,26 +23,30 @@ CodeFormer는 S-Lab License 1.0으로 배포된다. 이 라이선스는 비상�
 
 image-gen의 얼굴 복원 도구 항목 끝에 CodeFormer 선택지 두 개를 추가한다. 항목의 번호, 다른 항목의 조건, 권장 표기는 image-gen과 같다.
 
-- 질의 조건: image-gen의 얼굴 복원 도구 항목과 같다. 정밀의 메모리 부족으로 image-gen이 이 항목을 생략하는 환경에서도 GFPGAN과 CodeFormer를 선택지로 질의한다.
-- 사용 조건 한 줄은 이 항목 설명에 추가한다. CodeFormer 선택지를 선택하면 동의로 간주한다.
+- 질의 조건: image-gen의 얼굴 복원 도구 항목과 같다.
+- 조합 선택지의 예시에는 CodeFormer가 들어간 조합을 추가한다. 사용자는 CodeFormer를 다른 도구와 자유롭게 조합할 수 있다.
+- 사용 조건 한 줄은 이 항목 설명에 추가한다. CodeFormer 선택지나 CodeFormer가 들어간 조합을 선택하면 동의로 간주한다.
 - 사용자가 요청에서 CodeFormer의 강도(단계 또는 적극)까지 직접 언급했으면 이 항목의 선택지는 질의하지 않는다. 사용 조건 한 줄과 동의 여부는 같은 질의에서 확인한다.
 - 위임 발화에는 image-gen의 권장 조합을 그대로 제시한다. 권장 조합의 얼굴 복원 도구는 GFPGAN이므로 사용 조건을 기재하지 않는다.
 
 질의 예시(image-gen 예시의 5번 항목에 추가한다. 선택지 기호는 image-gen의 마지막 선택지에 이어서 붙인다):
 
-> 5. [얼굴 복원 도구] (image-gen의 항목 설명에 이어서) CodeFormer는 비상업 용도로만 사용할 수 있는 라이선스(S-Lab License 1.0)로 배포됩니다. e나 f를 선택하시면 이 조건에 동의하신 것으로 간주합니다. 상업 목적이거나 조건에 동의하지 않으시면 앞의 선택지 중에서 선택해 주세요. 얼굴이 비스듬하거나 옆을 향한 인물은 e와 f 모두 w=0.5로 보정합니다.
->    e) CodeFormer, 단계: 비대칭과 이목구비 위치의 왜곡을 보정합니다. w=0.5로 시작하고 결함이 남으면 0.25, 0.0 순으로 낮춥니다. 흐린 얼굴에는 GFPGAN을 사용하며, 첫 실행 시 두 도구를 합해 약 1.8GB를 내려받습니다
->    f) CodeFormer, 적극: 처음부터 w=0.0으로 한 번에 보정합니다. 얼굴 인상이 원본과 달라질 수 있습니다. 내려받기 용량은 e와 같습니다
+> 5. [얼굴 복원 도구] (image-gen의 항목 설명에 이어서) CodeFormer는 비상업 용도로만 사용할 수 있는 라이선스(S-Lab License 1.0)로 배포됩니다. g나 h를 선택하시거나 f의 조합에 CodeFormer를 적으시면 이 조건에 동의하신 것으로 간주합니다. 상업 목적이거나 조건에 동의하지 않으시면 CodeFormer가 없는 선택지를 선택해 주세요. 얼굴이 비스듬하거나 옆을 향한 인물에는 CodeFormer를 w=0.5로 적용합니다.
+>    f) 조합: (image-gen의 예시에 이어서) 5-f GFPGAN 후 안 되면 CodeFormer, 5-f CodeFormer 후 안 되면 SD 1.5나 정밀, 5-f SD 1.5 후 이어서 CodeFormer
+>    g) CodeFormer, 단계: 비대칭과 이목구비 위치의 왜곡을 보정합니다. w=0.5로 시작하고 결함이 남으면 0.25, 0.0 순으로 낮춥니다. 흐린 얼굴에는 GFPGAN을 사용하며, 첫 실행 시 두 도구를 합해 약 1.8GB를 내려받습니다
+>    h) CodeFormer, 적극: 처음부터 w=0.0으로 한 번에 보정합니다. 얼굴 인상이 원본과 달라질 수 있습니다. 내려받기 용량은 g와 같습니다
 
-답이 CodeFormer이면 image-gen의 preflight.py를 `--face-tool gfpgan`으로 실행한 직후 이 애드온의 기록 스크립트를 실행한다. 기록 스크립트는 같은 기록의 `face_tool`을 `codeformer`로 변경하고 강도를 추가한다. image-gen의 기록을 다시 작성할 때마다 이 기록 스크립트도 다시 실행한다.
+답에 CodeFormer가 있으면 image-gen의 preflight.py를 실행한 직후 이 애드온의 기록 스크립트를 실행한다. image-gen의 `--face-tool`에는 CodeFormer를 제외한 도구를 같은 순서로 지정하고, 남는 도구가 없으면 `gfpgan`을 지정한다. 기록 스크립트는 같은 기록의 `face_tool`을 CodeFormer가 포함된 전체 답으로 변경하고 강도를 추가한다. image-gen의 기록을 다시 작성할 때마다 이 기록 스크립트도 다시 실행한다.
 
 ```
-PY scripts/preflight_codeformer.py --out ./outputs --face-strength stepwise --user-reply "1-b, 2-c, 3-a, 4-b, 5-e, 6-a, 7-d, 8-b, 9-c, 10-a, 11-a, 12-b, 13-a"
+PY scripts/preflight_codeformer.py --out ./outputs --face-strength stepwise --user-reply "1-b, 2-c, 3-a, 4-b, 5-g, 6-a, 7-d, 8-b, 9-c, 10-a, 11-a, 12-b, 13-a"
+PY scripts/preflight_codeformer.py --out ./outputs --face-tool gfpgan,codeformer --face-strength stepwise --user-reply "1-b, 2-c, 3-a, 4-b, 5-f GFPGAN 후 안 되면 CodeFormer, 6-a, 7-d, 8-b, 9-c, 10-a, 11-a, 12-b, 13-a"
 ```
 
 - `scripts/`는 이 애드온 폴더 안의 scripts 폴더 경로다. `PY`는 image-gen의 가상환경 파이썬이다.
-- `--face-strength`는 단계가 `stepwise`, 적극이 `aggressive`다.
-- 답이 CodeFormer가 아니거나 사용자가 상업 목적이라고 답하면 기록 스크립트를 실행하지 않는다. 이후 이 애드온을 사용하지 않고 image-gen만으로 진행한다. image-gen의 생성 스크립트는 이 애드온의 기록이 없어도 동작한다.
+- `--face-tool`은 조합일 때만 지정하고 image-gen과 같은 방식으로 쉼표와 더하기로 연결한다. 예: `gfpgan,codeformer`, `codeformer,sd15`.
+- `--face-strength`는 단계가 `stepwise`, 적극이 `aggressive`다. 조합에 강도가 없으면 단계로 정하고 생성 전에 한 줄로 안내한다.
+- 답에 CodeFormer가 없거나 사용자가 상업 목적이라고 답하면 기록 스크립트를 실행하지 않는다. 이후 이 애드온을 사용하지 않고 image-gen만으로 진행한다. image-gen의 생성 스크립트는 이 애드온의 기록이 없어도 동작한다.
 
 ### 보정 절차
 
@@ -50,7 +54,7 @@ CodeFormer의 보정 절차는 image-gen의 GFPGAN 보정 절차와 같다. imag
 
 - 4배 결과물 복원: 화질 보정을 선택한 요청에서는 CodeFormer로 복원한 모든 채택본에 image-gen의 4배 결과물 복원을 진행한다. 화질 보정이 생성한 4배 초해상도 결과물에 CodeFormer를 적용하고, 작업 크기 복원 경로와 비교해 결함이 적은 결과를 채택한다. 얼굴 결함이 보이지 않아도 진행하는 조건, 비교 대상, 채택 기준, 실행 순서는 image-gen과 같다.
 - 복원 결과의 확인: 얼굴 오탐 확인, 비정면 얼굴의 원본 비교, 비사진 화풍의 전후 비교를 같은 기준으로 진행한다.
-- 적용 범위: 상시 적용의 순서, 후보 모드의 처리 범위, 결함이 남았을 때의 부위 다시 그리기도 같다.
+- 적용 범위: 상시 적용의 순서, 후보 모드의 처리 범위, 조합의 진행 순서도 같다. 조합에서 CodeFormer 다음의 도구는 선택한 강도의 w를 모두 시도한 뒤에도 결함이 남을 때 사용한다.
 - CodeFormer에만 해당하는 규칙: 결함별 도구, w의 선택, 실행 스크립트, 설치는 아래 절을 따른다. image-gen의 명령에 있는 face_fix.py는 이 애드온의 face_fix_codeformer.py로 대체하고 w를 지정한다.
 
 ```
@@ -59,14 +63,15 @@ PY scripts/face_fix_codeformer.py adopted_x4.png adopted_x4_face.png 0.5   # 4�
 
 ### 얼굴 도구 선택
 
-얼굴 복원 도구의 답이 CodeFormer이면 아래 표의 도구를 사용한다.
+얼굴 복원 도구의 답이 CodeFormer 하나이면 아래 표의 도구를 사용한다. 조합이면 사용자가 적은 도구와 순서를 따르고, CodeFormer의 w에는 아래 규칙을 적용한다.
 
 | 얼굴 결함 | 도구 |
 |---|---|
 | 흐림(눈동자, 속눈썹, 치아) | GFPGAN |
-| 뒤틀림(비대칭, 이목구비 위치 왜곡) | CodeFormer(시작값은 선택한 강도를 따름). 결함이 남으면 부위 다시 그리기 방식의 답에 따라 부위 다시 그리기 |
+| 뒤틀림(비대칭, 이목구비 위치 왜곡) | CodeFormer(시작값은 선택한 강도를 따름) |
 | 상시 적용 | CodeFormer. 결함이 보이지 않으면 w=0.5, 결함이 보이면 선택한 강도의 시작값 |
 
+- w를 모두 시도한 뒤에도 결함이 남으면 조합의 다음 도구를 사용하고, 다음 도구가 없으면 image-gen의 다음 대응 단계로 진행한다.
 - 상시 적용의 w를 정할 때는 복원 전 생성 원본의 얼굴 방향과 결함 여부를 확인한다. 복원 후의 얼굴 결함 판정은 image-gen 규칙에 따라 진행한다.
 - 단계는 w=0.5에서 시작해 결함이 남으면 0.25, 0.0 순으로 낮춘다. w를 낮출수록 원본 인상이 바뀌지만 결함 해소를 우선한다.
 - w를 낮춰 다시 복원하는 작업은 image-gen 대응 3단계의 결함 수리다. 후보 모드에서는 채택본에만 w를 낮춰 다시 복원한다. 결함 후처리 답 등 image-gen의 3단계 규칙을 그대로 따른다. 결함 후처리가 우회만 자동이면 w를 낮추지 않고 image-gen의 대응 2단계와 4단계로 진행한다.
@@ -77,9 +82,9 @@ PY scripts/face_fix_codeformer.py adopted_x4.png adopted_x4_face.png 0.5   # 4�
 - w=0.0은 인상이 다른 사람처럼 바뀔 수 있다. 같은 인물이 여러 장에 등장하면 비교해 확인한다.
 - 비사진 화풍에서 복원 얼굴이 사진처럼 바뀌는 문제는 CodeFormer에도 동일하게 발생한다. 전후 비교, 표시 경로가 없을 때의 직접 선택, 후보 모드의 채택본 한정 비교 등 image-gen의 비사진 화풍 규칙을 그대로 따른다.
 - 비정면 얼굴에서 복원 후 이목구비가 어색해지거나 질감 오류가 생기는 문제는 CodeFormer에도 동일하게 발생한다. 원본과 복원본의 비교, 결함이 적은 이미지의 채택, 질의 없는 에이전트 판정 등 image-gen의 비정면 얼굴 규칙을 그대로 따른다.
-- 비정면 얼굴(얼굴 방향이 3/4 측면이나 옆모습인 얼굴)은 w를 0.5 아래로 낮추지 않는다. 선택한 강도가 적극이어도 w=0.5를 사용하고, w=0.5에서 결함이 남으면 image-gen의 다음 대응 단계(부위 다시 그리기, 구도 우회 등)로 진행한다. w=0.0은 입력 얼굴의 특징 없이 정면 위주 사진으로 학습한 얼굴 부품 사전만으로 얼굴을 재구성하기 때문이다. CodeFormer 경로는 얼굴 탐지 신뢰도 하한이 0.8이므로 image-gen의 GFPGAN 경로(0.97)보다 신뢰도가 낮은 얼굴까지 복원한다.
+- 비정면 얼굴(얼굴 방향이 3/4 측면이나 옆모습인 얼굴)은 w를 0.5 아래로 낮추지 않는다. 선택한 강도가 적극이어도 w=0.5를 사용하고, w=0.5에서 결함이 남으면 조합의 다음 도구나 image-gen의 다음 대응 단계로 진행한다. w=0.0은 입력 얼굴의 특징 없이 정면 위주 사진으로 학습한 얼굴 부품 사전만으로 얼굴을 재구성하기 때문이다. CodeFormer 경로는 얼굴 탐지 신뢰도 하한이 0.8이므로 image-gen의 GFPGAN 경로(0.97)보다 신뢰도가 낮은 얼굴까지 복원한다.
 - 얼굴 각도에서 생기는 자연스러운 비대칭(먼 쪽 눈이 좁아 보이는 현상 등)은 보정 대상에서 제외하고, w를 정하거나 낮출 때 결함으로 간주하지 않는다. image-gen의 형태 이상 정의에서 얼굴 각도로 설명되는 차이는 결함이 아니기 때문이다.
-- 얼굴이 심하게 무너진 그림은 CodeFormer가 얼굴을 재구성하지 못하고 질감만 변경하는 경우가 있다. w=0.0까지 낮춰도 결함이 남으면 image-gen의 부위 다시 그리기로 진행한다.
+- 얼굴이 심하게 무너진 그림은 CodeFormer가 얼굴을 재구성하지 못하고 질감만 변경하는 경우가 있다.
 - 얼굴 이외의 영역과 손은 원본 그대로 유지한다. 손 결함은 보정하지 못한다.
 
 ```
@@ -94,7 +99,7 @@ PY scripts/face_fix_codeformer.py in.png out_face.png 0.5
 
 ### 설치
 
-얼굴 복원 도구의 답이 CodeFormer이면 image-gen의 GFPGAN 설치에 이어서 설치한다.
+얼굴 복원 도구의 답에 CodeFormer가 있으면 image-gen의 GFPGAN 설치에 이어서 설치한다.
 
 ```
 PY -m pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu codeformer-pip

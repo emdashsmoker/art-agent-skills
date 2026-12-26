@@ -102,7 +102,7 @@ By default each stage allows one regeneration. The table below shows the default
 - Light generates images quickly, so it allows one extra round of trial and error for choosing a workaround. The second stage-2 attempt must use a different workaround from the first. Changing only the seed with the same workaround counts as stage 1, not stage 2.
 - Precise and High quality take long per image, so at 1x one regeneration reaches the limit.
 - Stage 3 post-processing fixes part of an existing output and does not count as a regeneration. Apply each tool once and compare. If the answer on the face restoration tool is a combination, apply each of its steps once.
-- At the limit, present the best result (defined below) with the defect marked and ask how to proceed. Without a display path, describe the defect location in words (display path judgment in the delivery section of SKILL.md). The choices are: adopt the best result, try again with a workaround the user selects, continue with a regeneration limit multiplier or unlimited the user specifies, switch to a scene without people or an object icon, or change the model (with its download size and estimated time).
+- At the limit, present the best result (defined below) with the defect marked and ask how to proceed. Without a display path, describe the defect location in words (display path judgment in the delivery section of SKILL.md). The choices are: adopt the best result, try again with a workaround the user selects, continue with a regeneration limit multiplier or unlimited the user specifies, switch to a scene without people or an object icon, or change the model (with its download size and estimated time). For an image generated in the optimized setting or at the optimized resolution, a change to the default setting or the default resolution may be included as well (the model lock section of SKILL.md).
 
 Apply the regeneration limit multiplier N as follows.
 
@@ -136,7 +136,7 @@ With `regen_scale_resolved` set to `unlimited`, operate as follows.
 - The run ends on success, a user stop, or a runtime environment limit. Success means every target image passes the visual check and the post-upscaling recheck. A runtime environment limit is a resource shortage that cannot be recovered, or a session or conversation length limit.
 - On any end other than success, present the best result together with the path of the attempt record file.
 - Each time the regeneration attempts grow by the default limit total, report progress in one line without asking. If the default limit total is 0, report at every attempt.
-- Question items the user chose in the pre-generation questions (ask each time for defect post-processing, previews for free-ratio trimming, user selection for candidates) are still asked under unlimited.
+- Questions that the pre-generation answers call for after generation (ask each time for defect post-processing, previews for free-ratio trimming, the before and after comparison of finger and limb redrawing, the before and after comparison of face restoration in non-photographic styles, user selection for candidates) are still asked under unlimited.
 - Keep the attempt record (workarounds section) in the file `attempts.jsonl` in the output folder, including attempts made before unlimited was chosen. Write one attempt per line as a JSON object with the keys `file` (the generated image file name), `stage`, `seed`, and `prompt`. `stage` is `first` for the first image and candidates, `1`, `2`, or `4` for a response stage, `prompt` for a prompt edit and `seed` for a seed change on a general defect, and `repeat` for the repeat phase. Example: `{"file": "reader-07.png", "stage": "repeat", "seed": 48, "prompt": "an elderly man reading a newspaper on a park bench, photorealistic"}`
 
 The best result is decided by the criteria below. Every use of the best result in this file and in SKILL.md follows this definition.
@@ -180,7 +180,7 @@ The table holds examples. If another option fits the theme, time of day, or styl
 | Wrong number of limbs | (Trim first if it touches an edge) a simple pose (`standing, arms at sides`), a coat or cape | An upper-body shot that leaves the legs out of the frame |
 | Warped fingers or toes | (Trim first if it touches an edge) hands lowered at the sides (`arms at sides`), gloves, `hands in pockets`, long sleeves, holding a prop | A shot that leaves hands and feet out of the frame |
 | Warped animal limbs or face | A sitting pose (`sitting`) | A side silhouette |
-| Tangled parts on a precise object | Render as a silhouette | Swap in an object with a simple outline |
+| Tangled parts on a precise object | Render as a silhouette | A framing that places the defective part outside the frame. If the user did not specify the object, swap in an object with a simple outline |
 | Smeared faces in a background crowd | Crowd silhouettes (`silhouettes of people in the distance`) | Remove the crowd and keep the main subject alone |
 
 - Face defects get worse the fewer pixels the face occupies. The two directions are covering part of the face (helmet, visor, sunglasses, hat) and enlarging the face (close-up). Covering part of it keeps some features and hides only the weak spots, so it looks less out of place.

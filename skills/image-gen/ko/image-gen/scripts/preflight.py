@@ -278,8 +278,10 @@ def parse_arguments(argv):
     parser.add_argument("--display", required=True, choices=[d.value for d in Display],
                         help="whether the user can see images from this environment, judged by the agent")
     parser.add_argument("--user-reply", dest="user_reply", help="the user's reply, verbatim")
-    # WHY: model choice is a conditional question, record the chosen preset name as given
-    parser.add_argument("--preset", help="preset the user chose in the model question, omit when not asked")
+    # WHY: the model question is conditional, but region_fix.py reads this preset to decide which generation setting a
+    #      redraw follows, so a preset set without the question is recorded too
+    parser.add_argument("--preset", help="preset that generates the image, also when the model question was not asked, "
+                                         "may be omitted when Standard generates a request without an input image")
     parser.add_argument("--task", choices=IMAGE_TASKS, help="what to do with the input image, omit for a text request")
     parser.add_argument("--source-keep", dest="source_keep", choices=SOURCE_KEEPS,
                         help="with --task %s on Standard and High quality: how much of the original to keep" % STYLE)

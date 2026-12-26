@@ -70,14 +70,14 @@ PY scripts/contact_sheet.py "./outputs/reader-0?_face.png" --out ./outputs/reade
 - The contact sheet is for choosing framing and expression. Judge small defects on the original candidate files.
 - With agent selection, adopt the target count in the adoption order below and continue through to completion. Record the adopted candidates, their ranks, and the reasons.
 - With user selection, present the contact sheet right after generation and let the user select by number. Report the defects found in each candidate, one line each. Ask in one line whether to delete the spares, so the same reply can answer it (the spare deletion section below). Run defect handling and finishing on the selected candidates.
-- If a candidate the user selected has a defect with no means of repair, report the defect and ask whether to select again from the remaining candidates or proceed to defect handling stage 2.
+- If a candidate the user selected has a defect with no means of repair, report the defect and ask whether to select again from the remaining candidates or proceed to defect handling. Defect handling follows the same order as for filling slots the pool cannot fill, described below.
 - Without a display path, do not ask for user selection and proceed with agent selection.
 
 The agent adoption order:
 
 1. Candidates without defects
 2. Candidates whose only defects trimming resolves (trim answer other than off). Candidates resolved by same-ratio trimming come before those that need free-ratio trimming.
-3. Candidates whose only defects post-processing resolves (defect post-processing answer is automatic or ask each time). Face defects that always-on face restoration resolves fall in this rank regardless of the defect post-processing answer. Finger, toe, and limb defects stay out of this rank even when their redrawing was selected, because seed changes and workarounds come first, and candidate adoption treats them as defects with no means of repair.
+3. Candidates whose only defects post-processing resolves (defect post-processing answer is automatic or ask each time). Face defects that always-on face restoration resolves fall in this rank regardless of the defect post-processing answer. Finger, toe, and limb defects stay out of this rank even when their redrawing was selected, because seed changes and workarounds come first. If trimming does not resolve such a defect, candidate adoption treats it as a defect with no means of repair.
 
 - Within a rank, select the candidate closest to the subject, framing, and style of the original request.
 - Do not adopt candidates with defects that have no means of repair. General defects that need a new image (style, color, count, and so on) belong here too.

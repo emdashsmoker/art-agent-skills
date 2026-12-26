@@ -91,7 +91,7 @@ The answers to the existing items apply in candidate mode as below.
 |---|---|
 | Final upscaling | Applied once to the adopted images only, or to every candidate, according to the spare candidate finishing value in force |
 | Edge trim | Applied only to defects of adopted candidates. With off, the adoption order has no rank 2 |
-| Defect post-processing | Automatic serves as rank 3 of the adoption order. Workarounds only treats candidates that need post-processing as having no means of repair. Ask each time asks only when the higher ranks fall short |
+| Defect post-processing | Automatic serves as rank 3 of the adoption order. Workarounds only treats candidates that need post-processing as having no means of repair, except for face defects that always-on face restoration resolves. Ask each time asks only when the higher ranks fall short |
 | Face restoration scope | Always follows the spare candidate finishing value in force. Only on defects follows the defect post-processing rules. Off does not apply |
 | Finger and limb redrawing | Applied only to adopted candidates |
 

@@ -129,7 +129,7 @@ Example when probe.py prints a custom suggestion:
 
 If a model choice condition applies, put model choice at the number before the generation setting and move the generation setting to the next number. Example:
 
-> 12. [Model choice] A person is the main subject, so the rate of shape defects depends on the model. Times follow the generation setting recommended in item 13 and are estimates for this runtime environment.
+> 12. [Model choice] A person is the main subject, so the rate of shape defects depends on the model. Times follow the generation setting and the generation resolution recommended in items 13 and 14 and are estimates for this runtime environment.
 >    a) Standard (DreamShaper 8 LCM): about 35 seconds per image, 512px, frequent hand and clothing defects
 >    b) Precise (FLUX.2 klein 4B): about 5 minutes 30 seconds per image, 384x512, the most accurate instruction following and shapes. Downloads about 8.8GB on the first run
 >    c) High quality (Z-Image Turbo): about 11 minutes 30 seconds per image, 384x512, the most realistic texture and fine detail. In full-body framing, face, hand, and foot defects are more frequent than with Precise. Downloads about 11.1GB on the first run

@@ -330,7 +330,7 @@ probe.py는 JSON 하나를 출력한다. 아래 값에 따라 다음 조치를 �
 답을 받으면 preflight.py로 출력 폴더에 preflight.json을 기록한다. 생성 스크립트는 이 파일이 없으면 종료 코드 2로 중단되고, preflight.py는 필요한 답이 누락되면 누락 항목을 나열한 뒤 종료 코드 2로 중단된다. 질의 없이 임의로 채운 값은 기록하지 않는다.
 
 ```
-# 인물이 등장함, 답 "1-b, 2-c, 3-a, 4-b, 5-a, 6-a-a, 7-d, 8-b, 9-c, 10-b, 11-d, 12-b, 13-a", 자동 판단으로 후보 3배, 전 후보, 재생성 상한 3배를 결정함, 표준 모델이라 생성 해상도는 질의하지 않음
+# 인물이 등장함, 답 "1-b, 2-c, 3-a, 4-b, 5-a, 6-a-a, 7-d, 8-b, 9-c, 10-b, 11-d, 12-b, 13-a", 자동 판단으로 후보 3배, 전 후보, 재생성 상한 3배를 결정함, 사용자가 표준 모델을 지정해 모델 선택과 생성 해상도는 질의하지 않음
 PY scripts/preflight.py --out ./outputs --subject person --display available --enhance general --trim free --postfix auto --face-scope always --face-tool gfpgan --finger-inpaint off --toe-inpaint off --region-method basic --candidates auto --candidates-resolved 3 --candidates-reason "전신과 손이 드러나는 인물 구도" --candidate-pick user --spare-finish auto --spare-finish-resolved all --spare-finish-reason "사용자 선택과 얼굴 상시 복원" --upfront-workaround optimize --regen-scale auto --regen-scale-resolved 3 --regen-scale-reason "전신과 손이 드러나는 인물 구도, 장당 약 35초" --gen-setting default --resolution optimized --user-reply "1-b, 2-c, 3-a, 4-b, 5-a, 6-a-a, 7-d, 8-b, 9-c, 10-b, 11-d, 12-b, 13-a"
 
 # 사물만 등장하는 플랫 벡터 요청, 모델 선택(플랫, 경량) 포함, 답 "1-b, 2-b, 3-a, 6-a, 7-a, 8-b, 9-a", 두 모델 모두 두 생성 설정이 같아 생성 설정은 질의하지 않음
@@ -440,8 +440,8 @@ generate.py는 저장 직후 파일 크기(10KB 초과), 매직 바이트(JPEG `
 
 점검 결과는 이미지마다 한 줄로 기록한다. 확인한 부위와 관찰한 상태를 기재하고, 결함이 없는 항목도 판정 근거를 기재한다. 신체 개수는 부위마다 센 숫자로 기재한다. 얼굴은 얼굴 방향, 눈코입의 유무, 배치 기준과 비교한 결과를 기재한다. 형태가 무너지기 쉬운 피사체는 기록 맨 앞의 확대 항목에 확대한 파일 이름을 기재한다. 채택할 이미지의 기록에 이 항목이 없으면 점검이 끝나지 않은 것으로 간주하고 확대부터 진행한다. 후보 모드의 채택 순위와 사용자 선택에서 안내하는 결함은 이 기록을 근거로 한다.
 
-- 예: `reader-01: 확대(reader-01_face.png, reader-01_hand_l.png, reader-01_hand_r.png), 신체 개수 틀림(오른손 손가락 6, 아래 가장자리에 닿음), 얼굴 결함 없음(3/4 측면, 눈코입 모두 있음, 먼 쪽 눈은 각도만큼 좁음, 두 눈의 높이 같음, 코와 입은 돌아간 중심선 위), 해부학적 결함 없음(팔꿈치와 무릎 방향 자연스러움), 개수 결함 없음, 연결 결함 없음(안경테 이어짐)`
-- 예: `reader-02: 확대(reader-02_face.png, reader-02_hand_l.png, reader-02_hand_r.png), 신체 개수 맞음(팔 2, 다리 2, 왼손 손가락 5, 오른손 손가락 3과 신문 뒤 2, 발가락은 신발에 가려짐), 얼굴 결함 없음(옆모습, 반대쪽 눈은 머리에 가려짐, 보이는 눈과 코와 입의 순서와 간격 자연스러움), 해부학적 결함 없음(신문을 쥔 손 모양 자연스러움), 개수 결함 없음, 연결 결함 있음(왼쪽 안경테 끊김, 가장자리에서 멂)`
+- 예: `reader-01: 확대(reader-01_zoom_face.png, reader-01_zoom_hand_l.png, reader-01_zoom_hand_r.png), 신체 개수 틀림(오른손 손가락 6, 아래 가장자리에 닿음), 얼굴 결함 없음(3/4 측면, 눈코입 모두 있음, 먼 쪽 눈은 각도만큼 좁음, 두 눈의 높이 같음, 코와 입은 돌아간 중심선 위), 해부학적 결함 없음(팔꿈치와 무릎 방향 자연스러움), 개수 결함 없음, 연결 결함 없음(안경테 이어짐)`
+- 예: `reader-02: 확대(reader-02_zoom_face.png, reader-02_zoom_hand_l.png, reader-02_zoom_hand_r.png), 신체 개수 맞음(팔 2, 다리 2, 왼손 손가락 5, 오른손 손가락 3과 신문 뒤 2, 발가락은 신발에 가려짐), 얼굴 결함 없음(옆모습, 반대쪽 눈은 머리에 가려짐, 보이는 눈과 코와 입의 순서와 간격 자연스러움), 해부학적 결함 없음(신문을 쥔 손 모양 자연스러움), 개수 결함 없음, 연결 결함 있음(왼쪽 안경테 끊김, 가장자리에서 멂)`
 - 해당하지 않는 항목(사물만 등장하는 이미지의 신체 개수, 얼굴 결함, 해부학적 결함 등)은 기재하지 않는다.
 
 정해진 배수가 2 이상이면 references/candidates.md의 후보 채택 절에 따라 목표 장수만큼 채택한다. 기존 항목의 답은 같은 문서의 후보 모드의 처리 범위 절에 따라 적용한다.
@@ -483,7 +483,7 @@ generate.py는 저장 직후 파일 크기(10KB 초과), 매직 바이트(JPEG `
 PY scripts/finalize.py ./outputs/banner_trim.png ./outputs/banner_final.png --size 1024x576 --x4-out ./outputs/banner_x4.png
 ```
 
-- `--size`를 지정하지 않으면 768x768 정사각형으로 잘라낸다. 정사각형이 아닌 결과물은 비율이 같은 크기를 지정한다(예: 3:4는 768x1024). 보정 방식은 preflight.json의 답을 따른다.
+- `--size`에는 목표 크기를 지정한다. 목표 크기가 없으면 입력과 비율이 같은 크기를 지정한다(예: 3:4는 768x1024). `--size`를 생략하면 결과를 768x768 정사각형에 맞추고 남는 부분을 잘라낸다. 보정 방식은 preflight.json의 답을 따른다.
 - 트림에서 비율을 변경한 경우 edge_trim.py가 출력한 `target=WxH`를 `--size`에 그대로 입력한다. 원래 목표 크기를 입력하면 원래 비율로 다시 잘려 보존한 부위가 잘린다.
 - `--x4-out`은 축소 전 4배 결과물을 화질 보정 후 재점검용으로 저장한다. 재점검 대상은 채택본이므로 채택본에만 지정한다.
 - `--x4-in`은 초해상도를 생략하고 지정한 4배 결과물을 목표 크기로 축소한다. 입력 이미지의 4배 결과물에 얼굴 복원을 적용한 경우에만 사용한다. `--x4-out`과 함께 지정할 수 없다.

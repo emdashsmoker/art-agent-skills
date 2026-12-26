@@ -38,7 +38,7 @@ For non-photographic styles (flat vector, line art, cel shading and so on), mark
 
 When face restoration is applied to a face whose angle the visual check judged as a three-quarter view or profile (a non-frontal face), compare the original and the restored image by the same visual check criteria and adopt the one with fewer defects. GFPGAN was trained mostly on frontal face photographs and aligns faces to a frontal reference before restoring them, so a non-frontal face can come out with unnatural features or texture errors. If both show the same defects, adopt the restored image, whose pupils and teeth are sharper. If the original is adopted, use it in place of the restored image in all later steps. Under every answer, including automatic mode and always-on scope, make this comparison yourself without asking the user. Three-quarter views are a common face angle, so asking at each comparison would often interrupt automatic progress. In non-photographic styles, the before-and-after question above takes the place of this comparison. For a face restored with SD 1.5 inpainting or Precise, make the same comparison at every face angle, because both draw the whole face anew and its look and expression can change. Record the comparison result and the reason for the choice in one line in the adoption record.
 
-Outputs where no face is detected (back views, distant figures) are saved with the same pixels as the input. Use them as normal outputs.
+Outputs where no face is detected (back views, distant figures) are saved with the same pixels as the input. Use them as normal outputs. Run SD 1.5 inpainting and Precise only on outputs with a face to set a box on.
 
 ## Face restoration tool
 
@@ -54,7 +54,7 @@ Face restoration uses the tool answered in the pre-generation questions (`face_t
 - Run SD 1.5 inpainting as described in the basic method section under region redrawing. Both items use the same model.
 - Run Precise as described in the Precise section under region redrawing and add `--face`. `--face` applies the resolution in the answer on the face restoration tool (`face_resolution`).
 - Measure a box for SD 1.5 inpainting and Precise with grid_measure.py for each face in the image to restore. With several faces, run them one at a time and use each result as the input of the next run.
-- Install and use only the tools in the answer. If a face defect remains after the selected tool, proceed to the next response stage, because stage 3 applies each tool once.
+- Install and use only the tools in the answer. If a face defect remains after the selected tool and, where 4x result restoration applies, after that comparison, proceed to the next response stage, because stage 3 applies each tool once.
 
 ### Combination
 

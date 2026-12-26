@@ -40,7 +40,7 @@ The generation scripts, region_fix.py, grid_measure.py, edge_trim.py, and finali
 - The result is generated at the ratio of the input image. Standard does not crop it to a square either. The pixel count follows the generation resolution answer.
 - In the tasks that use a generation script, the result may be smaller than the original. State the original size and the generation size in one line after the first line of the pre-generation questions. The generation size is the `size` under `resolution` in the probe.py output.
 - Use final upscaling to enlarge the result to the original size. Give the original size to `--size` of finalize.py. If the original is more than 4 times the generation size, give a size within 4 times at the same ratio as the original.
-- region_fix.py keeps the original size. It redraws a square area around the box at 512x512, so when that area is larger than 512px, the redrawn part may look softer than its surroundings. The enlargement sharpness item makes up for this difference.
+- region_fix.py keeps the original size. It redraws a square area around the box, at 512x512 with the basic method and at the size of the generation resolution answer with Precise. When that area is larger than the redrawn size, the redrawn part may look softer than its surroundings. The enlargement sharpness item makes up for this difference.
 
 ## Pre-generation questions
 

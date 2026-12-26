@@ -86,7 +86,7 @@ Before generating, classify the request into one of three types. The criterion i
 - Substitution turns the message into an object or scene only once. Examples: growth becomes a pot with a sprouting seedling, cooperation becomes two clasped hands, security becomes a closed padlock, speed becomes a racing bicycle, and connection becomes two islands joined by a bridge.
 - The substitute may differ from what the user pictures, so present one substitute and one alternative together in the substitution check item of the pre-generation questions. If the user answers with a different object, draw that object.
 - If the composition is a scene, present the substitute as a scene of 2-3 elements, including the substituted object, together with a time of day and a color family. Example: a scene substitute for teamwork is a rowing boat with a crew rowing together on a lake, morning sunlight, and a calm blue color family.
-- Example notice for a diagram request: "Diffusion models cannot draw the text and connectors of a flowchart accurately. Instead, I can generate a picture of three objects that symbolize the steps, placed side by side. You can add the text in an editing tool. Shall I proceed this way?"
+- Example notice for a diagram request: "Diffusion models cannot draw the text and connectors of a flowchart accurately. Instead, I can generate a picture of a staircase that symbolizes steps leading from one to the next. You can add the text in an editing tool. Shall I proceed this way?"
 
 ### Requests with an input image
 

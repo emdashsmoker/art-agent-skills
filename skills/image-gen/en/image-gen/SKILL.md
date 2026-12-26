@@ -341,6 +341,7 @@ PY scripts/preflight.py --out ./outputs --subject other --display available --en
 
 - `--subject` is `person` when a person appears, `precise-object` when a precise object appears without a person, and `other` otherwise.
 - `--display` is the result of the display path judgment in the delivery section: `available` with a display path, `none` without one. With `none`, `--trim free`, `--finger-inpaint on`, `--toe-inpaint on`, and `--candidate-pick user` are refused with exit code 2.
+- `--enhance` is `none` for none, and the other values match the choice names. `--trim` is `off` for off, `same` for same ratio only, `free` for free ratio allowed, and `free-auto` for free ratio, automatic. `--postfix` is `auto` for automatic post-processing, `bypass` for workarounds only, and `ask` for ask each time. `--face-scope` is `defect` for only on defects, `always` for always, and `off` for off.
 - `--candidates` is a whole-number multiplier or `auto`. With `auto`, enter the decided multiplier (a whole number of 1 or more) in `--candidates-resolved` and a one-line reason in `--candidates-reason`.
 - `--candidate-pick` is `auto` for agent selection and `user` for user selection.
 - `--spare-finish` is `adopted` for adopted only, `all` for all candidates, and `auto` for automatic. With `auto`, enter the decided value in `--spare-finish-resolved` and a one-line reason in `--spare-finish-reason`.

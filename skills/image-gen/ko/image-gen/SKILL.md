@@ -339,6 +339,7 @@ PY scripts/preflight.py --out ./outputs --subject other --display available --en
 
 - `--subject`는 인물이 등장하면 `person`, 인물 없이 정밀 사물이 등장하면 `precise-object`, 그 외는 `other`다.
 - `--display`는 전달 절의 표시 경로 판정 결과다. 표시 경로가 있으면 `available`, 없으면 `none`이다. `none`에서 `--trim free`, `--finger-inpaint on`, `--toe-inpaint on`, `--candidate-pick user`는 종료 코드 2로 거부된다.
+- `--enhance`는 안 함이 `none`이고 나머지는 선택지 이름과 같다. `--trim`은 미사용이 `off`, 동일 비율만이 `same`, 자유 비율까지가 `free`, 자유 비율까지 자동이 `free-auto`다. `--postfix`는 후처리 자동이 `auto`, 우회만 자동이 `bypass`, 결함마다 질의가 `ask`다. `--face-scope`는 결함 시에만이 `defect`, 상시가 `always`, 미사용이 `off`다.
 - `--candidates`는 정수 배수 또는 `auto`다. `auto`면 결정한 배수(1 이상의 정수)를 `--candidates-resolved`에, 근거 한 줄을 `--candidates-reason`에 기재한다.
 - `--candidate-pick`은 에이전트 선택이 `auto`, 사용자 선택이 `user`다.
 - `--spare-finish`는 채택본만이 `adopted`, 전 후보가 `all`, 자동이 `auto`다. `auto`면 결정한 값을 `--spare-finish-resolved`에, 근거 한 줄을 `--spare-finish-reason`에 기재한다.

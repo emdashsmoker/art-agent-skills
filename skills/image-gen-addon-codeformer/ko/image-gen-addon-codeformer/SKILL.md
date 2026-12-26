@@ -52,7 +52,7 @@ PY scripts/preflight_codeformer.py --out ./outputs --face-tool gfpgan,codeformer
 
 CodeFormer의 보정 절차는 image-gen의 GFPGAN 보정 절차와 같다. image-gen 문서가 GFPGAN을 대상으로 기재한 절차와 조건은 CodeFormer로 복원한 얼굴에도 그대로 적용한다. image-gen 문서에는 image-gen이 제공하는 도구의 이름만 기재되어 있기 때문이다.
 
-- 4배 결과물 복원: 화질 보정을 선택한 요청에서는 CodeFormer로 복원한 모든 채택본에 image-gen의 4배 결과물 복원을 진행한다. 화질 보정이 생성한 4배 초해상도 결과물에 CodeFormer를 적용하고, 작업 크기 복원 경로와 비교해 결함이 적은 결과를 채택한다. 얼굴 결함이 보이지 않아도 진행하는 조건, 비교 대상, 채택 기준, 실행 순서는 image-gen과 같다.
+- 4배 결과물 복원: 화질 보정을 선택한 요청에서는 CodeFormer로 복원한 모든 채택본에 image-gen의 4배 결과물 복원을 진행한다. 화질 보정이 생성한 4배 초해상도 결과물에 CodeFormer를 적용하고, 작업 크기 복원 경로와 비교해 결함이 적은 결과를 채택한다. 정밀에 이어서 CodeFormer를 적용하는 조합은 image-gen과 같이 작업 크기에서만 복원한다. 얼굴 결함이 보이지 않아도 진행하는 조건, 비교 대상, 채택 기준, 실행 순서는 image-gen과 같다.
 - 복원 결과의 확인: 얼굴 오탐 확인, 비정면 얼굴의 원본 비교, 비사진 화풍의 전후 비교를 같은 기준으로 진행한다.
 - 적용 범위: 상시 적용의 순서, 후보 모드의 처리 범위, 조합의 진행 순서도 같다. 조합에서 CodeFormer 다음의 도구는 아래 규칙이 허용하는 w를 모두 시도한 뒤에도 결함이 남을 때 사용한다.
 - CodeFormer에만 해당하는 규칙: 결함별 도구, w의 선택, 실행 스크립트, 설치는 아래 절을 따른다. image-gen의 명령에 있는 face_fix.py는 이 애드온의 face_fix_codeformer.py로 대체하고 w를 지정한다.
@@ -99,7 +99,7 @@ PY scripts/face_fix_codeformer.py in.png out_face.png 0.5
 
 ### 설치
 
-얼굴 복원 도구의 답에 CodeFormer가 있으면 image-gen의 GFPGAN 설치에 이어서 설치한다.
+얼굴 복원 도구의 답에 CodeFormer가 있으면 image-gen의 GFPGAN 설치에 이어서 설치한다. 조합에 GFPGAN이 없어도 GFPGAN 설치를 먼저 마친다. 아래 patch_basicsr.py가 GFPGAN과 함께 설치되는 basicsr 패키지를 수정하기 때문이다.
 
 ```
 PY -m pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu codeformer-pip

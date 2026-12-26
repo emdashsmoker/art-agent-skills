@@ -55,7 +55,7 @@ PY scripts/generate_sdcpp.py "an elderly man reading a newspaper on a park bench
 
 When the multiplier in force is 2 or more, check the whole candidate pool, then adopt the target count.
 
-1. Check every candidate on its original file with the items of the visual check section in SKILL.md. When face restoration scope is always, follow the spare candidate finishing value in force. With all candidates, restore every candidate once and check the restored images. With adopted only, check the originals, then restore only the adopted images and judge them on the restored versions. Compare three-quarter view and profile faces with the original at each restoration, following the non-frontal face rule in postprocess.md. For a candidate whose original was adopted, use the original in place of the restored image in later steps.
+1. Check every candidate on its original file with the items of the visual check section in SKILL.md. When face restoration scope is always, follow the spare candidate finishing value in force. With all candidates, restore every candidate once and check the restored images. With adopted only, check the originals, then restore only the adopted images and judge them on the restored versions. Compare three-quarter view and profile faces, and faces restored with SD 1.5 inpainting or Precise, with the original at each restoration, following the non-frontal face rule in postprocess.md. For a candidate whose original was adopted, use the original in place of the restored image in later steps.
 2. Build the contact sheet from all candidates. If every candidate received face restoration, use the restored images. Otherwise use the generated originals. Final upscaling comes after adoption, so the sheet does not reflect it.
 3. Adopt according to the candidate selection answer.
 4. If spare candidate finishing is all candidates and final upscaling was selected, apply final upscaling once to each spare. The input is the restored image if there is one, the generated original otherwise. finalize.py reads preflight.json from the output folder, so apply it in the output folder before moving. Skip it if the user asked to delete the spares.
@@ -77,7 +77,7 @@ The agent adoption order:
 
 1. Candidates without defects
 2. Candidates whose only defects trimming resolves (trim answer other than off). Candidates resolved by same-ratio trimming come before those that need free-ratio trimming.
-3. Candidates whose only defects post-processing resolves (defect post-processing answer is automatic or ask each time). Face defects that always-on face restoration resolves fall in this rank regardless of the defect post-processing answer.
+3. Candidates whose only defects post-processing resolves (defect post-processing answer is automatic or ask each time). Face defects that always-on face restoration resolves fall in this rank regardless of the defect post-processing answer. Finger, toe, and limb defects stay out of this rank even when their redrawing was selected, because seed changes and workarounds come first.
 
 - Within a rank, select the candidate closest to the subject, framing, and style of the original request.
 - Do not adopt candidates with defects that have no means of repair. General defects that need a new image (style, color, count, and so on) belong here too.

@@ -101,7 +101,7 @@ By default each stage allows one regeneration. The table below shows the default
 - The last column is the total when the candidate multiplier in force is 2 or more. With a regeneration limit multiplier of 1x, stage 1 has no regeneration under the multiplier calculation below. A pool swap selects an image that already exists, so it does not count as a regeneration.
 - Light generates images quickly, so it allows one extra round of trial and error for choosing a workaround. The second stage-2 attempt must use a different workaround from the first. Changing only the seed with the same workaround counts as stage 1, not stage 2.
 - Precise and High quality take long per image, so at 1x one regeneration reaches the limit.
-- Stage 3 post-processing fixes part of an existing output and does not count as a regeneration. Apply each tool once and compare.
+- Stage 3 post-processing fixes part of an existing output and does not count as a regeneration. Apply each tool once and compare. If the answer on the face restoration tool is a combination, apply each of its steps once.
 - At the limit, present the best result (defined below) with the defect marked and ask how to proceed. Without a display path, describe the defect location in words (display path judgment in the delivery section of SKILL.md). The choices are: adopt the best result, try again with a workaround the user selects, continue with a regeneration limit multiplier or unlimited the user specifies, switch to a scene without people or an object icon, or change the model (with its download size and estimated time).
 
 Apply the regeneration limit multiplier N as follows.
@@ -109,7 +109,7 @@ Apply the regeneration limit multiplier N as follows.
 - A stage limit is the stage's default limit in the table multiplied by N. A cell whose default limit is 0 (stages 2 and 4 of Precise and High quality) stays 0 regardless of N.
 - In candidate mode, subtract the number of pool swaps from the stage 1 limit, because the candidates are stage 1's seed changes made ahead of time. The number of stage 1 regenerations is `max(0, N * stage 1 default limit - (candidate count - 1))`. The candidate count is the number of candidates for one target image (the candidate multiplier in force). With N at 1, the sum of the stage limits equals the two total columns of the table.
 - Prompt edits and seed changes for general defects also allow up to 3N attempts each (general defects section). Even in a request where a fragile subject appears, count these attempts separately from the stage limits. The stage limits apply only to the response stages for shape defects.
-- N applies only to the number of regenerations. Stage 3 post-processing applies each tool once, as above, regardless of N.
+- N applies only to the number of regenerations. Stage 3 post-processing follows the rule above regardless of N.
 - Each attempt in stages 2 and 4 uses a workaround no earlier attempt used. Skip a stage with no workarounds left, without using its remaining attempts.
 - If the user raises the multiplier or specifies unlimited after reaching the limit, rerun preflight.py with only `--regen-scale` changed. If the multiplier was decided automatically, leave out `--regen-scale-resolved` and `--regen-scale-reason`. Continue counting the attempts already used, and re-enter at the earliest stage with limit left. Re-entering stage 1 applies only a new seed to the first prompt. Re-entering stages 2 and 4 uses only workarounds not used yet.
 

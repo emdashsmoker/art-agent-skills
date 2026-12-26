@@ -22,7 +22,7 @@ These defects are excluded from post-processing by default.
 For requests with a person or a precise object, ask about the policy once before the first image. Apply the answer to later images in the same conversation. If the user changes it, apply the new value from the next defect onward.
 
 - Automatic post-processing (`auto`): once stage 2 is exhausted, enter stage 3 without asking and adopt the corrected result. This answer also counts as consent to install the dependencies.
-- Workarounds only (`bypass`): stage 3 is skipped, so the post-processing dependencies are not installed. Edge trimming requires no installation, so it remains available if the trim answer allows it.
+- Workarounds only (`bypass`): stage 3 is skipped, so the post-processing dependencies are not installed. With the face restoration scope always, only the face restoration tool is installed. Edge trimming requires no installation, so it remains available if the trim answer allows it.
 - Ask each time (`ask`): ask about the tool and whether to proceed each time stage 3 is reached. List the answer on the face restoration tool first for a face defect, and the answer on the region redrawing method first for any other defect.
 
 ## Face restoration scope
@@ -68,7 +68,7 @@ If the answer is a combination, follow the tools and the order the user named, a
 - Read an answer that does not show the joint (such as "GFPGAN, Precise") as the next tool if the tool before it fails.
 - If the user also named a tool for each kind of defect, a condition to stop, and the like, that condition comes first.
 - With several faces, apply the next tool only to the faces where a defect remains. The input is then the image in which the tool before was applied only to the faces without a remaining defect. For GFPGAN, name those faces with `--keep`.
-- With the scope always, apply the first step, up to the first comma, to every image with a person and the next steps only to faces where a defect remains. Spares in candidate mode get the first step only. A combination with the scope always runs to its last step even when the defect policy is workarounds only.
+- With the scope always, apply the first step, up to the first comma, to every image with a person and the next steps only to faces where a defect remains. Spares in candidate mode get the first step only. A combination with the scope always runs to its last step even when the defect policy is workarounds only. When the policy is ask each time, ask before using the next step.
 - Compare the results of all the steps and adopt the one with the fewest defects. If the defects are equal between steps, adopt the one closer to the original look. Add the tools tried and the comparison result to the adoption record.
 - If a face defect remains after the last tool, proceed to the next response stage.
 

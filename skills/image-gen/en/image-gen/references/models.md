@@ -300,5 +300,5 @@ Everything the skill downloads is stored under the cache folder (`~/.cache/image
 - The precise and high-quality presets share the text encoder repository and the executable folder (`sdcpp`). Deleting one of the two targets keeps the shared files while the other preset still has its model files, and deletes them too when it does not.
 - The Hugging Face cache keeps real files in a shared store and only links in the model folders. Deleting a model folder does not free disk space, so delete through cache.py.
 - Keep the caches of the presets this task uses while the conversation continues. If disk space is insufficient for the next download, delete in the order given in the resources and cache section of SKILL.md.
-- A deleted model is downloaded again when used. Delete after a series of images is finished.
+- A deleted model is downloaded again when used. If the user asks for deletion, delete after a series of images is finished.
 - To remove everything the skill installed, run `cache.py delete all` and then delete the virtual environment folder (`venv`). Delete the virtual environment only after the user confirms.

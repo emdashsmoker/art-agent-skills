@@ -225,14 +225,14 @@ PY scripts/patch_torch_load.py                                                  
 
 ## 정리
 
-후처리를 더 사용하지 않으면 캐시를 삭제한다.
+후처리 캐시는 디스크가 부족하거나 사용자가 요청할 때만 삭제한다(SKILL.md의 자원과 캐시 절).
 
 ```
 PY scripts/cache.py delete face
 PY scripts/cache.py delete inpaint
 ```
 
-패키지까지 삭제하려면 `PY -m pip uninstall gfpgan basicsr facexlib`를 실행한다. 가상환경 안의 패키지만 삭제된다.
+사용자가 패키지 삭제까지 요청하면 `PY -m pip uninstall gfpgan basicsr facexlib`를 실행한다. 가상환경 안의 패키지만 삭제된다.
 
 ## 검증 방법
 

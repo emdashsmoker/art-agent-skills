@@ -162,8 +162,8 @@ A preset is a combination of a model and fixed settings. Change the style throug
 | `z-image-turbo` | High quality, slowest | Photographic, the most realistic texture and fine detail of people and objects | about 0.2MP (384x512 equivalent), about 1MP (1024x1024 equivalent) | about 6.4GB |
 
 - With no style or quality requirement, use Standard.
-- Standard produces broken shapes with flat vector keywords. Use Flat or Light for flat vector requests.
-- Flat often cuts off heads or adds picture frames when a person is the main subject. For a person as the main subject, use Standard, Precise, or High quality.
+- Standard produces broken shapes with flat vector keywords. Use Flat or Light for flat vector requests, and Light, Precise, or High quality for flat vector requests with a person as the main subject.
+- Flat often cuts off heads or adds picture frames when a person is the main subject. For a person as the main subject in a style other than flat vector, use Standard, Precise, or High quality.
 - Light tends to produce an illustration-like look even when a photographic style is requested.
 - High quality renders the skin and hair of people and the materials and surfaces of objects more realistically than the other presets. Its shape accuracy is lower than that of Precise, so shape defects in the faces, hands, and feet of people and in objects and props with complex, precise shapes are more frequent than with Precise. Shape defects of people are more frequent still in full-body framing, where the person appears small.
 - Precise follows instructions and renders shapes more accurately than High quality. It renders the anatomy of people and objects and props with complex, precise shapes more reliably than High quality. Its texture is less realistic than that of High quality but more realistic than that of Standard.
@@ -185,8 +185,8 @@ Add a model choice to the pre-generation questions when any condition below appl
 | Condition | Choices |
 |---|---|
 | 10 or more images in one request | Standard, Light |
-| A person is the main subject (including full body or visible hands) | Standard, Precise, High quality |
-| Flat vector or paint-bleed texture requested | Flat, Light |
+| A person is the main subject (including full body or visible hands) | Standard, Precise, High quality. For a flat vector request, Light, Precise, High quality |
+| Flat vector or paint-bleed texture requested, and the main subject is not a person | Flat, Light |
 | The environment check shows insufficient resources | Only the presets that can run |
 | The request has an input image | The presets that support the task (references/image-input.md) |
 
@@ -534,7 +534,7 @@ Without a display path, handle each point as below.
 - Run generation, face restoration, region redrawing, and final upscaling as separate processes, one at a time. Confirm the previous process has exited before starting the next. Running two at once can exhaust memory and cause termination.
 - If a process is terminated for lack of memory, clean up leftover processes and retry once. If memory is still insufficient, offer the lighter presets that can run. If the terminated process is a post-processing tool, handle it by the rule on tools that cannot run in the pre-generation questions section.
 - The skill deletes only files inside its cache folder. It does not modify files outside it or the model caches of other programs. The one exception is candidate mode spare files that the user asked to delete (the spare deletion section of references/candidates.md).
-- If disk space runs low, delete post-processing weights that are no longer needed first, then presets this task does not use. Keep files you will use again in the same conversation, because downloading them again takes time.
+- Delete the downloaded caches only when disk space runs low or the user asks for it. If disk space runs low, delete post-processing weights that are no longer needed first, then presets this task does not use. Keep files you will use again in the same conversation, because downloading them again takes time.
 - Record what you deleted and the free space afterwards.
 - In environments that wipe files when the session ends, set up the virtual environment and models again in the next session.
 

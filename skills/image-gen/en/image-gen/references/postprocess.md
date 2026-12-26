@@ -225,14 +225,14 @@ PY scripts/patch_torch_load.py                                                  
 
 ## Cleanup
 
-If post-processing is no longer needed, delete its caches.
+Delete the post-processing caches only when disk space runs low or the user asks for it (the resources and cache section of SKILL.md).
 
 ```
 PY scripts/cache.py delete face
 PY scripts/cache.py delete inpaint
 ```
 
-To remove the packages as well, run `PY -m pip uninstall gfpgan basicsr facexlib`. Only packages inside the virtual environment are removed.
+If the user asks to remove the packages as well, run `PY -m pip uninstall gfpgan basicsr facexlib`. Only packages inside the virtual environment are removed.
 
 ## Validation
 

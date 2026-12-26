@@ -548,6 +548,7 @@ PY scripts/cache.py delete all    # the whole cache except the virtual environme
 | Exit code 2, argument error | Missing argument or value out of range | Correct the argument as the message indicates. For BOX_TOO_LARGE, split the box |
 | Exit code 3 | Weight or engine download failed | Run again. If it fails repeatedly, disable final upscaling or remove the precise and high-quality presets from the choices, and inform the user |
 | Exit code 4 | Missing dependency | Return to setup or the post-processing install |
+| Exit code 5 | Saving the result file failed (no write permission, insufficient disk space) | Check write permission and free disk space at the save path, then run again |
 | Exit code 6 | Not enough memory or disk | If the message names GPU memory, add `--device cpu` to the same command to generate on the CPU, and give the updated time estimate. For disk, delete non-default preset caches with cache.py and retry. For memory, follow the steps in the model lock section. If the 8-bit files lack memory, include the optimized setting among the choices, and if a large generation resolution lacks memory, include the optimized resolution |
 | Exit code 7 | Output check failed | Regenerate with another seed. If the message suggests `--device cpu` or GPU acceleration is in use, first generate with the same seed and `--device cpu` |
 | Exit code 8 | Weight hash mismatch, the damaged file was deleted | Run again to download a fresh copy. If it fails repeatedly, disable that feature and inform the user |

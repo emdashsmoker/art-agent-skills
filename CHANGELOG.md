@@ -53,6 +53,7 @@ Changelog rules
 - Changed the guide for an unavailable preset, package or download from a stop to alternatives that fit the request (#101)
 - Fixed `cache.py` and the disk space checks, which missed models in a folder set with `HF_HOME` or `HF_HUB_CACHE` (#101)
 - Fixed rules in the documents that contradicted each other or the scripts (#101)
+- Changed the answer guide of the finger and limb redrawing question to the complete answer for each scope (`6-a-a`, `6-b-a`, `6-a-b`, `6-b-b`) (#102)
 
 * 낙서 변환, 내용 편집, 화풍 변경, 부분 교체를 위한 이미지 입력 기능 추가 (`--image`, `preflight.py --task`) (#98)
 * 뒤틀린 얼굴과 복잡한 형태의 부위 다시 그리기용 정밀 프리셋 추가 (`region_fix.py --preset`, 최적화, 기본값, 직접 입력 해상도) (#98)
@@ -77,6 +78,7 @@ Changelog rules
 * 프리셋, 패키지, 내려받기를 사용할 수 없는 경우의 안내를 작업 중단에서 대안 제시로 변경 (#101)
 * `HF_HOME`이나 `HF_HUB_CACHE`로 지정한 폴더의 모델에 대한 `cache.py` 조회 누락과 디스크 여유 공간 확인 오류 수정 (#101)
 * 문서 안의 규칙 간 모순과 스크립트와의 불일치 수정 (#101)
+* 손가락과 팔다리 다시 그리기 질의의 답변 안내를 사용 범위별 입력값 표기로 변경 (`6-a-a`, `6-b-a`, `6-a-b`, `6-b-b`) (#102)
 
 ### image-gen-addon-codeformer
 - Changed the question numbers and the face tool order to match the region redrawing item of `image-gen` (#98)

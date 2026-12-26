@@ -44,7 +44,7 @@ The optimized and default settings follow the same precision rule. bfloat16 keep
 | `dreamshaper-8-lcm` | 6.0GB | 3.5GB |
 | `sdxs` | 3.5GB | 2.5GB |
 | `tiny-sd` | 4.0GB | 3.0GB |
-| Region redrawing | 6.0GB | 3.5GB |
+| SD 1.5 inpainting (face restoration, region redrawing) | 6.0GB | 3.5GB |
 
 Each threshold is the float32 weight file size plus working memory during generation. GPU acceleration takes the bfloat16 threshold. If total memory is below the bfloat16 threshold, generate.py stops with exit code 6.
 
@@ -113,37 +113,37 @@ Custom input changes only the values the user names and takes the rest from the 
 
 ### Question examples
 
-Example for a request without a model choice condition (continues after item 10 of the question example in SKILL.md):
+Example for a request without a model choice condition (continues after item 11 of the question example in SKILL.md):
 
-> 11. [Generation setting] Sets the step count and the way weights are loaded for the same model. Times are estimates for this runtime environment.
+> 12. [Generation setting] Sets the step count and the way weights are loaded for the same model. Times are estimates for this runtime environment.
 >    a) Optimized setting: generates in 3 steps. About 10 seconds per image, the whole frame is soft and fingers and clothing edges tend to smear
 >    b) Default setting (recommended): generates in 15 steps, the model publisher's default. About 35 seconds per image, skin, fabric, and background are sharp
->    c) Custom input: set the step count, guidance, or loading precision. Values you leave out follow the default setting (example: 11-c 8 steps)
+>    c) Custom input: set the step count, guidance, or loading precision. Values you leave out follow the default setting (example: 12-c 8 steps)
 
 Example when probe.py prints a custom suggestion:
 
-> 11. [Generation setting] Sets the step count and the way weights are loaded for the same model. Times are estimates for this runtime environment.
+> 12. [Generation setting] Sets the step count and the way weights are loaded for the same model. Times are estimates for this runtime environment.
 >    a) Optimized setting: generates in 3 steps. About 20 seconds per image, the whole frame is soft and fingers and clothing edges tend to smear
 >    b) Default setting: generates in 15 steps, the model publisher's default. About 1 minute 25 seconds per image, skin, fabric, and background are sharp
->    c) Custom input (recommended): I suggest 10 steps, which fit within 1 minute per image in this runtime environment. About 55 seconds per image, and you can set other values too (example: 11-c 12 steps)
+>    c) Custom input (recommended): I suggest 10 steps, which fit within 1 minute per image in this runtime environment. About 55 seconds per image, and you can set other values too (example: 12-c 12 steps)
 
 If a model choice condition applies, put model choice at the number before the generation setting and move the generation setting to the next number. Example:
 
-> 11. [Model choice] A person is the main subject, so the rate of shape defects depends on the model. Times follow the generation setting recommended in item 12 and are estimates for this runtime environment.
+> 12. [Model choice] A person is the main subject, so the rate of shape defects depends on the model. Times follow the generation setting recommended in item 13 and are estimates for this runtime environment.
 >    a) Standard (DreamShaper 8 LCM): about 35 seconds per image, 512px, frequent hand and clothing defects
 >    b) Precise (FLUX.2 klein 4B): about 5 minutes 30 seconds per image, 384x512, the most accurate instruction following and shapes. Downloads about 8.8GB on the first run
 >    c) High quality (Z-Image Turbo): about 11 minutes 30 seconds per image, 384x512, the most realistic texture and fine detail. In full-body framing, face, hand, and foot defects are more frequent than with Precise. Downloads about 11.1GB on the first run
-> 12. [Generation setting] Sets the step count and the way weights are loaded for the same model. Times are estimates for this runtime environment.
+> 13. [Generation setting] Sets the step count and the way weights are loaded for the same model. Times are estimates for this runtime environment.
 >    a) Optimized setting: Standard in 3 steps, Precise and High quality with 4-bit quantized files. Per image, Standard about 10 seconds, Precise about 5 minutes 40 seconds, High quality about 12 minutes 30 seconds
 >    b) Default setting (recommended): Standard in 15 steps, the model publisher's default, Precise and High quality with 8-bit quantized files. Per image, Standard about 35 seconds, Precise about 5 minutes 30 seconds, High quality about 11 minutes 30 seconds. On the first run Precise downloads about 8.8GB and High quality about 11.1GB
->    c) Custom input: set the step count, guidance, or loading precision for Standard, and the step count, quantization level, or memory mapping for Precise and High quality. Values you leave out follow the default setting (example: 12-c 8-bit, 6 steps)
+>    c) Custom input: set the step count, guidance, or loading precision for Standard, and the step count, quantization level, or memory mapping for Precise and High quality. Values you leave out follow the default setting (example: 13-c 8-bit, 6 steps)
 
 Example of the generation setting item when the recommendation differs by model (a CPU without native bfloat16 instructions where only Standard misses the time condition):
 
-> 12. [Generation setting] Sets the step count and the way weights are loaded for the same model. Times are estimates for this runtime environment, and the recommended setting differs by model.
+> 13. [Generation setting] Sets the step count and the way weights are loaded for the same model. Times are estimates for this runtime environment, and the recommended setting differs by model.
 >    a) Optimized setting: Standard in 3 steps, Precise and High quality with 4-bit quantized files. Per image, Standard about 20 seconds, Precise about 5 minutes 20 seconds, High quality about 12 minutes
 >    b) Default setting (recommended for Precise and High quality): Standard in 15 steps, Precise and High quality with 8-bit quantized files. Per image, Standard about 1 minute 25 seconds, Precise about 5 minutes, High quality about 11 minutes. On the first run Precise downloads about 8.8GB and High quality about 11.1GB
->    c) Custom input (recommended for Standard): for Standard I suggest 10 steps, which fit within 1 minute per image (about 55 seconds). You can set other values too (example: 12-c 12 steps)
+>    c) Custom input (recommended for Standard): for Standard I suggest 10 steps, which fit within 1 minute per image (about 55 seconds). You can set other values too (example: 13-c 12 steps)
 
 The times in the examples illustrate the format only. Use probe.py's estimates in actual questions.
 
@@ -223,12 +223,12 @@ Write the generation resolution item of the pre-generation questions in SKILL.md
 
 ### Generation resolution question examples
 
-Example for a request where the user said quality comes first, so the High quality model is set (continues after item 11, the generation setting, of the question example in SKILL.md):
+Example for a request where the user said quality comes first, so the High quality model is set (continues after item 12, the generation setting, of the question example in SKILL.md):
 
-> 12. [Generation resolution] This sets the pixel size the model draws. The composition changes with the size even with the same seed. Times are based on the generation setting recommended in item 11 and are estimates for this runtime environment.
+> 13. [Generation resolution] This sets the pixel size the model draws. The composition changes with the size even with the same seed. Times are based on the generation setting recommended in item 12 and are estimates for this runtime environment.
 >    a) Optimized resolution (recommended): generates at about 0.2MP (384x512 at 3:4). About 11 minutes 30 seconds per image, and the face and hands are drawn small, so details can be blurry
 >    b) Default resolution: generates at about 1MP (880x1184 at 3:4), the training resolution of the model. About 1 hour 16 minutes per image, with sharp eyes, fingers, and skin texture
->    c) Custom: name one side or width x height. Only the pixel count is used, and the ratio follows the target format (example: 12-c 768x768)
+>    c) Custom: name one side or width x height. Only the pixel count is used, and the ratio follows the target format (example: 13-c 768x768)
 
 Example for a flat vector request with objects only, where model choice (Flat, Light) is asked as item 8 after the first seven items. The two models have the same generation settings, so the generation setting item is skipped and the generation resolution takes the number right after model choice:
 
@@ -237,12 +237,12 @@ Example for a flat vector request with objects only, where model choice (Flat, L
 >    b) Default resolution (recommended): Flat generates at 512x512, its training resolution. About 17 seconds per image
 >    c) Custom: name one side of a square. It is rounded to a multiple of 64 within 256-768 (example: 9-c 640)
 
-A request with a person that meets a model choice condition puts the generation resolution after model choice and the generation setting. Example continuing items 11 and 12 of the generation setting question section:
+A request with a person that meets a model choice condition puts the generation resolution after model choice and the generation setting. Example continuing items 12 and 13 of the generation setting question section:
 
-> 13. [Generation resolution] This sets the pixel size the model draws. The composition changes with the size even with the same seed. Standard has one resolution, 512x512. Times are based on the generation setting recommended in item 12 and are estimates for this runtime environment.
+> 14. [Generation resolution] This sets the pixel size the model draws. The composition changes with the size even with the same seed. Standard has one resolution, 512x512. Times are based on the generation setting recommended in item 13 and are estimates for this runtime environment.
 >    a) Optimized resolution (recommended): Precise and High quality generate at about 0.2MP (384x512 at 3:4). Per image, Precise about 5 minutes 30 seconds, High quality about 11 minutes 30 seconds
 >    b) Default resolution: Precise and High quality generate at about 1MP (880x1184 at 3:4), their training resolution. Per image, Precise about 25 minutes, High quality about 1 hour 16 minutes, with sharp eyes, fingers, and skin texture
->    c) Custom: name one side or width x height. For Precise and High quality, only the pixel count is used, and the ratio follows the target format (example: 13-c 768x768)
+>    c) Custom: name one side or width x height. For Precise and High quality, only the pixel count is used, and the ratio follows the target format (example: 14-c 768x768)
 
 The times in the examples illustrate the format only. Use probe.py's estimates in actual questions.
 
@@ -291,8 +291,8 @@ Everything the skill downloads is stored under the cache folder (`~/.cache/image
 | `dreamshaper-8-lcm`, `sdxs`, `tiny-sd` | That model repository |
 | `flux2-klein-4b` | The diffusion model repository and the VAE repository of the precise preset |
 | `z-image-turbo` | The diffusion model repository and the VAE repository of the high-quality preset |
-| `inpaint` | The region redrawing model and LCM-LoRA |
-| `face` | The face restoration weight folder (`face`) |
+| `inpaint` | The SD 1.5 inpainting model and LCM-LoRA (used for face restoration and region redrawing) |
+| `face` | The GFPGAN weight folder (`face`) |
 | `sr` | The final upscaling weight folder (`sr`) |
 | `all` | The whole cache folder except the virtual environment (`venv`) |
 

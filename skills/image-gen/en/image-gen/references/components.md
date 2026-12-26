@@ -14,8 +14,8 @@ The skill package contains no model weights, executables, or external packages. 
 | Precise preset VAE | FLUX.2 [klein] 4B VAE | https://huggingface.co/black-forest-labs/FLUX.2-klein-4B | Apache-2.0 |
 | High-quality preset diffusion model | Z-Image Turbo, GGUF Q4_0 conversion | https://huggingface.co/leejet/Z-Image-Turbo-GGUF | Apache-2.0 |
 | High-quality preset VAE | Z-Image Turbo VAE | https://huggingface.co/Tongyi-MAI/Z-Image-Turbo | Apache-2.0 |
-| Region redrawing | Stable Diffusion 1.5 Inpainting | https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-inpainting | CreativeML OpenRAIL-M |
-| Region redrawing speed-up | LCM-LoRA SD 1.5 | https://huggingface.co/latent-consistency/lcm-lora-sdv1-5 | OpenRAIL++-M |
+| SD 1.5 face restoration and region redrawing | Stable Diffusion 1.5 Inpainting | https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-inpainting | CreativeML OpenRAIL-M |
+| SD 1.5 face restoration and region redrawing speed-up | LCM-LoRA SD 1.5 | https://huggingface.co/latent-consistency/lcm-lora-sdv1-5 | OpenRAIL++-M |
 | Final upscaling | Real-ESRGAN realesr-general-x4v3, realesr-animevideov3 | https://github.com/xinntao/Real-ESRGAN/releases/tag/v0.2.5.0 | BSD-3-Clause |
 | Face restoration | GFPGAN v1.3 | https://github.com/TencentARC/GFPGAN/releases/tag/v1.3.0 | Apache-2.0 |
 | Face detection and parsing | facexlib helper weights | https://github.com/xinntao/facexlib/releases | MIT |

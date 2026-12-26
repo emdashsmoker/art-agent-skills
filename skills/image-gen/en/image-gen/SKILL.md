@@ -32,7 +32,7 @@ Diffusion models cannot draw text, exact connector lines, numbers, or exact coun
 - Run commands from the user's working folder. Save results to the path the user specifies. If none is given, use the output folder the environment defines. If that is also absent, save to the working folder and give the user the absolute path.
 - The scripts run with the same commands on Linux, macOS, and Windows. The precise and high-quality presets run on Linux x86_64, Apple Silicon macOS, and Windows x64.
 - Every file the skill downloads is stored in the cache folder `~/.cache/image-gen`. Set the environment variable `IMAGE_GEN_HOME` to change its location.
-- Features that download files from GitHub are the engine of the precise and high-quality presets (`leejet/stable-diffusion.cpp`), final upscaling (`xinntao/Real-ESRGAN`) and face restoration (`TencentARC/GFPGAN`, `xinntao/facexlib`). If the runtime environment has a tool that attaches a GitHub repository to the session, call it with the matching repository before each feature's first run. Pass the parts before and after `/` as separate owner and repository name values. Follow any access route the tool's reply specifies. Skip this step when no such tool exists or the call is refused.
+- Features that download files from GitHub are the engine of the precise and high-quality presets (`leejet/stable-diffusion.cpp`), final upscaling (`xinntao/Real-ESRGAN`) and face restoration with GFPGAN (`TencentARC/GFPGAN`, `xinntao/facexlib`). If the runtime environment has a tool that attaches a GitHub repository to the session, call it with the matching repository before each feature's first run. Pass the parts before and after `/` as separate owner and repository name values. Follow any access route the tool's reply specifies. Skip this step when no such tool exists or the call is refused.
 
 ## Setup
 
@@ -212,6 +212,7 @@ Before the first image, ask every applicable item from the table below in one me
 | Edge trim | Every request | Never |
 | Defect post-processing | A person or a precise object appears | Never |
 | Face restoration scope | A person appears | Never |
+| Face restoration tool | A person appears | Face restoration scope is off, or face restoration scope is only on defects while defect post-processing is workarounds only |
 | Finger and limb redrawing | A person appears | Defect post-processing is workarounds only |
 | Candidate generation | Every request | Never |
 | Candidate selection | A display path exists | Candidate generation is 1x |
@@ -227,7 +228,7 @@ Before the first image, ask every applicable item from the table below in one me
 - If even one person appears in the frame, treat the request as one with a person, regardless of size, share of the frame, or style. Small, distant people show the most severe face defects, so a small share is not a reason to skip. If uncertain, treat it as a request with a person.
 - A precise object is one recognized by how its parts connect: a bicycle, glasses, a chair, a ladder, a keyboard.
 - Omit only the items the user has already answered. Also ask the items that have a recommended option.
-- If the user delegates ("you decide", "use the defaults"), present the recommended combination in one line and obtain confirmation. Example: "Shall I proceed with 1-b, 2-b, 3-a, 4-a, 5-a, 6-a, 9-a, 10-a, 11-b, 12-a?" For non-photographic styles the recommended combination sets face restoration to off. Example: "Shall I proceed with 1-b, 2-b, 3-a, 4-c, 5-a, 6-a, 9-a, 10-a, 11-b, 12-a?" The recommended candidate generation is 1x. The upfront workaround remains at its default, off. The regeneration limit multiplier remains at its default, 1x. The generation setting and the generation resolution are the ones probe.py recommends for the model in use.
+- If the user delegates ("you decide", "use the defaults"), present the recommended combination in one line and obtain confirmation. Example: "Shall I proceed with 1-b, 2-b, 3-a, 4-a, 5-a, 6-a-a, 7-a, 10-a, 11-a, 12-b, 13-a?" For non-photographic styles the recommended combination sets face restoration to off. Example: "Shall I proceed with 1-b, 2-b, 3-a, 4-c, 6-a-a, 7-a, 10-a, 11-a, 12-b, 13-a?" The recommended face restoration tool is GFPGAN. The recommended candidate generation is 1x. The upfront workaround remains at its default, off. The regeneration limit multiplier remains at its default, 1x. The generation setting and the generation resolution are the ones probe.py recommends for the model in use.
 - Ask about final upscaling, edge trimming, candidate generation, the upfront workaround, the regeneration limit multiplier, the generation setting, and the generation resolution even when only objects appear.
 - Before asking, make the display path judgment from the delivery section. Without a display path, reduce the items and choices as specified in that section's table.
 - Candidate generation generates more candidates than the target count at once and selects from them. It performs defect handling step 1 (regenerate with the same prompt and a new seed) in advance, at generation time. The default 1x generates only the target count.
@@ -235,6 +236,7 @@ Before the first image, ask every applicable item from the table below in one me
 - Take a custom answer as a whole-number multiplier. When each target image has its own prompt, a total count alone does not decide how many images each prompt gets.
 - In the choices of spare candidate finishing, name only the batch processes the user can select in this question. For objects only, name final upscaling alone.
 - The choices of the generation setting item and the generation resolution item, the record when each is not asked, and their question examples follow the generation setting question section and the generation resolution section of references/models.md.
+- The face restoration tool decides which tool corrects a face. GFPGAN is recommended because it takes less time and preserves the original look. The choices of Precise, their recommendation mark, the way to calculate the size and the estimated time of each resolution, and leaving out a resolution that does not fit memory are the same as for the region redrawing method below. State the estimated time for one face. The combination is a free answer in which the user names the tools and their order, so the choice text gives only typical examples. If a combination holds Precise without a resolution, use the optimized resolution and tell the user in one line before generating. This answer applies to faces, and the answer on the region redrawing method applies to parts other than the face. The characteristics of each tool and the order of a combination are in the face restoration tool section of references/postprocess.md.
 - The region redrawing method decides which model redraws the part where a defect remains. The basic method is recommended because it takes less time and a smaller download. Automatic post-processing redraws a part whenever a defect remains, so the recommendation follows the use of resources. Split Precise into one choice per resolution and mark the optimized resolution "recommended for Precise". Calculate the size, the estimated time, and the memory fit of each resolution with `probe.py --estimate --task region --ratio 1:1`, and add `--custom-resolution 768 --custom-preset flux2-klein-4b` for a size the user names. Leave out a resolution that does not fit memory. If the request generates with Precise, state in the choice that nothing more is downloaded.
 - Judge the 10-image condition of the model choice question by the target count. The multiplier is answered in the same question, so whether to ask the model question cannot depend on the multiplier answer.
 - If automatic resolves to 1x, the answers for candidate selection and spare candidate finishing are not used.
@@ -244,17 +246,18 @@ Before the first image, ask every applicable item from the table below in one me
 Question format:
 
 - Number only the applicable items from 1 in order, and write choices as a), b), c). Model choice, the generation setting, the generation resolution, and the region redrawing method take the last numbers in this order. Skip the items that do not apply and keep the numbers consecutive.
-- For a conditional item (finger and limb redrawing, candidate selection, spare candidate finishing, region redrawing method), state its condition in the first sentence with the actual item numbers.
+- For a conditional item (face restoration tool, finger and limb redrawing, candidate selection, spare candidate finishing, region redrawing method), state its condition in the first sentence with the actual item numbers.
+- Finger and limb redrawing takes two letters in a row, the answer on fingers and limbs and the answer on toes (example: 6-b-a). Without the second letter, record toes as off.
 - Write a numbered list in plain conversation text. Do not use code blocks or tables.
 - Put the answer format and an example answer on the first line.
 - Fit the examples in the upfront workaround choices to the parts of the request where defects tend to appear. Example: for a bicycle request, name a futuristic e-bike without spokes for optimize and a replacement with a futuristic vehicle without wheels for maximum.
 - For photographic or watercolor requests, add a one-line warning to the final upscaling item. Example: "Upscaling removes skin texture and paper grain from photographic and watercolor styles."
-- For non-photographic styles such as flat vector, line art, or cel shading, mark "off" as recommended for face restoration scope and add a one-line reason. Example: "In this style, only the restored face becomes photographic and does not match the drawing." Face restoration tools were trained on real photographs of faces.
-- In the description of the face restoration scope item, add one line on how non-frontal faces are handled. Example: "For a person whose face is turned at an angle or to the side, restoration can make the face look unnatural, so I compare it with the original and use the better one." Face restoration tools were trained mostly on frontal photographs and align faces to a frontal reference.
+- For non-photographic styles such as flat vector, line art, or cel shading, mark "off" as recommended for face restoration scope and add a one-line reason. Example: "In this style, only the restored face becomes photographic and does not match the drawing." GFPGAN, the recommended tool, was trained on real photographs of faces.
+- In the description of the face restoration scope item, add one line on how non-frontal faces are handled. Example: "For a person whose face is turned at an angle or to the side, restoration can make the face look unnatural, so I compare it with the original and use the better one." GFPGAN was trained mostly on frontal photographs and aligns faces to a frontal reference.
 
 Example for a request with a person:
 
-> Before generating, I would like to confirm the items below. Please answer with the item number and choice letter. (Example: 1-b, 2-c, 3-a, 4-b, 5-a, 6-d, 7-b, 8-c, 9-a, 10-a, 11-b, 12-a)
+> Before generating, I would like to confirm the items below. Please answer with the item number and choice letter. (Example: 1-b, 2-c, 3-a, 4-b, 5-a, 6-a-a, 7-d, 8-b, 9-c, 10-a, 11-a, 12-b, 13-a)
 > 1. [Final upscaling] Applied once at the end, after defect fixes and trimming.
 >    a) None: trimming and enlargement to the target size leave some blur
 >    b) general: suitable for most styles
@@ -265,47 +268,58 @@ Example for a request with a person:
 >    c) Free ratio allowed: when b does not resolve it, I present preview candidates with other ratios (for example a wider frame) and apply the ratio you select
 >    d) Free ratio, automatic: when b does not resolve it, I select the candidate closest to the original framing, apply it, and let you know. The aspect ratio may change
 > 3. [Defect post-processing] People's faces, clothing, and accessories may show shape defects.
->    a) Automatic post-processing: defects remaining after seed changes and prompt workarounds are corrected automatically with face restoration and region redrawing (about 1.2GB to install, about 2.3GB or 5.2GB more for region redrawing, depending on item 12)
+>    a) Automatic post-processing: defects remaining after seed changes and prompt workarounds are corrected automatically with face restoration and region redrawing (the download size depends on the tools chosen in items 5 and 13)
 >    b) Workarounds only: proceeds without installation, using seed changes, prompt workarounds, and composition workarounds
 >    c) Ask each time: I will ask each time post-processing is needed
 > 4. [Face restoration scope] For a person whose face is turned at an angle or to the side, restoration can make the face look unnatural, so I compare it with the original and use the better one.
 >    a) Only on defects: applied according to item 3 when a face defect is found
->    b) Always: applies face restoration to every image with a person, regardless of defects. Eyes and teeth become sharper (applies even if item 3 is b, about 1.2GB to install)
+>    b) Always: applies face restoration to every image with a person, regardless of defects. Eyes and teeth become sharper (applies even if item 3 is b)
 >    c) Off: face restoration is neither installed nor used. Face defects are handled with seed changes and workarounds, and the clothing and accessory redrawing selected in item 3 remains as chosen
-> 5. [Finger and limb redrawing] Only if item 3 is a or c. Redrawing can change the shape and the pose, and the results vary, so edge trimming, seed changes, and prompt workarounds are always tried first.
+> 5. [Face restoration tool] Only if item 4 is not c, and items 3-b and 4-a are not both chosen. Decides which tool corrects a face. Times are estimates for one face in this environment. If item 4 is b, this time is added for each face in every image with a person.
+>    a) GFPGAN (recommended): within a minute. Sharpens blurry pupils and teeth and preserves the original look. A distorted face is corrected only in part. Downloads about 1.2GB on the first run
+>    b) SD 1.5 inpainting: within a minute. Draws the face anew to correct distortion, and the look and the skin color may change. Downloads about 2.3GB on the first run
+>    c) Precise (FLUX.2 klein 4B), optimized resolution (recommended for Precise): redraws at 448x448, about 9 minutes. Corrects blur and distortion together. The face is drawn anew, so its look and expression may change. Downloads about 5.2GB on the first run
+>    d) Precise, default resolution: redraws at 1024x1024, about 45 minutes. Details are sharper when the face is large in the frame. For a small face the difference from c is small
+>    e) Precise, custom input: name one side or width x height. Only the pixel count is used, the shape is a square (example: 5-e 768)
+>    f) Combination: name the tools and their order freely (examples: 5-f GFPGAN, then SD 1.5 if it fails; 5-f GFPGAN, then Precise if it fails; 5-f SD 1.5, then GFPGAN on its result)
+> 6. [Finger and limb redrawing] Only if item 3 is a or c. Redrawing can change the shape and the pose, and the results vary, so edge trimming, seed changes, and prompt workarounds are always tried first. Please answer with two letters in a row, the first for fingers and limbs and the second for toes (example: 6-a-a is off for both, 6-b-a is on for fingers and limbs only).
+>    [First letter: fingers and limbs]
 >    a) Off (recommended): remaining defects are handled with a composition that places the hands or limbs outside the frame
->    b) On: applied once to a remaining defect, and you see a before and after comparison. Hands are redrawn with the method of item 12, extra or missing limbs with the basic method. A hand that holds an object is redrawn only if item 12 is Precise
-> 6. [Candidate generation] I generate more candidates than the target count at once and select from them. This reduces the wait for regeneration after a defect. Counts and times are for a target of 1 image and are estimates for this runtime environment.
+>    b) On: applied once to a remaining defect, and you see a before and after comparison. Hands are redrawn with the method of item 13, extra or missing limbs together with their hand or foot with the basic method. A hand that holds an object is redrawn only if item 13 is Precise
+>    [Second letter: toes]
+>    a) Off (recommended): remaining defects are handled with a composition that places the feet outside the frame
+>    b) On: tried once with the method of item 13, and you see a before and after comparison. In the tests of this skill, the success rate of correcting toe defects was extremely low, so select this if you would like to try it anyway
+> 7. [Candidate generation] I generate more candidates than the target count at once and select from them. This reduces the wait for regeneration after a defect. Counts and times are for a target of 1 image and are estimates for this runtime environment.
 >    a) 1x: 1 image, about 40 seconds
 >    b) 2x: 2 images, about 1 minute 20 seconds
 >    c) 3x: 3 images, about 2 minutes
 >    d) Automatic: 1-3 images, about 40 seconds to 2 minutes. I increase the multiplier only for defect-prone requests such as people, hands, or crowds, and inform you of it before generating
->    e) Custom: enter a whole-number multiplier (example: 6-e 4)
-> 7. [Candidate selection] Only if item 6 is not a.
+>    e) Custom: enter a whole-number multiplier (example: 7-e 4)
+> 8. [Candidate selection] Only if item 7 is not a.
 >    a) Agent selection: I select the target count, starting from candidates without defects, and continue through to completion
 >    b) User selection: right after generation I present one numbered contact sheet, and finish the candidates you select by number
-> 8. [Spare candidate finishing] Only if item 6 is not a, and item 1 is not a or item 4 is b. Determines whether the candidates you do not select (spares) receive final upscaling and always-on face restoration. Defect repairs apply to adopted images only.
+> 9. [Spare candidate finishing] Only if item 7 is not a, and item 1 is not a or item 4 is b. Determines whether the candidates you do not select (spares) receive final upscaling and always-on face restoration. Defect repairs apply to adopted images only.
 >    a) Adopted only: spares are delivered as generated. Any spare can be finished later on request
 >    b) All candidates: spares are delivered finished as well. Post-processing time increases with the number of candidates
 >    c) Automatic: I choose a or b to suit the task and inform you before generating
-> 9. [Upfront workaround] Diffusion models often produce defects in complex parts such as people's faces and fingers, the joints of objects, and building structures. Determines whether the first image already avoids such parts. A stronger workaround reduces defects and increases the departure from your request.
+> 10. [Upfront workaround] Diffusion models often produce defects in complex parts such as people's faces and fingers, the joints of objects, and building structures. Determines whether the first image already avoids such parts. A stronger workaround reduces defects and increases the departure from your request.
 >    a) Off (default): I first generate the image as you requested. If a defect appears, I try trimming and a new seed first, and apply workarounds step by step only if the defect remains
 >    b) Optimize: the subject and scene remain as requested, and the first prompt adds staging that removes, hides, or places defect-prone parts outside the frame. For this request, this means staging such as hands lowered at the sides, a shot that places the hands outside the frame, sunglasses, or gloves
 >    c) Maximum: only the message you want to convey and where the image will be used are preserved, and defect-prone elements are avoided as much as possible. I may change the framing to a side view or a silhouette or remove elements such as a background crowd, and if needed replace the subject with another object or scene of the same meaning. I ask for confirmation before replacing a subject you specified, and inform you before generating when I change the framing or remove elements
-> 10. [Regeneration limit multiplier] Determines the maximum number of regenerations while a defect remains. The actual count is the default limits for shape defects and for other defects (framing, color, count, and the like) each multiplied by this multiplier, and generating more candidates reduces the regenerations with the same prompt and a new seed by as much. When the limit is reached, I present the best result and ask how to proceed.
+> 11. [Regeneration limit multiplier] Determines the maximum number of regenerations while a defect remains. The actual count is the default limits for shape defects and for other defects (framing, color, count, and the like) each multiplied by this multiplier, and generating more candidates reduces the regenerations with the same prompt and a new seed by as much. When the limit is reached, I present the best result and ask how to proceed.
 >    a) 1x (default)
 >    b) 2x
 >    c) 3x
 >    d) Automatic: I choose between 1x and 3x based on how often the subject breaks, where the image will be used, the generation speed of this runtime environment, and the working time, and tell you before generating
->    e) Custom: enter a whole-number multiplier (example: 10-e 5)
+>    e) Custom: enter a whole-number multiplier (example: 11-e 5)
 >    f) Unlimited (not recommended): if a defect remains after 3x, I keep generating with the best result's prompt and a new seed without asking. I report progress in one line each time the attempts reach the default limit count. If you chose ask each time for defect post-processing, free ratio previews for edge trim, or user selection for candidates, I still wait for your answer at those questions
-> 12. [Region redrawing method] Only if item 3 is a or c. Decides which model redraws a defect that remains in one part, such as a broken glasses rim, a missing strap, or a distorted face. It also applies to hands if item 5 is on. Times are estimates for this environment.
->    a) Basic method (recommended): within a minute per part. In complex shapes the defect may remain or the look of a face may change. Downloads about 2.3GB on the first run
->    b) Precise (FLUX.2 klein 4B), optimized resolution (recommended for Precise): redraws at 448x448, about 9 minutes per part. Renders distorted faces, fingers, and complex shapes more accurately. Downloads about 5.2GB on the first run
->    c) Precise, default resolution: redraws at 1024x1024, about 45 minutes per part. Details are sharper when the part is large, such as a face in a large photo. For a small part the difference from b is small
->    d) Precise, custom input: name one side or width x height. Only the pixel count is used, the shape is a square (example: 12-d 768)
+> 13. [Region redrawing method] Only if item 3 is a or c. Decides which model redraws a defect that remains in one part other than the face, such as a broken glasses rim or a missing strap. It also applies to hands if item 6 is on. Times are estimates for this environment.
+>    a) SD 1.5 inpainting, the basic method (recommended): within a minute per part. In complex shapes the defect may remain. Downloads about 2.3GB on the first run, only once if item 5 is SD 1.5 as well
+>    b) Precise (FLUX.2 klein 4B), optimized resolution (recommended for Precise): redraws at 448x448, about 9 minutes per part. Renders fingers and complex shapes more accurately. Downloads about 5.2GB on the first run, only once if item 5 is Precise as well
+>    c) Precise, default resolution: redraws at 1024x1024, about 45 minutes per part. Details are sharper when the part is large in a large photo. For a small part the difference from b is small
+>    d) Precise, custom input: name one side or width x height. Only the pixel count is used, the shape is a square (example: 13-d 768)
 
-The example of item 11, the generation setting, and the example of the model choice item when a model choice condition applies are in the generation setting question section of references/models.md. The example of the generation resolution item is in the generation resolution section of the same file. The times in the example illustrate the format only. Use probe.py's estimates in actual questions.
+The example of item 12, the generation setting, and the example of the model choice item when a model choice condition applies are in the generation setting question section of references/models.md. The example of the generation resolution item is in the generation resolution section of the same file. The times in the example illustrate the format only. Use probe.py's estimates in actual questions.
 
 ### Reading before recording
 
@@ -318,15 +332,15 @@ If the upfront workaround answer is optimize or maximum, or the regeneration lim
 After the user answers, write preflight.json to the output folder with preflight.py. The generation scripts stop with exit code 2 when this file is missing, and preflight.py stops with exit code 2 and lists missing items when a required answer is absent. Do not record values filled in without asking.
 
 ```
-# A person appears, answer "1-b, 2-c, 3-a, 4-b, 5-a, 6-d, 7-b, 8-c, 9-b, 10-d, 11-b, 12-a", automatic judgment chose 3x candidates, all candidates, and a 3x regeneration limit, the Standard model has one resolution so it was not asked
-PY scripts/preflight.py --out ./outputs --subject person --display available --enhance general --trim free --postfix auto --face-scope always --finger-inpaint off --region-method basic --candidates auto --candidates-resolved 3 --candidates-reason "full body framing with hands visible" --candidate-pick user --spare-finish auto --spare-finish-resolved all --spare-finish-reason "user selection with always-on face restoration" --upfront-workaround optimize --regen-scale auto --regen-scale-resolved 3 --regen-scale-reason "full body framing with hands visible, about 35 seconds per image" --gen-setting default --resolution optimized --user-reply "1-b, 2-c, 3-a, 4-b, 5-a, 6-d, 7-b, 8-c, 9-b, 10-d, 11-b, 12-a"
+# A person appears, answer "1-b, 2-c, 3-a, 4-b, 5-a, 6-a-a, 7-d, 8-b, 9-c, 10-b, 11-d, 12-b, 13-a", automatic judgment chose 3x candidates, all candidates, and a 3x regeneration limit, the Standard model has one resolution so it was not asked
+PY scripts/preflight.py --out ./outputs --subject person --display available --enhance general --trim free --postfix auto --face-scope always --face-tool gfpgan --finger-inpaint off --toe-inpaint off --region-method basic --candidates auto --candidates-resolved 3 --candidates-reason "full body framing with hands visible" --candidate-pick user --spare-finish auto --spare-finish-resolved all --spare-finish-reason "user selection with always-on face restoration" --upfront-workaround optimize --regen-scale auto --regen-scale-resolved 3 --regen-scale-reason "full body framing with hands visible, about 35 seconds per image" --gen-setting default --resolution optimized --user-reply "1-b, 2-c, 3-a, 4-b, 5-a, 6-a-a, 7-d, 8-b, 9-c, 10-b, 11-d, 12-b, 13-a"
 
 # Objects only, with a model choice, answer "1-b, 2-b, 3-a, 6-a, 7-a, 8-b", Light was chosen so the generation setting and the generation resolution were not asked
 PY scripts/preflight.py --out ./outputs --subject other --display available --enhance general --trim same --candidates 1 --upfront-workaround off --regen-scale 1 --preset sdxs --gen-setting optimized --resolution optimized --user-reply "1-b, 2-b, 3-a, 6-a, 7-a, 8-b"
 ```
 
 - `--subject` is `person` when a person appears, `precise-object` when a precise object appears without a person, and `other` otherwise.
-- `--display` is the result of the display path judgment in the delivery section: `available` with a display path, `none` without one. With `none`, `--trim free`, `--finger-inpaint on`, and `--candidate-pick user` are refused with exit code 2.
+- `--display` is the result of the display path judgment in the delivery section: `available` with a display path, `none` without one. With `none`, `--trim free`, `--finger-inpaint on`, `--toe-inpaint on`, and `--candidate-pick user` are refused with exit code 2.
 - `--candidates` is a whole-number multiplier or `auto`. With `auto`, enter the decided multiplier (a whole number of 1 or more) in `--candidates-resolved` and a one-line reason in `--candidates-reason`.
 - `--candidate-pick` is `auto` for agent selection and `user` for user selection.
 - `--spare-finish` is `adopted` for adopted only, `all` for all candidates, and `auto` for automatic. With `auto`, enter the decided value in `--spare-finish-resolved` and a one-line reason in `--spare-finish-reason`.
@@ -334,10 +348,12 @@ PY scripts/preflight.py --out ./outputs --subject other --display available --en
 - `--regen-scale` is the regeneration limit multiplier: `1` to `3` for 1x to 3x, the entered whole number for custom, `auto` for automatic, and `unlimited` for unlimited. With `auto`, enter the decided multiplier (a whole number of 1 or more) in `--regen-scale-resolved` and a one-line reason in `--regen-scale-reason`.
 - Candidate selection and spare candidate finishing are needed only when the multiplier in force is 2 or more. Unused items are recorded as null. Later steps use the values recorded in `candidates_resolved`, `spare_finish_resolved`, and `regen_scale_resolved`.
 - `--gen-setting` is `optimized` for the optimized setting, `default` for the default setting, and `custom` for custom input. Custom input records only the values the user named, as in `--gen-custom "steps=8"`. The generation scripts set the step count, guidance, loading precision, quantized files, and memory mapping from this record and stop with exit code 2 when the record has none. `--resolution` uses the same three values, and custom input records the size the user named, as in `--resolution-custom 768` or `--resolution-custom 1024x576`.
+- `--finger-inpaint` is the answer on fingers and limbs, and `--toe-inpaint` is the answer on toes. Both take `off` for off and `on` for on.
+- `--face-tool` is `gfpgan` for GFPGAN, `sd15` for SD 1.5 inpainting, and `precise` for Precise. Record a combination by joining the tools in order: a comma before a tool to use when the tool before it fails, and a plus before a tool applied to the result before it. For example, "GFPGAN, then SD 1.5 if it fails" is `gfpgan,sd15`, and "SD 1.5, then GFPGAN on its result" is `sd15+gfpgan`. Follow any other condition the user names as it stands in `--user-reply`. If the answer holds Precise, record `--face-resolution` as `optimized` for the optimized resolution, `default` for the default resolution, or `custom` for custom input. Record a custom size with it, for example `--face-resolution-custom 768`.
 - `--region-method` is `basic` for the basic method and `precise` for Precise. With Precise, record `--region-resolution` as `optimized` for the optimized resolution, `default` for the default resolution, or `custom` for custom input. Record a custom size with it, for example `--region-resolution-custom 768`.
 - `--user-reply` contains the user's answer verbatim.
 - Later images in the same conversation reuse the record in the same output folder. If the user changes a choice or the presence of a person changes, rerun preflight.py.
-- If the style newly changes to photographic or watercolor, ask only the final upscaling item again. If the style switches between photographic and non-photographic, ask only the face restoration scope item again.
+- If the style newly changes to photographic or watercolor, ask only the final upscaling item again. If the style switches between photographic and non-photographic, ask only the face restoration scope item again. If face restoration comes into use with the new answer, ask the face restoration tool item with it.
 
 ## Prompt
 

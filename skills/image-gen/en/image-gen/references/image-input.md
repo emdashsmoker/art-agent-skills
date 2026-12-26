@@ -51,7 +51,7 @@ Requests with an input image follow the items and the format of the pre-generati
 | Upfront workaround | Record `off` without asking. Workaround staging changes the subject and the composition of the original |
 | Model choice | Ask. Mark the recommended preset of the task table "(recommended)". For a style change, use Precise if the user stated that quality comes first, and Standard if the user stated that speed comes first. If Precise cannot run, mark Standard as recommended. For a partial change, offer the basic method and Precise, and mark the basic method as recommended |
 | Generation setting, generation resolution | They do not apply to a partial change with the basic method, so state this condition with the actual item number in the first sentence. Do not ask when the user specified the basic method. Record `optimized` for the basic method |
-| Region redrawing method | Do not ask for a partial change. If a defect appears in the result, use the answer on the partial change method. For the other tasks, ask under the condition in SKILL.md |
+| Region redrawing method | Do not ask for a partial change. If a defect other than a face defect appears in the result, use the answer on the partial change method, and cite the item number of the partial change method in the finger and limb redrawing item. For the other tasks, ask under the condition in SKILL.md |
 | Enlargement sharpness | Ask for a partial change when the longer side of the box is larger than 320px, as the last number |
 | How much of the original to keep | Ask only for a style change, as the last number. It applies only to High quality and Standard, so state this condition with the actual item number in the first sentence. Do not ask when only Precise will be used |
 
@@ -189,7 +189,7 @@ A request with an input image must keep the composition and the subject of the o
 |---|---|---|
 | 1 | Edge trim | Run it first when the defect touches or is close to an edge |
 | 2 | Stage 1, regeneration with a new seed | Change only the seed with the same input image and prompt. For a partial change, change the seed of region_fix.py |
-| 3 | Stage 3, post-processing | Correct only the defective part with region redrawing. Face restoration follows the face restoration scope answer |
+| 3 | Stage 3, post-processing | Correct only the defective part with region redrawing. Face restoration follows the answers on the face restoration scope and the face restoration tool |
 
 - Do not use stage 2 prompt workarounds or stage 4 composition workarounds. They add clothing or props that the original does not have, or change the composition.
 - The regeneration limit for shape defects is the stage 1 value in the regeneration limit table of defects.md multiplied by the regeneration limit multiplier, and the subtraction for candidate mode applies as it is. Calculate the count and the time of the notice before generation with this value as well. The limit for general defects follows defects.md as it is.

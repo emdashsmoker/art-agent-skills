@@ -38,6 +38,11 @@ Changelog rules
 - Changed the redraw margin of a wide or tall box to the length of each side (#98)
 - Fixed edge trimming, upscaling and measuring of photos with a rotation tag and of transparent pictures (#98)
 - Fixed region redrawing that stopped while Hugging Face limited requests, even with the models already downloaded (#99)
+- Added the face restoration tool to the pre-generation questions: GFPGAN, SD 1.5 inpainting, Precise or a free combination of tools (`preflight.py --face-tool`) (#100)
+- Added a resolution choice for faces restored with Precise (`preflight.py --face-resolution`, `region_fix.py --face`) (#100)
+- Added toe redrawing as the second letter of the finger and limb redrawing answer, off by default because of its extremely low success rate (`preflight.py --toe-inpaint`) (#100)
+- Changed the region redrawing method to cover only parts other than the face (#100)
+- Changed the numbers of the questions after the face restoration scope (one higher) (#100)
 
 * 낙서 변환, 내용 편집, 화풍 변경, 부분 교체를 위한 이미지 입력 기능 추가 (`--image`, `preflight.py --task`) (#98)
 * 뒤틀린 얼굴과 복잡한 형태의 부위 다시 그리기용 정밀 프리셋 추가 (`region_fix.py --preset`, 최적화, 기본값, 직접 입력 해상도) (#98)
@@ -47,11 +52,22 @@ Changelog rules
 * 가로나 세로로 긴 상자의 다시 그리기 여백을 변마다의 길이 기준으로 변경 (#98)
 * 회전 정보가 있는 사진과 투명한 그림의 가장자리 트림, 화질 보정, 좌표 측정 오류 수정 (#98)
 * 모델을 내려받은 상태에서도 Hugging Face 접속 제한 시 발생하던 부위 다시 그리기 중단 수정 (#99)
+* 생성 전 질의에 GFPGAN, SD 1.5 인페인팅, 정밀, 자유 조합을 고르는 얼굴 복원 도구 항목 추가 (`preflight.py --face-tool`) (#100)
+* 정밀로 복원하는 얼굴의 해상도 선택지 추가 (`preflight.py --face-resolution`, `region_fix.py --face`) (#100)
+* 손가락과 팔다리 다시 그리기 답변의 두 번째 기호로 발가락 다시 그리기 추가 (`preflight.py --toe-inpaint`, 극도로 낮은 수정 성공률에 따른 기본값 미사용) (#100)
+* 부위 다시 그리기 방식의 적용 대상을 얼굴 이외의 부위로 변경 (#100)
+* 얼굴 복원 범위 이후 질의 번호를 하나씩 뒤로 변경 (#100)
 
 ### image-gen-addon-codeformer
 - Changed the question numbers and the face tool order to match the region redrawing item of `image-gen` (#98)
+- Added CodeFormer to the choices and the combinations of the face restoration tool item of `image-gen` (`preflight_codeformer.py --face-tool`) (#100)
+- Changed the recommended face restoration tool of delegated answers from CodeFormer to GFPGAN (#100)
+- Removed the separate face restoration strength item (#100)
 
 * `image-gen`의 부위 다시 그리기 항목에 맞춘 질의 번호와 얼굴 도구 순서 변경 (#98)
+* `image-gen` 얼굴 복원 도구 항목의 선택지와 조합에 CodeFormer 추가 (`preflight_codeformer.py --face-tool`) (#100)
+* 위임 답변의 권장 얼굴 복원 도구를 CodeFormer에서 GFPGAN으로 변경 (#100)
+* 별도로 질의하던 얼굴 복원 강도 항목 삭제 (#100)
 
 ### image-gen-lite
 - Added image input to generation: sketch to picture, content edit, style change and partial change of a picture or photo (`--image`, `--task`) (#98)

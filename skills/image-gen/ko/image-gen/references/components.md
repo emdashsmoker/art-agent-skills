@@ -14,8 +14,8 @@
 | 정밀 프리셋 VAE | FLUX.2 [klein] 4B VAE | https://huggingface.co/black-forest-labs/FLUX.2-klein-4B | Apache-2.0 |
 | 고품질 프리셋 확산 모델 | Z-Image Turbo, GGUF Q4_0 변환본 | https://huggingface.co/leejet/Z-Image-Turbo-GGUF | Apache-2.0 |
 | 고품질 프리셋 VAE | Z-Image Turbo VAE | https://huggingface.co/Tongyi-MAI/Z-Image-Turbo | Apache-2.0 |
-| 부위 다시 그리기 | Stable Diffusion 1.5 Inpainting | https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-inpainting | CreativeML OpenRAIL-M |
-| 부위 다시 그리기 가속 | LCM-LoRA SD 1.5 | https://huggingface.co/latent-consistency/lcm-lora-sdv1-5 | OpenRAIL++-M |
+| SD 1.5 얼굴 복원과 부위 다시 그리기 | Stable Diffusion 1.5 Inpainting | https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-inpainting | CreativeML OpenRAIL-M |
+| SD 1.5 얼굴 복원과 부위 다시 그리기 가속 | LCM-LoRA SD 1.5 | https://huggingface.co/latent-consistency/lcm-lora-sdv1-5 | OpenRAIL++-M |
 | 화질 보정 | Real-ESRGAN realesr-general-x4v3, realesr-animevideov3 | https://github.com/xinntao/Real-ESRGAN/releases/tag/v0.2.5.0 | BSD-3-Clause |
 | 얼굴 복원 | GFPGAN v1.3 | https://github.com/TencentARC/GFPGAN/releases/tag/v1.3.0 | Apache-2.0 |
 | 얼굴 탐지와 영역 분할 | facexlib 보조 가중치 | https://github.com/xinntao/facexlib/releases | MIT |

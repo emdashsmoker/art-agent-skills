@@ -10,6 +10,7 @@ import argparse
 import enum
 import json
 import os
+import re
 import sys
 
 from common import (CUSTOM, EXIT_OK, EXIT_QUERY_OR_ARGUMENT, GEN_SETTINGS, IMAGE_INPUT_MODES, IMAGE_TASK_PRESETS,
@@ -23,6 +24,10 @@ AUTO_OR_WHOLE_NUMBER_HINT = "use auto or a whole number of 1 or more"
 REGEN_SCALE_HINT = "use auto, unlimited, or a whole number of 1 or more"
 SPARE_FINISH_DECISIONS = ["adopted", "all"]
 PRECISE_METHOD = "precise"
+FACE_TOOLS = ("gfpgan", "sd15", PRECISE_METHOD)
+# A combination of face tools: a comma starts a tool to try when a defect remains, a plus applies a tool to the result before it
+FACE_TOOL_JOINTS = "[,+]"
+RESOLUTION_ITEMS = ("resolution", "face_resolution", "region_resolution")
 
 
 class Subject(str, enum.Enum):
@@ -41,7 +46,9 @@ CHOICES = {
     "trim": ["off", "same", "free", "free-auto"],
     "postfix": ["auto", "bypass", "ask"],
     "face_scope": ["defect", "always", "off"],
+    "face_resolution": list(RESOLUTIONS),
     "finger_inpaint": ["off", "on"],
+    "toe_inpaint": ["off", "on"],
     "region_method": ["basic", PRECISE_METHOD],
     "region_resolution": list(RESOLUTIONS),
     "candidate_pick": ["auto", "user"],
@@ -56,7 +63,14 @@ QUERY_LABELS = {
     "trim": "edge trim (off, same = same ratio only, free = free ratio with preview, free-auto = free ratio chosen automatically)",
     "postfix": "defect post-processing (auto, bypass = seed and prompt changes only, ask = ask each time)",
     "face_scope": "face restoration scope (defect = only on face defects, always, off)",
+    "face_tool": "face restoration tool (gfpgan = GFPGAN, sd15 = SD 1.5 inpainting, precise = the Precise preset, or a "
+                 "combination in the order the user gives: gfpgan,sd15 tries sd15 when a defect remains after gfpgan, "
+                 "sd15+gfpgan applies gfpgan to the result of sd15)",
+    "face_resolution": "resolution of face restoration with Precise (optimized = tuned size, default = the training "
+                       "resolution of the model, custom = the size the user names, given with "
+                       "--face-resolution-custom)",
     "finger_inpaint": "finger and limb redrawing (off, on)",
+    "toe_inpaint": "toe redrawing, the second letter of the same item (off, on, off when the user gives one letter)",
     "region_method": "region redrawing method for defects (basic = SD 1.5 inpainting, precise = the Precise preset)",
     "region_resolution": "resolution of region redrawing with Precise (optimized = tuned size, default = the training "
                          "resolution of the model, custom = the size the user names, given with "
@@ -78,7 +92,7 @@ QUERY_LABELS = {
 }
 
 # WHY: these answers show images to the user and wait for a choice, which needs a way to display images
-NEEDS_DISPLAY = {"trim": "free", "finger_inpaint": "on", "candidate_pick": "user"}
+NEEDS_DISPLAY = {"trim": "free", "finger_inpaint": "on", "toe_inpaint": "on", "candidate_pick": "user"}
 
 
 def whole_multiplier(text, hint=WHOLE_NUMBER_HINT):
@@ -106,6 +120,21 @@ def regen_scale_answer(text):
         return text
     # WHY: name auto and unlimited in the hint, so a mistyped word answer gets fixed as that word
     return whole_multiplier(text, REGEN_SCALE_HINT)
+
+
+def face_tools(answer):
+    """The tools an answer uses, in order."""
+    return re.split(FACE_TOOL_JOINTS, answer) if answer else []
+
+
+def face_tool_answer(text):
+    """The face restoration tool answer: one tool, or a combination joined with commas and pluses."""
+    answer = "".join(text.split())
+    unknown = [tool for tool in face_tools(answer) if tool not in FACE_TOOLS]
+    if unknown or not answer:
+        raise argparse.ArgumentTypeError("use %s, or join them in order such as gfpgan,sd15 or sd15+gfpgan"
+                                         % ", ".join(FACE_TOOLS))
+    return answer
 
 
 def flag(name):
@@ -141,6 +170,11 @@ def resolved_value(args, name):
     return getattr(args, name + "_resolved") if answer == AUTO else answer
 
 
+def face_restoration_runs(args):
+    """Restoration runs unless its scope is off, or it waits for a defect while stage 3 is skipped."""
+    return args.face_scope != "off" and not (args.face_scope == "defect" and args.postfix == "bypass")
+
+
 def required_items(args, multiplier):
     """Items the user must answer for this request."""
     # WHY: trimming cuts pixels away and most generation sizes stay below the target size, so enlargement
@@ -167,8 +201,14 @@ def required_items(args, multiplier):
     if args.subject == Subject.PERSON.value:
         items.append("face_scope")
         face_scope = args.face_scope
+        # WHY: GFPGAN keeps the features where they are, SD 1.5 inpainting and Precise redraw the face, and Precise takes
+        #      minutes, so the user weighs the look against the time
+        if face_restoration_runs(args):
+            items.append("face_tool")
+            if PRECISE_METHOD in face_tools(args.face_tool):
+                items.append("face_resolution")
         if args.postfix != "bypass":
-            items.append("finger_inpaint")
+            items += ["finger_inpaint", "toe_inpaint"]
     # WHY: how far a style change may leave the original is a matter of taste. The answer sets the strength of an
     #      initial image, a reference image has none, so the answer is asked only where it changes the result
     if args.task == STYLE and IMAGE_INPUT_MODES.get(args.preset) == INITIAL:
@@ -197,14 +237,12 @@ def custom_problems(args):
         problems.append("--gen-setting custom needs --gen-custom, the values the user named (for example steps=6)")
     if args.gen_setting != CUSTOM and args.gen_custom:
         problems.append("--gen-custom goes only with --gen-setting custom")
-    if args.resolution == CUSTOM and not args.resolution_custom:
-        problems.append("--resolution custom needs --resolution-custom, the size the user named (for example 768)")
-    if args.resolution != CUSTOM and args.resolution_custom:
-        problems.append("--resolution-custom goes only with --resolution custom")
-    if args.region_resolution == CUSTOM and not args.region_resolution_custom:
-        problems.append("--region-resolution custom needs --region-resolution-custom, the size the user named (for example 768)")
-    if args.region_resolution != CUSTOM and args.region_resolution_custom:
-        problems.append("--region-resolution-custom goes only with --region-resolution custom")
+    for name in RESOLUTION_ITEMS:
+        chosen, size = getattr(args, name), getattr(args, name + "_custom")
+        if chosen == CUSTOM and not size:
+            problems.append("%s custom needs %s-custom, the size the user named (for example 768)" % (flag(name), flag(name)))
+        if chosen != CUSTOM and size:
+            problems.append("%s-custom goes only with %s custom" % (flag(name), flag(name)))
     return problems
 
 
@@ -247,6 +285,8 @@ def parse_arguments(argv):
                         help="with --task %s on Standard and High quality: how much of the original to keep" % STYLE)
     for name, values in CHOICES.items():
         parser.add_argument(flag(name), dest=name, choices=values)
+    parser.add_argument("--face-tool", dest="face_tool", type=face_tool_answer,
+                        help="face restoration tool: %s, or a combination such as gfpgan,sd15 or sd15+gfpgan" % ", ".join(FACE_TOOLS))
     parser.add_argument("--candidates", type=multiplier_answer, help="candidate multiplier: 1 or more, or auto")
     parser.add_argument("--candidates-resolved", dest="candidates_resolved", type=whole_multiplier,
                         help="with --candidates auto: the multiplier the agent decided")
@@ -264,6 +304,8 @@ def parse_arguments(argv):
                         help="with --gen-setting custom: key=value pairs of steps, guidance, dtype, quant")
     parser.add_argument("--resolution-custom", dest="resolution_custom", type=resolution_custom_answer,
                         help="with --resolution custom: the size the user named, one number or WxH")
+    parser.add_argument("--face-resolution-custom", dest="face_resolution_custom", type=resolution_custom_answer,
+                        help="with --face-resolution custom: the size the user named, one number or WxH")
     parser.add_argument("--region-resolution-custom", dest="region_resolution_custom", type=resolution_custom_answer,
                         help="with --region-resolution custom: the size the user named, one number or WxH")
     parser.add_argument("--spare-finish-resolved", dest="spare_finish_resolved", choices=SPARE_FINISH_DECISIONS,
@@ -314,6 +356,7 @@ def main(argv=None):
     # WHY: items outside this request stay null so later steps never act on values nobody chose
     record.update({name: getattr(args, name) if name in needed else None for name in CHOICES})
     record.update({
+        "face_tool": args.face_tool if "face_tool" in needed else None,
         "candidates": args.candidates,
         "candidates_resolved": multiplier,
         "candidates_reason": args.candidates_reason,
@@ -324,6 +367,7 @@ def main(argv=None):
         "regen_scale_reason": args.regen_scale_reason,
         "gen_custom": args.gen_custom,
         "resolution_custom": size_record(args.resolution_custom),
+        "face_resolution_custom": size_record(args.face_resolution_custom) if "face_resolution" in needed else None,
         "region_resolution_custom": size_record(args.region_resolution_custom) if "region_resolution" in needed else None,
     })
     # WHY: a text request keeps the record it always had

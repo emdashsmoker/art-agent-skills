@@ -158,7 +158,8 @@ def redraw_record(preset, out_path, face):
     record = {**load_preflight(out_path), "task": REGION}
     if record.get("preset") != preset:
         record.update({"gen_setting": OPTIMIZED, "gen_custom": None, "resolution": OPTIMIZED, "resolution_custom": None})
-    # A face that another tool restored first has no resolution of its own, its redraw counts as a repair of a part.
+    # A face redrawn with Precise although the record names another tool has no resolution of its own. It takes the one
+    # for the other repairs.
     item = "face_resolution" if face and record.get("face_resolution") else "region_resolution"
     if record.get(item):
         record.update({"resolution": record[item], "resolution_custom": record.get(item + "_custom")})

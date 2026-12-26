@@ -10,6 +10,7 @@ import argparse
 import enum
 import json
 import os
+import re
 import sys
 
 from common import (CUSTOM, EXIT_OK, EXIT_QUERY_OR_ARGUMENT, GEN_SETTINGS, IMAGE_INPUT_MODES, IMAGE_TASK_PRESETS,
@@ -23,7 +24,9 @@ AUTO_OR_WHOLE_NUMBER_HINT = "use auto or a whole number of 1 or more"
 REGEN_SCALE_HINT = "use auto, unlimited, or a whole number of 1 or more"
 SPARE_FINISH_DECISIONS = ["adopted", "all"]
 PRECISE_METHOD = "precise"
-GFPGAN = "gfpgan"
+FACE_TOOLS = ("gfpgan", "sd15", PRECISE_METHOD)
+# A combination of face tools: a comma starts a tool to try when a defect remains, a plus applies a tool to the result before it
+FACE_TOOL_JOINTS = "[,+]"
 RESOLUTION_ITEMS = ("resolution", "face_resolution", "region_resolution")
 
 
@@ -43,7 +46,6 @@ CHOICES = {
     "trim": ["off", "same", "free", "free-auto"],
     "postfix": ["auto", "bypass", "ask"],
     "face_scope": ["defect", "always", "off"],
-    "face_tool": [GFPGAN, PRECISE_METHOD],
     "face_resolution": list(RESOLUTIONS),
     "finger_inpaint": ["off", "on"],
     "region_method": ["basic", PRECISE_METHOD],
@@ -60,7 +62,9 @@ QUERY_LABELS = {
     "trim": "edge trim (off, same = same ratio only, free = free ratio with preview, free-auto = free ratio chosen automatically)",
     "postfix": "defect post-processing (auto, bypass = seed and prompt changes only, ask = ask each time)",
     "face_scope": "face restoration scope (defect = only on face defects, always, off)",
-    "face_tool": "face restoration tool (gfpgan = GFPGAN, precise = the Precise preset)",
+    "face_tool": "face restoration tool (gfpgan = GFPGAN, sd15 = SD 1.5 inpainting, precise = the Precise preset, or a "
+                 "combination in the order the user gives: gfpgan,sd15 tries sd15 when a defect remains after gfpgan, "
+                 "sd15+gfpgan applies gfpgan to the result of sd15)",
     "face_resolution": "resolution of face restoration with Precise (optimized = tuned size, default = the training "
                        "resolution of the model, custom = the size the user names, given with "
                        "--face-resolution-custom)",
@@ -114,6 +118,21 @@ def regen_scale_answer(text):
         return text
     # WHY: name auto and unlimited in the hint, so a mistyped word answer gets fixed as that word
     return whole_multiplier(text, REGEN_SCALE_HINT)
+
+
+def face_tools(answer):
+    """The tools an answer uses, in order."""
+    return re.split(FACE_TOOL_JOINTS, answer) if answer else []
+
+
+def face_tool_answer(text):
+    """The face restoration tool answer: one tool, or a combination joined with commas and pluses."""
+    answer = "".join(text.split())
+    unknown = [tool for tool in face_tools(answer) if tool not in FACE_TOOLS]
+    if unknown or not answer:
+        raise argparse.ArgumentTypeError("use %s, or join them in order such as gfpgan,sd15 or sd15+gfpgan"
+                                         % ", ".join(FACE_TOOLS))
+    return answer
 
 
 def flag(name):
@@ -180,11 +199,11 @@ def required_items(args, multiplier):
     if args.subject == Subject.PERSON.value:
         items.append("face_scope")
         face_scope = args.face_scope
-        # WHY: GFPGAN keeps the features where they are and takes seconds, Precise redraws the face and takes minutes,
-        #      so the user weighs the look against the time
+        # WHY: GFPGAN keeps the features where they are, SD 1.5 inpainting and Precise redraw the face, and Precise takes
+        #      minutes, so the user weighs the look against the time
         if face_restoration_runs(args):
             items.append("face_tool")
-            if args.face_tool == PRECISE_METHOD:
+            if PRECISE_METHOD in face_tools(args.face_tool):
                 items.append("face_resolution")
         if args.postfix != "bypass":
             items.append("finger_inpaint")
@@ -264,6 +283,8 @@ def parse_arguments(argv):
                         help="with --task %s on Standard and High quality: how much of the original to keep" % STYLE)
     for name, values in CHOICES.items():
         parser.add_argument(flag(name), dest=name, choices=values)
+    parser.add_argument("--face-tool", dest="face_tool", type=face_tool_answer,
+                        help="face restoration tool: %s, or a combination such as gfpgan,sd15 or sd15+gfpgan" % ", ".join(FACE_TOOLS))
     parser.add_argument("--candidates", type=multiplier_answer, help="candidate multiplier: 1 or more, or auto")
     parser.add_argument("--candidates-resolved", dest="candidates_resolved", type=whole_multiplier,
                         help="with --candidates auto: the multiplier the agent decided")
@@ -333,6 +354,7 @@ def main(argv=None):
     # WHY: items outside this request stay null so later steps never act on values nobody chose
     record.update({name: getattr(args, name) if name in needed else None for name in CHOICES})
     record.update({
+        "face_tool": args.face_tool if "face_tool" in needed else None,
         "candidates": args.candidates,
         "candidates_resolved": multiplier,
         "candidates_reason": args.candidates_reason,

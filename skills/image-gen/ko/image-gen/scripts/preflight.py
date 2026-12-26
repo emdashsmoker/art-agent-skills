@@ -70,7 +70,8 @@ QUERY_LABELS = {
                        "resolution of the model, custom = the size the user names, given with "
                        "--face-resolution-custom)",
     "finger_inpaint": "finger and limb redrawing (off, on)",
-    "toe_inpaint": "toe redrawing, the second letter of the same item (off, on, off when the user gives one letter)",
+    "toe_inpaint": "toe redrawing, the answer at the end of the same item, as in 6-a-b for toes only (off, on, off "
+                   "when the user leaves it out)",
     "region_method": "region redrawing method for defects (basic = SD 1.5 inpainting, precise = the Precise preset)",
     "region_resolution": "resolution of region redrawing with Precise (optimized = tuned size, default = the training "
                          "resolution of the model, custom = the size the user names, given with "

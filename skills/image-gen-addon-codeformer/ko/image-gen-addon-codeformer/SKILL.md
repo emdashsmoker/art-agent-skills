@@ -33,7 +33,7 @@ image-gen의 얼굴 복원 도구 항목 끝에 CodeFormer 선택지 두 개를 
 
 > 5. [얼굴 복원 도구] (image-gen의 항목 설명에 이어서) CodeFormer는 비상업 용도로만 사용할 수 있는 라이선스(S-Lab License 1.0)로 배포됩니다. g나 h를 선택하시거나 f의 조합에 CodeFormer를 적으시면 이 조건에 동의하신 것으로 간주합니다. 상업 목적이거나 조건에 동의하지 않으시면 CodeFormer가 없는 선택지를 선택해 주세요. 얼굴이 비스듬하거나 옆을 향한 인물에는 CodeFormer를 w=0.5로 적용합니다.
 >    f) 조합: (image-gen의 예시에 이어서) 5-f GFPGAN 후 안 되면 CodeFormer, 5-f CodeFormer 후 안 되면 SD 1.5나 정밀, 5-f SD 1.5 후 이어서 CodeFormer
->    g) CodeFormer, 단계: 비대칭과 이목구비 위치의 왜곡을 보정합니다. w=0.5로 시작하고 결함이 남으면 0.25, 0.0 순으로 낮춥니다. 흐린 얼굴에는 GFPGAN을 사용하며, 첫 실행 시 두 도구를 합해 약 1.8GB를 내려받습니다
+>    g) CodeFormer, 단계: 흐림, 비대칭, 이목구비 위치의 왜곡을 CodeFormer만으로 보정합니다. w=0.5로 시작하고 결함이 남으면 0.25, 0.0 순으로 낮춥니다. 첫 실행 시 약 0.8GB를 내려받습니다
 >    h) CodeFormer, 적극: 처음부터 w=0.0으로 한 번에 보정합니다. 얼굴 인상이 원본과 달라질 수 있습니다. 내려받기 용량은 g와 같습니다
 
 답에 CodeFormer가 있으면 image-gen의 preflight.py를 실행한 직후 이 애드온의 기록 스크립트를 실행한다. image-gen의 `--face-tool`에는 CodeFormer를 제외한 도구를 같은 순서로 지정하고, 남는 도구가 없으면 `gfpgan`을 지정한다. 기록 스크립트는 같은 기록의 `face_tool`을 CodeFormer가 포함된 전체 답으로 변경하고 강도를 추가한다. image-gen의 기록을 다시 작성할 때마다 이 기록 스크립트도 다시 실행한다.
@@ -55,7 +55,7 @@ CodeFormer의 보정 절차는 image-gen의 GFPGAN 보정 절차와 같다. imag
 - 4배 결과물 복원: 화질 보정을 선택한 요청에서는 CodeFormer로 복원한 모든 채택본에 image-gen의 4배 결과물 복원을 진행한다. 화질 보정이 생성한 4배 초해상도 결과물에 CodeFormer를 적용하고, 작업 크기 복원 경로와 비교해 결함이 적은 결과를 채택한다. 정밀과 CodeFormer를 이어서 적용하는 조합은 순서와 상관없이 image-gen과 같이 작업 크기에서만 복원한다. 얼굴 결함이 보이지 않아도 진행하는 조건, 비교 대상, 채택 기준, 실행 순서는 image-gen과 같다.
 - 복원 결과의 확인: 얼굴 오탐 확인, 비정면 얼굴의 원본 비교, 비사진 화풍의 전후 비교를 같은 기준으로 진행한다.
 - 적용 범위: 상시 적용의 순서, 후보 모드의 처리 범위, 조합의 진행 순서도 같다. 조합에서 CodeFormer 다음의 도구는 아래 규칙이 허용하는 w를 모두 시도한 뒤에도 결함이 남을 때 사용한다.
-- CodeFormer에만 해당하는 규칙: 결함별 도구, w의 선택, 실행 스크립트, 설치는 아래 절을 따른다. image-gen의 명령에 있는 face_fix.py는 이 애드온의 face_fix_codeformer.py로 대체하고 w를 지정한다.
+- CodeFormer에만 해당하는 규칙: 도구와 w의 선택, 실행 스크립트, 설치는 아래 절을 따른다. image-gen의 명령에 있는 face_fix.py는 이 애드온의 face_fix_codeformer.py로 대체하고 w를 지정한다.
 
 ```
 PY scripts/face_fix_codeformer.py adopted_x4.png adopted_x4_face.png 0.5   # 4배 결과물 복원, w는 작업 크기 복원과 같은 값
@@ -63,20 +63,19 @@ PY scripts/face_fix_codeformer.py adopted_x4.png adopted_x4_face.png 0.5   # 4�
 
 ### 얼굴 도구 선택
 
-얼굴 복원 도구의 답이 CodeFormer 하나이면 아래 표의 도구를 사용한다. 조합이면 사용자가 적은 도구와 순서를 따르고, CodeFormer의 w에는 아래 규칙을 적용한다.
+얼굴 복원 도구의 답이 CodeFormer 하나이면 얼굴 복원 범위와 결함의 종류에 관계없이 CodeFormer만 사용한다. 조합이면 사용자가 적은 도구와 순서를 따른다. 두 경우 모두 CodeFormer의 w는 아래 표와 규칙에 따라 정한다.
 
-| 얼굴 결함 | 도구 |
+| 복원 전 얼굴 | w의 시작값 |
 |---|---|
-| 흐림(눈동자, 속눈썹, 치아) | GFPGAN |
-| 뒤틀림(비대칭, 이목구비 위치 왜곡) | CodeFormer(시작값은 선택한 강도를 따름) |
-| 상시 적용 | CodeFormer. 결함이 보이지 않으면 w=0.5, 결함이 보이면 선택한 강도의 시작값 |
+| 결함이 보임(흐림, 비대칭, 이목구비 위치 왜곡 등) | 선택한 강도의 시작값(단계는 0.5, 적극은 0.0) |
+| 결함이 보이지 않음(상시 적용) | 0.5 |
 
 - 아래 규칙이 허용하는 w를 모두 시도한 뒤에도 결함이 남으면 조합의 다음 도구를 사용하고, 다음 도구가 없으면 image-gen의 다음 대응 단계로 진행한다.
 - 상시 적용의 w를 정할 때는 복원 전 생성 원본의 얼굴 방향과 결함 여부를 확인한다. 복원 후의 얼굴 결함 판정은 image-gen 규칙에 따라 진행한다.
 - 단계는 w=0.5에서 시작해 결함이 남으면 0.25, 0.0 순으로 낮춘다. w를 낮출수록 원본 인상이 바뀌지만 결함 해소를 우선한다.
-- w를 낮춰 다시 복원하는 작업은 image-gen 대응 3단계의 결함 수리다. 후보 모드에서는 채택본에만 w를 낮춰 다시 복원한다. 결함 후처리 답 등 image-gen의 3단계 규칙을 그대로 따른다. 결함 후처리가 우회만 자동이면 w를 낮추지 않고 조합의 다음 도구를 사용하며, 다음 도구가 없으면 image-gen의 대응 2단계와 4단계로 진행한다.
+- w를 낮춰 다시 복원하는 작업은 image-gen 대응 3단계의 결함 수리다. 후보 모드에서는 채택본에만 w를 낮춰 다시 복원한다. 결함 후처리 답 등 image-gen의 3단계 규칙을 그대로 따른다. 결함 후처리가 우회만 자동이면 w를 낮추지 않고 조합의 다음 도구를 사용하며, 다음 도구가 없으면 image-gen의 다음 대응 단계로 진행한다.
 - w를 낮춰 다시 복원할 때는 이미 복원한 이미지에 다시 적용하지 않는다. 복원 결과에 다시 복원하면 기록한 w로 결과를 재현할 수 없기 때문이다. 앞 도구에 이어서 CodeFormer를 적용하는 조합에서는 앞 도구의 결과를 매번 입력으로 사용한다.
-- 4배 결과물 복원의 도구와 w도 위 표의 규칙을 따른다. 4배 결과물 복원에서 w를 낮출 때는 CodeFormer를 적용하기 전의 4배 결과물을 입력으로 사용한다.
+- 4배 결과물 복원의 도구와 w에도 같은 규칙을 적용한다. 4배 결과물 복원에서 w를 낮출 때는 CodeFormer를 적용하기 전의 4배 결과물을 입력으로 사용한다.
 - image-gen이 비교하는 작업 크기 복원 경로와 4배 결과물 복원 경로에는 같은 w를 사용한다. w가 다르면 두 결과의 차이가 경로에서 생겼는지 w에서 생겼는지 구분할 수 없기 때문이다.
 - image-gen의 4배 결과물 복원 조건에 해당하면 w를 낮추기 전에 현재 w로 4배 결과물 복원과 비교를 먼저 마친다. w를 유지한 비교가 원본 인상을 더 많이 유지하기 때문이다. 비교로 채택한 결과에도 결함이 남으면 w를 한 단계 낮춘 뒤 두 경로의 복원을 모두 다시 실행해 비교한다.
 - w=0.0은 인상이 다른 사람처럼 바뀔 수 있다. 같은 인물이 여러 장에 등장하면 비교해 확인한다.
@@ -99,7 +98,7 @@ PY scripts/face_fix_codeformer.py in.png out_face.png 0.5
 
 ### 설치
 
-얼굴 복원 도구의 답에 CodeFormer가 있으면 설치한다. image-gen의 `--face-tool`에 `gfpgan`을 지정한 답(CodeFormer 하나, GFPGAN이 있는 조합)은 image-gen의 GFPGAN 설치를 먼저 마친다.
+얼굴 복원 도구의 답에 CodeFormer가 있으면 설치한다. 답이 GFPGAN이 있는 조합이면 image-gen의 GFPGAN 설치를 먼저 마친다. 답이 CodeFormer 하나이면 image-gen의 `--face-tool`에 `gfpgan`을 지정했어도 GFPGAN을 설치하지 않는다.
 
 ```
 PY -m pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu codeformer-pip
@@ -108,7 +107,7 @@ PY scripts/patch_codeformer.py
 ```
 
 - CPU 인덱스를 함께 지정하는 이유는 image-gen의 GFPGAN 설치와 같다.
-- patch_basicsr.py는 GFPGAN과 함께 설치되는 basicsr 패키지를 수정하고, basicsr가 없으면 중단된다. GFPGAN이 없는 조합에서는 GFPGAN 설치와 이 명령을 생략한다.
+- patch_basicsr.py는 GFPGAN과 함께 설치되는 basicsr 패키지를 수정하고, basicsr가 없으면 중단된다. 답에 GFPGAN이 없으면 GFPGAN 설치와 이 명령을 생략한다.
 - patch_codeformer.py는 PyTorch에서 삭제된 `torch.jit.script` 장식자를 codeformer 패키지 안에서만 제거하고, 최신 PyTorch가 기본 설정으로 읽지 않는 구형 형식 가중치를 읽도록 같은 패키지의 `torch.load` 호출에 `weights_only=False`를 지정한다.
 - codeformer-pip을 다시 설치하면 이 수정이 사라지므로, codeformer를 import하거나 가중치를 읽는 중 `torch.jit` 속성 오류나 `weights_only` 오류가 발생하면 이 스크립트를 실행한 뒤 다시 시도한다.
 - GFPGAN을 사용하는 답에서 GFPGAN을 설치할 수 없으면 이 애드온도 적용하지 않는다.

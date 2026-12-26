@@ -57,7 +57,7 @@ Requests with an input image follow the items and the format of the pre-generati
 
 - Keep the question, choices, recommended value, and order of edge trim as they are.
 - State the estimated time per image and the first download size in every model choice. Calculate the time with the task and the ratio of the input image.
-- When Standard is a choice for a style change, recommend the default setting for Standard. Standard runs only the step count multiplied by the strength, so the optimized setting leaves almost no steps. If probe.py suggests a custom input, recommend that suggestion.
+- When Standard is a choice for a style change, recommend the default setting for Standard. Standard runs only the step count multiplied by the strength, so the optimized setting leaves almost no steps. If probe.py suggests a custom input, recommend that suggestion. For a change to flat vector, recommend the default setting by the flat vector rule in the generation setting question section of models.md.
 - Calculate the estimated time of a partial change with Precise with `--task region --ratio 1:1`. The basic method runs a model of the same family as Standard in 6 steps or fewer, so it is much faster than Precise.
 - The defect post-processing answer applies only to defects that appear in the result. Even if the answer is workarounds only, carry out the requested partial change with region_fix.py. The answer on the enlargement sharpness also applies only to the requested partial change.
 - A partial change has areas to preserve, so add a one-line warning to the final upscaling item. Example: "Upscaling also changes the texture of the areas that were not edited."

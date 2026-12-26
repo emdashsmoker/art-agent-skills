@@ -36,8 +36,10 @@ from pathlib import Path
 
 # WHY: one root for every download, overridable for shared machines
 CACHE_ROOT = Path(os.environ.get("IMAGE_GEN_LITE_HOME", str(Path.home() / ".cache" / "image-gen-lite"))).expanduser().absolute()
-# WHY: must be set before huggingface_hub or diffusers is imported, they read it once at import
-os.environ.setdefault("HF_HOME", str(CACHE_ROOT / "hf"))
+# WHY: must be set before huggingface_hub or diffusers is imported, they read it once at import. A value already in the
+#      environment is replaced for this process, otherwise models land in the cache of other tools
+os.environ["HF_HOME"] = str(CACHE_ROOT / "hf")
+os.environ["HF_HUB_CACHE"] = str(CACHE_ROOT / "hf" / "hub")
 os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
 # WHY: read once when torch is imported, an operation Apple GPUs do not have yet then runs on the CPU
 os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")

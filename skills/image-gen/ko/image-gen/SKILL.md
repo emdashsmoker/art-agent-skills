@@ -226,7 +226,7 @@ probe.py는 JSON 하나를 출력한다. 아래 값에 따라 다음 조치를 �
 - 인물이 한 명이라도 화면에 등장하면 크기, 비중, 화풍과 상관없이 인물이 등장하는 요청이다. 멀리 작게 등장하는 인물일수록 얼굴 결함이 심하므로 비중이 작다는 이유로 생략하지 않는다. 판단이 모호하면 인물이 등장하는 요청으로 간주한다.
 - 정밀 사물은 자전거, 안경, 의자, 사다리, 건반처럼 부품의 연결 방식이 식별에 결정적인 사물이다.
 - 사용자가 선택지를 직접 지정한 항목만 질의에서 제외한다. 권장 선택지가 있는 항목도 질의한다.
-- "알아서 해줘", "기본값으로" 같은 위임 발화에는 권장 조합을 한 줄로 제시하고 확인을 받는다. 예: "1-b, 2-b, 3-a, 4-a, 5-a, 6-a, 7-a, 10-a, 11-a, 12-b, 13-a로 진행할까요?" 비사진 화풍의 권장 조합은 얼굴 복원 미사용이다. 예: "1-b, 2-b, 3-a, 4-c, 6-a, 7-a, 10-a, 11-a, 12-b, 13-a로 진행할까요?" 권장 조합의 얼굴 복원 도구는 GFPGAN이다. 권장 조합의 후보 생성은 1배다. 첫 프롬프트 우회는 기본값인 미사용이다. 재생성 상한 배수는 기본값인 1배다. 생성 설정과 생성 해상도는 사용할 모델에 대해 probe.py가 권장한 값이다.
+- "알아서 해줘", "기본값으로" 같은 위임 발화에는 권장 조합을 한 줄로 제시하고 확인을 받는다. 예: "1-b, 2-b, 3-a, 4-a, 5-a, 6-a-a, 7-a, 10-a, 11-a, 12-b, 13-a로 진행할까요?" 비사진 화풍의 권장 조합은 얼굴 복원 미사용이다. 예: "1-b, 2-b, 3-a, 4-c, 6-a-a, 7-a, 10-a, 11-a, 12-b, 13-a로 진행할까요?" 권장 조합의 얼굴 복원 도구는 GFPGAN이다. 권장 조합의 후보 생성은 1배다. 첫 프롬프트 우회는 기본값인 미사용이다. 재생성 상한 배수는 기본값인 1배다. 생성 설정과 생성 해상도는 사용할 모델에 대해 probe.py가 권장한 값이다.
 - 사물만 등장하는 요청도 화질 보정, 가장자리 트림, 후보 생성, 첫 프롬프트 우회, 재생성 상한 배수, 생성 설정, 생성 해상도는 질의한다.
 - 질의 전에 전달 절의 표시 경로 판정을 수행한다. 표시 경로가 없으면 해당 절의 표에 따라 항목과 선택지를 줄인다.
 - 후보 생성은 목표 장수보다 많은 후보를 한 번에 생성해 선택하는 방식이다. 결함 대응 1단계(같은 프롬프트로 seed만 변경해 다시 생성)를 생성 시점에 미리 수행하는 효과가 있다. 기본값 1배는 목표 장수만 생성한다.
@@ -245,6 +245,7 @@ probe.py는 JSON 하나를 출력한다. 아래 값에 따라 다음 조치를 �
 
 - 해당 항목만 선별해 1번부터 차례로 번호를 붙이고, 선택지는 a), b), c)로 표기한다. 모델 선택, 생성 설정, 생성 해상도, 부위 다시 그리기 방식은 이 순서로 마지막 번호에 배치한다. 해당하지 않는 항목은 건너뛰고 번호를 이어 붙인다.
 - 조건부 항목(얼굴 복원 도구, 손가락과 팔다리 다시 그리기, 후보 선택, 여분 후보 보정, 부위 다시 그리기 방식)은 설명 첫 문장에 해당 조건을 실제 항목 번호로 기재한다.
+- 손가락과 팔다리 다시 그리기는 손가락과 팔다리의 답과 발가락의 답을 기호 두 개로 이어서 받는다(예: 6-b-a). 뒤 기호가 없으면 발가락은 미사용으로 기록한다.
 - 일반 대화 텍스트의 번호 목록으로 작성하고 코드 블록과 표는 사용하지 않는다.
 - 첫 줄에 답변 방법과 답변 예시를 기재한다.
 - 첫 프롬프트 우회의 선택지 예시는 요청에서 결함이 잦은 부위에 맞춰 작성한다. 예: 자전거 요청이면 최적화는 바큇살 없는 미래형 전기자전거, 최대 우회는 바퀴가 없는 미래형 이동수단으로의 교체를 예로 든다.
@@ -254,7 +255,7 @@ probe.py는 JSON 하나를 출력한다. 아래 값에 따라 다음 조치를 �
 
 인물이 등장하는 요청의 질의 예시:
 
-> 생성 전에 아래 항목을 확인하겠습니다. 항목 번호와 선택지 기호로 답변해 주세요. (예: 1-b, 2-c, 3-a, 4-b, 5-a, 6-a, 7-d, 8-b, 9-c, 10-a, 11-a, 12-b, 13-a)
+> 생성 전에 아래 항목을 확인하겠습니다. 항목 번호와 선택지 기호로 답변해 주세요. (예: 1-b, 2-c, 3-a, 4-b, 5-a, 6-a-a, 7-d, 8-b, 9-c, 10-a, 11-a, 12-b, 13-a)
 > 1. [화질 보정] 결함 대응과 트림을 마친 뒤 마지막에 한 번 적용합니다.
 >    a) 안 함: 트림하거나 목표 크기로 확대할 때 흐림이 생깁니다
 >    b) general: 대부분의 화풍에 적합합니다
@@ -279,9 +280,13 @@ probe.py는 JSON 하나를 출력한다. 아래 값에 따라 다음 조치를 �
 >    d) 정밀, 기본값 해상도: 1024x1024로 다시 그리며 약 45분입니다. 화면에서 얼굴이 크면 세부가 더 선명합니다. 작은 얼굴에서는 c와 차이가 작습니다
 >    e) 정밀, 직접 입력: 한 변이나 가로x세로로 지정합니다. 화소 수만 반영하고 비율은 정사각형입니다 (예: 5-e 768)
 >    f) 조합: 사용할 도구와 순서를 자유롭게 적어 주세요 (예: 5-f GFPGAN 후 안 되면 SD 1.5, 5-f GFPGAN 후 안 되면 정밀, 5-f SD 1.5 후 이어서 GFPGAN)
-> 6. [손가락과 팔다리 다시 그리기] 3번이 a나 c일 때만 해당합니다. 다시 그리면 모양과 자세가 달라질 수 있고 결과도 일정하지 않으므로 가장자리 트림, seed 변경, 프롬프트 우회를 항상 먼저 시도합니다.
+> 6. [손가락과 팔다리 다시 그리기] 3번이 a나 c일 때만 해당합니다. 다시 그리면 모양과 자세가 달라질 수 있고 결과도 일정하지 않으므로 가장자리 트림, seed 변경, 프롬프트 우회를 항상 먼저 시도합니다. 앞 기호는 손가락과 팔다리, 뒤 기호는 발가락으로 이어서 답변해 주세요 (예: 6-a-a는 모두 미사용, 6-b-a는 손가락과 팔다리만 사용).
+>    [앞 기호: 손가락과 팔다리]
 >    a) 미사용(권장): 남은 결함은 손이나 팔다리가 화면 밖에 위치하는 구도로 대응합니다
->    b) 사용: 남은 결함에 한 번 적용하고 전후 비교 결과를 보여드립니다. 손은 13번에서 선택한 방식으로 다시 그리고, 개수를 초과하거나 누락된 팔다리는 기본 방식으로 다시 그립니다. 물건을 쥔 손에는 13번이 정밀일 때만 적용합니다
+>    b) 사용: 남은 결함에 한 번 적용하고 전후 비교 결과를 보여드립니다. 손은 13번에서 선택한 방식으로 다시 그리고, 개수를 초과하거나 누락된 팔다리는 손이나 발까지 포함해 기본 방식으로 다시 그립니다. 물건을 쥔 손에는 13번이 정밀일 때만 적용합니다
+>    [뒤 기호: 발가락]
+>    a) 미사용(권장): 남은 결함은 발이 화면 밖에 위치하는 구도로 대응합니다
+>    b) 사용: 13번에서 선택한 방식으로 한 번 시도하고 전후 비교 결과를 보여드립니다. 시험에서는 발가락 결함이 보정되지 않았으므로 시도를 원하실 때 선택해 주세요
 > 7. [후보 생성] 목표 장수보다 많은 후보를 한 번에 생성한 뒤 선택합니다. 결함이 생긴 뒤 재생성을 기다리는 시간이 줄어듭니다. 장수와 시간은 목표 1장 기준이며 실행 환경 기준 예상치입니다.
 >    a) 1배: 1장, 약 40초
 >    b) 2배: 2장, 약 1분 20초
@@ -325,15 +330,15 @@ probe.py는 JSON 하나를 출력한다. 아래 값에 따라 다음 조치를 �
 답을 받으면 preflight.py로 출력 폴더에 preflight.json을 기록한다. 생성 스크립트는 이 파일이 없으면 종료 코드 2로 중단되고, preflight.py는 필요한 답이 누락되면 누락 항목을 나열한 뒤 종료 코드 2로 중단된다. 질의 없이 임의로 채운 값은 기록하지 않는다.
 
 ```
-# 인물이 등장함, 답 "1-b, 2-c, 3-a, 4-b, 5-a, 6-a, 7-d, 8-b, 9-c, 10-b, 11-d, 12-b, 13-a", 자동 판단으로 후보 3배, 전 후보, 재생성 상한 3배를 결정함, 표준 모델이라 생성 해상도는 질의하지 않음
-PY scripts/preflight.py --out ./outputs --subject person --display available --enhance general --trim free --postfix auto --face-scope always --face-tool gfpgan --finger-inpaint off --region-method basic --candidates auto --candidates-resolved 3 --candidates-reason "전신과 손이 드러나는 인물 구도" --candidate-pick user --spare-finish auto --spare-finish-resolved all --spare-finish-reason "사용자 선택과 얼굴 상시 복원" --upfront-workaround optimize --regen-scale auto --regen-scale-resolved 3 --regen-scale-reason "전신과 손이 드러나는 인물 구도, 장당 약 35초" --gen-setting default --resolution optimized --user-reply "1-b, 2-c, 3-a, 4-b, 5-a, 6-a, 7-d, 8-b, 9-c, 10-b, 11-d, 12-b, 13-a"
+# 인물이 등장함, 답 "1-b, 2-c, 3-a, 4-b, 5-a, 6-a-a, 7-d, 8-b, 9-c, 10-b, 11-d, 12-b, 13-a", 자동 판단으로 후보 3배, 전 후보, 재생성 상한 3배를 결정함, 표준 모델이라 생성 해상도는 질의하지 않음
+PY scripts/preflight.py --out ./outputs --subject person --display available --enhance general --trim free --postfix auto --face-scope always --face-tool gfpgan --finger-inpaint off --toe-inpaint off --region-method basic --candidates auto --candidates-resolved 3 --candidates-reason "전신과 손이 드러나는 인물 구도" --candidate-pick user --spare-finish auto --spare-finish-resolved all --spare-finish-reason "사용자 선택과 얼굴 상시 복원" --upfront-workaround optimize --regen-scale auto --regen-scale-resolved 3 --regen-scale-reason "전신과 손이 드러나는 인물 구도, 장당 약 35초" --gen-setting default --resolution optimized --user-reply "1-b, 2-c, 3-a, 4-b, 5-a, 6-a-a, 7-d, 8-b, 9-c, 10-b, 11-d, 12-b, 13-a"
 
 # 사물만 등장함, 모델 선택 포함, 답 "1-b, 2-b, 3-a, 6-a, 7-a, 8-b", 경량 모델을 선택해 생성 설정과 생성 해상도는 질의하지 않음
 PY scripts/preflight.py --out ./outputs --subject other --display available --enhance general --trim same --candidates 1 --upfront-workaround off --regen-scale 1 --preset sdxs --gen-setting optimized --resolution optimized --user-reply "1-b, 2-b, 3-a, 6-a, 7-a, 8-b"
 ```
 
 - `--subject`는 인물이 등장하면 `person`, 인물 없이 정밀 사물이 등장하면 `precise-object`, 그 외는 `other`다.
-- `--display`는 전달 절의 표시 경로 판정 결과다. 표시 경로가 있으면 `available`, 없으면 `none`이다. `none`에서 `--trim free`, `--finger-inpaint on`, `--candidate-pick user`는 종료 코드 2로 거부된다.
+- `--display`는 전달 절의 표시 경로 판정 결과다. 표시 경로가 있으면 `available`, 없으면 `none`이다. `none`에서 `--trim free`, `--finger-inpaint on`, `--toe-inpaint on`, `--candidate-pick user`는 종료 코드 2로 거부된다.
 - `--candidates`는 정수 배수 또는 `auto`다. `auto`면 결정한 배수(1 이상의 정수)를 `--candidates-resolved`에, 근거 한 줄을 `--candidates-reason`에 기재한다.
 - `--candidate-pick`은 에이전트 선택이 `auto`, 사용자 선택이 `user`다.
 - `--spare-finish`는 채택본만이 `adopted`, 전 후보가 `all`, 자동이 `auto`다. `auto`면 결정한 값을 `--spare-finish-resolved`에, 근거 한 줄을 `--spare-finish-reason`에 기재한다.
@@ -341,6 +346,7 @@ PY scripts/preflight.py --out ./outputs --subject other --display available --en
 - `--regen-scale`은 재생성 상한 배수다. 1배부터 3배는 `1`부터 `3`, 직접 입력은 입력한 정수, 자동은 `auto`, 무제한은 `unlimited`다. `auto`면 결정한 배수(1 이상의 정수)를 `--regen-scale-resolved`에, 근거 한 줄을 `--regen-scale-reason`에 기재한다.
 - 후보 선택과 여분 후보 보정은 정해진 배수가 2 이상일 때만 필요하다. 사용하지 않는 항목은 null로 기록된다. 이후 단계는 `candidates_resolved`, `spare_finish_resolved`, `regen_scale_resolved`에 기록된 값을 사용한다.
 - `--gen-setting`은 최적화 설정이 `optimized`, 기본값 설정이 `default`, 직접 입력이 `custom`이다. 직접 입력은 `--gen-custom "steps=8"`처럼 사용자가 지정한 값만 기록한다. 생성 스크립트는 이 기록으로 스텝 수, guidance, 적재 정밀도, 양자화 파일, 메모리 매핑을 정하고, 기록에 값이 없으면 종료 코드 2로 중단된다. `--resolution`도 같은 세 값을 사용하며, 직접 입력은 `--resolution-custom 768`이나 `--resolution-custom 1024x576`처럼 사용자가 지정한 크기를 기록한다.
+- `--finger-inpaint`는 손가락과 팔다리의 답, `--toe-inpaint`는 발가락의 답이다. 두 인자 모두 미사용이 `off`, 사용이 `on`이다.
 - `--face-tool`은 GFPGAN이 `gfpgan`, SD 1.5 인페인팅이 `sd15`, 정밀이 `precise`다. 조합은 도구를 순서대로 연결해 기록한다. 앞 도구로 해결되지 않을 때 사용할 도구는 쉼표로, 앞 결과에 이어서 적용할 도구는 더하기로 연결한다. 예: "GFPGAN 후 안 되면 SD 1.5"는 `gfpgan,sd15`, "SD 1.5 후 이어서 GFPGAN"은 `sd15+gfpgan`. 사용자가 적은 그 밖의 조건은 `--user-reply`의 원문대로 따른다. 답에 정밀이 있으면 `--face-resolution`에 최적화 해상도는 `optimized`, 기본값 해상도는 `default`, 직접 입력은 `custom`을 기록한다. 직접 입력한 크기는 `--face-resolution-custom 768`처럼 함께 기록한다.
 - `--region-method`는 기본 방식이 `basic`, 정밀이 `precise`다. 정밀이면 `--region-resolution`에 최적화 해상도는 `optimized`, 기본값 해상도는 `default`, 직접 입력은 `custom`을 기록한다. 직접 입력한 크기는 `--region-resolution-custom 768`처럼 함께 기록한다.
 - `--user-reply`에는 사용자 답변을 그대로 기재한다.

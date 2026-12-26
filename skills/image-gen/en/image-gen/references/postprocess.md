@@ -9,13 +9,13 @@ This covers stage 3 of the fragile-subject procedure and always-on face restorat
 | Blurry face (pupils, lashes, teeth) | The answer on the face restoration tool (GFPGAN v1.3, SD 1.5 inpainting, Precise, or a combination) | face_fix.py for GFPGAN, region_fix.py for the others | about 0.6GB of packages and about 0.6GB of weights for GFPGAN, about 2.3GB for SD 1.5 inpainting, about 5.2GB for Precise |
 | Distorted face (asymmetry, misplaced features) | As above | As above | As above |
 | Small defects in clothing and accessories, precise objects | Region redrawing (basic method or Precise) | region_fix.py | about 2.3GB for the basic method, about 5.2GB for Precise |
-| Number and shape of hands and limbs (when selected) | Region redrawing (the method for each defect is in the finger and limb redrawing section) | region_fix.py | Same as region redrawing |
+| Number and shape of hands, toes, and limbs (when selected) | Region redrawing (the method for each defect is in the finger and limb redrawing section) | region_fix.py | Same as region redrawing |
 
 These defects are excluded from post-processing by default.
 
-- Finger and limb defects: redrawing can change the shape and the pose, and the results vary. Apply it once, only after edge trimming and the stage 2 workarounds are exhausted, and only if the user selected it in the pre-generation questions.
+- Finger, toe, and limb defects: redrawing can change the shape and the pose, and the results vary. Apply it once, only after edge trimming and the stage 2 workarounds are exhausted, and only if the user selected it in the pre-generation questions.
 - Animal faces and background crowds: restoration showed no benefit. Handle them with stages 1, 2, and 4.
-- Wrong number of toes, or a broken connection between upper and lower body: redrawing a region does not correct them. Handle them with stages 1 and 4.
+- Broken connection between upper and lower body: redrawing a region does not correct it. Handle it with stages 1 and 4.
 
 ## Defect post-processing policy
 
@@ -167,7 +167,7 @@ PY scripts/region_fix.py in.png out_region.png 176,48,372,322 "Repair the face. 
 
 ## Finger and limb redrawing
 
-For requests with a person where the defect policy is automatic or ask each time, the same questions ask whether to use it. The recommendation is off, and before listing the choices the question states that the shape and the pose can change and that the results vary.
+For requests with a person where the defect policy is automatic or ask each time, the same questions ask whether to use it, once for fingers and limbs (`finger_inpaint`) and once for toes (`toe_inpaint`). The recommendation is off for both, and before listing the choices the question states that the shape and the pose can change and that the results vary.
 
 - Even when selected, exhaust stage 1 seed changes, edge trimming, and stage 2 workarounds first. Then apply it once at stage 3.
 - If the defect remains, do not repeat it with other strengths or seeds. Go to the stage 4 composition workaround.
@@ -178,13 +178,15 @@ For requests with a person where the defect policy is automatic or ask each time
 |---|---|---|
 | A hand that overlaps nothing | The answer on the region redrawing method | Precise draws the fingers more clearly. With the basic method, fingers sometimes merge or the size of the hand changes |
 | A hand that holds an object | Precise only, excluded if the answer is the basic method | The basic method erases or changes the object inside the box |
+| Toes | The answer on the region redrawing method | A choice for users who would like to try it. In tests, toe defects were not corrected |
 | An extra limb, a missing or transparent limb | The basic method, whatever the answer is | The basic method fills only the box. Precise decides the position of the limb itself, so it often draws outside the box or leaves a part |
 
-Exclude two overlapping hands and toes even when the user selected this tool.
+Exclude two overlapping hands even when the user selected this tool.
 
 - For a hand with the basic method, the strength is 0.85. At 0.65 the wrong finger count stays, and at 1.0 the whole hand changes into another pose and no longer connects to the arm. Set the box from the fingertips to just before the wrist and describe the desired result in the prompt.
 - For a hand with Precise, include the whole hand and the wrist in the box, and the object if the hand holds one. State the number of fingers and the thumb, the direction of the palm, the connection to the wrist, the skin tone of the arm, and what to keep. Leave out the names of light colors, because they are sometimes applied to the skin too strongly.
-- For a limb, the strength is 1.0. Set the box from where the limb starts or breaks off to its end. To erase it, describe the background that should be visible there. To draw it, describe the limb that continues and the background.
+- For toes, apply the rules for hands to the foot. Set the box from the toe tips to just before the ankle for the basic method, and around the whole foot and the ankle for Precise. In the prompt, state five toes, the position of the big toe, the direction of the foot, and the skin tone of the leg.
+- For a limb, the strength is 1.0. A missing limb often lacks its hand or foot as well, so redraw the limb together with the hand or foot. Set the box from where the limb starts or breaks off to the fingertips or the toe tips. To erase it, describe the background that should be visible there. To draw it, describe the limb with its hand or foot and the background. A foot drawn this way belongs to the limb repair, so draw it whatever the answer on toes is.
 - If the answer is Precise, the model of the basic method is downloaded on the first run. State the size in one line.
 
 ```

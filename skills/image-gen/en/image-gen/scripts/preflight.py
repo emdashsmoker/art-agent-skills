@@ -48,6 +48,7 @@ CHOICES = {
     "face_scope": ["defect", "always", "off"],
     "face_resolution": list(RESOLUTIONS),
     "finger_inpaint": ["off", "on"],
+    "toe_inpaint": ["off", "on"],
     "region_method": ["basic", PRECISE_METHOD],
     "region_resolution": list(RESOLUTIONS),
     "candidate_pick": ["auto", "user"],
@@ -69,6 +70,7 @@ QUERY_LABELS = {
                        "resolution of the model, custom = the size the user names, given with "
                        "--face-resolution-custom)",
     "finger_inpaint": "finger and limb redrawing (off, on)",
+    "toe_inpaint": "toe redrawing, the second letter of the same item (off, on, off when the user gives one letter)",
     "region_method": "region redrawing method for defects (basic = SD 1.5 inpainting, precise = the Precise preset)",
     "region_resolution": "resolution of region redrawing with Precise (optimized = tuned size, default = the training "
                          "resolution of the model, custom = the size the user names, given with "
@@ -90,7 +92,7 @@ QUERY_LABELS = {
 }
 
 # WHY: these answers show images to the user and wait for a choice, which needs a way to display images
-NEEDS_DISPLAY = {"trim": "free", "finger_inpaint": "on", "candidate_pick": "user"}
+NEEDS_DISPLAY = {"trim": "free", "finger_inpaint": "on", "toe_inpaint": "on", "candidate_pick": "user"}
 
 
 def whole_multiplier(text, hint=WHOLE_NUMBER_HINT):
@@ -206,7 +208,7 @@ def required_items(args, multiplier):
             if PRECISE_METHOD in face_tools(args.face_tool):
                 items.append("face_resolution")
         if args.postfix != "bypass":
-            items.append("finger_inpaint")
+            items += ["finger_inpaint", "toe_inpaint"]
     # WHY: how far a style change may leave the original is a matter of taste. The answer sets the strength of an
     #      initial image, a reference image has none, so the answer is asked only where it changes the result
     if args.task == STYLE and IMAGE_INPUT_MODES.get(args.preset) == INITIAL:

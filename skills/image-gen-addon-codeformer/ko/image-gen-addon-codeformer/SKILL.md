@@ -122,4 +122,5 @@ PY scripts/face_fix_codeformer.py --cleanup
 PY -m pip uninstall codeformer-pip
 ```
 
+- 삭제 조건은 image-gen과 같다. 캐시 폴더는 디스크가 부족하거나 사용자가 요청할 때만 삭제하고, 패키지는 사용자가 요청할 때만 삭제한다.
 - `--cleanup`은 image-gen 캐시 폴더 안의 `codeformer` 폴더만 삭제한다. image-gen의 `cache.py delete all`도 이 폴더를 삭제한다.

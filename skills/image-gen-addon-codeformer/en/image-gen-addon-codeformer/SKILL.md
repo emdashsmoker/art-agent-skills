@@ -124,4 +124,5 @@ PY scripts/face_fix_codeformer.py --cleanup
 PY -m pip uninstall codeformer-pip
 ```
 
+- The conditions for deletion are the same as in image-gen. Delete the cache folder only when disk space runs low or the user asks for it, and the package only when the user asks for it.
 - `--cleanup` deletes only the `codeformer` folder inside image-gen's cache folder. image-gen's `cache.py delete all` also deletes that folder.

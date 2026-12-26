@@ -28,7 +28,7 @@ Defects outside the fragile subjects (next section) are handled in one of two wa
 | Wrong color | Name the color family, for example `muted blue and beige palette` |
 | More objects than requested | Place the count at the front, for example `a single` |
 | Unrequested objects | List only the objects that should appear and shorten the description |
-| In a scene, an unrequested person occupies the center | Change the style to a technique name such as `watercolor illustration` or `flat vector illustration`. If the person remains, change the seed. If the person still remains at the limit, respond by request type as described below the table |
+| In a scene, an unrequested person occupies the center | Change the style to a technique name that suits the chosen preset and generation setting, such as `watercolor illustration`. If the person remains, change the seed. If the person still remains at the limit, respond by request type as described below the table |
 | Paper texture or a cropped rectangle appears | End the prompt with `plain background`. A seed change has the stronger effect, so apply both |
 | Halo or circular decoration in the background | Change the seed |
 | Framing or subject position unsatisfactory | Change the seed |

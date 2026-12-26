@@ -68,7 +68,7 @@ With the base install above, every preset and all post-processing complete on th
 
 - A GPU build of PyTorch is a larger download than the base install. Check the free disk space first and tell the user the size in one line.
 - To add acceleration to a skill environment already in use, tell the user the download size, get permission, and reinstall torch and torchvision with the index from the table and `--force-reinstall`.
-- The scripts choose the device by themselves, so leave it out of the pre-generation questions. With `--device cpu`, every script runs on the CPU. Use the option to generate a size larger than the GPU memory holds, or where the CPU is faster than an integrated GPU.
+- The scripts choose the device by themselves, so leave it out of the pre-generation questions. With `--device cpu`, the generation scripts and the post-processing scripts run on the CPU. Use the option to generate a size larger than the GPU memory holds, or where the CPU is faster than an integrated GPU.
 - `device` in the output JSON records the device that was used. The same seed can give different fine details on another device, so include the device in the reproduction details.
 
 ## Environment check
@@ -155,15 +155,15 @@ A preset is a combination of a model and fixed settings. Change the style throug
 
 | Preset | Role | Suitable styles | Generation resolution (optimized, default) | First download |
 |---|---|---|---|---|
-| `dreamshaper-8-lcm` | Standard, default | Photographic, illustration, painting, watercolor | 512x512, 512x512 | about 4.3GB |
+| `dreamshaper-8-lcm` | Standard, default | Photographic, illustration, painting, watercolor, flat vector (default setting) | 512x512, 512x512 | about 4.3GB |
 | `sdxs` | Light, fastest | General styles, simpler detail | 512x512, 512x512 | about 2.1GB |
 | `tiny-sd` | Flat | Flat vector with solid fills, watercolor with paint bleed | 384x384, 512x512 | about 1.1GB |
 | `flux2-klein-4b` | Precise | Natural-language instructions, the most accurate anatomy and object structure | about 0.2MP (384x512 equivalent), about 1MP (1024x1024 equivalent) | about 5.2GB |
 | `z-image-turbo` | High quality, slowest | Photographic, the most realistic texture and fine detail of people and objects | about 0.2MP (384x512 equivalent), about 1MP (1024x1024 equivalent) | about 6.4GB |
 
 - With no style or quality requirement, use Standard.
-- Standard produces broken shapes with flat vector keywords. Use Flat or Light for flat vector requests, and Light, Precise, or High quality for flat vector requests with a person as the main subject.
-- Flat often cuts off heads or adds picture frames when a person is the main subject. For a person as the main subject in a style other than flat vector, use Standard, Precise, or High quality.
+- In the optimized setting, Standard smears the edges of flat vector art and breaks its shapes. In the default setting it keeps the shapes and edges, so recommend the default setting when Standard is used for a flat vector request (the generation setting question section of references/models.md). Light leaves shading even with flat vector instructions. Use Flat, Standard, Precise, or High quality for flat vector requests.
+- Flat often cuts off heads or adds picture frames when a person is the main subject. For a person as the main subject, use Standard, Precise, or High quality.
 - Light tends to produce an illustration-like look even when a photographic style is requested.
 - High quality renders the skin and hair of people and the materials and surfaces of objects more realistically than the other presets. Its shape accuracy is lower than that of Precise, so shape defects in the faces, hands, and feet of people and in objects and props with complex, precise shapes are more frequent than with Precise. Shape defects of people are more frequent still in full-body framing, where the person appears small.
 - Precise follows instructions and renders shapes more accurately than High quality. It renders the anatomy of people and objects and props with complex, precise shapes more reliably than High quality. Its texture is less realistic than that of High quality but more realistic than that of Standard.
@@ -184,9 +184,10 @@ Add a model choice to the pre-generation questions when any condition below appl
 
 | Condition | Choices |
 |---|---|
-| 10 or more images in one request | Standard, Light |
-| A person is the main subject (including full body or visible hands) | Standard, Precise, High quality. For a flat vector request, Light, Precise, High quality |
-| Flat vector or paint-bleed texture requested, and the main subject is not a person | Flat, Light |
+| 10 or more images in one request | Standard, Light. For a flat vector request, leave out Light |
+| A person is the main subject (including full body or visible hands) | Standard, Precise, High quality |
+| Flat vector requested, and the main subject is not a person | Flat, Standard, Precise, High quality |
+| Paint-bleed texture requested, and the main subject is not a person | Flat, Standard, Light |
 | The environment check shows insufficient resources | Only the presets that can run |
 | The request has an input image | The presets that support the task (references/image-input.md) |
 
@@ -198,9 +199,9 @@ Add a model choice to the pre-generation questions when any condition below appl
 
 - Change the model used for the first image only with the user's permission within the same conversation. A model change involves gigabytes of downloads, a longer time per image, and a different style and look. All of these fall outside the cost and result the user expected.
 - Correct defects within the selected model: seed changes, edge trimming, prompt workarounds, post-processing, and composition workarounds. Do not switch models as an automatic fix.
-- If a different model would help, offer it as one option when the regeneration limit is reached, with its download size, estimated time per image, and what would change. If the user selects it, rerun preflight.py with only `--preset` changed, then switch.
+- If a different model would help, offer it as one option when the regeneration limit is reached, with its download size, estimated time per image, and what would change. If the user selects it, rerun preflight.py with only `--preset` changed, then switch. When a flat vector request switches to Standard, record `--gen-setting default` as well.
 - Change the generation setting and the generation resolution after the first image only with the user's permission as well. A change of the generation setting alters the time per image and the rendering, and Precise and High quality may download several more gigabytes. A change of the generation resolution alters the composition even with the same seed. When the regeneration limit is reached in the optimized setting or at the optimized resolution, a change to the default setting or the default resolution may be offered as one option in the same way as a model change. If the user selects it, rerun preflight.py with only the arguments of that item changed (`--gen-setting` and `--gen-custom`, `--resolution` and `--resolution-custom`).
-- If a preset cannot run, state the cause in one line (insufficient disk, the process was terminated for lack of memory, download error) and offer the presets that can run. If the 8-bit files lack memory, include the optimized setting of the same preset among the choices. If a large generation resolution lacks memory, include the optimized resolution of the same preset among the choices. If deleting caches of presets this task does not use frees enough disk, retry without asking. If no preset can run, explain the reason and stop.
+- If a preset cannot run, state the cause in one line (insufficient disk, the process was terminated for lack of memory, download error) and offer the presets that can run. If the 8-bit files lack memory, include the optimized setting of the same preset among the choices. If a large generation resolution lacks memory, include the optimized resolution of the same preset among the choices. If deleting caches in the order of the resources and cache section frees enough disk, retry without asking. If no preset can run, explain the reason and stop.
 
 ## Pre-generation questions
 
@@ -228,7 +229,7 @@ Before the first image, ask every applicable item from the table below in one me
 - If even one person appears in the frame, treat the request as one with a person, regardless of size, share of the frame, or style. Small, distant people show the most severe face defects, so a small share is not a reason to skip. If uncertain, treat it as a request with a person.
 - A precise object is one recognized by how its parts connect: a bicycle, glasses, a chair, a ladder, a keyboard.
 - Omit only the items the user has already answered. Also ask the items that have a recommended option.
-- If the user delegates ("you decide", "use the defaults"), present the recommended combination in one line and obtain confirmation. Example: "Shall I proceed with 1-b, 2-b, 3-a, 4-a, 5-a, 6-a-a, 7-a, 10-a, 11-a, 12-b, 13-a?" For non-photographic styles the recommended combination sets face restoration to off. Example: "Shall I proceed with 1-b, 2-b, 3-a, 4-c, 6-a-a, 7-a, 10-a, 11-a, 12-b, 13-a?" The recommended face restoration tool is GFPGAN. The recommended candidate generation is 1x. The upfront workaround remains at its default, off. The regeneration limit multiplier remains at its default, 1x. The generation setting and the generation resolution are the ones probe.py recommends for the model in use.
+- If the user delegates ("you decide", "use the defaults"), present the recommended combination in one line and obtain confirmation. Example: "Shall I proceed with 1-b, 2-b, 3-a, 4-a, 5-a, 6-a-a, 7-a, 10-a, 11-a, 12-b, 13-a?" For non-photographic styles the recommended combination sets face restoration to off. Example: "Shall I proceed with 1-b, 2-b, 3-a, 4-c, 6-a-a, 7-a, 10-a, 11-a, 12-b, 13-a?" The recommended face restoration tool is GFPGAN. The recommended candidate generation is 1x. The upfront workaround remains at its default, off. The regeneration limit multiplier remains at its default, 1x. The generation setting and the generation resolution are the ones probe.py recommends for the model in use. When Standard is used for a flat vector request, the generation setting follows the recommendation in the generation setting question section of references/models.md.
 - Ask about final upscaling, edge trimming, candidate generation, the upfront workaround, the regeneration limit multiplier, the generation setting, and the generation resolution even when only objects appear.
 - Before asking, make the display path judgment from the delivery section. Without a display path, reduce the items and choices as specified in that section's table.
 - Leave models and tools that cannot run in the runtime environment out of the choices and examples of every item. Judge whether one can run by `engine_presets_supported` and `fits_memory` from probe.py and by the memory thresholds in the precision section of references/models.md. Relabel the remaining choices as in the display path judgment of the delivery section. When an item has only one choice left after that, do not ask it, record that value, and give the reason in one line after the first line of the question. Finger and limb redrawing is still asked, as the display path judgment says.
@@ -334,11 +335,11 @@ If the upfront workaround answer is optimize or maximum, or the regeneration lim
 After the user answers, write preflight.json to the output folder with preflight.py. The generation scripts stop with exit code 2 when this file is missing, and preflight.py stops with exit code 2 and lists missing items when a required answer is absent. Do not record values filled in without asking.
 
 ```
-# A person appears, answer "1-b, 2-c, 3-a, 4-b, 5-a, 6-a-a, 7-d, 8-b, 9-c, 10-b, 11-d, 12-b, 13-a", automatic judgment chose 3x candidates, all candidates, and a 3x regeneration limit, the Standard model has one resolution so it was not asked
+# A person appears, answer "1-b, 2-c, 3-a, 4-b, 5-a, 6-a-a, 7-d, 8-b, 9-c, 10-b, 11-d, 12-b, 13-a", automatic judgment chose 3x candidates, all candidates, and a 3x regeneration limit, the user specified the Standard model so the model choice and the generation resolution were not asked
 PY scripts/preflight.py --out ./outputs --subject person --display available --enhance general --trim free --postfix auto --face-scope always --face-tool gfpgan --finger-inpaint off --toe-inpaint off --region-method basic --candidates auto --candidates-resolved 3 --candidates-reason "full body framing with hands visible" --candidate-pick user --spare-finish auto --spare-finish-resolved all --spare-finish-reason "user selection with always-on face restoration" --upfront-workaround optimize --regen-scale auto --regen-scale-resolved 3 --regen-scale-reason "full body framing with hands visible, about 35 seconds per image" --gen-setting default --resolution optimized --user-reply "1-b, 2-c, 3-a, 4-b, 5-a, 6-a-a, 7-d, 8-b, 9-c, 10-b, 11-d, 12-b, 13-a"
 
-# Flat vector request with objects only, with a model choice (Flat, Light), answer "1-b, 2-b, 3-a, 6-a, 7-a, 8-b, 9-a", both generation settings are the same in both models so the setting was not asked
-PY scripts/preflight.py --out ./outputs --subject other --display available --enhance general --trim same --candidates 1 --upfront-workaround off --regen-scale 1 --preset sdxs --gen-setting optimized --resolution optimized --user-reply "1-b, 2-b, 3-a, 6-a, 7-a, 8-b, 9-a"
+# Flat vector request with objects only, with a model choice (Flat, Standard, Precise, High quality), answer "1-b, 2-b, 3-a, 6-a, 7-a, 8-a, 9-b, 10-b" that selects Flat
+PY scripts/preflight.py --out ./outputs --subject other --display available --enhance general --trim same --candidates 1 --upfront-workaround off --regen-scale 1 --preset tiny-sd --gen-setting default --resolution default --user-reply "1-b, 2-b, 3-a, 6-a, 7-a, 8-a, 9-b, 10-b"
 ```
 
 - `--subject` is `person` when a person appears, `precise-object` when a precise object appears without a person, and `other` otherwise.
@@ -553,7 +554,7 @@ PY scripts/cache.py delete all    # the whole cache except the virtual environme
 | Exit code 3 | Weight or engine download failed | Run again. If it fails repeatedly, disable final upscaling or remove the precise and high-quality presets from the choices, and inform the user |
 | Exit code 4 | Missing dependency | Return to setup or the post-processing install |
 | Exit code 5 | Saving the result file failed (no write permission, insufficient disk space) | Check write permission and free disk space at the save path, then run again |
-| Exit code 6 | Not enough memory or disk | If the message names GPU memory, add `--device cpu` to the same command to generate on the CPU, and give the updated time estimate. For disk, delete caches of presets this task does not use with cache.py and retry. For memory, follow the steps in the model lock section. If the 8-bit files lack memory, include the optimized setting among the choices, and if a large generation resolution lacks memory, include the optimized resolution |
+| Exit code 6 | Not enough memory or disk | If the message names GPU memory, add `--device cpu` to the same command to generate on the CPU, and give the updated time estimate. For disk, delete caches with cache.py in the order of the resources and cache section and retry. For memory, follow the steps in the model lock section. If the 8-bit files lack memory, include the optimized setting among the choices, and if a large generation resolution lacks memory, include the optimized resolution |
 | Exit code 7 | Output check failed | Regenerate with another seed. If the message suggests `--device cpu` or GPU acceleration is in use, first generate with the same seed and `--device cpu` |
 | Exit code 8 | Weight hash mismatch, the damaged file was deleted | Run again to download a fresh copy. If it fails repeatedly, disable that feature and inform the user |
 | Exit code 9 | The operating system does not support the precise and high-quality presets, or the engine cannot start | If the message names a missing component, tell the user how to install it. If that does not solve it, offer other presets |

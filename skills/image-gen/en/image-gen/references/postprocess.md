@@ -178,7 +178,7 @@ For requests with a person where the defect policy is automatic or ask each time
 |---|---|---|
 | A hand that overlaps nothing | The answer on the region redrawing method | Precise draws the fingers more clearly. With the basic method, fingers sometimes merge or the size of the hand changes |
 | A hand that holds an object | Precise only, excluded if the answer is the basic method | The basic method erases or changes the object inside the box |
-| Toes | The answer on the region redrawing method | A choice for users who would like to try it. In tests, toe defects were not corrected |
+| Toes | The answer on the region redrawing method | A choice for users who would like to try it. In the tests of this skill, the success rate of correcting toe defects was extremely low |
 | An extra limb, a missing or transparent limb | The basic method, whatever the answer is | The basic method fills only the box. Precise decides the position of the limb itself, so it often draws outside the box or leaves a part |
 
 Exclude two overlapping hands even when the user selected this tool.

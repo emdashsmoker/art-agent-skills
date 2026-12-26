@@ -288,7 +288,7 @@ Example for a request with a person:
 >    b) On: applied once to a remaining defect, and you see a before and after comparison. Hands are redrawn with the method of item 13, extra or missing limbs together with their hand or foot with the basic method. A hand that holds an object is redrawn only if item 13 is Precise
 >    [Second letter: toes]
 >    a) Off (recommended): remaining defects are handled with a composition that places the feet outside the frame
->    b) On: tried once with the method of item 13, and you see a before and after comparison. In tests, toe defects were not corrected, so select this if you would like to try it anyway
+>    b) On: tried once with the method of item 13, and you see a before and after comparison. In the tests of this skill, the success rate of correcting toe defects was extremely low, so select this if you would like to try it anyway
 > 7. [Candidate generation] I generate more candidates than the target count at once and select from them. This reduces the wait for regeneration after a defect. Counts and times are for a target of 1 image and are estimates for this runtime environment.
 >    a) 1x: 1 image, about 40 seconds
 >    b) 2x: 2 images, about 1 minute 20 seconds

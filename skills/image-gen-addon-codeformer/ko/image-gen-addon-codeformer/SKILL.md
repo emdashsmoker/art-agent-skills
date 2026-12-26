@@ -52,7 +52,7 @@ PY scripts/preflight_codeformer.py --out ./outputs --face-tool gfpgan,codeformer
 
 CodeFormer의 보정 절차는 image-gen의 GFPGAN 보정 절차와 같다. image-gen 문서가 GFPGAN을 대상으로 기재한 절차와 조건은 CodeFormer로 복원한 얼굴에도 그대로 적용한다. image-gen 문서에는 image-gen이 제공하는 도구의 이름만 기재되어 있기 때문이다.
 
-- 4배 결과물 복원: 화질 보정을 선택한 요청에서는 CodeFormer로 복원한 모든 채택본에 image-gen의 4배 결과물 복원을 진행한다. 화질 보정이 생성한 4배 초해상도 결과물에 CodeFormer를 적용하고, 작업 크기 복원 경로와 비교해 결함이 적은 결과를 채택한다. 정밀에 이어서 CodeFormer를 적용하는 조합은 image-gen과 같이 작업 크기에서만 복원한다. 얼굴 결함이 보이지 않아도 진행하는 조건, 비교 대상, 채택 기준, 실행 순서는 image-gen과 같다.
+- 4배 결과물 복원: 화질 보정을 선택한 요청에서는 CodeFormer로 복원한 모든 채택본에 image-gen의 4배 결과물 복원을 진행한다. 화질 보정이 생성한 4배 초해상도 결과물에 CodeFormer를 적용하고, 작업 크기 복원 경로와 비교해 결함이 적은 결과를 채택한다. 정밀과 CodeFormer를 이어서 적용하는 조합은 순서와 상관없이 image-gen과 같이 작업 크기에서만 복원한다. 얼굴 결함이 보이지 않아도 진행하는 조건, 비교 대상, 채택 기준, 실행 순서는 image-gen과 같다.
 - 복원 결과의 확인: 얼굴 오탐 확인, 비정면 얼굴의 원본 비교, 비사진 화풍의 전후 비교를 같은 기준으로 진행한다.
 - 적용 범위: 상시 적용의 순서, 후보 모드의 처리 범위, 조합의 진행 순서도 같다. 조합에서 CodeFormer 다음의 도구는 아래 규칙이 허용하는 w를 모두 시도한 뒤에도 결함이 남을 때 사용한다.
 - CodeFormer에만 해당하는 규칙: 결함별 도구, w의 선택, 실행 스크립트, 설치는 아래 절을 따른다. image-gen의 명령에 있는 face_fix.py는 이 애드온의 face_fix_codeformer.py로 대체하고 w를 지정한다.
@@ -99,18 +99,19 @@ PY scripts/face_fix_codeformer.py in.png out_face.png 0.5
 
 ### 설치
 
-얼굴 복원 도구의 답에 CodeFormer가 있으면 image-gen의 GFPGAN 설치에 이어서 설치한다. 조합에 GFPGAN이 없어도 GFPGAN 설치를 먼저 마친다. 아래 patch_basicsr.py가 GFPGAN과 함께 설치되는 basicsr 패키지를 수정하기 때문이다.
+얼굴 복원 도구의 답에 CodeFormer가 있으면 설치한다. image-gen의 `--face-tool`에 `gfpgan`을 지정한 답(CodeFormer 하나, GFPGAN이 있는 조합)은 image-gen의 GFPGAN 설치를 먼저 마친다.
 
 ```
 PY -m pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu codeformer-pip
-PY <image-gen 폴더>/scripts/patch_basicsr.py
+PY <image-gen 폴더>/scripts/patch_basicsr.py   # GFPGAN을 설치한 경우에만
 PY scripts/patch_codeformer.py
 ```
 
 - CPU 인덱스를 함께 지정하는 이유는 image-gen의 GFPGAN 설치와 같다.
+- patch_basicsr.py는 GFPGAN과 함께 설치되는 basicsr 패키지를 수정하고, basicsr가 없으면 중단된다. GFPGAN이 없는 조합에서는 GFPGAN 설치와 이 명령을 생략한다.
 - patch_codeformer.py는 PyTorch에서 삭제된 `torch.jit.script` 장식자를 codeformer 패키지 안에서만 제거하고, 최신 PyTorch가 기본 설정으로 읽지 않는 구형 형식 가중치를 읽도록 같은 패키지의 `torch.load` 호출에 `weights_only=False`를 지정한다.
 - codeformer-pip을 다시 설치하면 이 수정이 사라지므로, codeformer를 import하거나 가중치를 읽는 중 `torch.jit` 속성 오류나 `weights_only` 오류가 발생하면 이 스크립트를 실행한 뒤 다시 시도한다.
-- GFPGAN을 설치할 수 없으면 이 애드온도 적용하지 않는다.
+- GFPGAN을 사용하는 답에서 GFPGAN을 설치할 수 없으면 이 애드온도 적용하지 않는다.
 - codeformer-pip은 import 시 현재 폴더 아래에 가중치(약 0.6GB)를 내려받고 결과를 `output/out.png`에 저장한다. 얼굴 보조 모듈은 검출 가중치와 분석 가중치를 패키지 설치 폴더에 한 번 더 내려받으려 한다. face_fix_codeformer.py는 작업 폴더를 image-gen 캐시 폴더 안의 `codeformer` 폴더로 전환하고, import 전에 얼굴 보조 모듈의 기준 폴더도 같은 위치로 지정한다. 가중치는 이 폴더에만 저장된다. 사용자 폴더, 스킬 폴더, 가상환경에는 파일이 생성되지 않는다.
 - 가중치는 GitHub `sczhou/CodeFormer` 저장소의 릴리스에서 내려받는다. 세션에 GitHub 저장소를 연결하는 도구가 실행 환경에 있으면 첫 실행 전에 호출한다. 인자는 소유자 `sczhou`, 저장소 이름 `CodeFormer`를 각각 별도로 전달한다. 도구 응답이 안내하는 접근 경로를 따른다. 도구가 없거나 호출이 거부되면 이 단계를 생략한다.
 

@@ -54,7 +54,7 @@ PY scripts/preflight_codeformer.py --out ./outputs --face-tool gfpgan,codeformer
 
 The restoration procedure of CodeFormer is the same as the GFPGAN procedure of image-gen. Every step and condition that the image-gen documents state for GFPGAN also applies to a face restored with CodeFormer, because those documents name only the tools that image-gen provides.
 
-- 4x result restoration: when final upscaling was chosen, run image-gen's 4x result restoration on every adopted image restored with CodeFormer. Apply CodeFormer to the 4x super-resolution result of final upscaling, compare it with the working-size restoration path, and adopt the result with fewer defects. A combination that applies CodeFormer to the result of Precise is restored at the working size only, as in image-gen. The rule to run it even when no face defect shows, the images to compare, the adoption criteria, and the order of the steps are the same as in image-gen.
+- 4x result restoration: when final upscaling was chosen, run image-gen's 4x result restoration on every adopted image restored with CodeFormer. Apply CodeFormer to the 4x super-resolution result of final upscaling, compare it with the working-size restoration path, and adopt the result with fewer defects. A combination that joins Precise and CodeFormer with a plus is restored at the working size only, in either order, as in image-gen. The rule to run it even when no face defect shows, the images to compare, the adoption criteria, and the order of the steps are the same as in image-gen.
 - Checking the restored image: check for false face detections, compare a non-frontal face with the original, and compare before and after in non-photographic styles by the same criteria.
 - Scope: the order of always-on restoration, the scope in candidate mode, and the order of a combination are also the same. In a combination, use the tool after CodeFormer when a defect remains after every w that the rules below allow.
 - Rules specific to CodeFormer: the tool for each defect, the choice of w, the script, and the installation follow the sections below. Replace face_fix.py in image-gen's commands with face_fix_codeformer.py of this add-on and give w.
@@ -101,18 +101,19 @@ PY scripts/face_fix_codeformer.py in.png out_face.png 0.5
 
 ### Installation
 
-If the answer on the face restoration tool holds CodeFormer, install right after image-gen's GFPGAN install. Finish the GFPGAN install first even when the combination has no GFPGAN, because patch_basicsr.py below edits the basicsr package that is installed with GFPGAN.
+If the answer on the face restoration tool holds CodeFormer, install it. For an answer that gives `gfpgan` in image-gen's `--face-tool` (CodeFormer alone, or a combination with GFPGAN), finish image-gen's GFPGAN install first.
 
 ```
 PY -m pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu codeformer-pip
-PY <image-gen folder>/scripts/patch_basicsr.py
+PY <image-gen folder>/scripts/patch_basicsr.py   # only when GFPGAN was installed
 PY scripts/patch_codeformer.py
 ```
 
 - The CPU index is passed for the same reason as in image-gen's GFPGAN install.
+- patch_basicsr.py edits the basicsr package that is installed with GFPGAN, and it stops when basicsr is missing. For a combination without GFPGAN, skip the GFPGAN install and this command.
 - patch_codeformer.py deletes the `torch.jit.script` decorator, which PyTorch no longer provides, only inside the codeformer package, and passes `weights_only=False` to the same package's `torch.load` calls so that they still read legacy-format weights, which recent PyTorch refuses by default.
 - Reinstalling codeformer-pip undoes these edits, so if a `torch.jit` attribute error or a `weights_only` error appears while importing codeformer or loading its weights, run this script and try again.
-- If GFPGAN cannot be installed, skip this add-on too.
+- If GFPGAN cannot be installed for an answer that uses it, skip this add-on too.
 - On import, codeformer-pip downloads weights (about 0.6GB) under the current folder and writes results to `output/out.png`. Its face helper would also download the detection and parsing weights again into the package's install folder. face_fix_codeformer.py changes its working folder to a `codeformer` folder inside image-gen's cache folder and points the face helper to the same folder before importing it. All weights are stored in that one folder, and no files are created in the user's folders, the skill folder, or the virtual environment.
 - The weights are downloaded from the releases of the GitHub repository `sczhou/CodeFormer`. If the runtime environment has a tool that attaches a GitHub repository to the session, call it before the first run. Pass the owner `sczhou` and the repository name `CodeFormer` as separate values. Follow any access route the tool's reply specifies. Skip this step when no such tool exists or the call is refused.
 

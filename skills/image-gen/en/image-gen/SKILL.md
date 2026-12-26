@@ -394,12 +394,12 @@ PY scripts/generate.py --preset tiny-sd --prompt "flat vector illustration of a 
 - Standard, Light, and Flat generate square images. Their training images are square, so rectangular generation repeats or stretches the subject. The exception is a custom portrait size of Standard (the generation resolution section of references/models.md). Other ratios are obtained by cropping after generation. Precise and High quality generate directly at the target ratio given with `--ratio` of generate_sdcpp.py.
 - `--width` and `--height` must be given together. `--anchor-x` and `--anchor-y` set the crop anchor: 0.0 is left or top, 0.5 is the center, 1.0 is right or bottom. For upright subjects such as people, towers, and lighthouses, keep the top with `--anchor-y 0.0`. For sky and horizon scenes, place the horizon in the lower third.
 - If final upscaling is chosen, outputs are saved at working size with only the target ratio (a 1024x576 target from a 512px square becomes 512x288). finalize.py produces the target size at the end.
-- If final upscaling is off, outputs are enlarged to the target size at this step. Plain enlargement adds pixels without adding detail. Outputs with a side below 512px are enlarged to 512px.
+- If final upscaling is off, generate.py enlarges outputs to the target size at this step. Plain enlargement adds pixels without adding detail. Outputs with a side below 512px are enlarged to 512px.
 - Generate several images with `--count`. Each additional call of the script adds model loading time.
-- If a file exists at the same path, the new file is saved with a number appended. Use `--overwrite` only when overwriting is intended.
+- If a file exists at the same path, generate.py saves the new file with a number appended. Use `--overwrite` only when overwriting is intended.
 - stdout prints one JSON line per image with the path, prompt, seed, preset, device, precision, generation resolution and generation size, size, and seconds.
 - Open any result cropped to another ratio and check that the subject is not cut off. If it is, run again with the same seed and only the anchor changed. If no anchor fits the whole subject, add a framing that suits the target ratio (distant placement, upper body) to the prompt and regenerate.
-- Run the precise and high-quality presets with generate_sdcpp.py following the engine preset section of references/models.md.
+- Run the precise and high-quality presets with generate_sdcpp.py following the engine preset section of references/models.md. generate_sdcpp.py saves each result at the given path, at the size of the generation resolution set in the pre-generation questions. If final upscaling is off, deliver the result at that size. It replaces a file at the same path, so give every regeneration a new file name, because earlier attempts remain part of the comparison for the best result.
 - When the multiplier in force is 2 or more, generate the candidates as described in the candidate pool section of references/candidates.md.
 
 ## Check

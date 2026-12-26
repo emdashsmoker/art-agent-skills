@@ -24,7 +24,7 @@ Steps, guidance, and scheduler are fixed in the scripts for each generation sett
 - Standard (`dreamshaper-8-lcm`): dense detail in photographic texture, shallow depth of field, and watercolor bleed. It covers photographic, illustration, and watercolor styles depending on the style keywords. Abstract style phrases such as `minimal editorial style` can shift toward portrait photos, and a technique name such as `watercolor illustration` restores the scene. Flat vector keywords smear the shapes and then break the subject apart. Cel shading instructions tend to produce a semi-realistic digital painting in place of line art and flat cel colors. Full-body people often show mismatched clothing on the left and right or smeared hands, and square full-body frames often cut off the feet.
 - Light (`sdxs`): the fastest, and it tends to place scene elements as instructed. Detail is simpler than Standard. Its output tends to resemble a digital painting even when a photographic style is requested. Flat requests are rendered semi-flat with residual shading. The same person can appear twice, and unrequested props can appear.
 - Flat (`tiny-sd`): better than the other presets at flat vector with solid fills and crisp edges, and at paint bleed with paper margins. Its shapes are less stable than Light's, and the subject can look detached from the background. It sometimes adds a cropped picture frame, and with people it often cuts the head off at the top. For watercolor that needs stable shapes, use Standard with `watercolor illustration`.
-- If Flat omits the subject, try one more seed. If it is still missing, propose an alternative to the user: Light with `flat vector art, solid flat colors, no shading`. Change the preset only with permission.
+- If Flat omits the subject, change the seed. If it is still missing at the regeneration limit, offer an alternative as a choice, following the model lock section of SKILL.md: Light with `flat vector art, solid flat colors, no shading`. Change the preset only with permission.
 - Flat's weights are distributed as PyTorch pickle files (.bin). diffusers and transformers load them in weights-only mode.
 
 ## Precision
@@ -129,7 +129,7 @@ Example when probe.py prints a custom suggestion:
 
 If a model choice condition applies, put model choice at the number before the generation setting and move the generation setting to the next number. Example:
 
-> 12. [Model choice] A person is the main subject, so the rate of shape defects depends on the model. Times follow the generation setting recommended in item 13 and are estimates for this runtime environment.
+> 12. [Model choice] A person is the main subject, so the rate of shape defects depends on the model. Times follow the generation setting and the generation resolution recommended in items 13 and 14 and are estimates for this runtime environment.
 >    a) Standard (DreamShaper 8 LCM): about 35 seconds per image, 512px, frequent hand and clothing defects
 >    b) Precise (FLUX.2 klein 4B): about 5 minutes 30 seconds per image, 384x512, the most accurate instruction following and shapes. Downloads about 8.8GB on the first run
 >    c) High quality (Z-Image Turbo): about 11 minutes 30 seconds per image, 384x512, the most realistic texture and fine detail. In full-body framing, face, hand, and foot defects are more frequent than with Precise. Downloads about 11.1GB on the first run

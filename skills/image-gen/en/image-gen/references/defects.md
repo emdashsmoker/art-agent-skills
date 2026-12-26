@@ -28,7 +28,7 @@ Defects outside the fragile subjects (next section) are handled in one of two wa
 | Wrong color | Name the color family, for example `muted blue and beige palette` |
 | More objects than requested | Place the count at the front, for example `a single` |
 | Unrequested objects | List only the objects that should appear and shorten the description |
-| In a scene, an unrequested person occupies the center | Change the style to a technique name such as `watercolor illustration` or `flat vector illustration`. If the person remains, try two more seeds. If the person still remains, change the element combination |
+| In a scene, an unrequested person occupies the center | Change the style to a technique name such as `watercolor illustration` or `flat vector illustration`. If the person remains, change the seed. If the person still remains at the limit, respond by request type as described below the table |
 | Paper texture or a cropped rectangle appears | End the prompt with `plain background`. A seed change has the stronger effect, so apply both |
 | Halo or circular decoration in the background | Change the seed |
 | Framing or subject position unsatisfactory | Change the seed |
@@ -37,11 +37,11 @@ Defects outside the fragile subjects (next section) are handled in one of two wa
 
 - A person that belongs to the request, or a small figure mixed into the background, is not an unrequested-person defect. Abstract style words in scene prompts can be interpreted as a photographic portrait, which causes this defect.
 - Change one thing in the prompt at a time, so that the effective change can be identified.
-- If the same defect remains after up to 3N prompt edits and up to 3N seed changes (N is the regeneration limit multiplier, 3 for unlimited), keep the chosen model and respond by request type. For a defect whose row in the table above states a number of attempts, follow that number.
+- If the same defect remains after up to 3N prompt edits and up to 3N seed changes (N is the regeneration limit multiplier, 3 for unlimited), keep the chosen model and respond by request type.
 - When the multiplier in force is 2 or more, subtract the number of pool swaps (the candidate count - 1) from the seed change limit of 3N, with a floor of 0, because every candidate has its own seed. For example, with a regeneration limit multiplier of 1x, if all three candidates of a 3x pool show the same defect, subtract 2 from the seed change limit of 3 and regenerate only once more.
 - For message requests and diagram requests, go back to the original message and select another stand-in. A seed change only rearranges the same metaphor, so repeating it has no effect when the metaphor does not fit.
 - For named-subject requests drawn as an icon, keep the subject, present the best result (as defined in the regeneration limit section) with its defects, and ask how to proceed.
-- For scene requests that went through no substitution, keep the subjects the user named and change the combination of the other elements.
+- For scene requests that went through no substitution, keep the subjects the user named and change the combination of the other elements. If no other element is left to change, present the best result and ask, as for named-subject requests drawn as an icon.
 - If the same defect remains after one generation with the changed stand-in or element combination, present the best result (as defined in the regeneration limit section) with its defects and ask how to proceed.
 - Offer a model change only as an option, following the model lock section of SKILL.md.
 - Record the prompt and seed of the adopted result.

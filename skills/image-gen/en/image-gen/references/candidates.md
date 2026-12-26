@@ -77,7 +77,7 @@ The agent adoption order:
 
 1. Candidates without defects
 2. Candidates whose only defects trimming resolves (trim answer other than off). Candidates resolved by same-ratio trimming come before those that need free-ratio trimming.
-3. Candidates whose only defects post-processing resolves (defect post-processing answer is automatic or ask each time). Face defects that always-on face restoration resolves fall in this rank regardless of the defect post-processing answer. Finger, toe, and limb defects stay out of this rank even when their redrawing was selected, because seed changes and workarounds come first.
+3. Candidates whose only defects post-processing resolves (defect post-processing answer is automatic or ask each time). Face defects that always-on face restoration resolves fall in this rank regardless of the defect post-processing answer. Finger, toe, and limb defects stay out of this rank even when their redrawing was selected, because seed changes and workarounds come first, and candidate adoption treats them as defects with no means of repair.
 
 - Within a rank, select the candidate closest to the subject, framing, and style of the original request.
 - Do not adopt candidates with defects that have no means of repair. General defects that need a new image (style, color, count, and so on) belong here too.

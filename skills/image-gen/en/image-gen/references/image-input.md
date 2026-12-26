@@ -189,7 +189,7 @@ A request with an input image must keep the composition and the subject of the o
 |---|---|---|
 | 1 | Edge trim | Run it first when the defect touches or is close to an edge |
 | 2 | Stage 1, regeneration with a new seed | Change only the seed with the same input image and prompt. For a partial change, change the seed of region_fix.py |
-| 3 | Stage 3, post-processing | Correct only the defective part with region redrawing. Face restoration follows the face restoration scope answer |
+| 3 | Stage 3, post-processing | Correct only the defective part with region redrawing. Face restoration follows the answers on the face restoration scope and the face restoration tool |
 
 - Do not use stage 2 prompt workarounds or stage 4 composition workarounds. They add clothing or props that the original does not have, or change the composition.
 - The regeneration limit for shape defects is the stage 1 value in the regeneration limit table of defects.md multiplied by the regeneration limit multiplier, and the subtraction for candidate mode applies as it is. Calculate the count and the time of the notice before generation with this value as well. The limit for general defects follows defects.md as it is.

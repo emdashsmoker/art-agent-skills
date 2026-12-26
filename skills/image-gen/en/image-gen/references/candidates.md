@@ -30,6 +30,7 @@ Choose b) all candidates only in the cases below.
 - Candidate selection is user selection and face restoration scope is always. Faces differ significantly before and after restoration, so the contact sheet must show restored images for the user to select by the final look.
 - The request shows an intent to receive every alternative.
 
+- When the face restoration tool is Precise, choose b only for a request for every alternative. Precise takes from several minutes to tens of minutes per face, so the wait grows with the number of candidates.
 - When only final upscaling applies, keep a. Final upscaling mostly changes sharpness and size, so it has little effect on comparing framing and expression.
 - Before generation starts, report the choice and a one-line reason. Then proceed without waiting for confirmation.
 

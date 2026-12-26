@@ -6,10 +6,10 @@ This covers stage 3 of the fragile-subject procedure and always-on face restorat
 
 | Defect | Tool | Script | Extra download |
 |---|---|---|---|
-| Blurry face (pupils, lashes, teeth) | GFPGAN v1.3 | face_fix.py | about 0.6GB of packages, about 0.6GB of weights |
-| Distorted face (asymmetry, misplaced features) | GFPGAN v1.3, then region redrawing if it remains | face_fix.py, region_fix.py | As above, plus the region redrawing model |
+| Blurry face (pupils, lashes, teeth) | The answer on the face restoration tool (GFPGAN v1.3 or Precise) | face_fix.py for GFPGAN, region_fix.py for Precise | about 0.6GB of packages and about 0.6GB of weights for GFPGAN, about 5.2GB for Precise |
+| Distorted face (asymmetry, misplaced features) | The answer on the face restoration tool, then region redrawing if the defect remains after GFPGAN | As above | As above, plus the region redrawing model |
 | Small defects in clothing and accessories, precise objects | Region redrawing (basic method or Precise) | region_fix.py | about 2.3GB for the basic method, about 5.2GB for Precise |
-| Number and shape of hands and limbs (when selected) | Region redrawing (the method for each defect is in the finger and limb redrawing section) | region_fix.py | As above |
+| Number and shape of hands and limbs (when selected) | Region redrawing (the method for each defect is in the finger and limb redrawing section) | region_fix.py | Same as region redrawing |
 
 These defects are excluded from post-processing by default.
 
@@ -23,22 +23,36 @@ For requests with a person or a precise object, ask about the policy once before
 
 - Automatic post-processing (`auto`): once stage 2 is exhausted, enter stage 3 without asking and adopt the corrected result. This answer also counts as consent to install the dependencies.
 - Workarounds only (`bypass`): stage 3 is skipped, so the post-processing dependencies are not installed. Edge trimming requires no installation, so it remains available if the trim answer allows it.
-- Ask each time (`ask`): ask about the tool and whether to proceed each time stage 3 is reached.
+- Ask each time (`ask`): ask about the tool and whether to proceed each time stage 3 is reached. List the answer on the face restoration tool first for a face defect, and the answer on the region redrawing method first for any other defect.
 
 ## Face restoration scope
 
 For requests with a person, the same questions offer three choices: only on defects, always, or off. This item is independent of the defect post-processing policy. In 512px outputs, even faces judged defect-free have blurry pupils and teeth, so some users want restoration regardless of defects.
 
 - Only on defects (`defect`): apply at stage 3, following the defect post-processing policy, only when a face defect is found.
-- Always (`always`): apply face restoration once to every output with a person right after generation, and perform the visual check on the restored image. Apply it to regenerated results too. Install the face restoration dependencies even when the defect policy is workarounds only. Region redrawing is not installed in that case. The order is generation, face restoration, final upscaling. A face for which 4x result restoration is adopted is restored after final upscaling (the 4x result restoration section under Using face restoration).
+- Always (`always`): apply face restoration once to every output with a person right after generation, and perform the visual check on the restored image. Apply it to regenerated results too. Install the packages and the model that the face restoration tool answer needs even when the defect policy is workarounds only. The region redrawing of stage 3 is not used in that case. The order is generation, face restoration, final upscaling. A face for which 4x result restoration is adopted is restored after final upscaling (the 4x result restoration section under Using face restoration).
 - In candidate mode, always (`always`) follows the spare candidate finishing value in force (`spare_finish_resolved`). With `adopted`, apply it to adopted images only. With `all`, apply it once to every candidate.
-- Off (`off`): do not install the face restoration dependencies. Handle face defects with stages 1, 2, and 4. Off covers face restoration only, so region redrawing of clothing, accessories, and precise objects still follows the defect post-processing policy.
+- Off (`off`): do not install a face restoration tool. Handle face defects with stages 1, 2, and 4. Off covers face restoration only, so region redrawing of clothing, accessories, and precise objects still follows the defect post-processing policy.
 
-For non-photographic styles (flat vector, line art, cel shading and so on), mark off as recommended in the questions. Face restoration tools were trained on real photographs of faces, so only the restored area becomes photographic and does not match painted hair. If the user nevertheless selected restoration in such a style, present before and after side by side and ask whether to adopt, even in automatic mode and in always-on scope. In candidate mode, compare adopted images only. Without a display path, select the version that suits the style yourself and give a one-line reason on delivery (display path judgment in the delivery section of SKILL.md).
+For non-photographic styles (flat vector, line art, cel shading and so on), mark off as recommended in the questions. GFPGAN was trained on real photographs of faces, so only the restored area becomes photographic and does not match painted hair. If the user nevertheless selected restoration in such a style, present before and after side by side and ask whether to adopt, even in automatic mode and in always-on scope. In candidate mode, compare adopted images only. Without a display path, select the version that suits the style yourself and give a one-line reason on delivery (display path judgment in the delivery section of SKILL.md).
 
-When face restoration is applied to a face whose angle the visual check judged as a three-quarter view or profile (a non-frontal face), compare the original and the restored image by the same visual check criteria and adopt the one with fewer defects. Face restoration tools were trained mostly on frontal face photographs and align faces to a frontal reference before restoring them, so a non-frontal face can come out with unnatural features or texture errors. If both show the same defects, adopt the restored image, whose pupils and teeth are sharper. If the original is adopted, use it in place of the restored image in all later steps. Under every answer, including automatic mode and always-on scope, make this comparison yourself without asking the user. Three-quarter views are a common face angle, so asking at each comparison would often interrupt automatic progress. In non-photographic styles, the before-and-after question above takes the place of this comparison. Record the comparison result and the reason for the choice in one line in the adoption record.
+When face restoration is applied to a face whose angle the visual check judged as a three-quarter view or profile (a non-frontal face), compare the original and the restored image by the same visual check criteria and adopt the one with fewer defects. GFPGAN was trained mostly on frontal face photographs and aligns faces to a frontal reference before restoring them, so a non-frontal face can come out with unnatural features or texture errors. If both show the same defects, adopt the restored image, whose pupils and teeth are sharper. If the original is adopted, use it in place of the restored image in all later steps. Under every answer, including automatic mode and always-on scope, make this comparison yourself without asking the user. Three-quarter views are a common face angle, so asking at each comparison would often interrupt automatic progress. In non-photographic styles, the before-and-after question above takes the place of this comparison. For a face restored with Precise, make the same comparison at every face angle, because Precise draws the whole face anew and its look and expression can change. Record the comparison result and the reason for the choice in one line in the adoption record.
 
 Outputs where no face is detected (back views, distant figures) are saved with the same pixels as the input. Use them as normal outputs.
+
+## Face restoration tool
+
+Face restoration uses the tool answered in the pre-generation questions (`face_tool`). The scopes only on defects and always use the same tool.
+
+| Tool | Defects it corrects | Characteristics |
+|---|---|---|
+| GFPGAN (`gfpgan`) | Blur | Detects faces automatically and restores them within a minute. It keeps the position of the features and the original look, so part of a distortion remains |
+| Precise (`precise`) | Blur and distortion | Draws the given face box anew. It takes from several minutes to tens of minutes per face, and the look and the expression can change |
+
+- Run GFPGAN as described in the using face restoration section below. If distortion remains, redraw the face with the answer on the region redrawing method.
+- Run Precise as described in the Precise section under region redrawing and add `--face`. `--face` applies the resolution in the answer on the face restoration tool (`face_resolution`). The GFPGAN packages are not installed.
+- Measure a box for Precise with grid_measure.py for each face confirmed in the visual check. With several faces, run them one at a time and use each result as the input of the next run.
+- If a face defect remains after Precise, proceed to the next response stage, because stage 3 applies each tool once.
 
 ## Using face restoration
 
@@ -48,8 +62,7 @@ GFPGAN v1.3 restores sharp pupils and lashes. On faces with misplaced eyes it fo
 PY scripts/face_fix.py in.png out_face.png
 ```
 
-- If the region redrawing method is Precise and the scope is only on face defects, redraw a distorted face with Precise without GFPGAN first. GFPGAN keeps misplaced features where they are. Use GFPGAN for a face that is only blurry.
-- If distortion remains after GFPGAN, check the condition of the 4x result restoration section below first. If it still remains, redraw the face box with region redrawing. Apply it once in this case too and compare before and after.
+- If distortion remains after GFPGAN, check the condition of the 4x result restoration section below first. If it still remains, redraw the face box with the answer on the region redrawing method. Apply it once in this case too and compare before and after.
 - The weights download from a GitHub release on first use and are checked by SHA-256. facexlib downloads its helper models (face detection and face parsing) into the cache folder.
 - The `detections` field of the output JSON records, for each detected area, its box coordinates (`box`), detection score (`score`), and whether it was restored (`restored`).
 
@@ -68,10 +81,10 @@ PY scripts/face_fix.py in.png out_face.png --keep 212,40,286,130
 
 ### 4x result restoration
 
-The restoration tool redraws each detected face at a fixed size and pastes it back shrunk to the original size. When a face is small at the working size, the restored face is also shrunk small and then goes through final upscaling. Depending on the model, the restoration effect then does not survive or new defects such as blotches around the eyes appear. On the 4x result of final upscaling the same face is four times larger, so the restoration result is shrunk less. Some models get clearer facial features from working-size restoration. Therefore apply face restoration at the working size first. Try 4x result restoration under the conditions below and compare it with the working-size restoration path.
+GFPGAN redraws each detected face at a fixed size and pastes it back shrunk to the original size. When a face is small at the working size, the restored face is also shrunk small and then goes through final upscaling. Depending on the model, the restoration effect then does not survive or new defects such as blotches around the eyes appear. On the 4x result of final upscaling the same face is four times larger, so the restoration result is shrunk less. Some models get clearer facial features from working-size restoration. Therefore apply face restoration at the working size first. Try 4x result restoration under the conditions below and compare it with the working-size restoration path.
 
 - Apply 4x result restoration only to requests where final upscaling was chosen. If final upscaling is none, use working-size restoration only.
-- The target is every adopted image that received working-size restoration. Try it after the post-upscaling recheck even when no face defect shows. Which restoration path gives the better result depends on the pixel size of the face and on the image. At the optimized resolution, the precise and high-quality presets generate at a small size, so their results vary widely from image to image. With high quality they vary especially widely.
+- The target is every adopted image that received working-size restoration with GFPGAN. Try it after the post-upscaling recheck even when no face defect shows. Which restoration path gives the better result depends on the pixel size of the face and on the image. At the optimized resolution, the precise and high-quality presets generate at a small size, so their results vary widely from image to image. With high quality they vary especially widely.
 - Face anomalies that final upscaling creates (such as blotches around the eyes) are also filtered out by this comparison, because 4x result restoration runs regardless of the defect judgment of the post-upscaling recheck.
 - The same conditions apply to always-on restoration and to response stage 3. It redraws only the face of the existing image, so try it before regeneration and before region redrawing.
 - Spares in candidate mode do not go through the post-upscaling recheck, so they use the working-size restoration path only.
@@ -127,10 +140,10 @@ PY scripts/region_fix.py in.png out_region.png 176,48,372,322 "Repair the face. 
 - A run takes from several minutes to tens of minutes, so start it with the background execution the runtime environment provides and monitor the log. If the agent environment can be reset between conversation turns, finish the run and the wait within the same turn.
 - The model sees only the area cut out around the box. Name only what is visible in that area, and state both the repaired state and what to keep. Leave out wording that refers to something outside the area, such as the person on the right.
 - Include the whole defective part in the box. For a face, set the box from the forehead to the chin. Measuring coordinates and splitting a large box work as in the basic method.
-- The face is drawn anew, so its look and skin tone can change slightly. Open the result next to the original and compare.
+- The face is drawn anew, so its look, expression, and skin tone can change. State the expression to keep in the prompt as it is visible (an open mouth, visible teeth, the direction of the gaze, and the like), for example `She smiles with slightly open lips and her upper teeth are visible.` For a profile, name only the features that are visible. Open the result next to the original and compare.
 - If the box reaches over a smooth background such as a sky or a wall, check at the original size whether a rectangle of a different color is visible. If it is, narrow the box or change the seed and run it once more.
 - If an arm or a wrist crosses the edge of the box, check that the redrawn part continues into the original. If it looks displaced, widen the box along the arm and run it once more.
-- The resolution follows the value in the answer on the region redrawing method (`region_resolution`). A partial change of an input image follows the answer on the generation resolution. If the area of the box and its margin is larger than the redrawn size, the result is enlarged and becomes blurry, and a higher resolution reduces this blur. If the area is smaller, the result is reduced, so the resolution has little effect.
+- The resolution follows the value in the answer on the region redrawing method (`region_resolution`). If the face restoration tool is Precise, give `--face` for a face box to apply the resolution of that answer (`face_resolution`). A partial change of an input image follows the answer on the generation resolution. If the area of the box and its margin is larger than the redrawn size, the result is enlarged and becomes blurry, and a higher resolution reduces this blur. If the area is smaller, the result is reduced, so the resolution has little effect.
 - The generation setting follows the recorded value if the image was generated with Precise, and the optimized setting if another model generated it, because the user's answer is a value of the model that generated the image.
 
 ## Finger and limb redrawing
@@ -165,20 +178,20 @@ PY scripts/region_fix.py in.png out_region.png 185,335,255,485 "a bare lower leg
 
 - Open the post-processed result next to the original and check that the defect is resolved, that the texture at the boundary matches, and that the style has not changed. Then adopt it.
 - The strengths and settings in the scripts are recommended values. If you change one, record the new value and the reason in the adoption record.
-- Add the defect post-processing policy, face restoration scope, finger and limb redrawing choice, region redrawing method, tool, strength, box coordinates, and seed to the adoption record.
+- Add the defect post-processing policy, face restoration scope, face restoration tool, finger and limb redrawing choice, region redrawing method, tool, strength, box coordinates, and seed to the adoption record.
 
 ## Installation
 
 Install only when post-processing is selected, and before any other post-processing work.
 
 ```
-PY -m pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu gfpgan   # face restoration
+PY -m pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu gfpgan   # when the face restoration tool is GFPGAN
 PY scripts/patch_basicsr.py                                                                      # once, right after installing
 PY scripts/patch_torch_load.py                                                                   # once, right after installing
 ```
 
-- Region redrawing uses the same packages as generation (diffusers, transformers, accelerate, peft, huggingface_hub), so no extra installation is needed. Only the model is downloaded on first use.
-- Pass the CPU index with `--extra-index-url` when installing the face restoration packages. basicsr builds from source during installation and downloads torch again into a separate build environment. Without the index it downloads a CUDA build of torch and related packages totaling several GB, which can exhaust the disk. The torch and torchvision installed in the setup section meet the requirements of gfpgan, so they stay as they are.
+- Face restoration with Precise and region redrawing use the same packages as generation (diffusers, transformers, accelerate, peft, huggingface_hub), so no extra installation is needed. Only the model is downloaded on first use.
+- Pass the CPU index with `--extra-index-url` when installing the GFPGAN packages. basicsr builds from source during installation and downloads torch again into a separate build environment. Without the index it downloads a CUDA build of torch and related packages totaling several GB, which can exhaust the disk. The torch and torchvision installed in the setup section meet the requirements of gfpgan, so they stay as they are.
 - patch_basicsr.py replaces a module path that torchvision removed, only inside the basicsr package. It modifies no other package.
 - patch_torch_load.py passes `weights_only=False` to the `torch.load` calls inside the gfpgan and facexlib packages so that they still read legacy-format weights, which recent PyTorch refuses by default. It modifies no other package.
 - If the gfpgan install fails with `KeyError: '__version__'`, the version reader in basicsr's setup.py is at fault (seen on Python 3.13 with basicsr 1.4.2). Apply the steps below only in that case.

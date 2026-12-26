@@ -147,23 +147,25 @@ def inpaint(pipe, torch, area, mask, prompt, seed, strength):
                 generator=torch.Generator().manual_seed(seed)).images[0]
 
 
-def redraw_record(preset, out_path):
+def redraw_record(preset, out_path, face):
     """The recorded answers as the redraw uses them.
 
     WHY: the generation setting and resolution were answered for the preset that draws the picture. When another preset
          repairs a part of it, they name steps, files, and sizes of a different model, so the tuned values apply.
-         The resolution of a repair is an answer of its own. A partial change has none and keeps the generation answer.
+         The resolution of a repair is an answer of its own, one for a face restored with Precise and one for the other
+         repairs. A partial change has none and keeps the generation answer.
     """
     record = {**load_preflight(out_path), "task": REGION}
     if record.get("preset") != preset:
         record.update({"gen_setting": OPTIMIZED, "gen_custom": None, "resolution": OPTIMIZED, "resolution_custom": None})
-    if record.get("region_resolution"):
-        record.update({"resolution": record["region_resolution"],
-                       "resolution_custom": record.get("region_resolution_custom")})
+    # A face that another tool restored first has no resolution of its own, its redraw counts as a repair of a part.
+    item = "face_resolution" if face and record.get("face_resolution") else "region_resolution"
+    if record.get(item):
+        record.update({"resolution": record[item], "resolution_custom": record.get(item + "_custom")})
     return record
 
 
-def redraw_with_preset(preset, area, prompt, seed, device, out_path):
+def redraw_with_preset(preset, area, prompt, seed, device, out_path, face):
     """The square area redrawn as a whole by an engine preset, the box and a fading margin are pasted back.
 
     WHY: the preset sees the area alone, so the box gets every pixel of the generation size even in a large photo.
@@ -181,7 +183,7 @@ def redraw_with_preset(preset, area, prompt, seed, device, out_path):
             with contextlib.redirect_stdout(sys.stderr):
                 generate_sdcpp.main([prompt, str(drawn), "--preset", preset, "--image", str(source),
                                      "--seed", str(seed), "--device", device],
-                                    redraw_record(preset, out_path))
+                                    redraw_record(preset, out_path, face))
             with Image.open(drawn) as image:
                 return image.convert("RGB")
         finally:
@@ -276,6 +278,8 @@ def main():
     parser.add_argument("--count", type=int, default=1, help="images from one model load, seed +1 each")
     parser.add_argument("--preset", choices=IMAGE_TASK_PRESETS[REGION],
                         help="redraw with this preset, write the prompt as an instruction, takes no strength")
+    parser.add_argument("--face", action="store_true",
+                        help="with --preset: the box holds a face, redraw it at the resolution of the face restoration answer")
     parser.add_argument("--sharpen", action="store_true", help="enlarge the redrawn area with super-resolution")
     parser.add_argument("--device", default=AUTO, choices=DEVICE_CHOICES,
                         help="auto runs on the CPU and speeds up with a supported GPU, cpu always runs on the CPU")
@@ -298,7 +302,8 @@ def main():
     for index in range(args.count):
         seed = args.seed + index
         if args.preset:
-            redrawn = redraw_with_preset(args.preset, area, args.prompt, seed, args.device, args.out_path)
+            redrawn = redraw_with_preset(args.preset, area, args.prompt, seed, args.device, args.out_path,
+                                         args.face)
         else:
             with gpu_memory_guard(device):
                 redrawn = inpaint(pipe, torch, area, mask, args.prompt, seed, strength)

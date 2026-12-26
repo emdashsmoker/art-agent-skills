@@ -46,6 +46,19 @@ PY scripts/preflight_codeformer.py --out ./outputs --face-strength stepwise --us
 - `--face-strength` is `stepwise` for stepwise and `aggressive` for aggressive.
 - If the answer is not CodeFormer, or the user states that the purpose is commercial, do not run the record script. From then on, do not use this add-on and continue with image-gen alone. image-gen's generation scripts work without this add-on's record.
 
+### Restoration procedure
+
+The restoration procedure of CodeFormer is the same as the GFPGAN procedure of image-gen. Every step and condition that the image-gen documents state for GFPGAN also applies to a face restored with CodeFormer, because those documents name only the tools that image-gen provides.
+
+- 4x result restoration: when final upscaling was chosen, run image-gen's 4x result restoration on every adopted image restored with CodeFormer. Apply CodeFormer to the 4x super-resolution result of final upscaling, compare it with the working-size restoration path, and adopt the result with fewer defects. The rule to run it even when no face defect shows, the images to compare, the adoption criteria, and the order of the steps are the same as in image-gen.
+- Checking the restored image: check for false face detections, compare a non-frontal face with the original, and compare before and after in non-photographic styles by the same criteria.
+- Scope: the order of always-on restoration, the scope in candidate mode, and region redrawing for a remaining defect are also the same.
+- Rules specific to CodeFormer: the tool for each defect, the choice of w, the script, and the installation follow the sections below. Replace face_fix.py in image-gen's commands with face_fix_codeformer.py of this add-on and give w.
+
+```
+PY scripts/face_fix_codeformer.py adopted_x4.png adopted_x4_face.png 0.5   # 4x result restoration, the same w as working-size restoration
+```
+
 ### Choosing the face tool
 
 If the answer on the face restoration tool is CodeFormer, use the tools in the table below.
@@ -60,7 +73,7 @@ If the answer on the face restoration tool is CodeFormer, use the tools in the t
 - Stepwise starts at w=0.5 and lowers to 0.25, then 0.0, while a defect remains. A lower w changes the original look more, but resolving the defect takes priority.
 - Restoring again with a lower w is a defect repair in image-gen's stage 3. In candidate mode, restore again with a lower w on adopted images only. Follow image-gen's stage 3 rules as they are, including the defect post-processing answer. With defect post-processing set to workarounds only, do not lower w, and proceed to image-gen's stages 2 and 4.
 - When restoring again with a lower w, do not apply it to an image that was already restored. A result restored again from a restored image cannot be reproduced from the recorded w.
-- Apply image-gen's 4x result restoration to adopted images that received working-size restoration with CodeFormer as well. The tool and w follow the table above. When lowering w in 4x result restoration, use the unrestored 4x result as the input.
+- The tool and w of 4x result restoration also follow the table above. When lowering w in 4x result restoration, use the unrestored 4x result as the input.
 - Use the same w on the working-size restoration path and the 4x result restoration path that image-gen compares. With different w values, it cannot be told whether a difference between the two results comes from the path or from w.
 - When the conditions of image-gen's 4x result restoration are met, finish 4x result restoration and the comparison at the current w before lowering w. A comparison that keeps w preserves more of the original look. If a defect remains in the result adopted by the comparison, lower w by one step, run the restoration on both paths again, and compare.
 - At w=0.0 the face can look like a different person. If the same person appears in several images, compare them.

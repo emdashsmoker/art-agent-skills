@@ -221,7 +221,7 @@ PY scripts/patch_torch_load.py                                                  
   - setup.py의 `get_version()`에서 `exec`에 빈 dict를 전역 이름공간으로 전달하고, `locals()` 대신 그 dict에서 `__version__`을 읽도록 수정한다.
   - `PY -m pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu <푼 폴더>`로 설치한 뒤 gfpgan 설치를 다시 실행한다.
   - 설치 후 임시 폴더를 삭제한다.
-  - 이후에도 실패하면 이전 버전 Python(설치가 확인된 3.12나 3.11)으로 한 번 더 시도한다. 가상환경을 다시 생성하면 기존 환경이 삭제되므로 먼저 사용자에게 질의한다. 이전 버전 Python이 없거나 다시 실패하면 얼굴 복원을 비활성화하고 사용자에게 안내한다.
+  - 이후에도 실패하면 이전 버전 Python(설치가 확인된 3.12나 3.11)으로 한 번 더 시도한다. 가상환경을 다시 생성하면 기존 환경이 삭제되므로 먼저 사용자에게 질의한다. 이전 버전 Python이 없거나 다시 실패하면 이유와 함께 추가 설치가 필요 없는 다른 얼굴 복원 도구를 사용하는 방법 등 가능한 대안을 제시한다.
 
 ## 정리
 

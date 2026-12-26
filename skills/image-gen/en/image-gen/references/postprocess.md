@@ -221,7 +221,7 @@ PY scripts/patch_torch_load.py                                                  
   - In `get_version()` of setup.py, pass a new empty dict to `exec` as its globals, and read `__version__` from that dict instead of `locals()`.
   - Install from the extracted folder with `PY -m pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu <folder>`, then run the gfpgan install again.
   - Delete the temporary folder afterwards.
-  - If the install still fails, try once more with an earlier Python (3.12 or 3.11, both confirmed to install). Recreating the virtual environment deletes it, so ask the user first. If no earlier Python exists or the install fails again, disable face restoration and inform the user.
+  - If the install still fails, try once more with an earlier Python (3.12 or 3.11, both confirmed to install). Recreating the virtual environment deletes it, so ask the user first. If no earlier Python exists or the install fails again, explain the reason and offer possible alternatives, such as another face restoration tool that needs no extra installation.
 
 ## Cleanup
 

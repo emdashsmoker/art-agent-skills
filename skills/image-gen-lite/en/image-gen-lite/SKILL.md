@@ -47,7 +47,7 @@ PY -m pip install --no-cache-dir diffusers transformers accelerate safetensors p
 - Install torchvision together with torch from the same index. If another package pulls in a CUDA build of torchvision, it fails with `operator torchvision::nms does not exist`.
 - `--no-cache-dir` keeps downloaded installers out of the shared pip cache.
 - If a virtual environment cannot be created (for example the venv module is missing), ask the user whether to install into the current Python environment. Install there only with permission. If the package protection of the system Python refuses the install, use the option that turns the protection off only in a disposable execution environment that is discarded when the session ends. In an environment that persists after the session (a personal desktop, a container environment that stays in use while a service is maintained, and so on), tell the user what is needed to create a virtual environment (installing the venv module and so on).
-- Without permission to install with pip, generation is not possible. Explain the reason and stop.
+- Without permission to install with pip, generation is not possible in this environment. Explain the reason, offer possible alternatives, and proceed as the user chooses.
 - Generation is also not possible where Python cannot run. Explain the reason, and provide the English prompt and the preset settings so the user can generate in an environment where Python runs.
 - If the virtual environment already exists, skip installation and only check it with `PY -c "import torch, diffusers"`.
 
@@ -100,6 +100,7 @@ If the request comes with an input image, such as a doodle, a picture, or a phot
 | Style change | The composition stays and only the art style changes | Precise, High quality or Standard on request | `style` |
 
 - A preset the user specified takes priority over the table. If that preset does not support the task, present the presets that do and let the user choose.
+- When no preset that supports the task can run, offer alternatives based on what the input image shows and on the purpose of the request, and proceed as the user chooses. One example is describing the subject, layout, and colors of the input image in a prompt to generate a new picture with another model, without the input image. Also state what may differ from the original.
 - Ask in one line only when it is unclear whether the image is to be edited or used as inspiration, as in "in the feel of this photo".
 - For a partial change, tell the user before generating that the whole picture may change slightly. Precise also redraws the areas outside the instruction.
 - The result keeps the ratio of the input image and may be smaller than the original. State the original size and the generation size in one line before generating.
@@ -166,7 +167,7 @@ A preset is a combination of a model and fixed settings. Change the style with t
 
 - Generation time depends on the runtime environment's CPU and on GPU acceleration, so report the measured time after the first image.
 - Standard renders photographic texture, shallow depth of field, and watercolor bleed in fine detail. Flat vector instructions smear the edges and collapse the shapes in the optimized setting, and keep the shapes and edges in the default setting. Cel shading instructions tend to produce a semi-realistic digital painting. In full-body figures, hands often smear or the toes get cut off.
-- Light mostly places scene elements as instructed. It tends to produce an illustration look even when asked for a photographic style, and the same person sometimes appears twice. It leaves shading even with flat vector instructions.
+- Light mostly places scene elements as instructed. It tends to produce an illustration look even when asked for a photographic style, and the same person sometimes appears twice.
 - Flat renders solid fills with crisp edges, paint bleed, and blank paper better than the other presets. Its shape stability is low, so it often draws a picture frame border as well or cuts off a person's head at the top of the frame.
 - Precise accepts natural sentences as they are. It follows instructions and renders shapes more accurately than High quality. It renders the anatomy of people and objects and props with complex, precise shapes more reliably than High quality. Its texture is less realistic than that of High quality but more realistic than that of Standard.
 - High quality accepts natural sentences as they are. It renders the skin and hair of people and the materials and surfaces of objects more realistically than the other presets. Its shape accuracy is lower than that of Precise, so shape defects in the faces, hands, and feet of people and in objects and props with complex, precise shapes are more frequent than with Precise. Shape defects of people are more frequent still in full-body framing, where the person appears small.
@@ -231,7 +232,7 @@ The generation resolution is the pixel size the model draws. It is kept apart fr
 - Change the generation setting and the generation resolution after the first image only with the user's permission as well. A change of the generation setting alters the time per image and the rendering, and Precise and High quality download several more gigabytes. A change of the generation resolution alters the composition even with the same seed.
 - When the model changes, decide the generation setting and the generation resolution again for the new model, because the recommended values and the values that can be set differ by model. When you offer or confirm the change, state the values `--check` recommends for the new model (the default setting for Standard on a flat vector request), so that the user permits them in the same answer.
 - Candidate selection and regeneration stay within the chosen model, generation setting, and generation resolution and change only the seed.
-- If a preset cannot run, state the cause in one line (insufficient disk, insufficient memory, download error, unsupported operating system) and offer the presets that can run as choices. If the 8-bit files lack memory, include the optimized setting of the same preset among the choices. If a large generation resolution lacks memory, include the optimized resolution of the same preset among the choices. If no preset can run, explain the reason and stop.
+- If a preset cannot run, state the cause in one line (insufficient disk, insufficient memory, download error, unsupported operating system) and offer the presets that can run as choices. If the 8-bit files lack memory, include the optimized setting of the same preset among the choices. If a large generation resolution lacks memory, include the optimized resolution of the same preset among the choices. If no preset can run, explain the reason and offer alternatives that still serve the purpose of the request.
 
 ## Pre-generation questions
 
@@ -452,7 +453,7 @@ If the regeneration limit is 1 or more, check by the adoption criteria before de
 
 - Check free disk space right before downloading. If it is smaller than the download size in the preset table or the default-setting download size in the generation setting section, say so and offer smaller presets or the optimized setting as choices.
 - Run generation processes one at a time. Running two at once can end in termination for lack of memory.
-- If a process is terminated for lack of memory, clean up leftover processes and retry once. If memory is still insufficient, offer the lighter presets that can run.
+- If a process is terminated for lack of memory, clean up leftover processes and retry once. If memory is still insufficient, find out why a run that was judged to fit was terminated, and offer alternatives that suit the situation, such as a smaller resolution or a lighter setting or preset.
 - The skill deletes only files inside its cache folder. It does not modify files outside it or the model caches of other programs. The one exception is this skill's models in the shared model folder that the user permitted to delete.
 - Models are downloaded to a dedicated Hugging Face cache (`hf`) inside the cache folder or to the shared model folder. The actual location is `model_cache` in the `--check` output. Delete downloaded models only when disk space runs low or the user asks for it. Get the user's confirmation before deleting, and when `shared_model_cache` is true, also mention that other tools may use the models. Delete models by repository with the cache deletion feature of huggingface_hub (`delete_revisions(...).execute()` on the result of `scan_cache_dir` for the `model_cache` folder). The Hugging Face cache can keep the real files in a `blobs` folder common to the whole cache and only links in the `models--` folders, so deleting a `models--` folder alone may not free disk space. The repository names are in `PRESETS` of generate.py.
 - The precise and high-quality presets share the text encoder repository (`unsloth/Qwen3-4B-GGUF`) and the engine folder (`sdcpp`). Keep the repository and the folder while either preset is still in use.
@@ -464,7 +465,7 @@ If the regeneration limit is 1 or more, check by the adoption criteria before de
 | Symptom | Cause | Action |
 |---|---|---|
 | Exit code 2 | Missing argument or value out of range | Correct the argument as the message indicates |
-| Exit code 3 | Model or engine download failed | Check the network and run again. If it fails repeatedly, explain the reason and stop |
+| Exit code 3 | Model or engine download failed | Check the network and run again. If it fails repeatedly, explain the reason and offer possible alternatives |
 | Exit code 4 | Missing dependency | Return to setup |
 | Exit code 5 | Saving the result file failed (no write permission, insufficient disk space) | Check write permission and free disk space at the save path, then run again |
 | Exit code 6 | Insufficient memory or disk | If the message names GPU memory, add `--device cpu` to the same command to generate on the CPU, and give the updated time estimate. For memory or disk, clean up as the resources and cache section describes, or offer a lighter preset. If the 8-bit files lack memory, include the optimized setting among the choices, and if a large generation resolution lacks memory, include the optimized resolution |

@@ -244,7 +244,7 @@ If a defect lies at an edge, trim that edge as little as possible to remove the 
 
 - The order is generation (already cropped to the target ratio), edge trimming, then final upscaling.
 - In candidate mode, trim only the defects of adopted candidates. Spares are not trimmed even when they have defects.
-- If final upscaling is chosen, save with `--no-resize` without enlarging. finalize.py produces the target size. If final upscaling is off, run without that option to enlarge back to the original size. The enlargement lowers sharpness by the same factor.
+- If final upscaling is chosen, save with `--no-resize` without enlarging. finalize.py produces the target size. If final upscaling is off, run without that option to enlarge back to the original size. The enlargement lowers sharpness by the same factor. For Precise and High quality with a target size, save with `--no-resize` even when final upscaling is off, and fit the target size once at the end as the Generate section of SKILL.md describes.
 
 ### Measuring coordinates
 

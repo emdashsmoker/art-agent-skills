@@ -37,6 +37,7 @@ Changelog rules
 - Changed finger redrawing to cover hands that hold an object (Precise only) and extra or missing limbs (#98)
 - Changed the redraw margin of a wide or tall box to the length of each side (#98)
 - Fixed edge trimming, upscaling and measuring of photos with a rotation tag and of transparent pictures (#98)
+- Fixed region redrawing that stopped while Hugging Face limited requests, even with the models already downloaded (#99)
 
 * 낙서 변환, 내용 편집, 화풍 변경, 부분 교체를 위한 이미지 입력 기능 추가 (`--image`, `preflight.py --task`) (#98)
 * 뒤틀린 얼굴과 복잡한 형태의 부위 다시 그리기용 정밀 프리셋 추가 (`region_fix.py --preset`, 최적화, 기본값, 직접 입력 해상도) (#98)
@@ -45,6 +46,7 @@ Changelog rules
 * 손가락 다시 그리기의 대상 범위 변경 (물건을 쥔 손(정밀 전용), 초과하거나 누락된 팔다리 포함) (#98)
 * 가로나 세로로 긴 상자의 다시 그리기 여백을 변마다의 길이 기준으로 변경 (#98)
 * 회전 정보가 있는 사진과 투명한 그림의 가장자리 트림, 화질 보정, 좌표 측정 오류 수정 (#98)
+* 모델을 내려받은 상태에서도 Hugging Face 접속 제한 시 발생하던 부위 다시 그리기 중단 수정 (#99)
 
 ### image-gen-addon-codeformer
 - Changed the question numbers and the face tool order to match the region redrawing item of `image-gen` (#98)

@@ -26,6 +26,7 @@ from probe import pick_device, pick_dtype, torch_dtype
 
 INPAINT_MODEL = "stable-diffusion-v1-5/stable-diffusion-inpainting"
 LCM_LORA = "latent-consistency/lcm-lora-sdv1-5"
+LCM_LORA_FILE = "pytorch_lora_weights.safetensors"
 STEPS, GUIDANCE = 6, 1.5
 # WHY: 0.65 extends existing shapes without redrawing them over each other,
 #      adding fabric over a bare area, such as lengthening a short sleeve, needs 1.0 because lower
@@ -129,7 +130,8 @@ def load_pipeline(device):
     pipe = AutoPipelineForInpainting.from_pretrained(INPAINT_MODEL, torch_dtype=dtype, variant="fp16",
                                                      safety_checker=None)
     pipe.scheduler = LCMScheduler.from_config(pipe.scheduler.config)
-    pipe.load_lora_weights(LCM_LORA)
+    # Without the file name, diffusers asks Hugging Face for it on every run and stops when that request is refused.
+    pipe.load_lora_weights(LCM_LORA, weight_name=LCM_LORA_FILE)
     pipe.fuse_lora()
     pipe.set_progress_bar_config(disable=True)
     log("inpainting device=%s dtype=%s" % (device, str(dtype).replace("torch.", "")))

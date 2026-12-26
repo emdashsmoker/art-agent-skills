@@ -251,7 +251,7 @@ Question format:
 
 - Number only the applicable items from 1 in order, and write choices as a), b), c). Model choice, the generation setting, the generation resolution, and the region redrawing method take the last numbers in this order. Skip the items that do not apply and keep the numbers consecutive.
 - For a conditional item (face restoration tool, finger and limb redrawing, candidate selection, spare candidate finishing, region redrawing method), state its condition in the first sentence with the actual item numbers.
-- Finger and limb redrawing takes the answer on fingers and limbs in the middle and the answer on toes at the end (example: 6-a-b for toes only). In the item description, list each answer the user can enter and its meaning, one per line, with the actual item number. Without the answer at the end, as in 6-b, record toes as off.
+- The answer to finger and limb redrawing consists of the item number, the choice letter for fingers and limbs, and the choice letter for toes, in that order (example: 6-a-b is on for toes only). In the item description, state every answer combination the user can choose and its meaning, using the actual item number. If the choice letter for toes is missing, record toes as off.
 - Write a numbered list in plain conversation text. Do not use code blocks or tables.
 - Put the answer format and an example answer on the first line.
 - Fit the examples in the upfront workaround choices to the parts of the request where defects tend to appear. Example: for a bicycle request, name a futuristic e-bike without spokes for optimize and a replacement with a futuristic vehicle without wheels for maximum.
@@ -286,15 +286,11 @@ Example for a request with a person:
 >    d) Precise, default resolution: redraws at 1024x1024, about 45 minutes. Details are sharper when the face is large in the frame. For a small face the difference from c is small
 >    e) Precise, custom input: name one side or width x height. Only the pixel count is used, the shape is a square (example: 5-e 768)
 >    f) Combination: name the tools and their order freely (examples: 5-f GFPGAN, then SD 1.5 if it fails; 5-f GFPGAN, then Precise if it fails; 5-f SD 1.5, then GFPGAN on its result)
-> 6. [Finger and limb redrawing] Only if item 3 is a or c. Redrawing can change the shape and the pose, and the results vary, so edge trimming, seed changes, and prompt workarounds are always tried first. Please enter one of the answers below.
->    6-a-a: off for both (recommended)
->    6-b-a: on for fingers and limbs only
->    6-a-b: on for toes only
->    6-b-b: on for both
->    [Fingers and limbs] Goes in the middle, like the b in 6-b-a
+> 6. [Finger and limb redrawing] Only if item 3 is a or c. Redrawing can change the shape and the pose, and the results vary, so edge trimming, seed changes, and prompt workarounds are always tried first. Please answer with the item number, the choice letter for fingers and limbs, and the choice letter for toes, in that order (examples: 6-a-a is off for both, 6-b-a is on for fingers and limbs only, 6-a-b is on for toes only, 6-b-b is on for both).
+>    [Fingers and limbs]
 >    a) Off (recommended): remaining defects are handled with a composition that places the hands or limbs outside the frame
 >    b) On: applied once to a remaining defect, and you see a before and after comparison. Hands are redrawn with the method of item 13, extra or missing limbs together with their hand or foot with the basic method. A hand that holds an object is redrawn only if item 13 is Precise
->    [Toes] Goes at the end, like the b in 6-a-b
+>    [Toes]
 >    a) Off (recommended): remaining defects are handled with a composition that places the feet outside the frame
 >    b) On: tried once with the method of item 13, and you see a before and after comparison. In the tests of this skill, the success rate of correcting toe defects was extremely low, so select this if you would like to try it anyway
 > 7. [Candidate generation] I generate more candidates than the target count at once and select from them. This reduces the wait for regeneration after a defect. Counts and times are for a target of 1 image and are estimates for this runtime environment.

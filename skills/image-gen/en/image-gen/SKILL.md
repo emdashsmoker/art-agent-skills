@@ -251,7 +251,7 @@ Question format:
 
 - Number only the applicable items from 1 in order, and write choices as a), b), c). Model choice, the generation setting, the generation resolution, and the region redrawing method take the last numbers in this order. Skip the items that do not apply and keep the numbers consecutive.
 - For a conditional item (face restoration tool, finger and limb redrawing, candidate selection, spare candidate finishing, region redrawing method), state its condition in the first sentence with the actual item numbers.
-- Finger and limb redrawing takes two letters, the answer on fingers and limbs followed by the answer on toes (example: 6-b-a). In the "how to answer" line, state the full answer for each available scope with the actual item number, so that the user can enter it as shown. Without an answer on toes, record toes as off.
+- Finger and limb redrawing takes two letters, the answer on fingers and limbs followed by the answer on toes (example: 6-b-a). In the "how to answer" line, state the full answer for each available scope with the actual item number. Without an answer on toes, record toes as off.
 - Write a numbered list in plain conversation text. Do not use code blocks or tables.
 - Put the answer format and an example answer on the first line.
 - Fit the examples in the upfront workaround choices to the parts of the request where defects tend to appear. Example: for a bicycle request, name a futuristic e-bike without spokes for optimize and a replacement with a futuristic vehicle without wheels for maximum.

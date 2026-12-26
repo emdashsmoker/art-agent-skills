@@ -39,8 +39,8 @@ image-gen의 얼굴 복원 도구 항목 끝에 CodeFormer 선택지 두 개를 
 답에 CodeFormer가 있으면 image-gen의 preflight.py를 실행한 직후 이 애드온의 기록 스크립트를 실행한다. image-gen의 `--face-tool`에는 CodeFormer를 제외한 도구를 같은 순서로 지정하고, 남는 도구가 없으면 `gfpgan`을 지정한다. 기록 스크립트는 같은 기록의 `face_tool`을 CodeFormer가 포함된 전체 답으로 변경하고 강도를 추가한다. image-gen의 기록을 다시 작성할 때마다 이 기록 스크립트도 다시 실행한다.
 
 ```
-PY scripts/preflight_codeformer.py --out ./outputs --face-strength stepwise --user-reply "1-b, 2-c, 3-a, 4-b, 5-g, 6-a, 7-d, 8-b, 9-c, 10-a, 11-a, 12-b, 13-a"
-PY scripts/preflight_codeformer.py --out ./outputs --face-tool gfpgan,codeformer --face-strength stepwise --user-reply "1-b, 2-c, 3-a, 4-b, 5-f GFPGAN 후 안 되면 CodeFormer, 6-a, 7-d, 8-b, 9-c, 10-a, 11-a, 12-b, 13-a"
+PY scripts/preflight_codeformer.py --out ./outputs --face-strength stepwise --user-reply "1-b, 2-c, 3-a, 4-b, 5-g, 6-a-a, 7-d, 8-b, 9-c, 10-a, 11-a, 12-b, 13-a"
+PY scripts/preflight_codeformer.py --out ./outputs --face-tool gfpgan,codeformer --face-strength stepwise --user-reply "1-b, 2-c, 3-a, 4-b, 5-f GFPGAN 후 안 되면 CodeFormer, 6-a-a, 7-d, 8-b, 9-c, 10-a, 11-a, 12-b, 13-a"
 ```
 
 - `scripts/`는 이 애드온 폴더 안의 scripts 폴더 경로다. `PY`는 image-gen의 가상환경 파이썬이다.

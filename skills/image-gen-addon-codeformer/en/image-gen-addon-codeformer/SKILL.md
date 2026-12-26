@@ -41,8 +41,8 @@ Example (add to item 5 of image-gen's example, and continue the choice letters a
 If the answer holds CodeFormer, run image-gen's preflight.py, then run this add-on's record script right after it. In image-gen's `--face-tool`, give the tools without CodeFormer in the same order, or `gfpgan` if none is left. The record script changes `face_tool` in the same record to the whole answer with CodeFormer and adds the strength. Run it again whenever image-gen's record is rewritten.
 
 ```
-PY scripts/preflight_codeformer.py --out ./outputs --face-strength stepwise --user-reply "1-b, 2-c, 3-a, 4-b, 5-g, 6-a, 7-d, 8-b, 9-c, 10-a, 11-a, 12-b, 13-a"
-PY scripts/preflight_codeformer.py --out ./outputs --face-tool gfpgan,codeformer --face-strength stepwise --user-reply "1-b, 2-c, 3-a, 4-b, 5-f GFPGAN, then CodeFormer if it fails, 6-a, 7-d, 8-b, 9-c, 10-a, 11-a, 12-b, 13-a"
+PY scripts/preflight_codeformer.py --out ./outputs --face-strength stepwise --user-reply "1-b, 2-c, 3-a, 4-b, 5-g, 6-a-a, 7-d, 8-b, 9-c, 10-a, 11-a, 12-b, 13-a"
+PY scripts/preflight_codeformer.py --out ./outputs --face-tool gfpgan,codeformer --face-strength stepwise --user-reply "1-b, 2-c, 3-a, 4-b, 5-f GFPGAN, then CodeFormer if it fails, 6-a-a, 7-d, 8-b, 9-c, 10-a, 11-a, 12-b, 13-a"
 ```
 
 - `scripts/` is the scripts folder inside this add-on's folder. `PY` is the Python of image-gen's virtual environment.

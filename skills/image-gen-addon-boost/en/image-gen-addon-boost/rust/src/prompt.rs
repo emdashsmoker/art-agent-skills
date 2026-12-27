@@ -1,80 +1,142 @@
 //! Prompt rules shared by every kind of text encoder.
 
+use std::ops::Range;
+
 use crate::simd;
 
 pub const CONTRACTIONS: [&str; 7] = ["'s", "'t", "'re", "'ve", "'m", "'ll", "'d"];
 
-/// `(word)` is 1.1 times, `(word:1.3)` is 1.3 times, and `[word]` is 1/1.1 times. Brackets after a backslash are read as characters
-pub fn parse_emphasis(text: &str) -> Vec<(String, f32)> {
-    const STEP: f32 = 1.1;
-    let mut parts: Vec<(String, f32)> = Vec::new();
-    let (mut round, mut square) = (Vec::new(), Vec::new());
-    let multiply = |parts: &mut Vec<(String, f32)>, from: usize, factor: f32| {
-        parts[from..]
-            .iter_mut()
-            .for_each(|(_, weight)| *weight *= factor);
-    };
-    let mut rest = text;
-    while let Some(letter) = rest.chars().next() {
-        let mut consumed = letter.len_utf8();
-        match letter {
-            '(' => round.push(parts.len()),
-            '[' => square.push(parts.len()),
-            ')' if !round.is_empty() => multiply(&mut parts, round.pop().unwrap_or(0), STEP),
-            ']' if !square.is_empty() => {
-                multiply(&mut parts, square.pop().unwrap_or(0), 1.0 / STEP)
-            }
-            ':' if !round.is_empty() && closing_weight(rest).is_some() => {
-                let (weight, length) = closing_weight(rest).unwrap_or((1.0, consumed));
-                multiply(&mut parts, round.pop().unwrap_or(0), weight);
-                consumed = length;
-            }
-            _ => {
-                let escaped = rest[consumed..]
-                    .chars()
-                    .next()
-                    .filter(|next| letter == '\\' && "()[]\\".contains(*next));
-                if let Some(next) = escaped {
-                    parts.push((next.to_string(), 1.0));
-                    consumed += next.len_utf8();
-                } else {
-                    let end = rest[consumed..]
-                        .find(['(', ')', '[', ']', ':', '\\'])
-                        .map_or(rest.len(), |i| i + consumed);
-                    parts.push((rest[..end].to_string(), 1.0));
-                    consumed = end;
-                }
-            }
-        }
-        rest = &rest[consumed..];
-    }
-    round
-        .into_iter()
-        .for_each(|from| multiply(&mut parts, from, STEP));
-    square
-        .into_iter()
-        .for_each(|from| multiply(&mut parts, from, 1.0 / STEP));
-    // Pieces with the same weight must be joined so that tokens do not split in the middle of a word
-    parts.into_iter().fold(
-        Vec::new(),
-        |mut merged: Vec<(String, f32)>, (text, weight)| {
-            match merged.last_mut() {
-                Some((last, last_weight)) if *last_weight == weight => last.push_str(&text),
-                _ => merged.push((text, weight)),
-            }
-            merged
-        },
-    )
+/// Emphasis factor that one bracket applies
+const EMPHASIS_STEP: f32 = 1.1;
+
+/// Kinds of brackets that mark emphasis
+#[derive(Clone, Copy, PartialEq)]
+enum Bracket {
+    Round,
+    Square,
 }
 
-/// Returns the weight and the length for the form `:1.3)`
-fn closing_weight(text: &str) -> Option<(f32, usize)> {
-    let end = text.find(')')?;
-    let weight = text[1..end]
-        .parse::<f32>()
-        .ok()
-        .filter(|weight| weight.is_finite())?;
-    Some((weight, end + 1))
+impl Bracket {
+    const ALL: [Self; 2] = [Self::Round, Self::Square];
+
+    /// Factor of a bracket without a written factor
+    fn factor(self) -> f32 {
+        match self {
+            Bracket::Round => EMPHASIS_STEP,
+            Bracket::Square => 1.0 / EMPHASIS_STEP,
+        }
+    }
+}
+
+/// A range of letters inside the same brackets, which share a factor
+struct Span {
+    letters: Range<usize>,
+    factor: f32,
+}
+
+/// The letters of a prompt without its emphasis marks, and the emphasized ranges
+#[derive(Default)]
+struct Markup {
+    letters: Vec<char>,
+    spans: Vec<Span>,
+    /// Brackets not closed yet, with the number of the first letter inside each
+    open: Vec<(Bracket, usize)>,
+}
+
+impl Markup {
+    fn read(text: &str) -> Self {
+        let mut markup = Self::default();
+        let mut rest = text.chars();
+        while let Some(letter) = rest.next() {
+            let is_mark = match letter {
+                '(' => markup.start(Bracket::Round),
+                '[' => markup.start(Bracket::Square),
+                ')' => markup.finish(Bracket::Round, Bracket::Round.factor()),
+                ']' => markup.finish(Bracket::Square, Bracket::Square.factor()),
+                ':' => written_factor(rest.as_str()).is_some_and(|(factor, after)| {
+                    let finished = markup.finish(Bracket::Round, factor);
+                    if finished {
+                        rest = after.chars();
+                    }
+                    finished
+                }),
+                _ => false,
+            };
+            if !is_mark {
+                let escaped = rest.clone().next().filter(|next| "()[]\\".contains(*next));
+                markup.letters.push(match escaped {
+                    Some(next) if letter == '\\' => {
+                        rest.next();
+                        next
+                    }
+                    _ => letter,
+                });
+            }
+        }
+        markup.finish_open();
+        markup
+    }
+
+    fn start(&mut self, bracket: Bracket) -> bool {
+        self.open.push((bracket, self.letters.len()));
+        true
+    }
+
+    /// Returns false when there is no matching opening bracket, so that the closing bracket stays as a letter
+    fn finish(&mut self, bracket: Bracket, factor: f32) -> bool {
+        let pair = self.open.iter().rposition(|(kind, _)| *kind == bracket);
+        if let Some(pair) = pair {
+            let (_, first) = self.open.remove(pair);
+            self.add_span(first, factor);
+        }
+        pair.is_some()
+    }
+
+    /// A bracket that is never closed emphasizes up to the last letter
+    fn finish_open(&mut self) {
+        for bracket in Bracket::ALL {
+            let kept = self.open.iter().filter(|(kind, _)| *kind == bracket);
+            let starts: Vec<usize> = kept.map(|(_, first)| *first).collect();
+            for first in starts {
+                self.add_span(first, bracket.factor());
+            }
+        }
+    }
+
+    fn add_span(&mut self, first: usize, factor: f32) {
+        self.spans.push(Span {
+            letters: first..self.letters.len(),
+            factor,
+        });
+    }
+
+    fn weight(&self, at: usize) -> f32 {
+        let around = self.spans.iter().filter(|span| span.letters.contains(&at));
+        around.map(|span| span.factor).product()
+    }
+}
+
+/// `(word)` is 1.1 times, `(word:1.3)` is 1.3 times, and `[word]` is 1/1.1 times. Brackets after a backslash are read as characters
+pub fn parse_emphasis(text: &str) -> Vec<(String, f32)> {
+    let markup = Markup::read(text);
+    let weighted: Vec<(char, f32)> = markup
+        .letters
+        .iter()
+        .enumerate()
+        .map(|(at, &letter)| (letter, markup.weight(at)))
+        .collect();
+    // Neighboring letters with the same weight must form one piece so that tokens do not split in the middle of a word
+    weighted
+        .chunk_by(|(_, left), (_, right)| left == right)
+        .map(|run| (run.iter().map(|(letter, _)| letter).collect(), run[0].1))
+        .collect()
+}
+
+/// Returns the factor and the remaining text when `1.3)` follows the colon
+fn written_factor(text: &str) -> Option<(f32, &str)> {
+    let (number, after) = text.split_once(')')?;
+    let factor = number.parse::<f32>().ok()?;
+    factor.is_finite().then_some((factor, after))
 }
 
 /// Multiplies each token by its weight and then restores the overall mean. Same as the generation engine
@@ -151,6 +213,25 @@ mod tests {
                 text == expected_text && (weight - expected_weight).abs() < 1e-5,
                 "{parts:?}"
             );
+        }
+    }
+
+    /// Brackets without a pair, and brackets that cross each other
+    #[test]
+    fn unpaired_and_crossed_brackets_keep_every_letter() {
+        let cases: [(&str, &[(&str, f32)]); 4] = [
+            ("a) b] :1.3)", &[("a) b] :1.3)", 1.0)]),
+            ("a (b", &[("a ", 1.0), ("b", 1.1)]),
+            ("(a [b) c]", &[("a ", 1.1), ("b", 1.0), (" c", 1.0 / 1.1)]),
+            ("(a:big) \\n", &[("a:big", 1.1), (" \\n", 1.0)]),
+        ];
+        for (text, expected) in cases {
+            let parts = parse_emphasis(text);
+            assert_eq!(parts.len(), expected.len(), "{parts:?}");
+            for ((part, weight), (expected_part, expected_weight)) in parts.iter().zip(expected) {
+                assert_eq!(part, expected_part);
+                assert!((weight - expected_weight).abs() < 1e-5, "{parts:?}");
+            }
         }
     }
 }

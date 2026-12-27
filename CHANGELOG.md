@@ -27,6 +27,19 @@ Changelog rules
 - (Push) Commit on top of the latest main and push directly to main.
 -->
 
+## 2026-12-27
+
+### image-gen-addon-boost
+- Added an experimental add-on that runs the image generation, face restoration, region redrawing and final upscaling of `image-gen`, and the image generation of `image-gen-lite`, as a Rust executable on the CPU (results may be unstable or not reproducible) (#103)
+- Added a comparison of the estimated times of the original script and the Rust executable for each feature (`image-gen-boost probe`) (#103)
+- Added the acceleration method as an item of the pre-generation questions: delegated optimization, full replacement or a free answer for each feature (#103)
+- Action needed: install the Rust build tool (cargo) and a C compiler for the build on first use (#103)
+
+* `image-gen`의 이미지 생성, 얼굴 복원, 부위 다시 그리기, 화질 보정과 `image-gen-lite`의 이미지 생성을 CPU용 Rust 실행 파일로 실행하는 실험적 애드온 추가 (결과물의 재현 불가 및 불안정 가능성 있음) (#103)
+* 원본 스크립트와 Rust 실행 파일의 기능별 예상 시간 비교 추가 (`image-gen-boost probe`) (#103)
+* 생성 전 질의에 모델 위임 최적화, 전면 대체, 자유 입력을 고르는 가속 방식 항목 추가 (#103)
+* 첫 사용 시의 빌드를 위한 Rust 빌드 도구(cargo)와 C 컴파일러 설치 필요 (#103)
+
 ## 2026-12-26
 
 ### image-gen

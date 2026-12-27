@@ -58,6 +58,12 @@ These skills finish a picture without diffusion models, following the principles
 - [`tableau-vivant`](skills/tableau-vivant/): Poses a parametric human body on a 3-D stage and paints it as a still scene with held-breath poses and stage light. [Samples](skills/tableau-vivant/demo/)
 - [`vinyl-cel`](skills/vinyl-cel/): Lights forms made of spheres, ellipsoids and distance functions from a depth map for round, smooth, vinyl-figure cel art. [Samples](skills/vinyl-cel/demo/)
 
+### Experimental
+
+The skills below are experimental. Results may be unstable or not reproducible, and a skill may not work in every environment.
+
+- [`image-gen-addon-boost`](skills/image-gen-addon-boost/): Add-on that runs the generation, face restoration, region redrawing and upscaling of `image-gen` and the generation of `image-gen-lite` as a Rust executable to cut CPU time. It builds the bundled source on first use, which requires the Rust build tool (cargo) and a C compiler.
+
 ## Installation
 
 Each skill folder holds the install packages, a checksum file, the source folders and sample pictures.
@@ -102,7 +108,7 @@ The skills come as they are, without any warranty. Correct operation in every en
 
 Each skill carries its own `LICENSE` and notice files. Under the output exception, the pictures you make with a skill are free of GPL terms. The sample pictures in the `demo/` folders are licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
 
-The models that `image-gen` and `image-gen-lite` download keep their own licenses, listed in `references/components.md` of `image-gen` and in `NOTICE.md` of `image-gen-lite`. CreativeML OpenRAIL-M and OpenRAIL++-M restrict how the models and their output may be used. CodeFormer, which `image-gen-addon-codeformer` loads, is under the S-Lab License 1.0 and allows non-commercial use only.
+The models that `image-gen` and `image-gen-lite` download keep their own licenses, listed in `references/components.md` of `image-gen` and in `NOTICE.md` of `image-gen-lite`. CreativeML OpenRAIL-M and OpenRAIL++-M restrict how the models and their output may be used. CodeFormer, which `image-gen-addon-codeformer` loads, is under the S-Lab License 1.0 and allows non-commercial use only. `image-gen-addon-boost` uses the same model files as `image-gen` and `image-gen-lite`. The CLIP tokenizer merge table bundled with it is under the MIT License, listed in its `NOTICE.md`.
 
 </details>
 
@@ -133,6 +139,12 @@ The models that `image-gen` and `image-gen-lite` download keep their own license
 - [`soft-diorama`](skills/soft-diorama/): 굵기가 변하는 리본 선, 초승달 모양 셀 그림자, 부드러운 양감으로 작은 무대 세트 같은 그림을 만듭니다. [예시](skills/soft-diorama/demo/)
 - [`tableau-vivant`](skills/tableau-vivant/): 매개변수 인체를 3D 무대에 배치한 뒤 채색해 숨을 멈춘 듯한 포즈와 무대 조명의 정지 장면을 만듭니다. [예시](skills/tableau-vivant/demo/)
 - [`vinyl-cel`](skills/vinyl-cel/): 구, 타원체, 거리 함수로 만든 형태를 깊이 맵으로 조명해 둥글고 매끈한 비닐 피규어 같은 셀 그림을 그립니다. [예시](skills/vinyl-cel/demo/)
+
+### 실험적 스킬
+
+아래 스킬은 실험적입니다. 결과물이 재현되지 않거나 불안정할 수 있고, 실행 환경에 따라 작동하지 않을 수 있습니다.
+
+- [`image-gen-addon-boost`](skills/image-gen-addon-boost/): `image-gen`의 생성, 얼굴 복원, 부분 다시 그리기, 업스케일과 `image-gen-lite`의 생성을 Rust 실행 파일로 실행해 CPU 소요 시간을 줄이는 애드온입니다. 첫 사용 때 동봉된 소스를 빌드하므로 Rust 빌드 도구(cargo)와 C 컴파일러가 필요합니다.
 
 ## 설치
 
@@ -178,7 +190,7 @@ skills/vinyl-cel/
 
 스킬마다 `LICENSE`와 고지 파일이 들어 있습니다. 출력물 예외 조항에 따라 스킬로 그린 그림은 GPL 조건 없이 사용할 수 있습니다. `demo/` 폴더의 예시 그림은 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.ko)을 따릅니다.
 
-`image-gen`과 `image-gen-lite`가 내려받는 모델은 각자의 라이선스를 따릅니다. 모델별 라이선스는 `image-gen`의 `references/components.md`와 `image-gen-lite`의 `NOTICE.md`에 정리되어 있습니다. CreativeML OpenRAIL-M과 OpenRAIL++-M은 모델과 생성물의 사용 범위를 제한합니다. `image-gen-addon-codeformer`가 불러오는 CodeFormer는 비상업적 용도만 허용하는 S-Lab License 1.0을 따릅니다.
+`image-gen`과 `image-gen-lite`가 내려받는 모델은 각자의 라이선스를 따릅니다. 모델별 라이선스는 `image-gen`의 `references/components.md`와 `image-gen-lite`의 `NOTICE.md`에 정리되어 있습니다. CreativeML OpenRAIL-M과 OpenRAIL++-M은 모델과 생성물의 사용 범위를 제한합니다. `image-gen-addon-codeformer`가 불러오는 CodeFormer는 비상업적 용도만 허용하는 S-Lab License 1.0을 따릅니다. `image-gen-addon-boost`는 `image-gen`, `image-gen-lite`와 같은 모델 파일을 사용합니다. 이 애드온에 동봉된 CLIP 토크나이저 병합표는 MIT 라이선스를 따르며 라이선스 전문은 애드온의 `NOTICE.md`에 있습니다.
 
 </details>
 
@@ -204,5 +216,6 @@ Thanks to the developers and contributors of these projects.
 - [GFPGAN](https://github.com/TencentARC/GFPGAN)
 - [facexlib](https://github.com/xinntao/facexlib)
 - [CodeFormer](https://github.com/sczhou/CodeFormer)
+- [CLIP](https://github.com/openai/CLIP)
 - [Anny](https://github.com/naver/anny)
 - [skia-python](https://github.com/kyamagu/skia-python)

@@ -171,7 +171,7 @@ The Rust executable reads the same model files as the original skill from the ca
 | cargo is not found | Ask about the install as described in the build section |
 | The build fails | Report the tool or version the error points to. If it cannot be solved, proceed with the procedures of the original skill alone |
 | Exit code 2 (option error) | Correct the options by the error message and `RS {command} --help` |
-| Exit code 1 with a message about an interrupted download or low disk space | Check the network or the free disk space and run the same command again. The download resumes from the point where it was interrupted |
+| Exit code 1 with a message about a failed or interrupted download or low disk space | Check the network or the free disk space and run the same command again. The download resumes from the point where it was interrupted |
 | Exit code 1 with a message to split the area | Split the box by the box splitting procedure of the original skill and run the Rust command again |
 | Exit code 1 with any other message | Run the same task with the original script, and tell the user that the runner of that feature changed to the original script, with the error message. Generate later candidates and regenerations with the original script and state the runner of each image in the reproduction details |
 | A low memory warning, or the process is terminated | Clean up leftover processes and run the same task with the original script. If the original script also runs out of memory, follow the original skill's response to a memory shortage |

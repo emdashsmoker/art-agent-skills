@@ -1,0 +1,2 @@
+2322f8ff3f1db8015210066365baae349b1feee77d51f533c47780cce14e0b66  image-gen-addon-boost-en.skill
+4f8ef64686acc375bffe1493a5e8c58234a215fafa4f2c7c8410f2982278a5dd  image-gen-addon-boost-ko.skill

@@ -11,6 +11,9 @@ venv/
 build/
 dist/
 
+# Rust: cargo writes builds here when it runs inside a source folder
+target/
+
 # Local render output: renders belong in demo/ only after deliberate curation
 out/
 output/
@@ -26,6 +29,8 @@ skills/*/ko/**/*.jpg
 skills/*/ko/**/*.jpeg
 skills/*/ko/**/*.webp
 !skills/*/*/*/assets/**
+# Reference pictures that the Rust tests of image-gen-addon-boost read
+!skills/*/*/*/rust/tests/data/**
 
 # Diffusion model weights (image-gen, codeformer addon) are downloaded, never committed
 *.safetensors

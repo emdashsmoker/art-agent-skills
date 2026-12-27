@@ -1,0 +1,62 @@
+# Temporary: checks image-gen-addon-boost on real Macs. Removed once the results are read.
+name: macOS check of image-gen-addon-boost
+on:
+  push:
+    branches: [claude/clever-dirac-h93bwl]
+    paths: [.github/workflows/macos-check.yml]
+permissions:
+  contents: read
+env:
+  SKILL: skills/image-gen-addon-boost
+  BEFORE: 22c55bcf20b5a388fba092a411100c44b9ba8652
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - name: Machine
+        run: |
+          sw_vers; uname -m; sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize
+          rustc --version; cargo --version; cc --version | head -1; xcode-select -p
+      - name: Documented build from the package
+        run: |
+          mkdir pkg && unzip -q "$SKILL/image-gen-addon-boost-ko.skill" -d pkg
+          time cargo install --locked --path pkg/image-gen-addon-boost/rust/ --root ~/.cache/image-gen-boost --target-dir ~/.cache/image-gen-boost/build
+          ~/.cache/image-gen-boost/bin/image-gen-boost --version
+          file ~/.cache/image-gen-boost/bin/image-gen-boost
+          du -sh ~/.cache/image-gen-boost/build ~/.cargo/registry
+      - name: Speed after
+        run: for i in 1 2 3; do ~/.cache/image-gen-boost/bin/image-gen-boost probe > after$i.json; grep -E 'conv_fp32|quant_q' after$i.json; done; cat after3.json
+      - name: Speed before
+        run: |
+          git worktree add old "$BEFORE" > /dev/null
+          cargo build --release --locked --manifest-path "old/$SKILL/en/image-gen-addon-boost/rust/Cargo.toml" --target-dir ~/.cache/image-gen-boost/build 2>&1 | tail -1
+          for i in 1 2 3; do ~/.cache/image-gen-boost/build/release/image-gen-boost probe | grep -E '"version|conv_fp32|quant_q'; done
+      - name: Unit tests
+        run: cargo test --release --locked --manifest-path "$SKILL/ko/image-gen-addon-boost/rust/Cargo.toml" --target-dir ~/.cache/image-gen-boost/build 2>&1 | grep -E '^test |test result|error'
+  images:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: cargo install --locked --path "$SKILL/en/image-gen-addon-boost/rust/" --root ~/.cache/image-gen-boost --target-dir ~/.cache/image-gen-boost/build 2>&1 | tail -2
+      - name: Generate, upscale and restore
+        run: |
+          RS=~/.cache/image-gen-boost/bin/image-gen-boost
+          mkdir -p outputs
+          $RS probe | tee outputs/probe.json
+          $RS gen --prompt "a brass compass on a desk, watercolor illustration, plain background" --out outputs --name standard --count 2
+          $RS upscale outputs/standard-01.png outputs/upscaled.png --mode general --size 1024x1024
+          $RS gen "an adult woman in a black coat standing on a city street, waist up, photorealistic" --out outputs/precise.png --preset flux2-klein-4b --ratio 3:4 --seed 42
+          $RS face outputs/precise.png outputs/face.png
+          ls -la outputs; df -h /
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: macos-images, path: outputs, retention-days: 3}

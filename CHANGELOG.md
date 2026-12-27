@@ -34,11 +34,23 @@ Changelog rules
 - Added a comparison of the estimated times of the original script and the Rust executable for each feature (`image-gen-boost probe`) (#103)
 - Added the acceleration method as an item of the pre-generation questions: delegated optimization, full replacement or a free answer for each feature (#103)
 - Action needed: install the Rust build tool (cargo) and a C compiler for the build on first use (#103)
+- Added fast computation of the Precise and High quality presets on Apple Silicon and other ARM CPUs with the dot product instruction (#104)
+- Changed the build in disposable environments to requests whose original estimates exceed the build time (#104)
+- Changed the install of the build tools in disposable environments from a question to a one-line notice (#104)
+- Added a check of the usual install locations before an install of cargo (#104)
+- Fixed the choice between the original script and the Rust executable for GFPGAN face restoration with an Apple or Intel GPU (#104)
+- Changed the version of the Rust executable to 1.0.0 (rebuild on the next use) (#104)
 
 * `image-gen`의 이미지 생성, 얼굴 복원, 부위 다시 그리기, 화질 보정과 `image-gen-lite`의 이미지 생성을 CPU용 Rust 실행 파일로 실행하는 실험적 애드온 추가 (결과물의 재현 불가 및 불안정 가능성 있음) (#103)
 * 원본 스크립트와 Rust 실행 파일의 기능별 예상 시간 비교 추가 (`image-gen-boost probe`) (#103)
 * 생성 전 질의에 모델 위임 최적화, 전면 대체, 자유 입력을 고르는 가속 방식 항목 추가 (#103)
 * 첫 사용 시의 빌드를 위한 Rust 빌드 도구(cargo)와 C 컴파일러 설치 필요 (#103)
+* Apple Silicon 등 dot product 명령 지원 ARM CPU에서의 정밀과 고품질 프리셋 고속 계산 추가 (#104)
+* 일회용 실행 환경의 빌드 조건을 원본 예상 시간의 빌드 소요 시간 초과로 변경 (#104)
+* 일회용 실행 환경의 빌드 도구 설치 절차를 질의에서 한 줄 안내로 변경 (#104)
+* cargo 설치 전 일반적인 설치 위치의 확인 절차 추가 (#104)
+* Apple GPU와 Intel GPU 환경에서의 GFPGAN 얼굴 복원 실행 도구 선택 오류 수정 (#104)
+* Rust 실행 파일의 버전을 1.0.0으로 변경 (다음 사용 시 재빌드) (#104)
 
 ## 2026-12-26
 

@@ -2,7 +2,7 @@
 name: image-gen-addon-boost
 description: "Experimental add-on that runs the image generation, face restoration, region redrawing, and final upscaling of image-gen and image-gen-lite as a Rust executable to cut CPU time. Results may be unstable or not reproducible, and it may not work in every environment. If installed, it builds the bundled source on first use, compares its estimated times with those of the original Python scripts, and adds an acceleration method item (delegated optimization, full replacement, free answer) to the pre-generation questions. Whenever image-gen or image-gen-lite generates, edits, or corrects an image and this add-on is installed, always load it together with that skill. Also use it when the user mentions 'boost', 'Rust acceleration', 'faster image generation', or 'generation is slow'. It does not function without the original skill. references/commands.md covers the Rust command options, when to run the original scripts, result records, and model files. Read it before choosing how to run each feature."
 license: GPL-3.0-or-later with an output exception. Terms in LICENSE and NOTICE.md
-compatibility: "Requires the Rust build tool (cargo) and a C compiler. Uses the network to build and to download models."
+compatibility: "Requires the Rust build tool (cargo) and a C compiler (Xcode Command Line Tools on macOS). Uses the network to build and to download models."
 ---
 
 # image-gen add-on: Rust acceleration
@@ -24,6 +24,8 @@ Follow the procedures, questions, check criteria, and defect handling of the ori
 | Rust executable | The program `image-gen-boost`, built from the rust folder of this add-on |
 | Runner | The program that runs one feature: either the original script or the Rust executable |
 | Result record | The JSON line a Rust command writes to standard output for each result file |
+| Disposable environment | A runtime environment that is discarded when the session ends |
+| Persistent environment | A runtime environment that persists after the session (a personal desktop, a container environment that stays in use while a service is maintained, and the like) |
 
 ## Accelerated features
 
@@ -42,7 +44,7 @@ Follow the procedures, questions, check criteria, and defect handling of the ori
 
 ## Workflow
 
-1. Build: build the source if there is no Rust executable or if its version differs from that of the bundled source.
+1. Build: if there is no Rust executable or if its version differs from that of the bundled source, build the source by the criteria in the build section.
 2. Speed measurement: after the environment check of the original skill, measure the estimated times of the Rust executable and compare them with those of the original skill for each feature.
 3. Acceleration method question: add the acceleration method item to the pre-generation questions of the original skill.
 4. Choosing the runner: decide the runner of each feature by the answer on the acceleration method and report it before generating.
@@ -57,18 +59,32 @@ Follow the procedures, questions, check criteria, and defect handling of the ori
 
 ## Build
 
-Skip the build when `RS --version` runs and the version it prints equals `version` in `rust/Cargo.toml`. Otherwise build with the command below. The build downloads the source of the dependencies and compiles for several minutes, so announce it in one line before starting.
+Skip the build when the version that `RS --version` prints equals `version` in `rust/Cargo.toml`. If the version differs or the command fails, decide by the type of the runtime environment whether to build and how to install the build tools.
+
+| Type | When to build | How to install the build tools (cargo, a C compiler) |
+|---|---|---|
+| Persistent environment | Build, and reuse the result from the next conversation on | Install them for the user account after the user gives permission |
+| Disposable environment | Build if the original estimates of this request add up to more than the build time (including the install of the tools) | Announce the tools in one line and install them |
+
+- As in the setup section of the original skill, the type depends on whether the environment is discarded when the session ends. If it is hard to tell, apply the criteria of a persistent environment.
+- In a disposable environment, complete the environment check of the original skill first and compare the original estimates with the build time, because the Rust executable is discarded with the session and every session adds the build time. Compare again if the request grows in the same conversation. If the user asked for Rust acceleration directly, build without the comparison.
+- If the build is skipped or is not feasible, give the reason in one line and proceed with the procedures of the original skill. In that case, leave the acceleration method item out of the questions.
+
+The build takes several minutes, including the download of the dependencies and the compilation, so announce it in one line before starting.
 
 ```
 cargo install --locked --path rust/ --root ~/.cache/image-gen-boost --target-dir ~/.cache/image-gen-boost/build
 ```
 
 - On Windows, give both folders as paths under `%USERPROFILE%\.cache\image-gen-boost`.
-- The build writes only to the cache folder. The Rust executable goes to the bin folder under `--root`, and the intermediate files go to `--target-dir`.
-- When the build ends, confirm with `RS --version` that the executable runs. The folder of intermediate files (`build`) shortens the next build. Delete it by the cache deletion criteria of the original skill.
-- If cargo is missing, ask the user whether to install it as the official Rust install guide (https://www.rust-lang.org/tools/install) describes. With permission, install it for the user account only.
-- If a build error points to a missing tool (a C compiler and the like) or to an old Rust version, explain how to install the tool or update Rust and follow the user's choice.
-- In a runtime environment that cannot build, give the reason in one line and proceed with the procedures of the original skill alone. In that case, leave the acceleration method item out of the questions.
+- The build uses every CPU core, so run it at a different time from the speed measurement and from generation. If commands have a time limit, build in the background and wait for the end of the build by the background execution rules of the original skill.
+- The Rust executable goes to the bin folder of `--root`, the intermediate files to `--target-dir`, and the source of the dependencies to the cargo folder (`~/.cargo` by default).
+- After the build, confirm with `RS --version` that the executable runs, and compare `arch` in `RS probe` with the architecture of the CPU (`aarch64` and `arm64` are the same architecture). If they differ, build again with Rust tools that match the CPU. For example, an x86_64 executable goes through the translation of Rosetta 2 on Apple Silicon, which slows it down.
+- The folder of intermediate files (`build`) shortens the next build. Delete it by the cache deletion criteria of the original skill.
+- If cargo is not in the PATH, first check the usual install locations (`~/.cargo/bin`, the folder where a package manager puts executables, and the like) and add the folder that contains cargo to the PATH of the build command. The shell of the agent and the user's terminal may have different PATHs.
+- If cargo is not installed, install it as the official Rust install guide (https://www.rust-lang.org/tools/install) describes. In a persistent environment, keep the existing development tools, and change shell configuration files after the user gives permission.
+- If a build error comes from a missing tool (a C compiler and the like) or an old Rust version, install or update the tool by the criteria in the table above. On macOS, the C compiler is part of the Xcode Command Line Tools. If the install needs administrator rights or approval on the screen, explain the steps to the user and build again after the install.
+- If permission to install is hard to obtain in a persistent environment (in an automated run and the like), proceed with the procedures of the original skill.
 
 ## Speed measurement
 
@@ -85,13 +101,15 @@ RS probe
 | `estimate.seconds_per_image` | Estimated seconds per image by preset and generation setting (at the optimized resolution) |
 | `estimate.seconds_per_task` | Estimated seconds of face restoration (`face`), region redrawing with the basic method (`inpaint_basic`) and with Precise (`inpaint_precise`), and final upscaling (`upscale`) |
 | `fits_memory` | Whether the precise and high-quality presets fit memory |
-| `native_bf16` | Whether the standard, light, and flat presets and the basic method of region redrawing are computed in bfloat16 |
+| `native_bf16` | Whether the standard, light, and flat presets and the basic method of region redrawing are computed in bfloat16. This applies on Linux with a CPU that supports Intel AMX |
+| `arch` | Architecture of the Rust executable |
 
 - Run generation with the original script for a preset and generation setting whose `fits_memory` is false.
 - For each feature, the comparison consists of the original estimate, the Rust estimate, and the runner with the shorter estimate. The original estimate is the value in `seconds_per_image` of the original skill's environment check whose preset and generation setting match those of the Rust estimate.
 - The two estimates cover the same range. For Standard, Light, and Flat it is the time per image without model loading, and for Precise and High quality it is the time per image with model loading and reading the prompt.
 - The two estimates are approximations calculated from different measurements, so compare again after a run by the actual time rule in the section on choosing the runner.
 - The original skill gives no estimate for face restoration, region redrawing with the basic method, or final upscaling. In the comparison of these features, state the Rust estimate together with the device that runs the original script (`torch_device`).
+- face_fix.py is accelerated on NVIDIA and AMD GPUs. If `torch_device` is `mps` (Apple GPU) or `xpu` (Intel GPU), state the CPU as the device of face restoration with GFPGAN.
 - The original estimate of region redrawing with Precise is the one the original skill calculates for the region redrawing method item.
 - Use the comparison at the optimized resolution for other generation resolutions as well, and compare again with the actual times after a run. To report a Rust estimate at another resolution, calculate in code the approximation that multiplies the Rust estimate by `time_scale` from the original skill's environment check.
 - For generation with a custom step count, run for example `RS probe --preset dreamshaper-8-lcm --steps 8` and read the Rust estimate from `estimate.custom_estimate`.
@@ -134,7 +152,7 @@ When the answer arrives, decide the runner of each feature, and before generatio
 With delegated optimization, decide the runner of each feature by the rules below. When the rules point to different runners, apply them in the order of user condition, actual time, and estimated time.
 
 - (Estimated time) For a feature with both estimates, use the runner with the shorter one.
-- (Feature without an original estimate) Use the original script if the original script runs on a GPU, and the Rust executable if it runs on the CPU. There is no original estimate to compare, so the device serves as the basis.
+- (Feature without an original estimate) Use the original script if the original script runs on a GPU, and the Rust executable if it runs on the CPU. There is no original estimate to compare, so the device serves as the basis. Identify the device as the section on speed measurement describes.
 - (Small difference) If the estimates differ by no more than their margin of error, use the runner that needs fewer model downloads and dependency installs.
 - (Actual time) After a run, use the actual time from the result record of the Rust command or from the output JSON of the original script in place of the estimate. The values to use as the actual time are in the result record section of references/commands.md. If both runners have an actual time, compare the actual times. If only one has it, compare it with the estimate of the other runner. If the outcome changes, switch the runner from the next request on and report the change in one line.
 - (User condition) If the user set a condition such as working time, disk use, or reproducing a specific result, use the runner that meets it.
@@ -162,14 +180,14 @@ The Rust executable reads the same model files as the original skill from the ca
 
 - (Download notice) Before each run that downloads a model neither runner has yet, compare the size in references/commands.md with the free disk space and report the download size. Check the free disk space by running `RS probe` again right before the download and reading `free_disk_gb`, and keep the first measurement for the estimates.
 - (Management) List and delete models by the cache management procedure and the deletion criteria of the original skill.
-- (Removal) If the user asks to remove the add-on, delete the whole cache folder of the add-on after the user confirms. If the environment variable `IMAGE_GEN_BOOST_HOME` is set, also delete the `converted` folder in the folder it names. Models stay in the cache folder of the original skill.
+- (Removal) If the user asks to remove the add-on, delete the whole cache folder of the add-on after the user confirms. If the environment variable `IMAGE_GEN_BOOST_HOME` is set, also delete the `converted` folder in the folder it names. Models stay in the cache folder of the original skill. Keep the build tools, because other programs may use them, and explain how to remove them.
 
 ## Failures
 
 | Symptom | Action |
 |---|---|
-| cargo is not found | Ask about the install as described in the build section |
-| The build fails | Report the tool or version the error points to. If it cannot be solved, proceed with the procedures of the original skill alone |
+| cargo is not found | First check the install locations as the build section describes, and then apply the install criteria for each type |
+| The build fails | Find the cause of the error and solve it by the install criteria for each type in the build section. If it is hard to solve, proceed with the procedures of the original skill |
 | Exit code 2 (option error) | Correct the options by the error message and `RS {command} --help` |
 | Exit code 1 with a message about a failed or interrupted download or low disk space | Check the network or the free disk space and run the same command again. The download resumes from the point where it was interrupted |
 | Exit code 1 with a message to split the area | Split the box by the box splitting procedure of the original skill and run the Rust command again |

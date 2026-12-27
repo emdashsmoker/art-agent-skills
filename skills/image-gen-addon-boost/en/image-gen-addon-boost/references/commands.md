@@ -29,7 +29,7 @@ RS gen "an adult woman in a black coat standing on a city street at night, photo
 - `--working-size` saves the result at a working size with only the target ratio, without enlargement. generate.py of image-gen also saves the results of a request with final upscaling at that size.
 - File names follow the same rule as in the original scripts. One image takes the name in `--name`, and several images get numbers from `-01` at the end. Without `--name`, the name is `image`. When `--out` is an image file path, its folder and name are used.
 - The task of an input image is decided by the procedure of the original skill. With `--image`, the Rust command needs no task option and handles the input image in the way of the preset. Use `--image` with the standard, precise, and high-quality presets.
-- bfloat16 computation applies automatically only on CPUs that support AMX instructions. Other CPUs compute in 32 bits.
+- bfloat16 computation applies automatically on Linux with a CPU that supports Intel AMX instructions. Other runtime environments, such as Apple Silicon, compute in 32 bits.
 - With the standard, light, and flat presets, the Rust command splits a prompt longer than 77 tokens and reads it to the end. Write prompts within the length the original skill states, so that both runners reflect the same range of the prompt.
 
 ## Face restoration

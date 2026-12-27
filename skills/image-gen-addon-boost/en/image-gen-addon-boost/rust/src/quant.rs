@@ -280,6 +280,8 @@ enum Kernel {
     Avx2,
     #[cfg(target_arch = "x86_64")]
     Avx512,
+    #[cfg(target_arch = "aarch64")]
+    Neon,
 }
 
 impl Kernel {
@@ -302,6 +304,10 @@ impl Kernel {
                     .filter(|(_, supported)| *supported)
                     .map(|(kernel, _)| kernel),
             );
+        }
+        #[cfg(target_arch = "aarch64")]
+        if std::arch::is_aarch64_feature_detected!("dotprod") {
+            kernels.push(Kernel::Neon);
         }
         kernels
     }
@@ -344,6 +350,16 @@ impl Kernel {
                 (Kernel::Avx2, _) => {
                     unsafe { x86::avx2::<2>(panel, input, row, out) };
                     2
+                }
+                #[cfg(target_arch = "aarch64")]
+                (Kernel::Neon, MAX_ROWS) => {
+                    unsafe { arm::neon::<MAX_ROWS>(panel, input, row, out) };
+                    MAX_ROWS
+                }
+                #[cfg(target_arch = "aarch64")]
+                (Kernel::Neon, _) => {
+                    unsafe { arm::neon::<1>(panel, input, row, out) };
+                    1
                 }
             };
         }
@@ -509,6 +525,108 @@ mod x86 {
                     let target = out.as_mut_ptr().add(half * HALF);
                     _mm256_storeu_ps(target, _mm256_add_ps(total, _mm256_loadu_ps(target)));
                 }
+            }
+        }
+    }
+}
+
+#[cfg(target_arch = "aarch64")]
+mod arm {
+    use std::arch::aarch64::*;
+    use std::arch::asm;
+
+    use half::f16;
+
+    use super::{BLOCK, GROUP, Input, PANEL, PANEL_BLOCK_BYTES, Panel};
+
+    /// Output rows that one register holds, and the registers that cover one panel
+    const LANES: usize = 4;
+    const PARTS: usize = PANEL / LANES;
+
+    /// Adds the products of 4 neighboring columns to each output row. The matching function of the standard library needs a newer Rust than `rust-version`
+    #[inline]
+    #[target_feature(enable = "neon,dotprod")]
+    fn add_dot(mut sums: int32x4_t, levels: uint8x16_t, values: int8x16_t) -> int32x4_t {
+        unsafe {
+            asm!(
+                "sdot {sums:v}.4s, {levels:v}.16b, {values:v}.16b",
+                sums = inout(vreg) sums,
+                levels = in(vreg) levels,
+                values = in(vreg) values,
+                options(pure, nomem, nostack, preserves_flags),
+            );
+        }
+        sums
+    }
+
+    /// Expands 16-bit floating point to 32 bits. The matching function of the standard library needs a newer Rust than `rust-version`
+    #[inline]
+    #[target_feature(enable = "neon")]
+    unsafe fn widen(values: *const f16) -> float32x4_t {
+        let wide: float32x4_t;
+        unsafe {
+            asm!(
+                "fcvtl {wide:v}.4s, {narrow:v}.4h",
+                wide = lateout(vreg) wide,
+                narrow = in(vreg) vld1_u16(values.cast()),
+                options(pure, nomem, nostack, preserves_flags),
+            );
+        }
+        wide
+    }
+
+    /// Computes a whole panel at once, because the addition instruction waits for its own previous result and more sums in progress fill that wait
+    #[target_feature(enable = "neon,dotprod")]
+    pub unsafe fn neon<const ROWS: usize>(
+        panel: &Panel,
+        input: &Input,
+        row: usize,
+        out: &mut [[f32; PANEL]],
+    ) {
+        let mask = vdupq_n_u8(15);
+        let mut totals = [[vdupq_n_f32(0.0); PARTS]; ROWS];
+        for block in 0..input.blocks {
+            unsafe {
+                let levels = panel.levels.as_ptr().add(block * PANEL_BLOCK_BYTES);
+                // Reads 4 neighboring input values and repeats them over the register
+                let group = |i: usize, index: usize| {
+                    let start = ((row + i) * input.blocks + block) * BLOCK + index * GROUP;
+                    let values = input.values.as_ptr().add(start).cast::<i32>();
+                    vreinterpretq_s8_s32(vdupq_n_s32(values.read_unaligned()))
+                };
+                let mut sums = [[vdupq_n_s32(0); PARTS]; ROWS];
+                for line in 0..GROUP {
+                    let bytes: [uint8x16_t; PARTS] = std::array::from_fn(|part| {
+                        vld1q_u8(levels.add((line * PARTS + part) * LANES * GROUP))
+                    });
+                    let low = bytes.map(|bytes| vandq_u8(bytes, mask));
+                    let high = bytes.map(|bytes| vshrq_n_u8::<4>(bytes));
+                    for (levels, index) in [(low, line), (high, line + GROUP)] {
+                        for (i, sums) in sums.iter_mut().enumerate() {
+                            let values = group(i, index);
+                            for (sum, levels) in sums.iter_mut().zip(levels) {
+                                *sum = add_dot(*sum, levels, values);
+                            }
+                        }
+                    }
+                }
+                for part in 0..PARTS {
+                    let lane = block * PANEL + part * LANES;
+                    let scale = widen(panel.scales.as_ptr().add(lane));
+                    let offset = widen(panel.offsets.as_ptr().add(lane));
+                    for (i, (totals, sums)) in totals.iter_mut().zip(&sums).enumerate() {
+                        let index = (row + i) * input.blocks + block;
+                        let shift = vmulq_n_f32(offset, *input.sums.get_unchecked(index));
+                        let value = vfmaq_f32(shift, scale, vcvtq_f32_s32(sums[part]));
+                        totals[part] =
+                            vfmaq_n_f32(totals[part], value, *input.scales.get_unchecked(index));
+                    }
+                }
+            }
+        }
+        for (out, totals) in out.iter_mut().zip(totals) {
+            for (out, total) in out.as_chunks_mut::<LANES>().0.iter_mut().zip(totals) {
+                unsafe { vst1q_f32(out.as_mut_ptr(), vaddq_f32(total, vld1q_f32(out.as_ptr()))) };
             }
         }
     }

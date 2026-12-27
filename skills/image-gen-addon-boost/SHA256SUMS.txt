@@ -1,2 +1,2 @@
-b983be3cb71d9b6dffaae377721c480eae0212acbcae4c64363e2aacffa09888  image-gen-addon-boost-en.skill
-ff0524b6f5bf756819e5673963f247a4fe8b2ff647d48b8ba141e06fa13bafb2  image-gen-addon-boost-ko.skill
+5a47011066217711f5bcf712d4194005a39c539321c8c8333c4657337d43b15f  image-gen-addon-boost-en.skill
+788bb9ed91b5fd043ea530d98df1ac7c799db95cac26ae93677e09e93b563d97  image-gen-addon-boost-ko.skill

@@ -539,11 +539,11 @@ mod arm {
 
     use super::{BLOCK, GROUP, Input, PANEL, PANEL_BLOCK_BYTES, Panel};
 
-    /// 레지스터 하나가 담는 출력 행의 수와 패널 하나를 구성하는 레지스터의 수
+    /// 레지스터당 출력 행 수와 패널당 레지스터 수
     const LANES: usize = 4;
     const PARTS: usize = PANEL / LANES;
 
-    /// 이웃한 열 4개의 곱을 출력 행마다 더한다. 표준 라이브러리의 같은 함수는 `rust-version`보다 높은 Rust가 필요하다
+    /// 이웃한 열 4개의 곱을 출력 행마다 더한다. 표준 라이브러리의 대응 함수는 `rust-version`보다 높은 Rust가 필요하다
     #[inline]
     #[target_feature(enable = "neon,dotprod")]
     fn add_dot(mut sums: int32x4_t, levels: uint8x16_t, values: int8x16_t) -> int32x4_t {
@@ -559,7 +559,7 @@ mod arm {
         sums
     }
 
-    /// 16비트 부동소수점을 32비트로 확장한다. 표준 라이브러리의 같은 함수는 `rust-version`보다 높은 Rust가 필요하다
+    /// 16비트 부동소수점을 32비트로 확장한다. 표준 라이브러리의 대응 함수는 `rust-version`보다 높은 Rust가 필요하다
     #[inline]
     #[target_feature(enable = "neon")]
     unsafe fn widen(values: *const f16) -> float32x4_t {
@@ -575,7 +575,7 @@ mod arm {
         wide
     }
 
-    /// 패널 전체를 한 번에 계산한다. 덧셈 명령은 앞 결과를 기다리므로 함께 진행하는 합이 많을수록 대기 시간이 줄어든다
+    /// 패널 전체를 한 번에 계산한다. 덧셈 명령은 앞 결과를 기다리므로 동시에 계산하는 합이 많을수록 대기 시간이 감소한다
     #[target_feature(enable = "neon,dotprod")]
     pub unsafe fn neon<const ROWS: usize>(
         panel: &Panel,

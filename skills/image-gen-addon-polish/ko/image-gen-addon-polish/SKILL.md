@@ -74,8 +74,7 @@ license: GPL-3.0-or-later with an output exception. Terms in LICENSE and NOTICE.
 
 ## 문장형 모델 양식
 
-- 첫 문장과 마지막 구절은 원문대로 유지한다. 두 구절은 사진이나 그림이 화면 전체를 채우게 한다.
-- 극장판 애니메이션 분위기의 요청에는 셀화 양식의 첫 문장을 `A theatrical anime film key visual with refined line art, luminous cel shading and soft cinematic light.`로 교체한다.
+첫 문장과 마지막 구절은 원문대로 유지한다. 두 구절은 사진이나 그림이 화면 전체를 채우게 한다.
 
 ### 실사 여성
 

@@ -76,8 +76,7 @@ The scene phrase is English text that carries over the content of the request as
 
 ## Templates for sentence models
 
-- Keep the first sentence and the last phrase as written. The two make the photo or picture fill the whole frame.
-- For a request with the mood of a theatrical animated film, replace the first sentence of the cel-style template with `A theatrical anime film key visual with refined line art, luminous cel shading and soft cinematic light.`
+Keep the first sentence and the last phrase as written. The two make the photo or picture fill the whole frame.
 
 ### Photographic, woman
 

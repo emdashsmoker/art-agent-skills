@@ -215,10 +215,10 @@ Check the resulting image by the procedure of the original skill, and adjust the
 
 (Request, Precise model) "Make a photo of a woman reading a book in a cafe. Beige knit sweater and jeans"
 
-Apply the photographic sentence template. Set the framing to the upper body and state it before generation.
+Apply the photographic sentence template. Set the framing so that both the requested knit sweater and jeans are visible, and state it before generation.
 
 ```text
-A candid high-end fashion photograph. A woman is reading a book at a cafe table, wearing a beige knit sweater and jeans, framed from the waist up. She is played by an adult professional fashion model with high cheekbones, a slim defined jawline, an hourglass figure and a narrow waist. She has softly styled hair, fresh natural-looking makeup with softly defined eyes, healthy glowing skin and a relaxed, upright posture. 85mm lens, bright soft diffused light, the photo filling the entire frame edge to edge.
+A candid high-end fashion photograph. A woman is reading a book at a cafe table, wearing a beige knit sweater and jeans, framed from head to knees. She is played by an adult professional fashion model with high cheekbones, a slim defined jawline, an hourglass figure and a narrow waist. She has softly styled hair, fresh natural-looking makeup with softly defined eyes, healthy glowing skin and a relaxed, upright posture. 85mm lens, bright soft diffused light, the photo filling the entire frame edge to edge.
 ```
 
 (Request, Standard model) "A male character standing on a rooftop at night, in cel style. Black jacket"

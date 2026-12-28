@@ -63,7 +63,7 @@ These skills finish a picture without diffusion models, following the principles
 The skills below are experimental. Results may be unstable or not reproducible, and a skill may not work in every environment.
 
 - [`image-gen-addon-boost`](skills/image-gen-addon-boost/): Add-on that runs the generation, face restoration, region redrawing and upscaling of `image-gen` and the generation of `image-gen-lite` as a Rust executable to cut CPU time. It builds the bundled source on first use, which requires the Rust build tool (cargo) and a C compiler.
-- [`image-gen-addon-polish`](skills/image-gen-addon-polish/): Add-on that makes the people in `image-gen` and `image-gen-lite` pictures more expressive. It adds descriptions of the facial impression, hair, skin texture, body proportions, light and art style to the English prompt, with templates for photographic, cel-style and digital painting looks.
+- [`image-gen-addon-polish`](skills/image-gen-addon-polish/): Add-on that makes the people in `image-gen` and `image-gen-lite` pictures more expressive.
 
 ## Installation
 
@@ -146,7 +146,7 @@ The models that `image-gen` and `image-gen-lite` download keep their own license
 아래 스킬은 실험적입니다. 결과물이 재현되지 않거나 불안정할 수 있고, 실행 환경에 따라 작동하지 않을 수 있습니다.
 
 - [`image-gen-addon-boost`](skills/image-gen-addon-boost/): `image-gen`의 생성, 얼굴 복원, 부분 다시 그리기, 업스케일과 `image-gen-lite`의 생성을 Rust 실행 파일로 실행해 CPU 소요 시간을 줄이는 애드온입니다. 첫 사용 때 동봉된 소스를 빌드하므로 Rust 빌드 도구(cargo)와 C 컴파일러가 필요합니다.
-- [`image-gen-addon-polish`](skills/image-gen-addon-polish/): `image-gen`과 `image-gen-lite`로 그리는 인물의 표현력을 높이는 애드온입니다. 영문 프롬프트에 얼굴 인상, 머릿결, 피부 질감, 인체 비례, 빛, 화풍의 묘사를 추가하고 실사, 셀화, 디지털 페인팅 양식을 제공합니다.
+- [`image-gen-addon-polish`](skills/image-gen-addon-polish/): `image-gen`과 `image-gen-lite`로 그리는 인물의 표현력을 높이는 애드온입니다.
 
 ## 설치
 

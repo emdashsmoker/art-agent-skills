@@ -213,10 +213,10 @@ high-end anime illustration, digital painting, crisp line art, {장면 구절}, 
 
 (요청, 정밀 모델) "카페에서 책 읽는 여성 사진 만들어줘. 베이지 니트에 청바지"
 
-문장형 실사 양식을 적용한다. 화면 범위는 상반신으로 정하고 생성 전에 안내한다.
+문장형 실사 양식을 적용한다. 화면 범위는 요청한 니트와 청바지가 모두 보이도록 정하고 생성 전에 안내한다.
 
 ```text
-A candid high-end fashion photograph. A woman is reading a book at a cafe table, wearing a beige knit sweater and jeans, framed from the waist up. She is played by an adult professional fashion model with high cheekbones, a slim defined jawline, an hourglass figure and a narrow waist. She has softly styled hair, fresh natural-looking makeup with softly defined eyes, healthy glowing skin and a relaxed, upright posture. 85mm lens, bright soft diffused light, the photo filling the entire frame edge to edge.
+A candid high-end fashion photograph. A woman is reading a book at a cafe table, wearing a beige knit sweater and jeans, framed from head to knees. She is played by an adult professional fashion model with high cheekbones, a slim defined jawline, an hourglass figure and a narrow waist. She has softly styled hair, fresh natural-looking makeup with softly defined eyes, healthy glowing skin and a relaxed, upright posture. 85mm lens, bright soft diffused light, the photo filling the entire frame edge to edge.
 ```
 
 (요청, 표준 모델) "밤에 옥상에 서 있는 남자 캐릭터, 셀화로. 검은 재킷"

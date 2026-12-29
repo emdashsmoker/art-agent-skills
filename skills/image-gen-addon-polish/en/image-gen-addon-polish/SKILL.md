@@ -195,9 +195,13 @@ If there are several main people, describe the hairstyle and outfit of each pers
 
 ## Adjusting the result
 
-Check the resulting image by the procedure of the original skill, and adjust the prompt one change at a time to reach the target states below. With image-gen, adjust within the number of prompt edits the original skill allows. With image-gen-lite, explain the adjustment together with the result, and generate it as a new request if the user chooses it.
+Check the resulting image by the procedure of the original skill. If the image looks natural and matches the request, skip the adjustment and proceed to the next step of the original skill. If the image looks awkward or differs from the request and needs an adjustment, adjust the prompt one change at a time.
 
-| Target state | Adjustment |
+The target states and adjustments in the table below are a list of examples. Respond flexibly to anything that looks awkward, considering the table, the context of the user's request, the defect handling procedure of the original skill, and the like.
+
+With image-gen, adjust within the number of prompt edits the original skill allows. With image-gen-lite, explain the adjustment together with the result, and generate it as a new request if the user chooses it.
+
+| Target state | Example adjustment |
 |---|---|
 | The length and shape of the outfit match the request | Replace the proportion phrase with the relaxed-fit phrase. In a prompt that already uses the relaxed-fit phrase, delete the proportion phrase |
 | The requested action and props are all shown | Move the scene phrase to the very front of the prompt. If further adjustment is needed, delete `a relaxed, upright posture` |

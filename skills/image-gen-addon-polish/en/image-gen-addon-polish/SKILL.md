@@ -195,13 +195,15 @@ If there are several main people, describe the hairstyle and outfit of each pers
 
 ## Adjusting the result
 
-The checks, defect handling, regeneration, and other procedures of the original skill are separate from the adjustment in this add-on. Whether or not the result is adjusted, always follow the criteria and procedures of the original skill when judging and handling defects.
+The adjustment edits the prompt so that the person's impression, outfit, background, art style, and the like match the request. Defects such as a wrong number of fingers or a distorted face are resolved by the defect handling or regeneration procedure of the original skill. Defects can remain in an image even when the person looks natural, so always follow the check, defect handling, and regeneration procedures of the original skill, even if the adjustment is skipped.
 
-Check the resulting image by the procedure of the original skill. If the image looks natural and matches the request, skip only the adjustment in this add-on and continue with the procedures of the original skill. If the image looks awkward or differs from the request and needs an adjustment, adjust the prompt one change at a time.
+Check the resulting image by the procedure of the original skill. If the image looks natural and matches the request, skip the adjustment and continue with the procedures of the original skill. If the image looks awkward or differs from the request, edit the prompt one change at a time and check the effect of each change.
 
-The target states and adjustments in the table below are a list of examples. Respond flexibly to anything that looks awkward, considering the table, the context of the user's request, and the like. Handle defects exactly as the procedures of the original skill describe.
+The target states and adjustments in the table below are a list of examples. What looks awkward differs from image to image, so choose the adjustment flexibly, considering the table, the context of the user's request, and the like.
 
-Treat the adjustment as a separate request and keep the answers to the pre-generation questions as they are. Count the adjustments separately and do not add them to the prompt edits or regenerations of the original skill. With image-gen, adjust up to the same number of times as the prompt edit limit of the original skill. With image-gen-lite, explain the adjustment together with the result, and generate it as a separate request if the user chooses it.
+Treat the adjustment as a request separate from defect handling, and do not add its count to the prompt edits or regenerations of the original skill. Adding it could leave too few attempts for defect handling. Keep the answers to the pre-generation questions, such as the model and the generation setting, so that the user does not have to answer the same questions again.
+
+With image-gen, limit the generation time by adjusting up to the same number of times as the prompt edit limit of the original skill (3 times at a regeneration limit multiplier of 1x). Because image-gen-lite delivers the model's output as it is, explain the adjustment together with the result, and edit the prompt and generate again if the user chooses the adjustment.
 
 | Target state | Example adjustment |
 |---|---|
@@ -214,7 +216,7 @@ Treat the adjustment as a separate request and keep the answers to the pre-gener
 | One photo fills the whole frame | Delete `editorial` and `magazine`, and use `photograph` as the only word for the photo |
 | The art style of the picture matches the request | Place the technique name of the art style at the very front of the prompt and delete the lens and camera terms |
 | The colors of the outfit and props match the request | Move the color names in the makeup and hair phrases away from the outfit phrase. Use only the color names that are in the request for the background and the description of the person |
-| Glasses, jewelry, and hair ornaments match the request | Generate again by the seed change method of the original skill. If further adjustment is needed, add `bare face, clear eyes` to the impression phrase for a man, or `clear eyes` for a woman |
+| Glasses, jewelry, and hair ornaments match the request | Keep the prompt and generate again with only the seed changed. If further adjustment is needed, add `bare face, clear eyes` to the impression phrase for a man, or `clear eyes` for a woman |
 
 ## Examples
 

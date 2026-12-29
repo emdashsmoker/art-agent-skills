@@ -195,7 +195,9 @@ If there are several main people, describe the hairstyle and outfit of each pers
 
 ## Adjusting the result
 
-Check the resulting image by the procedure of the original skill, and adjust the prompt one change at a time to reach the target states below. With image-gen, adjust within the number of prompt edits the original skill allows. With image-gen-lite, explain the adjustment together with the result, and generate it as a new request if the user chooses it.
+Check the resulting image by the procedure of the original skill. If the image looks natural and matches the request, skip the adjustment and proceed to the next step of the original skill. If the image looks awkward or differs from the request and needs an adjustment, find the target state that applies in the table below and adjust the prompt one change at a time.
+
+With image-gen, adjust within the number of prompt edits the original skill allows. With image-gen-lite, explain the adjustment together with the result, and generate it as a new request if the user chooses it.
 
 | Target state | Adjustment |
 |---|---|

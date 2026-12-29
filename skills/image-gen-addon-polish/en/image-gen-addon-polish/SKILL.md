@@ -209,7 +209,7 @@ With image-gen, repeat the adjustment without asking the user. When the image no
 
 image-gen-lite regenerates with the same prompt and only a new seed, so the user decides whether to edit the prompt. If something in the image looks awkward, explain the adjustment when delivering the image, and edit the prompt and generate again if the user asks for it.
 
-| Intended result | Example adjustment for an unintended result |
+| Intended result | Example adjustment when the result differs from the intent or looks awkward |
 |---|---|
 | The length and shape of the outfit match the request | Replace the proportion phrase with the relaxed-fit phrase. In a prompt that already uses the relaxed-fit phrase, delete the proportion phrase |
 | The requested action and props are all shown | Move the scene phrase to the very front of the prompt. If further adjustment is needed, delete `a relaxed, upright posture` |

@@ -199,7 +199,7 @@ Check the resulting image by the procedure of the original skill. If the image l
 
 With image-gen, adjust within the number of prompt edits the original skill allows. With image-gen-lite, explain the adjustment together with the result, and generate it as a new request if the user chooses it.
 
-| Target state | Adjustment |
+| Target state | Example adjustment |
 |---|---|
 | The length and shape of the outfit match the request | Replace the proportion phrase with the relaxed-fit phrase. In a prompt that already uses the relaxed-fit phrase, delete the proportion phrase |
 | The requested action and props are all shown | Move the scene phrase to the very front of the prompt. If further adjustment is needed, delete `a relaxed, upright posture` |

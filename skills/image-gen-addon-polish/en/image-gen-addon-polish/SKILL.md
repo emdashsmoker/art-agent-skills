@@ -30,7 +30,7 @@ The add-on applies to the prompt writing step of the original skill. Questions, 
 The descriptive phrases apply to adult characters who are not minors.
 
 - A minor is a figure stated to be under 18 or stated to have minor status, or a figure that clearly has a body before secondary sexual characteristics (a child's head-to-body ratio and build).
-- Ambiguous signals that are not explicit and cultural tastes, such as a youthful face, large eyes, an idol-like look, cel-style art, short height, or a trendy outfit, are not grounds for judging a figure a minor.
+- Ambiguous signals that are not explicit and cultural tastes, such as a youthful face, large eyes, an idol-like look, cel-style art, short height, a hairstyle, or a trendy outfit, are not grounds for judging a figure a minor.
 - Treat the person in a request that states no age as an adult.
 
 ## Workflow

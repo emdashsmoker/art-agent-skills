@@ -203,7 +203,7 @@ The target states and adjustments in the table below are a list of examples. Wha
 
 Treat the adjustment as a request separate from defect handling, and do not add its count to the prompt edits or regenerations of the original skill. Adding it could leave too few attempts for defect handling. Keep the answers to the pre-generation questions, such as the model and the generation setting, so that the user does not have to answer the same questions again.
 
-With image-gen, limit the generation time by adjusting up to the same number of times as the prompt edit limit of the original skill (3 times at a regeneration limit multiplier of 1x). Because image-gen-lite delivers the model's output as it is, explain the adjustment together with the result, and edit the prompt and generate again if the user chooses the adjustment.
+With image-gen, limit the generation time by adjusting up to the same number of times as the prompt edit limit of the original skill (3 times at a regeneration limit multiplier of 1x). image-gen-lite regenerates with the same prompt and only a new seed, so the user decides whether to edit the prompt. If something in the image looks awkward, explain the adjustment when delivering the image, and edit the prompt and generate again if the user asks for it.
 
 | Target state | Example adjustment |
 |---|---|

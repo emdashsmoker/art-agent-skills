@@ -201,9 +201,13 @@ Check the resulting image by the procedure of the original skill. If the image l
 
 The target states and adjustments in the table below are a list of examples. What looks awkward differs from image to image, so choose the adjustment flexibly, considering the table, the context of the user's request, and the like.
 
-Treat the adjustment as a request separate from defect handling, and do not add its count to the prompt edits or regenerations of the original skill. Adding it could leave too few attempts for defect handling. Keep the answers to the pre-generation questions, such as the model and the generation setting, so that the user does not have to answer the same questions again.
+Treat the adjustment as a request separate from defect handling, and do not add its count to the prompt edits or regenerations of the original skill. Adding it could leave too few attempts for defect handling.
 
-With image-gen, limit the generation time by adjusting up to the same number of times as the prompt edit limit of the original skill (3 times at a regeneration limit multiplier of 1x). image-gen-lite regenerates with the same prompt and only a new seed, so the user decides whether to edit the prompt. If something in the image looks awkward, explain the adjustment when delivering the image, and edit the prompt and generate again if the user asks for it.
+When generating again, keep the model, the generation setting, the generation resolution, and the like the same as for the image before the adjustment. The effect of the prompt edit can be compared only under the same conditions. The user already chose these values before the first generation, so skip the pre-generation questions.
+
+With image-gen, each adjustment generates the image again and takes more time, so the number of adjustments has a limit. The limit is the regeneration limit multiplier multiplied by 3. For example, it is 3 adjustments at 1x and 6 at 2x, and unlimited uses the same 9 as 3x.
+
+image-gen-lite regenerates with the same prompt and only a new seed, so the user decides whether to edit the prompt. If something in the image looks awkward, explain the adjustment when delivering the image, and edit the prompt and generate again if the user asks for it.
 
 | Target state | Example adjustment |
 |---|---|

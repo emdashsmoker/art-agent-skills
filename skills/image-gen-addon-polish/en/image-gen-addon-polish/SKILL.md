@@ -199,7 +199,7 @@ The adjustment edits the prompt so that the person's impression, outfit, backgro
 
 Check the resulting image by the procedure of the original skill. If the image looks natural and matches the request, skip the adjustment and continue with the procedures of the original skill. If the image looks awkward or differs from the request, edit the prompt one change at a time and check the effect of each change.
 
-The target states and adjustments in the table below are a list of examples. What looks awkward differs from image to image, so choose the adjustment flexibly, considering the table, the context of the user's request, and the like.
+The table below lists examples of intended results and adjustments. What looks awkward differs from image to image, so choose the adjustment flexibly, considering the table, the context of the user's request, and the like.
 
 Treat the adjustment as a request separate from defect handling, and do not add its count to the prompt edits or regenerations of the original skill. Adding it could leave too few attempts for defect handling.
 
@@ -209,7 +209,7 @@ With image-gen, repeat the adjustment without asking the user. When the image no
 
 image-gen-lite regenerates with the same prompt and only a new seed, so the user decides whether to edit the prompt. If something in the image looks awkward, explain the adjustment when delivering the image, and edit the prompt and generate again if the user asks for it.
 
-| Target state | Example adjustment |
+| Intended result | Example adjustment for an unintended result |
 |---|---|
 | The length and shape of the outfit match the request | Replace the proportion phrase with the relaxed-fit phrase. In a prompt that already uses the relaxed-fit phrase, delete the proportion phrase |
 | The requested action and props are all shown | Move the scene phrase to the very front of the prompt. If further adjustment is needed, delete `a relaxed, upright posture` |

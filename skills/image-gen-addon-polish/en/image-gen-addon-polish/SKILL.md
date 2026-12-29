@@ -205,7 +205,7 @@ Treat the adjustment as a request separate from defect handling, and do not add 
 
 When generating again, keep the model, the generation setting, the generation resolution, and the like the same as for the image before the adjustment. The effect of the prompt edit can be compared only under the same conditions. The user already chose these values before the first generation, so skip the pre-generation questions.
 
-With image-gen, each adjustment generates the image again and takes more time, so the number of adjustments has a limit. The limit is the regeneration limit multiplier multiplied by 3. For example, it is 3 adjustments at 1x and 6 at 2x, and unlimited uses the same 9 as 3x.
+With image-gen, the adjustment repeats without asking the user, so it needs a point to stop. When the image matches the request, or when the number of adjustments equals the prompt edit limit of the original skill, stop adjusting and continue with the procedures of the original skill using the best result.
 
 image-gen-lite regenerates with the same prompt and only a new seed, so the user decides whether to edit the prompt. If something in the image looks awkward, explain the adjustment when delivering the image, and edit the prompt and generate again if the user asks for it.
 

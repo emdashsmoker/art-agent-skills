@@ -205,7 +205,7 @@ Treat the adjustment as a request separate from defect handling, and do not add 
 
 Even as a separate request, the adjustment does not need the pre-generation questions again. The user already chose the model, the generation setting, the generation resolution, and the like in the earlier pre-generation questions, so generate according to those answers.
 
-With image-gen, repeat the adjustment without asking the user. When the image no longer looks awkward and matches the request, stop adjusting. If the result no longer improves despite repeated regeneration with adjustments, choose the best result and stop adjusting. After the adjustment stops, continue with the procedures of the original skill.
+With image-gen, repeat the adjustment without asking the user. When the image no longer looks awkward and matches the request, stop adjusting. If the result no longer improves despite repeated regeneration with adjustments, stop adjusting as well. If the result became worse after the adjustment, adopt the best image among the candidates generated during the repeated adjustment and the image before the adjustment. After the adjustment stops, continue with the procedures of the original skill.
 
 image-gen-lite regenerates with the same prompt and only a new seed, so the user decides whether to edit the prompt. If something in the image looks awkward, explain the adjustment when delivering the image, and edit the prompt and generate again if the user asks for it.
 

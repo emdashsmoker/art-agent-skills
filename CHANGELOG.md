@@ -33,10 +33,12 @@ Changelog rules
 - Added an experimental add-on that makes the people in `image-gen` and `image-gen-lite` pictures more expressive (results may be unstable or not reproducible) (#105)
 - Changed the adjustment of the result to apply only to images that look awkward or differ from the request (#106)
 - Changed the table of adjustments to a list of examples for a flexible response (#106)
+- Changed the defect handling of the original skill to a mandatory procedure separate from the adjustment of the result (#107)
 
 * `image-gen`과 `image-gen-lite`로 그리는 인물의 표현력을 높이는 실험적 애드온 추가 (결과물의 재현 불가 및 불안정 가능성 있음) (#105)
 * 결과 조정의 대상을 어색하거나 요청과 다른 이미지로 변경 (#106)
 * 결과 조정표를 유연한 대응을 위한 예시 목록으로 변경 (#106)
+* 원본 스킬의 결함 대응을 결과 조정과 별개의 필수 절차로 변경 (#107)
 
 ## 2026-12-27
 

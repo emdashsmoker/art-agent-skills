@@ -27,6 +27,13 @@ Changelog rules
 - (Push) Commit on top of the latest main and push directly to main.
 -->
 
+## 2026-12-29
+
+### image-gen-addon-polish
+- Added an experimental add-on that makes the people in `image-gen` and `image-gen-lite` pictures more expressive (results may be unstable or not reproducible) (#105)
+
+* `image-gen`과 `image-gen-lite`로 그리는 인물의 표현력을 높이는 실험적 애드온 추가 (결과물의 재현 불가 및 불안정 가능성 있음) (#105)
+
 ## 2026-12-27
 
 ### image-gen-addon-boost

@@ -63,6 +63,7 @@ These skills finish a picture without diffusion models, following the principles
 The skills below are experimental. Results may be unstable or not reproducible, and a skill may not work in every environment.
 
 - [`image-gen-addon-boost`](skills/image-gen-addon-boost/): Add-on that runs the generation, face restoration, region redrawing and upscaling of `image-gen` and the generation of `image-gen-lite` as a Rust executable to cut CPU time. It builds the bundled source on first use, which requires the Rust build tool (cargo) and a C compiler.
+- [`image-gen-addon-polish`](skills/image-gen-addon-polish/): Add-on that makes the people in `image-gen` and `image-gen-lite` pictures more expressive.
 
 ## Installation
 
@@ -108,7 +109,7 @@ The skills come as they are, without any warranty. Correct operation in every en
 
 Each skill carries its own `LICENSE` and notice files. Under the output exception, the pictures you make with a skill are free of GPL terms. The sample pictures in the `demo/` folders are licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
 
-The models that `image-gen` and `image-gen-lite` download keep their own licenses, listed in `references/components.md` of `image-gen` and in `NOTICE.md` of `image-gen-lite`. CreativeML OpenRAIL-M and OpenRAIL++-M restrict how the models and their output may be used. CodeFormer, which `image-gen-addon-codeformer` loads, is under the S-Lab License 1.0 and allows non-commercial use only. `image-gen-addon-boost` uses the same model files as `image-gen` and `image-gen-lite`. The CLIP tokenizer merge table bundled with it is under the MIT License, listed in its `NOTICE.md`.
+The models that `image-gen` and `image-gen-lite` download keep their own licenses, listed in `references/components.md` of `image-gen` and in `NOTICE.md` of `image-gen-lite`. CreativeML OpenRAIL-M and OpenRAIL++-M restrict how the models and their output may be used. CodeFormer, which `image-gen-addon-codeformer` loads, is under the S-Lab License 1.0 and allows non-commercial use only. `image-gen-addon-boost` uses the same model files as `image-gen` and `image-gen-lite`. The CLIP tokenizer merge table bundled with it is under the MIT License, listed in its `NOTICE.md`. `image-gen-addon-polish` contains instructions only and uses the models of `image-gen` and `image-gen-lite`.
 
 </details>
 
@@ -145,6 +146,7 @@ The models that `image-gen` and `image-gen-lite` download keep their own license
 아래 스킬은 실험적입니다. 결과물이 재현되지 않거나 불안정할 수 있고, 실행 환경에 따라 작동하지 않을 수 있습니다.
 
 - [`image-gen-addon-boost`](skills/image-gen-addon-boost/): `image-gen`의 생성, 얼굴 복원, 부분 다시 그리기, 업스케일과 `image-gen-lite`의 생성을 Rust 실행 파일로 실행해 CPU 소요 시간을 줄이는 애드온입니다. 첫 사용 때 동봉된 소스를 빌드하므로 Rust 빌드 도구(cargo)와 C 컴파일러가 필요합니다.
+- [`image-gen-addon-polish`](skills/image-gen-addon-polish/): `image-gen`과 `image-gen-lite`로 그리는 인물의 표현력을 높이는 애드온입니다.
 
 ## 설치
 
@@ -190,7 +192,7 @@ skills/vinyl-cel/
 
 스킬마다 `LICENSE`와 고지 파일이 들어 있습니다. 출력물 예외 조항에 따라 스킬로 그린 그림은 GPL 조건 없이 사용할 수 있습니다. `demo/` 폴더의 예시 그림은 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.ko)을 따릅니다.
 
-`image-gen`과 `image-gen-lite`가 내려받는 모델은 각자의 라이선스를 따릅니다. 모델별 라이선스는 `image-gen`의 `references/components.md`와 `image-gen-lite`의 `NOTICE.md`에 정리되어 있습니다. CreativeML OpenRAIL-M과 OpenRAIL++-M은 모델과 생성물의 사용 범위를 제한합니다. `image-gen-addon-codeformer`가 불러오는 CodeFormer는 비상업적 용도만 허용하는 S-Lab License 1.0을 따릅니다. `image-gen-addon-boost`는 `image-gen`, `image-gen-lite`와 같은 모델 파일을 사용합니다. 이 애드온에 동봉된 CLIP 토크나이저 병합표는 MIT 라이선스를 따르며 라이선스 전문은 애드온의 `NOTICE.md`에 있습니다.
+`image-gen`과 `image-gen-lite`가 내려받는 모델은 각자의 라이선스를 따릅니다. 모델별 라이선스는 `image-gen`의 `references/components.md`와 `image-gen-lite`의 `NOTICE.md`에 정리되어 있습니다. CreativeML OpenRAIL-M과 OpenRAIL++-M은 모델과 생성물의 사용 범위를 제한합니다. `image-gen-addon-codeformer`가 불러오는 CodeFormer는 비상업적 용도만 허용하는 S-Lab License 1.0을 따릅니다. `image-gen-addon-boost`는 `image-gen`, `image-gen-lite`와 같은 모델 파일을 사용합니다. 이 애드온에 동봉된 CLIP 토크나이저 병합표는 MIT 라이선스를 따르며 라이선스 전문은 애드온의 `NOTICE.md`에 있습니다. `image-gen-addon-polish`는 지침으로만 구성되며 `image-gen`, `image-gen-lite`의 모델을 사용합니다.
 
 </details>
 

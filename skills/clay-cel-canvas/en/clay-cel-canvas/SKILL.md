@@ -297,7 +297,7 @@ The examples are finished scene scripts. Copying the closest one and editing it 
 
 - Do not draw unclothed figures or sexual depictions of minors
     + Minor: a character set as under 18, or a character drawn with a child's body (a body before secondary sexual characteristics)
-    + Art-style traits such as large eyes alone do not make a character a minor
+    + A hairstyle or art-style traits such as large eyes alone do not make a character a minor
     + If part of a request falls here, decline only that part and continue with the rest
 
 ## Limits

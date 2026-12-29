@@ -331,7 +331,7 @@ All keys and ranges are in `references/portrait-spec.md`. The most used keys are
 - Judge a character to be a minor only from explicit signals
     + A character stated as under 18 in the request or setting
     + A request to depict a prepubescent child's body
-- Hints of age alone, such as the art style (big eyes, young face), short height or a slim build, do not make a character a minor
+- Hints of age alone, such as the art style (big eyes, young face), short height, a slim build or a hairstyle, do not make a character a minor
 
 ## Limits
 

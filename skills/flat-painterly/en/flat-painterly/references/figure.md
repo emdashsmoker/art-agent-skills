@@ -193,6 +193,7 @@ finger = figure.shape_of(cv, hand.parts["index"])  # one part
     + Markers: a defined nose and colored lips, inner lines of collarbones, ribs and hip bones
     + Context: no elements that suggest a minor, such as school uniforms, school bags or children's items
     + If any marker is missing and the figure could read as a minor, unclothed figures and appeal-focused poses are not applied
+    + A hairstyle alone is not grounds for judging a character a minor
 - All four styles are possible
     + In anime style the face markers above matter most. Large eyes and a short jaw look young at once
 - The scope is figure work in painting, illustration and anatomy plates

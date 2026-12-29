@@ -66,7 +66,7 @@ A skill that draws pictures with code alone, without neural networks. It provide
 - Rule on minors
     + No unclothed or sexual depiction of anyone under 18
     + Judge only by explicit signals: an age under 18 set in the request, a minor student status set in the request, a depiction of a pre-pubescent child's body
-    + A youthful face, small stature or an anime drawing style are common in adults as well, so they alone are not treated as signs of a minor
+    + A youthful face, small stature, a hairstyle such as a shaved head or no bangs, or an anime drawing style are common in adults as well, so they alone are not treated as signs of a minor
 
 ## Dependencies
 

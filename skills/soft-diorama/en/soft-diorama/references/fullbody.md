@@ -339,6 +339,7 @@ masks = draw_figure(cv, replace(figure, body_details=False), garments)
     + Surface marks fade as they turn from the viewer and vanish beyond the outline
 - Do not draw unclothed figures or sexual acts involving minors
     + Two grounds decide it: a character stated to be a minor (an age set under 18, or designated as a child), and a depiction of a body before secondary sexual characteristics (child build and proportions)
+    + A hairstyle alone is not grounds for judging a character a minor
 - Elements that make it convincing, in order
     + Pose: contrapposto and an S-shaped flow, three-quarter view (`turn` 25-35)
     + Light: `replace(ILLUSTRATION, light=(-0.65, -0.75), light_height=0.55, shade_depth=1.25)`. A lower `light_height` brings out the curves and muscles of the body more deeply

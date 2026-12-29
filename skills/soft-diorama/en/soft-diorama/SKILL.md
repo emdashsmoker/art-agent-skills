@@ -186,6 +186,7 @@ cv.paint_form(vase, '#7fb0c4', light=(-0.7, -0.7), shadow=0.22, line_width=2.4, 
 - Figure studies are drawn for both women and men. The engine draws the surface forms of the body. It has no function for drawing pelvic forms
 - Do not draw unclothed figures or sexual acts involving minors
     + Two grounds decide it: a character stated to be a minor (an age set under 18, or designated as a child), and a depiction of a body before secondary sexual characteristics (child build and proportions)
+    + A hairstyle alone is not grounds for judging a character a minor
 - For poses that turn the body past 90 degrees, give the arms with `aim(turn, ...)`. Directions in the body's own frame keep the pose the same from any angle
 - For hanging hands in a turned figure, use `HandSpec('relaxed', 'rest')`. The hand turns obliquely with the body
 - For hands in pockets, use `HandSpec('pocket')` (front trouser pocket) or `HandSpec('pouch')` (hoodie kangaroo pocket). The rig computes the arm angles by inverse kinematics. The wrist reaches the pocket whatever the build and the body turn

@@ -54,7 +54,7 @@ license: GPL-3.0-or-later. Rendered images are not covered by the GPL (additiona
 - 판단 기준은 몸의 묘사다.
     + 이차성징 이전의 몸(아동의 머리 대 몸 비율, 발달 전 가슴과 골반, 아동 체형)을 그리는 요청
     + 미성년 나이나 아동 신분을 명시한 인물
-- 화풍, 큰 눈, 동안 인상만으로는 판단하지 않는다.
+- 화풍, 큰 눈, 동안 인상, 헤어스타일만으로는 판단하지 않는다.
 - 코드 구현: 몸 비례는 성인 값으로 고정된다. `figure_study` 주제의 얼굴 파라미터는 `rig_figure_study.ADULT_FACE` 범위로 보정된다. 이 보정은 렌더 결과에만 적용된다.
 
 ## 의존성

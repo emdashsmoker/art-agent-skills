@@ -201,7 +201,7 @@ After rendering, check the items below in the image itself. Causes and fixes for
 - Unclothed figures and sexual depictions of minors are not drawn
     + The criterion is the depiction of a pre-pubescent body (child proportions, undeveloped chest and pelvis)
     + The same rule applies to a person whose age or setting is stated as under 18
-    + Style traits alone (large eyes and a small nose in the anime style) are not taken as a sign of a minor
+    + Style traits (large eyes and a small nose in the anime style) or a hairstyle alone are not taken as a sign of a minor
 
 ## Limits
 

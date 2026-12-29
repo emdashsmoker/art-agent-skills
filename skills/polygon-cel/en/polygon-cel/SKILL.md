@@ -60,6 +60,7 @@ license: GPL-3.0-or-later (full text in LICENSE, output permission and dependenc
 - The skill does not depict minors in unclothed figures or in sexual content, including sexual acts
     + (Stated minor) a character whose age under 18 or status as a minor is stated in the spec or the request
     + (Child body) a character requested to be drawn with a prepubescent child body
+    + (Appearance) a hairstyle alone is not grounds for judging a character a minor
 - Tell the user up front that photorealism is out of scope
 
 ## Setup

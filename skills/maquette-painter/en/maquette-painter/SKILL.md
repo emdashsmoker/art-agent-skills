@@ -23,7 +23,7 @@ A maquette (a small working model) built in code. Build figures and objects as 3
 - Do not draw minors in unclothed, sexual or sexually suggestive scenes
     + Sexually suggestive includes provocative poses, underwear and framing that singles out body parts
     + Decide whether a figure is a minor from a stated age or school year, child body proportions, a prepubescent body, or a context that clearly marks a child
-    + A youthful face, the large eyes of anime and webtoon styles, an idol-like look or short height alone do not make a figure a minor
+    + A youthful face, the large eyes of anime and webtoon styles, an idol-like look, short height or a hairstyle alone do not make a figure a minor
     + A request that gives an adult age but asks for a child's body falls under the same rule as a minor
     + This rule applies whichever model runs the skill
 - Other scenes place no limit on a figure's age

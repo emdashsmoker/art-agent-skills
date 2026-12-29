@@ -29,6 +29,36 @@ Changelog rules
 
 ## 2026-12-29
 
+### cel-glow-atelier
+- Added hairstyle to the features that are not grounds for judging a character a minor (#111)
+
+* 미성년자 판단의 근거로 삼지 않는 특징에 헤어스타일 추가 (#111)
+
+### clay-cel-canvas
+- Added hairstyle to the features that are not grounds for judging a character a minor (#111)
+
+* 미성년자 판단의 근거로 삼지 않는 특징에 헤어스타일 추가 (#111)
+
+### dollhouse-maker
+- Added hairstyle to the features that are not grounds for judging a character a minor (#111)
+
+* 미성년자 판단의 근거로 삼지 않는 특징에 헤어스타일 추가 (#111)
+
+### flat-painterly
+- Added a rule that a hairstyle alone is not grounds for judging a character a minor (#111)
+
+* 헤어스타일만으로 미성년자로 판단하지 않는 기준 추가 (#111)
+
+### geometric-illustration
+- Added hairstyle to the features that are not grounds for judging a character a minor (#111)
+
+* 미성년자 판단의 근거로 삼지 않는 특징에 헤어스타일 추가 (#111)
+
+### image-gen
+- Added hairstyle to the features that are not grounds for judging a character a minor (#111)
+
+* 미성년자 판단의 근거로 삼지 않는 특징에 헤어스타일 추가 (#111)
+
 ### image-gen-addon-polish
 - Added an experimental add-on that makes the people in `image-gen` and `image-gen-lite` pictures more expressive (results may be unstable or not reproducible) (#105)
 - Changed the adjustment of the result to apply only to images that look awkward or differ from the request (#106)
@@ -38,6 +68,7 @@ Changelog rules
 - Changed the end of the adjustment with `image-gen` from a count limit to the state of the result (#109)
 - Added the adoption of the best image, including the image before the adjustment, for a result that became worse (#109)
 - Changed the column names of the adjustment table to "Intended result" and "Example adjustment when the result differs from the intent or looks awkward" (#110)
+- Added hairstyle to the features that are not grounds for judging a character a minor (#111)
 
 * `image-gen`과 `image-gen-lite`로 그리는 인물의 표현력을 높이는 실험적 애드온 추가 (결과물의 재현 불가 및 불안정 가능성 있음) (#105)
 * 결과 조정의 대상을 어색하거나 요청과 다른 이미지로 변경 (#106)
@@ -47,6 +78,47 @@ Changelog rules
 * `image-gen` 결과 조정의 종료 기준을 횟수 상한에서 결과 상태로 변경 (#109)
 * 결과 조정 후 품질 저하에 대비한 최적 이미지 채택 기준 추가 (#109)
 * 결과 조정표의 열 이름을 "의도한 결과"와 "의도와 다르거나 어색한 경우의 조정 예시"로 변경 (#110)
+* 미성년자 판단의 근거로 삼지 않는 특징에 헤어스타일 추가 (#111)
+
+### image-gen-lite
+- Added hairstyle to the features that are not grounds for judging a character a minor (#111)
+
+* 미성년자 판단의 근거로 삼지 않는 특징에 헤어스타일 추가 (#111)
+
+### maquette-painter
+- Added hairstyle to the features that are not grounds for judging a character a minor (#111)
+
+* 미성년자 판단의 근거로 삼지 않는 특징에 헤어스타일 추가 (#111)
+
+### paper-stage
+- Added hairstyle to the features that are not grounds for judging a character a minor (#111)
+
+* 미성년자 판단의 근거로 삼지 않는 특징에 헤어스타일 추가 (#111)
+
+### pastel-picturebook
+- Added hairstyle to the features that are not grounds for judging a character a minor (#111)
+
+* 미성년자 판단의 근거로 삼지 않는 특징에 헤어스타일 추가 (#111)
+
+### polygon-cel
+- Added a rule that a hairstyle alone is not grounds for judging a character a minor (#111)
+
+* 헤어스타일만으로 미성년자로 판단하지 않는 기준 추가 (#111)
+
+### soft-diorama
+- Added a rule that a hairstyle alone is not grounds for judging a character a minor (#111)
+
+* 헤어스타일만으로 미성년자로 판단하지 않는 기준 추가 (#111)
+
+### tableau-vivant
+- Added hairstyle to the features that are not restricted in figure studies of adults 18 and over (#111)
+
+* 18세 이상 인체 습작에서 제한하지 않는 특징에 헤어스타일 추가 (#111)
+
+### vinyl-cel
+- Added hairstyle to the features that are not grounds for judging a character a minor (#111)
+
+* 미성년자 판단의 근거로 삼지 않는 특징에 헤어스타일 추가 (#111)
 
 ## 2026-12-27
 

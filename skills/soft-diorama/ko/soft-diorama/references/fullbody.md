@@ -339,6 +339,7 @@ masks = draw_figure(cv, replace(figure, body_details=False), garments)
     + 표면 표시는 관객을 향한 정도에 따라 옅어지고 윤곽 너머에서는 사라진다
 - 미성년자의 노출과 성행위 묘사는 그리지 않는다
     + 판단 근거는 두 가지다. 미성년자로 명시된 인물(18세 미만 나이 설정, 아동 지정), 이차성징 이전의 몸 묘사(아동 체형과 비례)
+    + 헤어스타일만으로는 미성년자로 판단하지 않는다
 - 그럴듯함을 만드는 요소 순서
     + 포즈: 콘트라포스토와 S자 흐름, 3/4 각도(`turn` 25-35)
     + 빛: `replace(ILLUSTRATION, light=(-0.65, -0.75), light_height=0.55, shade_depth=1.25)`. `light_height`를 낮추면 몸의 굴곡과 근육이 깊게 드러난다

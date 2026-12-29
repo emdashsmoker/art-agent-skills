@@ -243,4 +243,4 @@ painting.fill(painting.mask(screen(geo.rounded_rect(0.1, 0.1, 0.9, 0.9, 0.05))),
 
 - Unclothed figures and sexual depiction (sexual acts included) of minors are never drawn
     + Covers figures depicted with a body before secondary sex characteristics, and figures stated to be under 18
-    + The judgement rests on the stated age and the depicted body; a youthful face, short stature or anime facial proportions alone do not make a figure a minor
+    + The judgement rests on the stated age and the depicted body; a youthful face, short stature, a hairstyle or anime facial proportions alone do not make a figure a minor

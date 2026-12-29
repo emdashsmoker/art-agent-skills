@@ -118,7 +118,7 @@ A skill that draws people, landscapes, cities and still lifes with code alone. T
     + `head_scale` 1.0 is realistic proportion, and 1.08-1.15 is the larger anime head
 - Unclothed figures and sexual depiction of minors are not drawn
     + This covers figures drawn with a pre-pubescent body and figures stated to be under 18
-    + Style elements alone, such as big eyes, a large head ratio, a youthful face or an outfit, are not grounds to judge a figure a minor
+    + Style elements alone, such as big eyes, a large head ratio, a youthful face, a hairstyle or an outfit, are not grounds to judge a figure a minor
 - Examples run as they are inside `scripts/examples/`; when copied to another folder, copy `_toolkit.py` with them
 
 ## Scene scripts

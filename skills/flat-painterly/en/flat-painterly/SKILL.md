@@ -199,6 +199,7 @@ python <skill>/scripts/inspect_image.py out/final.png --width 1600 --crop 800 15
     + Any style may be used, and the list of adult markers is in `references/figure.md`
     + The full-body base examples draw both women and men without covering, down to the lower body, and render the lower pelvis as a round form at the level of classical sculpture and anatomy plates
     + They are not applied to any character that could read as a minor
+    + A hairstyle alone is not grounds for judging a character a minor
 - The solid tools handle only combinations of boxes, round slabs and prisms
     + Objects with many free-form surfaces, such as game pads and cars, need 2D outlines as a supplement
 - No portraits of real people, characters from existing works or copies of specific artists' pictures. Only the general techniques of each style are used

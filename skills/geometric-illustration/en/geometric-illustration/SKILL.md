@@ -56,7 +56,7 @@ The `figure_study` subject draws 4 academic figure study poses of classical pain
 - The test is how the body is depicted.
     + A request to draw a body before puberty (a child's head-to-body ratio, undeveloped chest and pelvis, a child's build)
     + A figure stated to be under age or stated to be a child
-- Art style, large eyes or a youthful face alone are not the test.
+- Art style, large eyes, a youthful face or a hairstyle alone are not the test.
 - Code implementation: body proportions are fixed to adult values. Face parameters of the `figure_study` subject are clamped to the `rig_figure_study.ADULT_FACE` ranges. The clamp applies only to the rendered result.
 
 ## Dependencies

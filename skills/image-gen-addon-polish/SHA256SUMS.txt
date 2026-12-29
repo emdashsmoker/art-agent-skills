@@ -1,2 +1,2 @@
-fd0c3c9b4232047b01f2bd3e8d3f8fb65f0416241091b5b280e6e1c19b864155  image-gen-addon-polish-en.skill
-121ec9d95769e01e41570d766aee9bb097738d6fa1b7cba96e21e9ccdf2a0bc2  image-gen-addon-polish-ko.skill
+ebd912235f284d3aa5b59d14146d26882b66b1f78c625d4452d966eacaa857f1  image-gen-addon-polish-en.skill
+26d5c7a612d4ca22480c2ed1c868ddfbb281ba893bdf9a962168611e16f49197  image-gen-addon-polish-ko.skill

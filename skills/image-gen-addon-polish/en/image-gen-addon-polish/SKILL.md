@@ -10,7 +10,7 @@ license: GPL-3.0-or-later with an output exception. Terms in LICENSE and NOTICE.
 
 This add-on makes the descriptions of people in image-gen and image-gen-lite specific. It adds descriptions of the facial impression, hair, skin texture, body proportions, and light to the requested person and scene, which makes the person more expressive. For cel-style art and digital painting, it applies the template that suits the type of model and keeps the art style consistent.
 
-The add-on applies to the prompt writing step of the original skill. Questions, generation, checks, defect handling, and delivery follow the procedures of the original skill. The general rules for prompts (writing in English, punctuation, text inside the image, and the like) follow the prompt section of the original skill. The length of the description of a person and the order of the phrases follow the templates in this document.
+The add-on applies to the prompt writing step of the original skill and to the adjustment of the result after generation. Questions, generation, checks, defect handling, and delivery follow the procedures of the original skill. The general rules for prompts (writing in English, punctuation, text inside the image, and the like) follow the prompt section of the original skill. The length of the description of a person and the order of the phrases follow the templates in this document.
 
 ## Terms
 
@@ -192,18 +192,19 @@ If there are several main people, describe the hairstyle and outfit of each pers
 - (Upfront workaround) Write the workaround staging of image-gen in the scene phrase and match the descriptive phrases to it. For example, if sunglasses are added, delete the phrase for the eyes.
 - (Icon composition) Write `plain background` in the position of the place in the scene phrase.
 - (Reproduction details) Record the full prompt, descriptive phrases included, in the reproduction details of the original skill.
+- (Delivery notice) Leave out the image-gen-lite notice "This is the model's output, delivered as is without review." The image is checked before delivery by the section on adjusting the result.
 
 ## Adjusting the result
 
 The adjustment edits the prompt so that the person's impression, outfit, background, art style, and the like match the request. Defects such as a wrong number of fingers or a distorted face are resolved by the defect handling or regeneration procedure of the original skill. Defects can remain in an image even when the person looks natural, so always follow the check, defect handling, and regeneration procedures of the original skill, even if the adjustment is skipped.
 
-Check the resulting image by the procedure of the original skill. If the image looks natural and matches the request, skip the adjustment and continue with the procedures of the original skill. If the image looks awkward or differs from the request, edit the prompt one change at a time and check the effect of each change.
+Open the resulting image and check it before delivery. By default, image-gen-lite delivers the image without checking it, so add the check when this add-on is used. If the image looks natural and matches the request, skip the adjustment and continue with the procedures of the original skill. If the image looks awkward or differs from the request, edit the prompt one change at a time and check the effect of each change.
 
 The target states and adjustments in the table below are a list of examples. What looks awkward differs from image to image, so choose the adjustment flexibly, considering the table, the context of the user's request, and the like.
 
 Treat the adjustment as a request separate from defect handling, and do not add its count to the prompt edits or regenerations of the original skill. Adding it could leave too few attempts for defect handling. Keep the answers to the pre-generation questions, such as the model and the generation setting, so that the user does not have to answer the same questions again.
 
-With image-gen, limit the generation time by adjusting up to the same number of times as the prompt edit limit of the original skill (3 times at a regeneration limit multiplier of 1x). image-gen-lite regenerates with the same prompt and only a new seed, so the user decides whether to edit the prompt. If something in the image looks awkward, explain the adjustment when delivering the image, and edit the prompt and generate again if the user asks for it.
+With both image-gen and image-gen-lite, adjust on your own without asking whether to adjust, because the user uses this add-on to improve how people are shown. To limit the generation time, adjust up to 3 times per image. If something still looks awkward after 3 adjustments, deliver the best result and state what remains.
 
 | Target state | Example adjustment |
 |---|---|

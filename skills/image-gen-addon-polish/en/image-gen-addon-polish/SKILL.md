@@ -201,7 +201,7 @@ Check the resulting image by the procedure of the original skill. If the image l
 
 The target states and adjustments in the table below are a list of examples. Respond flexibly to anything that looks awkward, considering the table, the context of the user's request, and the like. Handle defects exactly as the procedures of the original skill describe.
 
-With image-gen, adjust within the number of prompt edits the original skill allows. With image-gen-lite, explain the adjustment together with the result, and generate it as a new request if the user chooses it.
+Treat the adjustment as a separate request and keep the answers to the pre-generation questions as they are. Count the adjustments separately and do not add them to the prompt edits or regenerations of the original skill. With image-gen, adjust up to the same number of times as the prompt edit limit of the original skill. With image-gen-lite, explain the adjustment together with the result, and generate it as a separate request if the user chooses it.
 
 | Target state | Example adjustment |
 |---|---|
@@ -214,7 +214,7 @@ With image-gen, adjust within the number of prompt edits the original skill allo
 | One photo fills the whole frame | Delete `editorial` and `magazine`, and use `photograph` as the only word for the photo |
 | The art style of the picture matches the request | Place the technique name of the art style at the very front of the prompt and delete the lens and camera terms |
 | The colors of the outfit and props match the request | Move the color names in the makeup and hair phrases away from the outfit phrase. Use only the color names that are in the request for the background and the description of the person |
-| Glasses, jewelry, and hair ornaments match the request | Generate again by the seed change of the original skill. If further adjustment is needed, add `bare face, clear eyes` to the impression phrase for a man, or `clear eyes` for a woman |
+| Glasses, jewelry, and hair ornaments match the request | Generate again by the seed change method of the original skill. If further adjustment is needed, add `bare face, clear eyes` to the impression phrase for a man, or `clear eyes` for a woman |
 
 ## Examples
 

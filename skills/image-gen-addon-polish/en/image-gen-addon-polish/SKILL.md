@@ -195,9 +195,11 @@ If there are several main people, describe the hairstyle and outfit of each pers
 
 ## Adjusting the result
 
-Check the resulting image by the procedure of the original skill. If the image looks natural and matches the request, skip the adjustment and proceed to the next step of the original skill. If the image looks awkward or differs from the request and needs an adjustment, adjust the prompt one change at a time.
+The checks, defect handling, regeneration, and other procedures of the original skill are separate from the adjustment in this add-on. Whether or not the result is adjusted, always follow the criteria and procedures of the original skill when judging and handling defects.
 
-The target states and adjustments in the table below are a list of examples. Respond flexibly to anything that looks awkward, considering the table, the context of the user's request, the defect handling procedure of the original skill, and the like.
+Check the resulting image by the procedure of the original skill. If the image looks natural and matches the request, skip only the adjustment in this add-on and continue with the procedures of the original skill. If the image looks awkward or differs from the request and needs an adjustment, adjust the prompt one change at a time.
+
+The target states and adjustments in the table below are a list of examples. Respond flexibly to anything that looks awkward, considering the table, the context of the user's request, and the like. Handle defects exactly as the procedures of the original skill describe.
 
 With image-gen, adjust within the number of prompt edits the original skill allows. With image-gen-lite, explain the adjustment together with the result, and generate it as a new request if the user chooses it.
 

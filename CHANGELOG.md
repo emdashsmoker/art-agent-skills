@@ -37,6 +37,7 @@ Changelog rules
 - Changed the adjustment of the result to a separate request outside the prompt edit count of the original skill (#108)
 - Changed the end of the adjustment with `image-gen` from a count limit to the state of the result (#109)
 - Added the adoption of the best image, including the image before the adjustment, for a result that became worse (#109)
+- Changed the column names of the adjustment table to "Intended result" and "Example adjustment when the result differs from the intent or looks awkward" (#110)
 
 * `image-gen`과 `image-gen-lite`로 그리는 인물의 표현력을 높이는 실험적 애드온 추가 (결과물의 재현 불가 및 불안정 가능성 있음) (#105)
 * 결과 조정의 대상을 어색하거나 요청과 다른 이미지로 변경 (#106)
@@ -45,6 +46,7 @@ Changelog rules
 * 결과 조정을 원본 스킬의 프롬프트 수정 횟수와 별개의 요청으로 변경 (#108)
 * `image-gen` 결과 조정의 종료 기준을 횟수 상한에서 결과 상태로 변경 (#109)
 * 결과 조정 후 품질 저하에 대비한 최적 이미지 채택 기준 추가 (#109)
+* 결과 조정표의 열 이름을 "의도한 결과"와 "의도와 다르거나 어색한 경우의 조정 예시"로 변경 (#110)
 
 ## 2026-12-27
 

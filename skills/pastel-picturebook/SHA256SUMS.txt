@@ -1,2 +1,4 @@
+61597462d05568545372eaeaf6c4b7dbca164c77c58c999b0ff5cc8afb91974b  pastel-picturebook-en-plugin.zip
 fca65a1ae28fd7c431691b1195ce7496b610da4d429ff83f717a504bcba871a6  pastel-picturebook-en.skill
+dbc5dada19cd8fa7a7a3864748ddd833a18a632e0289bb709cc79a1c20ca974e  pastel-picturebook-ko-plugin.zip
 92bbe3e6664b43a37b3d349b8bcec922feb8128d2c010e2027b0fdd57d4b0f5c  pastel-picturebook-ko.skill

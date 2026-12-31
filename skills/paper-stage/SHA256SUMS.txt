@@ -1,2 +1,4 @@
+5c6161065bcace8cc356cf2cc1061f2a61b3ee5a1a368a2780a4e0d092bc83c7  paper-stage-en-plugin.zip
 d4ff414158c543b9e2f70c046d597a25ec7d3ada2dd6c17ac34d193ad8397a32  paper-stage-en.skill
+bb400613a3f34022d5e31cdae339d0ce0701273f54dc30def49a8b2857ba90cb  paper-stage-ko-plugin.zip
 7b3335a8bcaa16f1ef18e97c9d31f823e051c46b51da05e76f73118513d512de  paper-stage-ko.skill

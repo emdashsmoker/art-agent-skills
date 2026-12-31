@@ -1,2 +1,4 @@
+399a315751b38ded5fb440cba11f51b0090ece9555f277acefdbec42a15aedf2  soft-diorama-en-plugin.zip
 1fc69b25bdaf32c57d3be2c093e27f0413e8f785f67f2948bf6b98f51cab6a36  soft-diorama-en.skill
+b6306039a18ab4104b19be4826fc0d83e246c51b07a9f928b36fd11fb600fe9a  soft-diorama-ko-plugin.zip
 f7e10e79630bab051144fccd2ed27d108303121c80a5e634492586ffd3ed4301  soft-diorama-ko.skill

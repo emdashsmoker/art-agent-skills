@@ -1,0 +1,12 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "image-gen-addon-codeformer",
+  "description": "Add-on that brings CodeFormer into the face restoration step of image-gen. It is not compatible with image-gen-lite.",
+  "author": {
+    "name": "Em Dash Smoker",
+    "url": "https://github.com/emdashsmoker"
+  },
+  "homepage": "https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/image-gen-addon-codeformer",
+  "repository": "https://github.com/emdashsmoker/art-agent-skills",
+  "license": "GPL-3.0-or-later"
+}

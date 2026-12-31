@@ -1,0 +1,12 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "flat-painterly",
+  "description": "Stages jointed mannequins and perspective boxes, then paints them with brushwork for a still-frame look.",
+  "author": {
+    "name": "Em Dash Smoker",
+    "url": "https://github.com/emdashsmoker"
+  },
+  "homepage": "https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/flat-painterly",
+  "repository": "https://github.com/emdashsmoker/art-agent-skills",
+  "license": "GPL-3.0-or-later"
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "polygon-cel",
+  "description": "수식으로 만든 다각형 형태에 굵은 색 선화, 투톤 셀 명암, 차분한 저채도 색을 입힙니다.",
+  "author": {
+    "name": "Em Dash Smoker",
+    "url": "https://github.com/emdashsmoker"
+  },
+  "homepage": "https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/polygon-cel",
+  "repository": "https://github.com/emdashsmoker/art-agent-skills",
+  "license": "GPL-3.0-or-later"
+}

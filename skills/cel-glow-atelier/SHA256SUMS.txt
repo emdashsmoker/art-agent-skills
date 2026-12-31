@@ -1,2 +1,4 @@
+bf8a4de5ea8fc6e546bb5bcf2eae314940913c8dcb57718066a76eb3fdc801b1  cel-glow-atelier-en-plugin.zip
 719df0aeb3cf06d918098ee423c2cbe59dcc803566956073dfc1f6eaf11225be  cel-glow-atelier-en.skill
+497df9257bb5e7c57f26984b03bb17917373517f1b59685d5cc5d66ca647a0c2  cel-glow-atelier-ko-plugin.zip
 a41f4d3841142a980fff6c52be443cfd2cffa100bf8e7ea4b6aeb3f2b53120bc  cel-glow-atelier-ko.skill

@@ -1,2 +1,4 @@
+58fff20fe34203abf2585f5d46c06e95cbb44bbb41bec2db73ef2ad64d85eafe  flat-painterly-en-plugin.zip
 ca166ddd538f3761a1e0b080323831d467b738d79a5994db3ad28f2804d01dc4  flat-painterly-en.skill
+447d2b687ddac1290a45cf2acca8a91547fe965662a88c2c67f7e264ed71c9f2  flat-painterly-ko-plugin.zip
 5f218992c2d11ae4f5d861ef593aeb8d4b109d83cc5250b5f60abbf10e4e6ff5  flat-painterly-ko.skill

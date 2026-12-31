@@ -1,2 +1,4 @@
+67c298d49ad9f9cb83d396997e68ed328a7376cf66fc6133aa85b33a09bee1da  tableau-vivant-en-plugin.zip
 69985f34c0b26f87b400b50a8e958f41548ece7c12ce1e0053e1c2f8af64fa56  tableau-vivant-en.skill
+95959b6824b0b01592efd3ade6b47a6e2d30def9a81a044c3452bdc64ca09327  tableau-vivant-ko-plugin.zip
 8f69e347593d85db3dbccc15000044638811be50f707fb58db1666ff883547f5  tableau-vivant-ko.skill

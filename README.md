@@ -71,16 +71,20 @@ Each skill folder holds the install packages, a checksum file, the source folder
 
 ```
 skills/vinyl-cel/
-├── vinyl-cel-ko.skill    Korean install package
-├── vinyl-cel-en.skill    English install package
-├── SHA256SUMS.txt        SHA-256 checksums of the packages
-├── ko/vinyl-cel/         Korean source
-├── en/vinyl-cel/         English source
-└── demo/                 sample pictures
+├── vinyl-cel-ko.skill         Korean skill package
+├── vinyl-cel-en.skill         English skill package
+├── vinyl-cel-ko-plugin.zip    Korean plugin package
+├── vinyl-cel-en-plugin.zip    English plugin package
+├── SHA256SUMS.txt             SHA-256 checksums of the packages
+├── ko/                        Korean plugin folder (source in ko/skills/vinyl-cel/)
+├── en/                        English plugin folder (source in en/skills/vinyl-cel/)
+└── demo/                      sample pictures
 ```
 
 - A `.skill` file is a zip archive of the skill folder. Where only `.zip` uploads are accepted, rename the extension to `.zip`.
-- To install from source, copy the folder named after the skill (for example `ko/vinyl-cel/`) into your agent's skills folder.
+- A `-plugin.zip` file is a zip archive of the plugin folder, for agents that install plugins. It holds two manifests with the same content. Agents that follow the [Agent Plugins](https://agent-plugins.org/specification) standard read `plugin.json`, and Claude reads `.claude-plugin/plugin.json`.
+- The skill package and the plugin package hold the same skill. Install the one your agent accepts.
+- To install from source, copy the folder named after the skill (for example `ko/skills/vinyl-cel/`) into your agent's skills folder. Agents that install a plugin from a repository path use the plugin folder (for example `skills/vinyl-cel/ko`).
 - The Korean and English editions share one skill name, so only one of them can be installed at a time.
 - On claude.ai with access to outside addresses such as GitHub and Hugging Face blocked, or on a closed network, the skills cannot install their dependencies at run time. In that case, use [`offline-deps-builder`](https://github.com/emdashsmoker/biz-agent-skills/tree/main/skills/offline-deps-builder) in an environment with network access to build a dependency skill that holds the required files. Then load the dependency skill together with the original skill. Dependencies of a gigabyte or more, such as the `image-gen` model files, far exceed the skill upload limit and are hard to fit in a dependency skill.
 
@@ -154,16 +158,20 @@ The models that `image-gen` and `image-gen-lite` download keep their own license
 
 ```
 skills/vinyl-cel/
-├── vinyl-cel-ko.skill    한국어판 설치용 패키지
-├── vinyl-cel-en.skill    영어판 설치용 패키지
-├── SHA256SUMS.txt        설치용 패키지 SHA-256 체크섬
-├── ko/vinyl-cel/         한국어판 소스
-├── en/vinyl-cel/         영어판 소스
-└── demo/                 예시 그림
+├── vinyl-cel-ko.skill         한국어판 스킬 패키지
+├── vinyl-cel-en.skill         영어판 스킬 패키지
+├── vinyl-cel-ko-plugin.zip    한국어판 플러그인 패키지
+├── vinyl-cel-en-plugin.zip    영어판 플러그인 패키지
+├── SHA256SUMS.txt             설치용 패키지 SHA-256 체크섬
+├── ko/                        한국어판 플러그인 폴더 (소스는 ko/skills/vinyl-cel/)
+├── en/                        영어판 플러그인 폴더 (소스는 en/skills/vinyl-cel/)
+└── demo/                      예시 그림
 ```
 
 - `.skill` 파일은 스킬 폴더를 묶은 zip 파일입니다. `.zip` 파일만 올릴 수 있는 환경에서는 확장자를 `.zip`으로 변경해 업로드합니다.
-- 소스로 설치할 때는 스킬 이름과 같은 폴더(예를 들어 `ko/vinyl-cel/`)를 에이전트의 스킬 폴더에 복사합니다.
+- `-plugin.zip` 파일은 플러그인 폴더를 묶은 zip 파일이며 플러그인을 설치하는 에이전트에서 사용합니다. 파일 안에는 내용이 같은 매니페스트가 두 개 있습니다. [Agent Plugins](https://agent-plugins.org/specification) 표준을 따르는 에이전트는 `plugin.json`을 읽고 Claude는 `.claude-plugin/plugin.json`을 읽습니다.
+- 스킬 패키지와 플러그인 패키지에는 같은 스킬이 들어 있습니다. 사용하는 에이전트가 지원하는 파일 하나를 설치합니다.
+- 소스로 설치할 때는 스킬 이름과 같은 폴더(예를 들어 `ko/skills/vinyl-cel/`)를 에이전트의 스킬 폴더에 복사합니다. 저장소 경로로 플러그인을 설치하는 에이전트에서는 플러그인 폴더(예를 들어 `skills/vinyl-cel/ko`)를 지정합니다.
 - 한국어판과 영어판은 스킬 이름이 같아서 둘 중 하나만 설치할 수 있습니다.
 - claude.ai처럼 GitHub, Hugging Face 등 외부 주소의 접근이 차단된 환경이나 폐쇄망에서는 스킬이 실행 중에 의존성을 설치할 수 없습니다. 이 경우 네트워크를 사용할 수 있는 환경에서 [`offline-deps-builder`](https://github.com/emdashsmoker/biz-agent-skills/tree/main/skills/offline-deps-builder)로 필요한 파일을 포함한 의존성 스킬을 사전에 생성합니다. 생성한 의존성 스킬은 원래 스킬과 함께 로드합니다. 다만 `image-gen`의 모델 파일처럼 GB 단위의 의존성은 스킬 업로드 한도를 크게 넘어서 의존성 스킬에 포함하기 어렵습니다.
 

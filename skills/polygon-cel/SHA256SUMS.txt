@@ -1,2 +1,4 @@
+9cc983f4a26f9a616c2e0762dbdcd1108215117e8b7d5e5f1d25e9a695a5e858  polygon-cel-en-plugin.zip
 54808a06a3db0868effb74bbd53fc99cc98fcd4b93759bb8c287dfdd7e5f2859  polygon-cel-en.skill
+a69250a2796a7675899fd45a9cbd2b60e47de48a7b24599e84ac8fc8067f8744  polygon-cel-ko-plugin.zip
 8b37f1ff30de4f2a61a2d9aea4ffec36ca4489fee98d4c161ab771046617fa33  polygon-cel-ko.skill

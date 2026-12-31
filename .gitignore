@@ -28,9 +28,9 @@ skills/*/ko/**/*.png
 skills/*/ko/**/*.jpg
 skills/*/ko/**/*.jpeg
 skills/*/ko/**/*.webp
-!skills/*/*/*/assets/**
+!skills/*/*/skills/*/assets/**
 # Reference pictures that the Rust tests of image-gen-addon-boost read
-!skills/*/*/*/rust/tests/data/**
+!skills/*/*/skills/*/rust/tests/data/**
 
 # Diffusion model weights (image-gen, codeformer addon) are downloaded, never committed
 *.safetensors
@@ -57,6 +57,7 @@ desktop.ini
 .idea/
 *.swp
 
-# Logs and archives (packaged skills use .skill, so raw zips are scratch)
+# Logs and archives (zips are scratch except the plugin packages)
 *.log
 *.zip
+!skills/*/*-plugin.zip

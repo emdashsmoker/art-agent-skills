@@ -33,10 +33,12 @@ Changelog rules
 - Added a plugin package (`-plugin.zip`) for the Korean and English editions of every skill, with a manifest for the Agent Plugins standard (`plugin.json`) and one for Claude (`.claude-plugin/plugin.json`) (#112)
 - Changed the source location of every skill from `ko/<skill name>/` to `ko/skills/<skill name>/` so that `ko/` and `en/` can be installed as plugin folders (same for `en/`) (#112)
 - Action needed: replace links to the old source folders with the new path (#112)
+- Added category plugins in `plugins/` that install the skills of a category together, in standard, lite and combined editions (#114)
 
 * 모든 스킬의 한국어판과 영어판에 플러그인 패키지(`-plugin.zip`) 추가 (Agent Plugins 표준용 `plugin.json`과 Claude용 `.claude-plugin/plugin.json` 포함) (#112)
 * `ko/`와 `en/`의 플러그인 폴더 설치를 위해 모든 스킬의 소스 위치를 `ko/스킬 이름/`에서 `ko/skills/스킬 이름/`으로 변경 (`en/`도 동일) (#112)
 * 기존 소스 폴더 링크의 새 경로 교체 필요 (#112)
+* 카테고리별 스킬을 함께 설치하는 플러그인을 `plugins/`에 추가 (일반판, 경량판, 일반판 및 경량판 통합) (#114)
 
 ## 2026-12-29
 

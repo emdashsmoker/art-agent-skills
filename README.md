@@ -95,7 +95,7 @@ The `plugins/` folder holds plugins that install the skills of a category togeth
 ```
 plugins/<category>/
 ├── art-agent-skills-<category>-en-plugin.zip         standard edition, without -lite skills
-├── art-agent-skills-<category>-lite-en-plugin.zip    lite edition, with -lite skills where available
+├── art-agent-skills-<category>-lite-en-plugin.zip    lite edition, with -lite skills replacing their standard versions
 ├── art-agent-skills-<category>-all-en-plugin.zip     standard and lite editions combined
 └── SHA256SUMS.txt                                    SHA-256 checksums of the packages
 ```
@@ -197,7 +197,7 @@ skills/스킬명/
 ```
 plugins/카테고리명/
 ├── art-agent-skills-카테고리명-ko-plugin.zip         일반판 (-lite 스킬 제외)
-├── art-agent-skills-카테고리명-lite-ko-plugin.zip    경량판 (-lite 스킬 우선 수록)
+├── art-agent-skills-카테고리명-lite-ko-plugin.zip    경량판 (-lite 스킬로 대체 수록)
 ├── art-agent-skills-카테고리명-all-ko-plugin.zip     일반판 및 경량판 통합
 └── SHA256SUMS.txt                                    설치용 패키지 SHA-256 체크섬
 ```

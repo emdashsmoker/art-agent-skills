@@ -1,0 +1,2 @@
+3b16fa40f5c3f23331074ca1f2fb7ef3508375b436857639f24e6381f4eae512  art-agent-skills-non-diffusion-en-plugin.zip
+3532fbf7792714acec68aa8a9096049168e3e37fb0f36ed6f9743848c6bc64ab  art-agent-skills-non-diffusion-ko-plugin.zip

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "clay-cel-canvas",
+  "description": "3D 점토 마네킹으로 양감과 그림자를 설정한 뒤 2D 셀 채색을 입힙니다.",
+  "author": {
+    "name": "Em Dash Smoker",
+    "url": "https://github.com/emdashsmoker"
+  },
+  "homepage": "https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/clay-cel-canvas",
+  "repository": "https://github.com/emdashsmoker/art-agent-skills",
+  "license": "GPL-3.0-or-later"
+}

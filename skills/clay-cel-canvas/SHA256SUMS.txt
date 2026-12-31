@@ -1,2 +1,4 @@
+f9827a87e67b70e903c722ecdf2ca94ae2646018909f168257c440c566a37126  clay-cel-canvas-en-plugin.zip
 c270d5d70a5acbba1b8eb474ff9bacb32bf530b1c2d5d61fd30b69deb0b1039d  clay-cel-canvas-en.skill
+500a09f1c1db3b1fb726639a7495caef65feeb43f60a5e1aa4ae290b5f8249b3  clay-cel-canvas-ko-plugin.zip
 7858b5b8fde865364e33e756200f50467af13b0729db48154aaa20f975bf2612  clay-cel-canvas-ko.skill

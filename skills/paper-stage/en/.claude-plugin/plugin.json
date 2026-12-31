@@ -1,0 +1,12 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "paper-stage",
+  "description": "Stacks and inflates curve-cut paper pieces into a paper stage with stage light and film grain.",
+  "author": {
+    "name": "Em Dash Smoker",
+    "url": "https://github.com/emdashsmoker"
+  },
+  "homepage": "https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/paper-stage",
+  "repository": "https://github.com/emdashsmoker/art-agent-skills",
+  "license": "GPL-3.0-or-later"
+}

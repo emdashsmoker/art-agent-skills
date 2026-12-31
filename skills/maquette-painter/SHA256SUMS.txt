@@ -1,2 +1,4 @@
+6e8044e4c3c839f2b24f160e71863e7300ea1d9c2e997f14e496db783b640d60  maquette-painter-en-plugin.zip
 1d72dd45f09713a0d87ed6b450337805ae80819a83ec8030906eedfedd84c1d9  maquette-painter-en.skill
+2416f1158d0229857f409550edc6577dfa08f11af1c71d926c6229c973b5170d  maquette-painter-ko-plugin.zip
 5e776caef267dd31ac6f182e4362baeca6c4b0d69990a8cfa26333131e31d3eb  maquette-painter-ko.skill

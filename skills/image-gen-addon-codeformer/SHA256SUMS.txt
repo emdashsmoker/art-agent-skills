@@ -1,2 +1,4 @@
+9d9fc660493aad4deb9424922b3e86f30d7cffaa52a23d281e49ab8fb5729104  image-gen-addon-codeformer-en-plugin.zip
 e136451dd920582f92ef37e108eeba7ee8a580fdd382495090a89e1de93822c9  image-gen-addon-codeformer-en.skill
+cea347eea66a1ce5909b8b244a2e433e322abd90e66866961a77c21a5fd60f34  image-gen-addon-codeformer-ko-plugin.zip
 11cd1f5f386b6b3f7b045b25eb830dd47e4678a01a1391a5d1043497ef6f6e90  image-gen-addon-codeformer-ko.skill

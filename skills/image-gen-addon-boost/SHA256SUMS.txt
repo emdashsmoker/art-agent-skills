@@ -1,2 +1,4 @@
+cc4c4340825bf05af24f33f7202de4b59f524477c50ded7e0f22cf72eaa6b2aa  image-gen-addon-boost-en-plugin.zip
 5a47011066217711f5bcf712d4194005a39c539321c8c8333c4657337d43b15f  image-gen-addon-boost-en.skill
+d137a98927485cb8bcdeab75d11ffa9b4cdb0801dc59985d1bcee053f60e2e2c  image-gen-addon-boost-ko-plugin.zip
 788bb9ed91b5fd043ea530d98df1ac7c799db95cac26ae93677e09e93b563d97  image-gen-addon-boost-ko.skill

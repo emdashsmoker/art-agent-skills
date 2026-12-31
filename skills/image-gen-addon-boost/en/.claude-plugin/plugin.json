@@ -1,0 +1,12 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "image-gen-addon-boost",
+  "description": "Add-on that runs the generation, face restoration, region redrawing and upscaling of image-gen and the generation of image-gen-lite as a Rust executable to cut CPU time. It builds the bundled source on first use, which requires the Rust build tool (cargo) and a C compiler.",
+  "author": {
+    "name": "Em Dash Smoker",
+    "url": "https://github.com/emdashsmoker"
+  },
+  "homepage": "https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/image-gen-addon-boost",
+  "repository": "https://github.com/emdashsmoker/art-agent-skills",
+  "license": "GPL-3.0-or-later"
+}

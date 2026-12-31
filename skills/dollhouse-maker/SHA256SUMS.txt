@@ -1,2 +1,4 @@
+74c50fd23361c7af2b34cb56f363a5aa1bbb05b376d9471a1eee8056acd5ed77  dollhouse-maker-en-plugin.zip
 f521d4eaff25d6f368a21bcc0def513544b3b9b9579fe519d57c6a6d6dce8261  dollhouse-maker-en.skill
+51fe8c8d4095de6dcf0ef49ac801b74f58d4214eeac880295daa4c45c631d8b5  dollhouse-maker-ko-plugin.zip
 e72adbecaefd98d15562e8f30edafb11c445b226885d981895a70c90d0f4f7a4  dollhouse-maker-ko.skill

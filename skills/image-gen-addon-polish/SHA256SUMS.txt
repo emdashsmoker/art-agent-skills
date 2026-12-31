@@ -1,2 +1,4 @@
+e193177266bb80dded403a36c0aeb488f8af6630e44060353a1163cab09538cf  image-gen-addon-polish-en-plugin.zip
 3d0d6ec96648b3357b7bbf896ee9d6667a364a1670ab08d148261444e3405d68  image-gen-addon-polish-en.skill
+25a876b1fc8016f161eac9d5c5a22df1124330a6913bfaabcc89ee7c2334a729  image-gen-addon-polish-ko-plugin.zip
 80c4b0b02f26c7768bd49179927664c805248a86874393339198a23cb683fb41  image-gen-addon-polish-ko.skill

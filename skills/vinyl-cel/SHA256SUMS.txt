@@ -1,2 +1,4 @@
+1289cff8956ee1aef37ad52b0369d09a768485e310fd3638ec4ad71096aed739  vinyl-cel-en-plugin.zip
 a4ca935af06bc4b5da8cdaa7e666b57d0f58dd5caeb5fa4c78951bf372022fd2  vinyl-cel-en.skill
+a61de18918a131e4d34a826ac8b01422f7c0e8769768b64fc360cc4fbf5c281e  vinyl-cel-ko-plugin.zip
 b7b2569397c40333b37a4e393c60a18e9dca48753cb46d04111d82d449a4d4d6  vinyl-cel-ko.skill

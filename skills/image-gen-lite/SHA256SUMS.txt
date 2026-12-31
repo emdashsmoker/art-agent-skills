@@ -1,2 +1,4 @@
+1e9c92c209e77a2c491b0bf460cb8e8eb120baaab12d43b86dbcdd9a31077694  image-gen-lite-en-plugin.zip
 cbf1ba88b4dd85e2d06d640db424ee44c7a83477de8e0d47885eacb32f7ec86f  image-gen-lite-en.skill
+8e5fb51efdf0397018cdc0104695f53f7ae02bcbd4599caa8dc05cacb31b31b0  image-gen-lite-ko-plugin.zip
 7de7d92f6d61b61532bd04df122ad31de5f92609e82909faf806d686d6a332cd  image-gen-lite-ko.skill

@@ -401,10 +401,10 @@ PY scripts/generate.py --preset tiny-sd --prompt "flat vector illustration of a 
 - If final upscaling is chosen, outputs are saved at working size with only the target ratio (a 1024x576 target from a 512px square becomes 512x288). finalize.py produces the target size at the end.
 - If final upscaling is off, generate.py enlarges outputs to the target size at this step. Plain enlargement adds pixels without adding detail. Outputs with a side below 512px are enlarged to 512px. generate_sdcpp.py saves the result at the generation size, so if there is a target size, crop the result to the target ratio with Pillow in the skill's virtual environment and then resize it to the target size.
 - Generate several images with `--count`. Each additional call of the script adds model loading time.
-- If a file exists at the same path, the new file is saved with a number appended. Use `--overwrite` only when overwriting is intended.
+- If a file exists at the same path, generate.py saves the new file with a number appended. Use `--overwrite` only when overwriting is intended.
 - stdout prints one JSON line per image with the path, prompt, seed, preset, device, precision, generation resolution and generation size, size, and seconds.
 - Open any result cropped to another ratio and check that the subject is not cut off. If it is, run again with the same seed and only the anchor changed. If no anchor fits the whole subject, add a framing that suits the target ratio (distant placement, upper body) to the prompt and regenerate.
-- Run the precise and high-quality presets with generate_sdcpp.py following the engine preset section of references/models.md.
+- Run the precise and high-quality presets with generate_sdcpp.py following the engine preset section of references/models.md. generate_sdcpp.py overwrites a file at the same path, so give every regeneration a new file name. The best result is chosen by comparing every attempt, including earlier ones.
 - When the multiplier in force is 2 or more, generate the candidates as described in the candidate pool section of references/candidates.md.
 
 ## Check

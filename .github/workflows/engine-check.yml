@@ -19,102 +19,59 @@ env:
   TEXT_PROMPT: "A clean flat vector process diagram on a white background. Four navy blue rounded boxes in one horizontal row, connected left to right by three simple arrows. The boxes contain large bold white text that reads \"PLAN\", \"BUILD\", \"TEST\", \"LAUNCH\" from left to right. No other text."
 
 jobs:
-  archives:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - name: List the archives with their SHA-256
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh api "repos/leejet/stable-diffusion.cpp/releases/tags/$NEW_TAG" --jq '.assets[] | [.name, .size, .digest] | @tsv'
-          for name in $(gh api "repos/leejet/stable-diffusion.cpp/releases/tags/$NEW_TAG" --jq '.assets[].name' | grep -E 'Darwin|vulkan'); do
-            curl -fsSL --retry 5 -o "$name" "$REPO_URL/$NEW_TAG/$name" && sha256sum "$name"
-          done
-
   render:
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-24.04, pattern: "Linux.*x86_64-vulkan", binary: sd-cli, old: true }
-          - { os: macos-26, pattern: "Darwin.*arm64", binary: sd-cli, old: true }
-          - { os: windows-2025, pattern: "win-vulkan-x64", binary: sd-cli.exe, old: false }
+          - { name: linux-vulkan, os: ubuntu-24.04, pattern: "Linux.*x86_64-vulkan", binary: sd-cli, backend: "" }
+          - { name: mac-cpu, os: macos-26, pattern: "Darwin.*arm64", binary: sd-cli, backend: "--backend cpu" }
+          - { name: windows-cpu, os: windows-2025, pattern: "win-vulkan-x64", binary: sd-cli.exe, backend: "--backend cpu" }
+    name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 90
+    timeout-minutes: 120
     defaults:
       run:
         shell: bash
     steps:
-      - name: Get the engines
+      - name: Get the engine
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for tag in "$NEW_TAG" ${{ matrix.old && '"$OLD_TAG"' || '' }}; do
-            name=$(gh api "repos/leejet/stable-diffusion.cpp/releases/tags/$tag" --jq '.assets[].name' | grep -E '${{ matrix.pattern }}' | head -1)
-            mkdir -p "$tag" && curl -fsSL --retry 5 -o "$tag/engine.zip" "$REPO_URL/$tag/$name" && (cd "$tag" && unzip -q engine.zip && chmod +x ${{ matrix.binary }}; ls)
-          done
-      - name: Start the new engine and list its devices
+          name=$(gh api "repos/leejet/stable-diffusion.cpp/releases/tags/$NEW_TAG" --jq '.assets[].name' | grep -E '${{ matrix.pattern }}' | head -1)
+          curl -fsSL --retry 5 -o engine.zip "$REPO_URL/$NEW_TAG/$name"
+          mkdir -p engine && python3 -m zipfile -e engine.zip engine && chmod +x engine/${{ matrix.binary }}; ls engine
+      # WHY: hosted machines have no GPU that the engine accepts, a software Vulkan driver still runs every GPU shader of the model
+      - name: Add a software Vulkan driver
+        if: matrix.name == 'linux-vulkan'
         run: |
-          cd "$NEW_TAG"
-          export LD_LIBRARY_PATH=$PWD DYLD_LIBRARY_PATH=$PWD PATH=$PWD:$PATH
-          ./${{ matrix.binary }} --list-devices || echo "list-devices exit $?"
-          ./${{ matrix.binary }} --help > ../help.txt 2>&1 || true
-          for option in --tokenizer --llm_vision --lora-model-dir --sigmas --sampling-method --diffusion-fa --vae-tiling --backend --mmap --strength --lora-apply-mode; do
-            grep -q -- "$option" ../help.txt && echo "option $option yes" || echo "option $option NO"
-          done
-          if [ "$(uname)" = Darwin ]; then sw_vers; sysctl -n hw.memsize machdep.cpu.brand_string; otool -l ${{ matrix.binary }} | grep -A4 LC_BUILD_VERSION; else free -g 2>/dev/null || true; fi
+          sudo apt-get update -qq && sudo apt-get install -y -qq mesa-vulkan-drivers libvulkan1 > /dev/null
+          echo "GGML_VK_VISIBLE_DEVICES=0" >> "$GITHUB_ENV"
+      - name: Start the engine and list its devices
+        run: |
+          cd engine; export LD_LIBRARY_PATH=$PWD DYLD_LIBRARY_PATH=$PWD PATH=$PWD:$PATH
+          ./${{ matrix.binary }} --list-devices 2>&1 | tail -12 || echo "list-devices failed"
       - name: Get the models
-        if: runner.os != 'Windows'
         run: |
-          mkdir -p models loras && df -h .
-          get() { curl -fsSL --retry 8 --retry-delay 20 --retry-all-errors -o "$1" "$HUB/$2"; }
-          get models/qwen3.gguf unsloth/Qwen3-4B-GGUF/resolve/22c9fc8a8c7700b76a1789366280a6a5a1ad1120/Qwen3-4B-Q4_K_M.gguf
-          get models/klein.gguf unsloth/FLUX.2-klein-4B-GGUF/resolve/0084d1df98e2e2137fe776d55170bc4792ec1d66/flux-2-klein-4b-Q4_0.gguf
-          get models/klein-vae.safetensors black-forest-labs/FLUX.2-klein-4B/resolve/e7b7dc27f91deacad38e78976d1f2b499d76a294/vae/diffusion_pytorch_model.safetensors
-      - name: Precise preset on both engines
-        if: runner.os != 'Windows'
-        run: |
-          render() { local tag=$1 out=$2; shift 2; local start=$SECONDS
-            LD_LIBRARY_PATH=$PWD/$tag DYLD_LIBRARY_PATH=$PWD/$tag ./$tag/${{ matrix.binary }} "$@" --seed 42 --diffusion-fa --vae-tiling --mmap -t "$(getconf _NPROCESSORS_ONLN)" -o "$out" > "$out.log" 2>&1
-            echo "$out exit $? seconds $((SECONDS - start))"; grep -iE "error|backend|device|sampling completed|MTL|Vulkan" "$out.log" | head -12; }
-          for tag in "$OLD_TAG" "$NEW_TAG"; do
-            render "$tag" "klein-$tag.png" --diffusion-model models/klein.gguf --llm models/qwen3.gguf --vae models/klein-vae.safetensors -p "$PROMPT" --cfg-scale 1.0 --steps 4 -W 384 -H 512
-          done
-      - name: High quality preset on both engines
-        if: runner.os != 'Windows'
-        run: |
-          rm -f models/klein.gguf
-          get() { curl -fsSL --retry 8 --retry-delay 20 --retry-all-errors -o "$1" "$HUB/$2"; }
-          get models/zimage.gguf leejet/Z-Image-Turbo-GGUF/resolve/c61c0e422dc8b541b7548cf33a4ef8302b0f8085/z_image_turbo-Q4_0.gguf
-          get models/zimage-vae.safetensors Tongyi-MAI/Z-Image-Turbo/resolve/f332072aa78be7aecdf3ee76d5c247082da564a6/vae/diffusion_pytorch_model.safetensors
-          render() { local tag=$1 out=$2; shift 2; local start=$SECONDS
-            LD_LIBRARY_PATH=$PWD/$tag DYLD_LIBRARY_PATH=$PWD/$tag ./$tag/${{ matrix.binary }} "$@" --seed 42 --diffusion-fa --vae-tiling --mmap -t "$(getconf _NPROCESSORS_ONLN)" -o "$out" > "$out.log" 2>&1
-            echo "$out exit $? seconds $((SECONDS - start))"; grep -iE "error|backend|device|sampling completed|MTL|Vulkan" "$out.log" | head -12; }
-          for tag in "$OLD_TAG" "$NEW_TAG"; do
-            render "$tag" "zimage-$tag.png" --diffusion-model models/zimage.gguf --llm models/qwen3.gguf --vae models/zimage-vae.safetensors -p "$PROMPT" --cfg-scale 1.0 --steps 8 -W 384 -H 512
-          done
-      - name: MOSS-Image on the new engine
-        if: runner.os != 'Windows'
-        run: |
-          rm -f models/zimage*.* models/qwen3.gguf
-          get() { curl -fsSL --retry 8 --retry-delay 20 --retry-all-errors -o "$1" "$HUB/$2"; }
+          mkdir -p models loras
+          get() { curl -fsSL --retry 10 --retry-delay 20 --retry-all-errors -o "$1" "$HUB/$2"; }
           get models/dit.gguf leejet/MOSS-Image-SFT-GGUF/resolve/2df0cb525ccf55467c6f8a9ee52fa8310db23b34/MOSS-Image-SFT-Q4_0.gguf
           get models/te.gguf unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q4_K_M.gguf
           get models/tokenizer.json OpenMOSS-Team/MOSS-Image-SFT/resolve/f972bd4b4b9e3852133cc5da954d87bc32cd8fb9/tokenizer/tokenizer.json
+          get models/vae.safetensors black-forest-labs/FLUX.2-klein-4B/resolve/e7b7dc27f91deacad38e78976d1f2b499d76a294/vae/diffusion_pytorch_model.safetensors
           get loras/moss4.safetensors akhaliq/MOSS-Image-SFT-4-steps/resolve/2ded95c37a029360245926fe72e475e30039bbfb/lora.safetensors
-          df -h .
-          render() { local out=$1; shift; local start=$SECONDS
-            LD_LIBRARY_PATH=$PWD/$NEW_TAG DYLD_LIBRARY_PATH=$PWD/$NEW_TAG ./$NEW_TAG/${{ matrix.binary }} --diffusion-model models/dit.gguf --llm models/te.gguf --tokenizer models/tokenizer.json --vae models/klein-vae.safetensors --lora-model-dir loras -p "$TEXT_PROMPT<lora:moss4:1.0>" --cfg-scale 1.0 --steps 4 --sigmas 1.0,0.910,0.717,0.024,0.0 --sampling-method euler -W 576 -H 320 --seed 42 --diffusion-fa --vae-tiling --mmap -t "$(getconf _NPROCESSORS_ONLN)" "$@" -v -o "$out" > "$out.log" 2>&1
-            echo "$out exit $? seconds $((SECONDS - start))"; grep -iE "error|backend|lora|sampling completed|MTL|Vulkan|out of memory" "$out.log" | head -25; }
-          render moss.png
-          if [ ! -s moss.png ]; then render moss-cpu-encoder.png --clip-on-cpu; fi
+      - name: Render with MOSS-Image
+        run: |
+          export LD_LIBRARY_PATH=$PWD/engine DYLD_LIBRARY_PATH=$PWD/engine PATH=$PWD/engine:$PATH
+          start=$SECONDS; code=0
+          ./engine/${{ matrix.binary }} --diffusion-model models/dit.gguf --llm models/te.gguf --tokenizer models/tokenizer.json --vae models/vae.safetensors --lora-model-dir loras -p "$TEXT_PROMPT<lora:moss4:1.0>" --cfg-scale 1.0 --steps 4 --sigmas 1.0,0.910,0.717,0.024,0.0 --sampling-method euler -W ${{ matrix.name == 'linux-vulkan' && 384 || 576 }} -H ${{ matrix.name == 'linux-vulkan' && 256 || 320 }} --seed 42 --diffusion-fa --vae-tiling --mmap -t 4 ${{ matrix.backend }} -v -o moss.png > moss.log 2>&1 || code=$?
+          echo "exit $code seconds $((SECONDS - start))"; ls -la moss.png || true
+          grep -iE "error|abort|cannot run|sampling completed|llvmpipe|out of memory|generate_image completed" moss.log | head -25 || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: render-${{ matrix.os }}
+          name: moss-${{ matrix.name }}
           path: |
             *.png
             *.log
-            help.txt
           retention-days: 3

@@ -1,0 +1,553 @@
+{
+  "name": "art-agent-skills",
+  "owner": {
+    "name": "Em Dash Smoker",
+    "url": "https://github.com/emdashsmoker"
+  },
+  "plugins": [
+    {
+      "name": "image-gen-ko",
+      "source": "./skills/image-gen/ko/skills",
+      "strict": false,
+      "skills": [
+        "./image-gen"
+      ],
+      "description": "로컬 확산 모델을 CPU로 실행해 이미지를 생성하고 가장자리 정리, 얼굴 복원, 부분 다시 그리기, 업스케일로 결함을 보정합니다.",
+      "author": {
+        "name": "Em Dash Smoker",
+        "url": "https://github.com/emdashsmoker"
+      },
+      "homepage": "https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/image-gen",
+      "repository": "https://github.com/emdashsmoker/art-agent-skills",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "name": "image-gen-en",
+      "source": "./skills/image-gen/en/skills",
+      "strict": false,
+      "skills": [
+        "./image-gen"
+      ],
+      "description": "Generates images with local diffusion models on the CPU, then fixes defects with edge trimming, face restoration, region redrawing and upscaling.",
+      "author": {
+        "name": "Em Dash Smoker",
+        "url": "https://github.com/emdashsmoker"
+      },
+      "homepage": "https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/image-gen",
+      "repository": "https://github.com/emdashsmoker/art-agent-skills",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "name": "image-gen-addon-codeformer-ko",
+      "source": "./skills/image-gen-addon-codeformer/ko/skills",
+      "strict": false,
+      "skills": [
+        "./image-gen-addon-codeformer"
+      ],
+      "description": "image-gen의 얼굴 복원 단계에 CodeFormer를 추가하는 애드온입니다. image-gen-lite와는 호환되지 않습니다.",
+      "author": {
+        "name": "Em Dash Smoker",
+        "url": "https://github.com/emdashsmoker"
+      },
+      "homepage": "https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/image-gen-addon-codeformer",
+      "repository": "https://github.com/emdashsmoker/art-agent-skills",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "name": "image-gen-addon-codeformer-en",
+      "source": "./skills/image-gen-addon-codeformer/en/skills",
+      "strict": false,
+      "skills": [
+        "./image-gen-addon-codeformer"
+      ],
+      "description": "Add-on that brings CodeFormer into the face restoration step of image-gen. It is not compatible with image-gen-lite.",
+      "author": {
+        "name": "Em Dash Smoker",
+        "url": "https://github.com/emdashsmoker"
+      },
+      "homepage": "https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/image-gen-addon-codeformer",
+      "repository": "https://github.com/emdashsmoker/art-agent-skills",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "name": "image-gen-lite-ko",
+      "source": "./skills/image-gen-lite/ko/skills",
+      "strict": false,
+      "skills": [
+        "./image-gen-lite"
+      ],
+      "description": "image-gen의 경량판입니다. 같은 로컬 CPU 프리셋으로 이미지를 생성하고 가장자리 정리, 얼굴 복원, 부분 다시 그리기, 업스케일 없이 확산 모델의 결과를 그대로 전달합니다.",
+      "author": {
+        "name": "Em Dash Smoker",
+        "url": "https://github.com/emdashsmoker"
+      },
+      "homepage": "https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/image-gen-lite",
+      "repository": "https://github.com/emdashsmoker/art-agent-skills",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "name": "image-gen-lite-en",
+      "source": "./skills/image-gen-lite/en/skills",
+      "strict": false,
+      "skills": [
+        "./image-gen-lite"
+      ],
+      "description": "Lite edition of image-gen. Generates with the same local CPU presets and delivers the diffusion model's output as it is, without edge trimming, face restoration, region redrawing or upscaling.",
+      "author": {
+        "name": "Em Dash Smoker",
+        "url": "https://github.com/emdashsmoker"
+      },
+      "homepage": "https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/image-gen-lite",
+      "repository": "https://github.com/emdashsmoker/art-agent-skills",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "name": "cel-glow-atelier-ko",
+      "source": "./skills/cel-glow-atelier/ko/skills",
+      "strict": false,
+      "skills": [
+        "./cel-glow-atelier"
+      ],
+      "description": "빛 벡터 하나로 모든 명암을 계산해 림라이트와 블룸이 번지는 셀 셰이딩 그림을 그립니다.",
+      "author": {
+        "name": "Em Dash Smoker",
+        "url": "https://github.com/emdashsmoker"
+      },
+      "homepage": "https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/cel-glow-atelier",
+      "repository": "https://github.com/emdashsmoker/art-agent-skills",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "name": "cel-glow-atelier-en",
+      "source": "./skills/cel-glow-atelier/en/skills",
+      "strict": false,
+      "skills": [
+        "./cel-glow-atelier"
+      ],
+      "description": "Computes all shading from one light vector for cel-shaded pictures with spreading rim light and bloom.",
+      "author": {
+        "name": "Em Dash Smoker",
+        "url": "https://github.com/emdashsmoker"
+      },
+      "homepage": "https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/cel-glow-atelier",
+      "repository": "https://github.com/emdashsmoker/art-agent-skills",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "name": "clay-cel-canvas-ko",
+      "source": "./skills/clay-cel-canvas/ko/skills",
+      "strict": false,
+      "skills": [
+        "./clay-cel-canvas"
+      ],
+      "description": "3D 점토 마네킹으로 양감과 그림자를 설정한 뒤 2D 셀 채색을 입힙니다.",
+      "author": {
+        "name": "Em Dash Smoker",
+        "url": "https://github.com/emdashsmoker"
+      },
+      "homepage": "https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/clay-cel-canvas",
+      "repository": "https://github.com/emdashsmoker/art-agent-skills",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "name": "clay-cel-canvas-en",
+      "source": "./skills/clay-cel-canvas/en/skills",
+      "strict": false,
+      "skills": [
+        "./clay-cel-canvas"
+      ],
+      "description": "Sets volume and shadow on a 3-D clay mannequin, then lays 2-D cel color over it.",
+      "author": {
+        "name": "Em Dash Smoker",
+        "url": "https://github.com/emdashsmoker"
+      },
+      "homepage": "https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/clay-cel-canvas",
+      "repository": "https://github.com/emdashsmoker/art-agent-skills",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "name": "dollhouse-maker-ko",
+      "source": "./skills/dollhouse-maker/ko/skills",
+      "strict": false,
+      "skills": [
+        "./dollhouse-maker"
+      ],
+      "description": "실루엣을 부풀린 매끈한 인형과 1점 투시 모형 방으로 벽 한 면을 연 인형의 집 같은 그림을 만듭니다.",
+      "author": {
+        "name": "Em Dash Smoker",
+        "url": "https://github.com/emdashsmoker"
+      },
+      "homepage": "https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/dollhouse-maker",
+      "repository": "https://github.com/emdashsmoker/art-agent-skills",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "name": "dollhouse-maker-en",
+      "source": "./skills/dollhouse-maker/en/skills",
+      "strict": false,
+      "skills": [
+        "./dollhouse-maker"
+      ],
+      "description": "Sets smooth dolls with inflated silhouettes in a one-point-perspective model room, like a dollhouse with one wall open.",
+      "author": {
+        "name": "Em Dash Smoker",
+        "url": "https://github.com/emdashsmoker"
+      },
+      "homepage": "https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/dollhouse-maker",
+      "repository": "https://github.com/emdashsmoker/art-agent-skills",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "name": "flat-painterly-ko",
+      "source": "./skills/flat-painterly/ko/skills",
+      "strict": false,
+      "skills": [
+        "./flat-painterly"
+      ],
+      "description": "관절 마네킹과 원근 상자로 무대를 구성한 뒤 붓질로 채색해 정지 화면 같은 회화풍 그림을 만듭니다.",
+      "author": {
+        "name": "Em Dash Smoker",
+        "url": "https://github.com/emdashsmoker"
+      },
+      "homepage": "https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/flat-painterly",
+      "repository": "https://github.com/emdashsmoker/art-agent-skills",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "name": "flat-painterly-en",
+      "source": "./skills/flat-painterly/en/skills",
+      "strict": false,
+      "skills": [
+        "./flat-painterly"
+      ],
+      "description": "Stages jointed mannequins and perspective boxes, then paints them with brushwork for a still-frame look.",
+      "author": {
+        "name": "Em Dash Smoker",
+        "url": "https://github.com/emdashsmoker"
+      },
+      "homepage": "https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/flat-painterly",
+      "repository": "https://github.com/emdashsmoker/art-agent-skills",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "name": "geometric-illustration-ko",
+      "source": "./skills/geometric-illustration/ko/skills",
+      "strict": false,
+      "skills": [
+        "./geometric-illustration"
+      ],
+      "description": "구와 원뿔로 형태를 구성한 뒤 손그림 순서대로 그려 선명한 잉크 실루엣과 차분한 남색 톤의 그림을 만듭니다.",
+      "author": {
+        "name": "Em Dash Smoker",
+        "url": "https://github.com/emdashsmoker"
+      },
+      "homepage": "https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/geometric-illustration",
+      "repository": "https://github.com/emdashsmoker/art-agent-skills",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "name": "geometric-illustration-en",
+      "source": "./skills/geometric-illustration/en/skills",
+      "strict": false,
+      "skills": [
+        "./geometric-illustration"
+      ],
+      "description": "Builds forms from spheres and cones and draws them in hand-drawing order, with crisp ink silhouettes on calm navy tones.",
+      "author": {
+        "name": "Em Dash Smoker",
+        "url": "https://github.com/emdashsmoker"
+      },
+      "homepage": "https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/geometric-illustration",
+      "repository": "https://github.com/emdashsmoker/art-agent-skills",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "name": "maquette-painter-ko",
+      "source": "./skills/maquette-painter/ko/skills",
+      "strict": false,
+      "skills": [
+        "./maquette-painter"
+      ],
+      "description": "조명을 비춘 3D 마케트를 참고해 채색하듯 형태와 그림자가 분명한 그림을 그립니다.",
+      "author": {
+        "name": "Em Dash Smoker",
+        "url": "https://github.com/emdashsmoker"
+      },
+      "homepage": "https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/maquette-painter",
+      "repository": "https://github.com/emdashsmoker/art-agent-skills",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "name": "maquette-painter-en",
+      "source": "./skills/maquette-painter/en/skills",
+      "strict": false,
+      "skills": [
+        "./maquette-painter"
+      ],
+      "description": "Paints as if from a lit 3-D maquette, with clear form and cast shadows.",
+      "author": {
+        "name": "Em Dash Smoker",
+        "url": "https://github.com/emdashsmoker"
+      },
+      "homepage": "https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/maquette-painter",
+      "repository": "https://github.com/emdashsmoker/art-agent-skills",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "name": "paper-stage-ko",
+      "source": "./skills/paper-stage/ko/skills",
+      "strict": false,
+      "skills": [
+        "./paper-stage"
+      ],
+      "description": "곡선으로 오린 종이 조각을 앞뒤로 겹치고 부풀려 무대 조명과 필름 그레인이 있는 종이 무대 그림을 만듭니다.",
+      "author": {
+        "name": "Em Dash Smoker",
+        "url": "https://github.com/emdashsmoker"
+      },
+      "homepage": "https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/paper-stage",
+      "repository": "https://github.com/emdashsmoker/art-agent-skills",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "name": "paper-stage-en",
+      "source": "./skills/paper-stage/en/skills",
+      "strict": false,
+      "skills": [
+        "./paper-stage"
+      ],
+      "description": "Stacks and inflates curve-cut paper pieces into a paper stage with stage light and film grain.",
+      "author": {
+        "name": "Em Dash Smoker",
+        "url": "https://github.com/emdashsmoker"
+      },
+      "homepage": "https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/paper-stage",
+      "repository": "https://github.com/emdashsmoker/art-agent-skills",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "name": "pastel-picturebook-ko",
+      "source": "./skills/pastel-picturebook/ko/skills",
+      "strict": false,
+      "skills": [
+        "./pastel-picturebook"
+      ],
+      "description": "밑그림, 밑색, 명암, 선화 공정을 거쳐 맑은 색, 가는 선, 단정한 셀 명암의 파스텔 그림책 그림을 그립니다.",
+      "author": {
+        "name": "Em Dash Smoker",
+        "url": "https://github.com/emdashsmoker"
+      },
+      "homepage": "https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/pastel-picturebook",
+      "repository": "https://github.com/emdashsmoker/art-agent-skills",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "name": "pastel-picturebook-en",
+      "source": "./skills/pastel-picturebook/en/skills",
+      "strict": false,
+      "skills": [
+        "./pastel-picturebook"
+      ],
+      "description": "Works through sketch, flat color, shading and inking for pastel picture-book art with clear colors, thin lines and tidy cel shading.",
+      "author": {
+        "name": "Em Dash Smoker",
+        "url": "https://github.com/emdashsmoker"
+      },
+      "homepage": "https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/pastel-picturebook",
+      "repository": "https://github.com/emdashsmoker/art-agent-skills",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "name": "polygon-cel-ko",
+      "source": "./skills/polygon-cel/ko/skills",
+      "strict": false,
+      "skills": [
+        "./polygon-cel"
+      ],
+      "description": "수식으로 만든 다각형 형태에 굵은 색 선화, 투톤 셀 명암, 차분한 저채도 색을 입힙니다.",
+      "author": {
+        "name": "Em Dash Smoker",
+        "url": "https://github.com/emdashsmoker"
+      },
+      "homepage": "https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/polygon-cel",
+      "repository": "https://github.com/emdashsmoker/art-agent-skills",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "name": "polygon-cel-en",
+      "source": "./skills/polygon-cel/en/skills",
+      "strict": false,
+      "skills": [
+        "./polygon-cel"
+      ],
+      "description": "Lays bold colored line art, two-tone cel shading and a calm muted palette over polygon forms built from formulas.",
+      "author": {
+        "name": "Em Dash Smoker",
+        "url": "https://github.com/emdashsmoker"
+      },
+      "homepage": "https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/polygon-cel",
+      "repository": "https://github.com/emdashsmoker/art-agent-skills",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "name": "soft-diorama-ko",
+      "source": "./skills/soft-diorama/ko/skills",
+      "strict": false,
+      "skills": [
+        "./soft-diorama"
+      ],
+      "description": "굵기가 변하는 리본 선, 초승달 모양 셀 그림자, 부드러운 양감으로 작은 무대 세트 같은 그림을 만듭니다.",
+      "author": {
+        "name": "Em Dash Smoker",
+        "url": "https://github.com/emdashsmoker"
+      },
+      "homepage": "https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/soft-diorama",
+      "repository": "https://github.com/emdashsmoker/art-agent-skills",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "name": "soft-diorama-en",
+      "source": "./skills/soft-diorama/en/skills",
+      "strict": false,
+      "skills": [
+        "./soft-diorama"
+      ],
+      "description": "Uses swelling ribbon lines, crescent cel shadows and soft volume for pictures like small stage sets.",
+      "author": {
+        "name": "Em Dash Smoker",
+        "url": "https://github.com/emdashsmoker"
+      },
+      "homepage": "https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/soft-diorama",
+      "repository": "https://github.com/emdashsmoker/art-agent-skills",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "name": "tableau-vivant-ko",
+      "source": "./skills/tableau-vivant/ko/skills",
+      "strict": false,
+      "skills": [
+        "./tableau-vivant"
+      ],
+      "description": "매개변수 인체를 3D 무대에 배치한 뒤 채색해 숨을 멈춘 듯한 포즈와 무대 조명의 정지 장면을 만듭니다.",
+      "author": {
+        "name": "Em Dash Smoker",
+        "url": "https://github.com/emdashsmoker"
+      },
+      "homepage": "https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/tableau-vivant",
+      "repository": "https://github.com/emdashsmoker/art-agent-skills",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "name": "tableau-vivant-en",
+      "source": "./skills/tableau-vivant/en/skills",
+      "strict": false,
+      "skills": [
+        "./tableau-vivant"
+      ],
+      "description": "Poses a parametric human body on a 3-D stage and paints it as a still scene with held-breath poses and stage light.",
+      "author": {
+        "name": "Em Dash Smoker",
+        "url": "https://github.com/emdashsmoker"
+      },
+      "homepage": "https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/tableau-vivant",
+      "repository": "https://github.com/emdashsmoker/art-agent-skills",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "name": "vinyl-cel-ko",
+      "source": "./skills/vinyl-cel/ko/skills",
+      "strict": false,
+      "skills": [
+        "./vinyl-cel"
+      ],
+      "description": "구, 타원체, 거리 함수로 만든 형태를 깊이 맵으로 조명해 둥글고 매끈한 비닐 피규어 같은 셀 그림을 그립니다.",
+      "author": {
+        "name": "Em Dash Smoker",
+        "url": "https://github.com/emdashsmoker"
+      },
+      "homepage": "https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/vinyl-cel",
+      "repository": "https://github.com/emdashsmoker/art-agent-skills",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "name": "vinyl-cel-en",
+      "source": "./skills/vinyl-cel/en/skills",
+      "strict": false,
+      "skills": [
+        "./vinyl-cel"
+      ],
+      "description": "Lights forms made of spheres, ellipsoids and distance functions from a depth map for round, smooth, vinyl-figure cel art.",
+      "author": {
+        "name": "Em Dash Smoker",
+        "url": "https://github.com/emdashsmoker"
+      },
+      "homepage": "https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/vinyl-cel",
+      "repository": "https://github.com/emdashsmoker/art-agent-skills",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "name": "image-gen-addon-boost-ko",
+      "source": "./skills/image-gen-addon-boost/ko/skills",
+      "strict": false,
+      "skills": [
+        "./image-gen-addon-boost"
+      ],
+      "description": "image-gen의 생성, 얼굴 복원, 부분 다시 그리기, 업스케일과 image-gen-lite의 생성을 Rust 실행 파일로 실행해 CPU 소요 시간을 줄이는 애드온입니다. 첫 사용 때 동봉된 소스를 빌드하므로 Rust 빌드 도구(cargo)와 C 컴파일러가 필요합니다.",
+      "author": {
+        "name": "Em Dash Smoker",
+        "url": "https://github.com/emdashsmoker"
+      },
+      "homepage": "https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/image-gen-addon-boost",
+      "repository": "https://github.com/emdashsmoker/art-agent-skills",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "name": "image-gen-addon-boost-en",
+      "source": "./skills/image-gen-addon-boost/en/skills",
+      "strict": false,
+      "skills": [
+        "./image-gen-addon-boost"
+      ],
+      "description": "Add-on that runs the generation, face restoration, region redrawing and upscaling of image-gen and the generation of image-gen-lite as a Rust executable to cut CPU time. It builds the bundled source on first use, which requires the Rust build tool (cargo) and a C compiler.",
+      "author": {
+        "name": "Em Dash Smoker",
+        "url": "https://github.com/emdashsmoker"
+      },
+      "homepage": "https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/image-gen-addon-boost",
+      "repository": "https://github.com/emdashsmoker/art-agent-skills",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "name": "image-gen-addon-polish-ko",
+      "source": "./skills/image-gen-addon-polish/ko/skills",
+      "strict": false,
+      "skills": [
+        "./image-gen-addon-polish"
+      ],
+      "description": "image-gen과 image-gen-lite로 그리는 인물의 표현력을 높이는 애드온입니다.",
+      "author": {
+        "name": "Em Dash Smoker",
+        "url": "https://github.com/emdashsmoker"
+      },
+      "homepage": "https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/image-gen-addon-polish",
+      "repository": "https://github.com/emdashsmoker/art-agent-skills",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "name": "image-gen-addon-polish-en",
+      "source": "./skills/image-gen-addon-polish/en/skills",
+      "strict": false,
+      "skills": [
+        "./image-gen-addon-polish"
+      ],
+      "description": "Add-on that makes the people in image-gen and image-gen-lite pictures more expressive.",
+      "author": {
+        "name": "Em Dash Smoker",
+        "url": "https://github.com/emdashsmoker"
+      },
+      "homepage": "https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/image-gen-addon-polish",
+      "repository": "https://github.com/emdashsmoker/art-agent-skills",
+      "license": "GPL-3.0-or-later"
+    }
+  ]
+}

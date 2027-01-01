@@ -29,6 +29,13 @@ Changelog rules
 
 ## 2027-01-01
 
+### Common
+- Added plugin marketplaces that install each skill with a command (`.claude-plugin/marketplace.json` for Claude Code and Codex, `.github/plugin/marketplace.json` for GitHub Copilot) (#116)
+- Added install commands for Claude Code, Codex, GitHub Copilot and Antigravity to the README (#116)
+
+* 스킬별 명령어 설치를 지원하는 플러그인 마켓플레이스 추가 (Claude Code와 Codex용 `.claude-plugin/marketplace.json`, GitHub Copilot용 `.github/plugin/marketplace.json`) (#116)
+* README에 Claude Code, Codex, GitHub Copilot, Antigravity용 설치 명령어 추가 (#116)
+
 ### image-gen
 - Fixed the rule on saving with a number appended to apply only to `generate.py` (#115)
 - Added a rule to give every regeneration with `generate_sdcpp.py` a new file name so that earlier results are kept (#115)

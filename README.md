@@ -85,8 +85,39 @@ skills/<skill-name>/
 - A `-plugin.zip` file installs the skill in harnesses that support plugins. It works in harnesses that follow the [Agent Plugins](https://agent-plugins.org/specification) standard and in Claude.
 - The `.skill` file and the `-plugin.zip` file hold the same skill, so install only one of them.
 - To install from a folder, download this repository and copy `en/skills/<skill-name>/` into your harness's skills folder. For the Korean edition, copy `ko/skills/<skill-name>/`.
-- The Korean and English editions share one skill name, so only one of them can be installed at a time.
+- The Korean and English editions of a skill share one skill name. Install one of the two.
 - On claude.ai with access to outside addresses such as GitHub and Hugging Face blocked, or on a closed network, the skills cannot install their dependencies at run time. In that case, use [`offline-deps-builder`](https://github.com/emdashsmoker/biz-agent-skills/tree/main/skills/offline-deps-builder) in an environment with network access to build a dependency skill that holds the required files. Then load the dependency skill together with the original skill. Dependencies of a gigabyte or more, such as the `image-gen` model files, far exceed the skill upload limit and are hard to fit in a dependency skill.
+
+### Install commands
+
+The plugin marketplace of this repository lists every skill. The plugin name is `<skill-name>-en` for the English edition and `<skill-name>-ko` for the Korean edition. The commands below install the English edition of `image-gen`. Change the skill name in the commands to install another skill.
+
+- Claude Code
+
+  ```bash
+  claude plugin marketplace add emdashsmoker/art-agent-skills
+  claude plugin install image-gen-en@art-agent-skills
+  ```
+
+- ChatGPT (Codex)
+
+  ```bash
+  codex plugin marketplace add emdashsmoker/art-agent-skills
+  codex plugin add image-gen-en@art-agent-skills
+  ```
+
+- GitHub Copilot
+
+  ```bash
+  copilot plugin marketplace add emdashsmoker/art-agent-skills
+  copilot plugin install image-gen-en@art-agent-skills
+  ```
+
+- Antigravity: The last part of the address selects the edition, `en` for English and `ko` for Korean.
+
+  ```bash
+  agy plugin install https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/image-gen/en
+  ```
 
 ### Category plugins
 
@@ -187,8 +218,39 @@ skills/스킬명/
 - `-plugin.zip` 파일은 플러그인을 지원하는 하네스에 스킬을 설치할 때 사용합니다. [Agent Plugins](https://agent-plugins.org/specification) 표준을 따르는 하네스와 Claude에서 사용할 수 있습니다.
 - `.skill` 파일과 `-plugin.zip` 파일에는 같은 스킬이 들어 있으므로 하나만 설치해야 합니다.
 - 폴더로 설치하려면 이 저장소를 내려받아 `ko/skills/스킬명/` 폴더를 하네스의 스킬 폴더에 복사합니다. 영어판은 `en/skills/스킬명/` 폴더를 복사합니다.
-- 한국어판과 영어판은 스킬 이름이 같아서 둘 중 하나만 설치할 수 있습니다.
+- 한국어판과 영어판은 같은 스킬 이름을 사용합니다. 둘 중 하나만 설치해야 합니다.
 - GitHub, Hugging Face 등 외부 주소에 대한 접근이 차단된 claude.ai 환경이나 폐쇄망에서는 스킬이 실행 중에 의존성을 설치할 수 없습니다. 이 경우 네트워크를 사용할 수 있는 환경에서 [`offline-deps-builder`](https://github.com/emdashsmoker/biz-agent-skills/tree/main/skills/offline-deps-builder)로 필요한 파일을 포함한 의존성 스킬을 사전에 생성합니다. 생성한 의존성 스킬은 원래 스킬과 함께 로드합니다. 다만 `image-gen`의 모델 파일처럼 GB 단위의 의존성은 스킬 업로드 한도를 크게 넘어서 의존성 스킬에 포함하기 어렵습니다.
+
+### 설치 명령어
+
+이 저장소의 플러그인 마켓플레이스에는 모든 스킬이 등록되어 있습니다. 플러그인 이름은 한국어판이 `스킬명-ko`, 영어판이 `스킬명-en`입니다. 아래 명령어는 `image-gen` 한국어판을 설치합니다. 명령어의 스킬명을 변경하면 다른 스킬을 설치할 수 있습니다.
+
+- Claude Code
+
+  ```bash
+  claude plugin marketplace add emdashsmoker/art-agent-skills
+  claude plugin install image-gen-ko@art-agent-skills
+  ```
+
+- ChatGPT (Codex)
+
+  ```bash
+  codex plugin marketplace add emdashsmoker/art-agent-skills
+  codex plugin add image-gen-ko@art-agent-skills
+  ```
+
+- GitHub Copilot
+
+  ```bash
+  copilot plugin marketplace add emdashsmoker/art-agent-skills
+  copilot plugin install image-gen-ko@art-agent-skills
+  ```
+
+- Antigravity: 주소의 마지막 부분이 `ko`이면 한국어판, `en`이면 영어판을 설치합니다.
+
+  ```bash
+  agy plugin install https://github.com/emdashsmoker/art-agent-skills/tree/main/skills/image-gen/ko
+  ```
 
 ### 카테고리 플러그인
 

@@ -27,6 +27,15 @@ Changelog rules
 - (Push) Commit on top of the latest main and push directly to main.
 -->
 
+## 2027-01-01
+
+### image-gen
+- Fixed the rule on saving with a number appended to apply only to `generate.py` (#115)
+- Added a rule to give every regeneration with `generate_sdcpp.py` a new file name so that earlier results are kept (#115)
+
+* 번호를 붙인 파일 저장 규칙의 적용 대상을 `generate.py`로 수정 (#115)
+* 이전 결과 보존을 위해 `generate_sdcpp.py` 재생성마다 새 파일 이름을 지정하는 규칙 추가 (#115)
+
 ## 2026-12-31
 
 ### Common

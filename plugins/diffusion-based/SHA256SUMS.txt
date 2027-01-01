@@ -1,6 +1,6 @@
-076e256d018ddfec453ae4dd4771e9211632d1cb8c8c7902e5222fa13c0a0a37  art-agent-skills-diffusion-based-all-en-plugin.zip
-9329be87a805cb5e6f621f5cc5eab6cc7a5b46ddee1a1da982d588fdc0f5e804  art-agent-skills-diffusion-based-all-ko-plugin.zip
-0fd345e813390934bb69f9cc00268079c1a8bbd8f150a4b78a32b707252c4d6e  art-agent-skills-diffusion-based-en-plugin.zip
-b344286b22cd8452ec991f399773378ba0b87a7ae81acb9bce2c40060add8a40  art-agent-skills-diffusion-based-ko-plugin.zip
+a541dc66dfaa7269855c54257edb4d535549d65a76abb8e26cc244beb273345a  art-agent-skills-diffusion-based-all-en-plugin.zip
+006d39f0a49912205703643957f4119ad24f8af1808aa494c9593cde11ef1dcb  art-agent-skills-diffusion-based-all-ko-plugin.zip
+e2139d85ac536986838f1f4a95a55bba3ad8a6de14cff98a4ff0a36507125bf8  art-agent-skills-diffusion-based-en-plugin.zip
+201fa5a165b2c8c3a0089166b3423d7423b8a85d38a68fedeffb88c0df72c6ec  art-agent-skills-diffusion-based-ko-plugin.zip
 bc983ef0e0872b10b7bfbc4942b06ef7c0efd81fbd901743a9bd7e8c1c75b669  art-agent-skills-diffusion-based-lite-en-plugin.zip
 ff4be5a9a1dc3feecaee46ee5376564a114fe432e7715b40f6c65369fffe0bf9  art-agent-skills-diffusion-based-lite-ko-plugin.zip

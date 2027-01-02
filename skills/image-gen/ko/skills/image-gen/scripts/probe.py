@@ -418,8 +418,10 @@ def custom_suggestion(preset, settings, machine, task=None):
     WHY: a machine too slow for the default steps may still afford more steps than the optimized setting
     """
     low, high = setting_steps(preset, OPTIMIZED), setting_steps(preset, MODEL_DEFAULT)
+    # WHY: the two settings of MOSS-Image differ by the step LoRA, and without it the model card asks for the default
+    #      steps, so no step count between them is suggested
     if (settings["recommended"] != OPTIMIZED or high - low < 2 or not settings[MODEL_DEFAULT]["fits_memory"]
-            or settings[OPTIMIZED]["seconds"] > RECOMMEND_MAX_SECONDS):
+            or settings[OPTIMIZED]["seconds"] > RECOMMEND_MAX_SECONDS or preset in ENGINE_4BIT_ONLY):
         return None
     for steps in range(high - 1, low, -1):
         estimate_for_steps = custom_estimate(preset, {"steps": steps}, machine, task)

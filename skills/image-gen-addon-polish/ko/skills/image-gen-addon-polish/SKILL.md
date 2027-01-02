@@ -20,7 +20,7 @@ license: GPL-3.0-or-later with an output exception. Terms in LICENSE and NOTICE.
 | 인상 문구 | 얼굴 윤곽, 눈매, 피부 질감, 머릿결을 서술한 영문 |
 | 비례 문구 | 인체의 비례와 실루엣을 서술한 영문 |
 | 연출 문구 | 화풍의 기법, 인물의 배역과 자세, 렌즈와 빛, 선화와 채색을 서술한 영문 |
-| 문장형 모델 | 자연어 문장을 그대로 해석하는 모델. 정밀(FLUX.2 klein 4B), 고품질(Z-Image Turbo) 등 |
+| 문장형 모델 | 자연어 문장을 그대로 해석하는 모델. 정밀(FLUX.2 klein 4B), 고품질(Z-Image Turbo), 그래픽(MOSS-Image) 등 |
 | 키워드형 모델 | 짧은 키워드를 75토큰까지 해석하는 모델. 표준(DreamShaper 8 LCM), 경량(SDXS) 등 |
 
 ## 적용 대상
@@ -55,7 +55,7 @@ license: GPL-3.0-or-later with an output exception. Terms in LICENSE and NOTICE.
 
 - 화풍은 요청의 표현과 원본 스킬의 화풍 기준으로 정하고, 직접 정한 화풍은 생성 전 안내에 기재한다.
 - 셀화는 뚜렷한 외곽선과 단순한 명암으로 채색한 애니메이션 화풍이다. 문장형 모델은 셀화 양식으로 이 화풍을 표현한다. 키워드형 모델은 디지털 페인팅 양식으로 배경과 의상이 바뀌어도 일관된 애니메이션풍을 표현한다.
-- 셀화 요청에서 모델 선택을 질의하면 선택지 설명에 모델별 화풍을 함께 기재한다. 정밀과 고품질은 셀화로, 표준과 경량은 애니메이션풍 디지털 페인팅으로 표현된다. 표준이나 경량으로 정해진 요청에는 같은 내용을 생성 전 안내에 기재한다.
+- 셀화 요청에서 모델 선택을 질의하면 선택지 설명에 모델별 화풍을 함께 기재한다. 정밀, 고품질, 그래픽은 셀화로, 표준과 경량은 애니메이션풍 디지털 페인팅으로 표현된다. 표준이나 경량으로 정해진 요청에는 같은 내용을 생성 전 안내에 기재한다.
 - 새 프리셋에는 원본 스킬의 프롬프트 절이나 모델 카드에서 확인한 프롬프트 해석 방식에 맞는 양식을 적용한다.
 
 ## 장면 구절
@@ -79,7 +79,7 @@ license: GPL-3.0-or-later with an output exception. Terms in LICENSE and NOTICE.
 ### 실사 여성
 
 ```text
-A candid high-end fashion photograph. {장면 구절}. She is played by an adult professional fashion model with high cheekbones, a slim defined jawline, {비례 문구}. She has softly styled hair, fresh natural-looking makeup with softly defined eyes, healthy glowing skin and a relaxed, upright posture. 85mm lens, {조명 구절}, the photo filling the entire frame edge to edge.
+A photorealistic photo. {장면 구절}. She is an adult professional model. She has a slim face with a defined jawline, bright clear eyes and soft full lips. She has {비례 문구}. She has softly styled hair, fresh natural makeup and healthy glowing skin. {조명 구절}, the photo filling the entire frame edge to edge.
 ```
 
 ### 실사 남성
@@ -148,7 +148,7 @@ high-end anime illustration, digital painting, crisp line art, {장면 구절}, 
 
 ## 조명 구절
 
-조명 구절은 실사 양식에 사용하고 장면, 성별, 의상에 따라 선택한다.
+조명 구절은 실사 양식에 사용하고 장면, 성별, 의상에 따라 선택한다. 문장형 실사 여성 양식에서는 조명 구절이 문장의 첫머리에 위치하므로 첫 글자를 대문자로 작성한다. 예: `Soft evening light`
 
 | 장면 | 조명 구절 |
 |---|---|
@@ -173,6 +173,7 @@ high-end anime illustration, digital painting, crisp line art, {장면 구절}, 
 
 주 인물이 여럿이면 장면 구절에서 인물마다 머리 모양과 의상을 구분해 서술한다. 인상 문구는 공통 문장으로 한 번 기재하고 비례 문구는 이어지는 문장에 인물별로 기재한다. 공통 문장과 비례 문장은 양식의 인물 서술 문장을 대체한다.
 
+- 문장형 실사에서는 실사 남성 양식의 첫 문장과 마지막 구절을 사용한다.
 - 문장형 실사 예: `They are played by adult professional fashion models with high cheekbones, slim defined jawlines and softly styled hair. The woman has an hourglass figure and a narrow waist, and the man has an athletic V-shaped torso and broad shoulders.`
 - 셀화와 그 밖의 화풍에서는 `They are drawn as the adult lead characters with`로 시작하고 해당 양식의 인상 문구를 공통으로 기재한다.
 - 키워드형 모델에는 인상 문구를 공통 구절 하나로 축약해 기재한다. 인물마다 의상과 색을 구분하는 장면에는 문장형 모델을 권장하고 이 내용을 생성 전 안내에 기재한다.
@@ -182,13 +183,14 @@ high-end anime illustration, digital painting, crisp line art, {장면 구절}, 
 
 - 사용자가 머리 모양, 머리색, 화장, 수염, 표정, 체형, 나이대, 인상을 지정하면 양식의 해당 구절을 사용자의 표현으로 교체한다. 예를 들어 수염을 지정하면 `fresh clean-shaven grooming`을 `a neatly trimmed beard`로 교체한다. 그 밖의 외모 표현은 장면 구절에 추가한다.
 - 사용자가 입력한 외모 표현은 의미를 그대로 유지해 영문으로 옮긴다.
-- 중년과 노년 인물은 나이대를 장면 구절에 명시하고 문장형 실사 양식의 `high cheekbones, a slim defined jawline`을 나이에 어울리는 인상으로 교체한다. 예: `refined mature features`
+- 중년과 노년 인물은 나이대를 장면 구절에 명시하고 문장형 실사 양식의 얼굴 묘사를 나이에 어울리는 인상으로 교체한다. 실사 남성 양식에서는 `high cheekbones, a slim defined jawline`을 교체한다. 예: `refined mature features`. 실사 여성 양식에서는 얼굴 문장 전체를 교체한다. 예: `She has refined mature features.`
 - 같은 대화에서 여러 인물을 생성할 때는 머리 모양, 머리색, 인상 구절을 장면에 어울리게 변경해 인물마다 개성을 부여한다.
 
 ## 원본 스킬과의 연계
 
-- (첫 프롬프트 우회) image-gen의 우회 연출은 장면 구절에 기재하고 묘사 문구를 우회 연출에 맞춘다. 예를 들어 선글라스를 추가하면 눈매 구절을 삭제한다.
+- (첫 프롬프트 우회) image-gen의 우회 연출은 장면 구절에 기재하고 묘사 문구를 우회 연출에 맞춘다. 예를 들어 선글라스를 추가하면 눈매 구절(문장형 실사 여성 양식의 `bright clear eyes` 등)을 삭제한다.
 - (도상형 구도) `plain background`는 장면 구절의 장소 자리에 기재한다.
+- (레이아웃 초안) 레이아웃 초안으로 생성할 때는 양식의 첫 문장인 화풍 문장을 `summary.caption`에 기재하고, 장면 구절과 묘사 문구를 해당 인물의 `character` 항목 `caption`에 기재한다.
 - (재현 정보) 원본 스킬의 재현 정보에는 묘사 문구를 포함한 프롬프트 전문을 기재한다.
 
 ## 결과 조정
@@ -210,15 +212,15 @@ image-gen-lite는 재생성할 때 프롬프트를 유지하고 seed만 변경�
 | 의도한 결과 | 의도와 다르거나 어색한 경우의 조정 예시 |
 |---|---|
 | 의상의 길이와 형태가 요청과 일치함 | 비례 문구를 여유 있는 핏의 문구로 교체한다. 여유 있는 핏의 문구를 사용한 프롬프트에서는 비례 문구를 삭제한다 |
-| 요청한 행동과 소품이 모두 표현됨 | 장면 구절을 프롬프트의 맨 앞으로 이동한다. 추가 조정이 필요하면 `a relaxed, upright posture`를 삭제한다 |
+| 요청한 행동과 소품이 모두 표현됨 | 장면 구절을 프롬프트의 맨 앞으로 이동한다. 추가 조정이 필요하면 문장형 실사 남성 양식에서 `a relaxed, upright posture`를 삭제한다 |
 | 머리 전체가 화면 안에 위치함 | 화면 범위를 `from head to mid-thigh`처럼 `head`를 포함한 표현으로 교체한다 |
 | 인물의 시선이 행동을 향함 | 장면 구절 끝에 `fully absorbed in the activity`를 추가한다 |
 | 얼굴과 몸의 윤곽이 뚜렷함 | 조명 구절을 `soft directional light`로 교체한다 |
 | 배경이 화면 가장자리까지 채워짐 | 장면 구절의 장소에 하늘, 구름, 건물, 벽 등 배경 요소를 추가한다 |
-| 사진 한 장이 화면 전체를 채움 | `editorial`, `magazine`을 삭제하고 사진을 가리키는 낱말을 `photograph`로 통일한다 |
+| 사진 한 장이 화면 전체를 채움 | `editorial`, `magazine`을 삭제하고 사진을 가리키는 낱말을 양식 첫 문장의 낱말(`photo` 또는 `photograph`)로 통일한다 |
 | 그림의 화풍이 요청과 일치함 | 화풍의 기법 이름을 프롬프트의 맨 앞에 배치하고 렌즈와 촬영 용어를 삭제한다 |
 | 의상과 소품의 색이 요청과 일치함 | 화장과 머리 구절의 색 이름을 의상 구절에서 떨어진 위치로 이동한다. 배경과 인물 묘사의 색 이름은 요청에 있는 색으로 구성한다 |
-| 안경, 장신구, 머리 장식이 요청과 일치함 | 프롬프트를 유지하고 seed만 변경해 다시 생성한다. 추가 조정이 필요하면 남성은 인상 문구에 `bare face, clear eyes`를, 여성은 `clear eyes`를 추가한다 |
+| 안경, 장신구, 머리 장식이 요청과 일치함 | 프롬프트를 유지하고 seed만 변경해 다시 생성한다. 추가 조정이 필요하면 남성은 인상 문구에 `bare face, clear eyes`를, 키워드형 양식의 여성은 `clear eyes`를 추가한다 |
 
 ## 적용 예시
 
@@ -227,7 +229,7 @@ image-gen-lite는 재생성할 때 프롬프트를 유지하고 seed만 변경�
 문장형 실사 양식을 적용한다. 화면 범위는 요청한 니트와 청바지가 모두 보이도록 정하고 생성 전에 안내한다.
 
 ```text
-A candid high-end fashion photograph. A woman is reading a book at a cafe table, wearing a beige knit sweater and jeans, framed from head to knees. She is played by an adult professional fashion model with high cheekbones, a slim defined jawline, an hourglass figure and a narrow waist. She has softly styled hair, fresh natural-looking makeup with softly defined eyes, healthy glowing skin and a relaxed, upright posture. 85mm lens, bright soft diffused light, the photo filling the entire frame edge to edge.
+A photorealistic photo. A woman is reading a book at a cafe table, wearing a beige knit sweater and jeans, framed from head to knees. She is an adult professional model. She has a slim face with a defined jawline, bright clear eyes and soft full lips. She has an hourglass figure and a narrow waist. She has softly styled hair, fresh natural makeup and healthy glowing skin. Bright soft diffused light, the photo filling the entire frame edge to edge.
 ```
 
 (요청, 표준 모델) "밤에 옥상에 서 있는 남자 캐릭터, 셀화로. 검은 재킷"

@@ -22,7 +22,7 @@ The add-on applies to the prompt writing step of the original skill. Questions, 
 | Impression phrase | English text that describes the face shape, eyes, skin texture, and hair |
 | Proportion phrase | English text that describes the proportions and silhouette of the body |
 | Staging phrase | English text that describes the technique of the art style, the role and pose of the person, the lens and light, and the line art and coloring |
-| Sentence model | A model that interprets natural sentences as they are, such as Precise (FLUX.2 klein 4B) and High quality (Z-Image Turbo) |
+| Sentence model | A model that interprets natural sentences as they are, such as Precise (FLUX.2 klein 4B), High quality (Z-Image Turbo), and Graphic (MOSS-Image) |
 | Keyword model | A model that interprets short keywords up to 75 tokens, such as Standard (DreamShaper 8 LCM) and Light (SDXS) |
 
 ## Scope
@@ -57,7 +57,7 @@ If the user asks to generate from only what they entered, build the prompt from 
 
 - Decide the art style by the wording of the request and the style criteria of the original skill. State a style you chose yourself in the pre-generation notice.
 - Cel-style art is an animation style colored with clear outlines and simple shading. Sentence models express it with the cel-style template. Keyword models use the digital painting template, which gives a consistent anime look even when the background and outfit change.
-- When you ask about the model for a cel-style request, state the art style of each model in the descriptions of the choices. Precise and High quality produce cel-style art, and Standard and Light produce an anime-style digital painting. For a request already set to Standard or Light, state the same in the pre-generation notice.
+- When you ask about the model for a cel-style request, state the art style of each model in the descriptions of the choices. Precise, High quality, and Graphic produce cel-style art, and Standard and Light produce an anime-style digital painting. For a request already set to Standard or Light, state the same in the pre-generation notice.
 - For a new preset, apply the template that suits the way the model interprets prompts, as confirmed in the prompt section of the original skill or in the model card.
 
 ## Scene phrase
@@ -81,7 +81,7 @@ Keep the first sentence and the last phrase as written. The two make the photo o
 ### Photographic, woman
 
 ```text
-A candid high-end fashion photograph. {scene phrase}. She is played by an adult professional fashion model with high cheekbones, a slim defined jawline, {proportion phrase}. She has softly styled hair, fresh natural-looking makeup with softly defined eyes, healthy glowing skin and a relaxed, upright posture. 85mm lens, {lighting phrase}, the photo filling the entire frame edge to edge.
+A photorealistic photo. {scene phrase}. She is an adult professional model. She has a slim face with a defined jawline, bright clear eyes and soft full lips. She has {proportion phrase}. She has softly styled hair, fresh natural makeup and healthy glowing skin. {lighting phrase}, the photo filling the entire frame edge to edge.
 ```
 
 ### Photographic, man
@@ -158,6 +158,8 @@ The lighting phrase is used in the photographic templates. Choose it by the scen
 | Any other scene with a woman in a relaxed-fit outfit | `bright soft diffused light` |
 | Any other scene with a man, or with a woman in a close-fit outfit | `soft directional light` |
 
+In the photographic template of a woman, the lighting phrase stands at the start of a sentence, so write its first letter as a capital. Example: `Bright soft diffused light`
+
 Diffused light renders the skin and face softly. Light from one side renders the facial features and the volume clearly. In the photographic keyword templates, write diffused light as `soft light` and light from one side as `soft side light`. In a scene with a specified time of day or light source, replace them with the light of the scene.
 
 ## Other art styles
@@ -175,6 +177,7 @@ This section applies to requests for watercolor, oil painting, flat vector, and 
 
 If there are several main people, describe the hairstyle and outfit of each person separately in the scene phrase. Write the impression phrase once as a shared sentence, and write the proportion phrase for each person in the sentence that follows. The shared sentence and the proportion sentence replace the sentences that describe the person in the template.
 
+- For a photo with several people, use the first sentence and the last phrase of the photographic template of a man.
 - Photographic sentence example: `They are played by adult professional fashion models with high cheekbones, slim defined jawlines and softly styled hair. The woman has an hourglass figure and a narrow waist, and the man has an athletic V-shaped torso and broad shoulders.`
 - For cel-style art and other art styles, start with `They are drawn as the adult lead characters with` and write the impression phrase of the matching template as the shared part.
 - For a keyword model, shorten the impression phrase to one shared phrase. For a scene that sets people apart by outfit and color, recommend a sentence model and state this in the pre-generation notice.
@@ -184,13 +187,14 @@ If there are several main people, describe the hairstyle and outfit of each pers
 
 - If the user specifies a hairstyle, hair color, makeup, facial hair, expression, build, age range, or impression, replace the matching part of the template with the user's expression. For example, if the user specifies a beard, replace `fresh clean-shaven grooming` with `a neatly trimmed beard`. Add other expressions of appearance to the scene phrase.
 - Carry the expressions of appearance the user entered over into English with their meaning unchanged.
-- For middle-aged and older people, state the age range in the scene phrase and replace `high cheekbones, a slim defined jawline` in the photographic sentence template with an impression that suits the age. Example: `refined mature features`
+- For middle-aged and older people, state the age range in the scene phrase. In the photographic sentence template of a man, replace `high cheekbones, a slim defined jawline` with an impression that suits the age. Example: `refined mature features`. In the photographic sentence template of a woman, replace the whole sentence that describes the face with a sentence that suits the age. Example: `She has refined mature features.`
 - When you generate several people in the same conversation, change the hairstyle, hair color, and impression to suit each scene and give each person individuality.
 
 ## Working with the original skill
 
-- (Upfront workaround) Write the workaround staging of image-gen in the scene phrase and match the descriptive phrases to it. For example, if sunglasses are added, delete the phrase for the eyes.
+- (Upfront workaround) Write the workaround staging of image-gen in the scene phrase and match the descriptive phrases to it. For example, if sunglasses are added, delete the phrase for the eyes (`bright clear eyes` in the photographic template of a woman, and the like).
 - (Icon composition) Write `plain background` in the position of the place in the scene phrase.
+- (Layout draft) For a request generated with a layout draft of the original skill, write the first sentence, which states the art style, and the last phrase in `summary.caption`, and write the scene phrase and the descriptive phrases of a person in the `caption` of that `character` entry.
 - (Reproduction details) Record the full prompt, descriptive phrases included, in the reproduction details of the original skill.
 
 ## Adjusting the result
@@ -212,15 +216,15 @@ image-gen-lite regenerates with the same prompt and only a new seed, so the user
 | Intended result | Example adjustment when the result differs from the intent or looks awkward |
 |---|---|
 | The length and shape of the outfit match the request | Replace the proportion phrase with the relaxed-fit phrase. In a prompt that already uses the relaxed-fit phrase, delete the proportion phrase |
-| The requested action and props are all shown | Move the scene phrase to the very front of the prompt. If further adjustment is needed, delete `a relaxed, upright posture` |
+| The requested action and props are all shown | Move the scene phrase to the very front of the prompt. If further adjustment is needed, delete `a relaxed, upright posture` in the photographic template of a man |
 | The whole head is inside the frame | Replace the framing with an expression that includes `head`, such as `from head to mid-thigh` |
 | The person's gaze follows the action | Add `fully absorbed in the activity` to the end of the scene phrase |
 | The contours of the face and body are clear | Replace the lighting phrase with `soft directional light` |
 | The background fills the frame to its edges | Add background elements such as sky, clouds, buildings, or walls to the place in the scene phrase |
-| One photo fills the whole frame | Delete `editorial` and `magazine`, and use `photograph` as the only word for the photo |
+| One photo fills the whole frame | Delete `editorial` and `magazine`, and use the word in the first sentence of the template (`photo` or `photograph`) as the only word for the photo |
 | The art style of the picture matches the request | Place the technique name of the art style at the very front of the prompt and delete the lens and camera terms |
 | The colors of the outfit and props match the request | Move the color names in the makeup and hair phrases away from the outfit phrase. Use only the color names that are in the request for the background and the description of the person |
-| Glasses, jewelry, and hair ornaments match the request | Keep the prompt and generate again with only the seed changed. If further adjustment is needed, add `bare face, clear eyes` to the impression phrase for a man, or `clear eyes` for a woman |
+| Glasses, jewelry, and hair ornaments match the request | Keep the prompt and generate again with only the seed changed. If further adjustment is needed, add `bare face, clear eyes` to the impression phrase for a man, or `clear eyes` for a woman in a keyword template |
 
 ## Examples
 
@@ -229,7 +233,7 @@ image-gen-lite regenerates with the same prompt and only a new seed, so the user
 Apply the photographic sentence template. Set the framing so that both the requested knit sweater and jeans are visible, and state it before generation.
 
 ```text
-A candid high-end fashion photograph. A woman is reading a book at a cafe table, wearing a beige knit sweater and jeans, framed from head to knees. She is played by an adult professional fashion model with high cheekbones, a slim defined jawline, an hourglass figure and a narrow waist. She has softly styled hair, fresh natural-looking makeup with softly defined eyes, healthy glowing skin and a relaxed, upright posture. 85mm lens, bright soft diffused light, the photo filling the entire frame edge to edge.
+A photorealistic photo. A woman is reading a book at a cafe table, wearing a beige knit sweater and jeans, framed from head to knees. She is an adult professional model. She has a slim face with a defined jawline, bright clear eyes and soft full lips. She has an hourglass figure and a narrow waist. She has softly styled hair, fresh natural makeup and healthy glowing skin. Bright soft diffused light, the photo filling the entire frame edge to edge.
 ```
 
 (Request, Standard model) "A male character standing on a rooftop at night, in cel style. Black jacket"

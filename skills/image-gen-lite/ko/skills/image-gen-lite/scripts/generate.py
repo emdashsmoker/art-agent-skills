@@ -2,9 +2,9 @@
 
 WHY: the skill promises the model's own result with no repair pass, so the script does
      exactly one job per image: load the preset, render, fit the requested size, save, check.
-HOW: SD 1.5 family presets run through diffusers. The engine presets (FLUX.2 [klein] 4B and
-     Z-Image Turbo) run quantized files through a pinned stable-diffusion.cpp binary (one
-     prebuilt archive per supported platform) and share the engine, the text encoder and the run code.
+HOW: SD 1.5 family presets run through diffusers. The engine presets (FLUX.2 [klein] 4B,
+     Z-Image Turbo and MOSS-Image) run quantized files through a pinned stable-diffusion.cpp binary (one
+     prebuilt archive per supported platform) and share the engine and the run code.
      Both backends yield plain PIL images, so size fitting, saving and checks are shared. Both run on
      the CPU, and a supported GPU speeds them up. --device cpu keeps the run on the CPU.
      --gen-setting picks the tuned values that shorten CPU time (optimized), the model publisher's
@@ -15,8 +15,10 @@ HOW: SD 1.5 family presets run through diffusers. The engine presets (FLUX.2 [kl
      given with --resolution-size (custom). The SD 1.5 family generates square images because it was trained on
      square crops; the engine presets generate at the ratio of --width/--height because they were trained on
      several ratios. A different --width/--height is met by cropping to that ratio and resizing, which adds no detail.
-     --image gives an input image and --task what to do with it. Precise reads it as a reference, Standard and High
-     quality start from it at a strength, and every result keeps the ratio of the input image.
+     --image gives an input image and --task what to do with it. Precise and Graphic read it as a reference, Standard
+     and High quality start from it at a strength, and every result keeps the ratio of the input image.
+     --layout gives Graphic a layout draft that places text and objects in boxes, in place of the prompt.
+     --text-render records who draws the text of an image: the model (on) or text_overlay.py afterwards (off).
 """
 import argparse
 import hashlib
@@ -97,14 +99,15 @@ DIFFUSERS_EDGE_MULTIPLE = 64
 #      takes a custom portrait size up to that height as it is. Other shapes and presets follow the square rule.
 PORTRAIT_PRESETS = ("dreamshaper-8-lcm",)
 PORTRAIT_MAX_HEIGHT = 1024
-# Pixel count of the engine presets: optimized keeps 384x512, default is the 1024x1024 of the model card examples
+# Pixel count of the engine presets: optimized keeps 384x512, default is the 1024x1024 of the model card examples.
+# A preset with "optimized_pixels" has its own optimized pixel count.
 ENGINE_PIXELS = {OPTIMIZED: 384 * 512, MODEL_DEFAULT: 1024 * 1024}
 ENGINE_SIDE_MULTIPLE = 16
 ENGINE_MIN_SIDE = 256
 # WHY: the largest pixel count each model document states, independent of the machine: the FLUX.2 documents state
 #      output up to 4MP, the Z-Image technical report states generation up to the 1k-1.5k range. Time and memory
 #      on a given machine are judged by --check and the memory check, not by this bound.
-ENGINE_MAX_PIXELS = {"flux2-klein-4b": 2048 * 2048, "z-image-turbo": 1536 * 1536}
+ENGINE_MAX_PIXELS = {"flux2-klein-4b": 2048 * 2048, "z-image-turbo": 1536 * 1536, "moss-image": 2048 * 2048}
 # WHY: the model documents give no ratio range, so generation stays within 1:2-2:1 and wider targets are cut
 ENGINE_MAX_RATIO = 2.0
 # WHY: the ratio used before the resolution choice existed, kept when the request has no target size
@@ -119,15 +122,16 @@ SKETCH, EDIT, STYLE, REGION = IMAGE_TASKS
 # WHY: a reference image is read next to the prompt, so the model redraws from it as the words ask. An initial image
 #      is noised and denoised again, so the strength decides how much of it remains. Each model takes one of the two.
 REFERENCE, INITIAL = "reference", "initial"
-IMAGE_INPUT_MODES = {"flux2-klein-4b": REFERENCE, "dreamshaper-8-lcm": INITIAL, "z-image-turbo": INITIAL}
+IMAGE_INPUT_MODES = {"flux2-klein-4b": REFERENCE, "moss-image": REFERENCE, "dreamshaper-8-lcm": INITIAL,
+                     "z-image-turbo": INITIAL}
 # Presets that carry out each task, the recommended one first.
 # WHY: an initial image keeps its colours and shapes together, a strength high enough to paint over blank paper or to
 #      follow an edit also loses the composition. Light runs a single step, which leaves nothing for a strength to share.
 IMAGE_TASK_PRESETS = {
-    SKETCH: ("flux2-klein-4b",),
-    EDIT: ("flux2-klein-4b",),
-    STYLE: ("flux2-klein-4b", "z-image-turbo", "dreamshaper-8-lcm"),
-    REGION: ("flux2-klein-4b",),
+    SKETCH: ("moss-image", "flux2-klein-4b"),
+    EDIT: ("flux2-klein-4b", "moss-image"),
+    STYLE: ("flux2-klein-4b", "moss-image", "z-image-turbo", "dreamshaper-8-lcm"),
+    REGION: ("flux2-klein-4b", "moss-image"),
 }
 # Strength of the initial image per answer on how much of the original to keep.
 # WHY: compared on the same input image, the lowest value keeps small objects in place, the highest one is the most that
@@ -141,6 +145,19 @@ IMAGE_STRENGTHS = {
 DIFFUSERS_INPUT_MULTIPLE = 8
 INPUT_BACKGROUND = (255, 255, 255)
 DEFAULT_SOURCE_KEEP = "balanced"
+# Presets that place letters in an image, the text answer goes only with them
+TEXT_PRESETS = ("moss-image", "z-image-turbo", "flux2-klein-4b")
+# WHY: only MOSS-Image was trained on prompts that place each text and object in a box
+LAYOUT_PRESETS = ("moss-image",)
+ON_OFF = ("on", "off")
+# WHY: the card of the step LoRA asks for more steps above the 1024x1024 it was trained at, here (pixel count, steps)
+STEP_LORA_LADDER = ((1024 * 1024, 4), (1536 * 1024, 6), (2048 * 2048, 8))
+# The noise schedule of the published MOSS-Image pipeline: evenly spaced times, shifted, and snapped to its 1000 levels
+MOSS_SHIFT, MOSS_LEVELS = 5.0, 1000
+# WHY: the card of the edit LoRA trains on references up to this edge, larger ones only add time
+REFERENCE_MAX_EDGE = {"moss-image": 384}
+# WHY: the engine reads these as prompt weights and drops them, a layout written as JSON needs them as they are
+PROMPT_WEIGHT_MARKS = re.compile(r"([\\()\[\]])")
 DEFAULT_SEED = 42
 JPEG_QUALITY = 92
 SAFE_NAME_PATTERN = re.compile(r"[^a-z0-9]+")
@@ -152,7 +169,7 @@ def model_file(repository, name, revision, size_gb):
     return {"repository": repository, "name": name, "revision": revision, "size_gb": size_gb}
 
 
-# WHY: both engine presets were trained on the text features of Qwen3-4B, so one file per setting serves both.
+# WHY: Precise and High quality were trained on the text features of Qwen3-4B, so one file per setting serves both.
 #      Lean uses 4-bit files to fit small memory, reference uses 8-bit files that stay closer to the
 #      published weights.
 TEXT_ENCODER_REVISION = "22c9fc8a8c7700b76a1789366280a6a5a1ad1120"
@@ -160,10 +177,15 @@ TEXT_ENCODERS = {
     "q4": model_file("unsloth/Qwen3-4B-GGUF", "Qwen3-4B-Q4_K_M.gguf", TEXT_ENCODER_REVISION, 2.5),
     "q8": model_file("unsloth/Qwen3-4B-GGUF", "Qwen3-4B-Q8_0.gguf", TEXT_ENCODER_REVISION, 4.3),
 }
+QWEN35_REVISION = "3885219b6810b007914f3a7950a8d1b469d598a5"
 FLUX2_REVISION = "0084d1df98e2e2137fe776d55170bc4792ec1d66"
 Z_IMAGE_REVISION = "c61c0e422dc8b541b7548cf33a4ef8302b0f8085"
-# WHY: both engine presets are distilled to run without guidance, their upstream examples use cfg 1.0
-ENGINE_CFG_SCALE = 1.0
+MOSS_REVISION = "2df0cb525ccf55467c6f8a9ee52fa8310db23b34"
+# WHY: FLUX.2 klein and MOSS-Image decode with the same autoencoder, so one file serves both
+FLUX2_VAE = model_file("black-forest-labs/FLUX.2-klein-4B", "vae/diffusion_pytorch_model.safetensors",
+                       "e7b7dc27f91deacad38e78976d1f2b499d76a294", 0.2)
+# Files of an input image only: the vision part of the text encoder and the LoRA that teaches editing
+IMAGE_INPUT_ROLES = ("vision", "edit_lora")
 
 # Values come from each model card or from tuning on the CPU, see the preset section of SKILL.md.
 # "settings" holds the steps and guidance of the optimized and default settings. "edges" holds the square edge of
@@ -211,8 +233,10 @@ PRESETS = {
     # WHY: both engine models were trained on several aspect ratios, so they generate at the ratio of the target
     #      and the resolution sets the pixel count (ENGINE_PIXELS)
     "flux2-klein-4b": {
-        # WHY: distilled model, the upstream example uses 4 steps in both settings
-        "backend": "sdcpp", "steps": 4,
+        # WHY: distilled to run without guidance, the upstream example uses 4 steps and cfg 1.0 in both settings
+        "backend": "sdcpp",
+        "settings": {OPTIMIZED: {"steps": 4, "guidance": 1.0}, MODEL_DEFAULT: {"steps": 4, "guidance": 1.0}},
+        "llm": TEXT_ENCODERS,
         "diffusion": {
             "q4": model_file("unsloth/FLUX.2-klein-4B-GGUF", "flux-2-klein-4b-Q4_0.gguf", FLUX2_REVISION, 2.5),
             "q8": model_file("unsloth/FLUX.2-klein-4B-GGUF", "flux-2-klein-4b-Q8_0.gguf", FLUX2_REVISION, 4.3),
@@ -221,13 +245,14 @@ PRESETS = {
         "ram_gb_no_mmap": {"q4": 7.0, "q8": 10.0},
         "ram_gb_per_megapixel": 0.64,
         "time_scale": ((384 * 512, 1.0), (720 * 720, 2.37), (1024 * 1024, 4.65), (1440 * 1440, 10.22), (2048 * 2048, 25.5)),
-        "vae": model_file("black-forest-labs/FLUX.2-klein-4B", "vae/diffusion_pytorch_model.safetensors",
-                          "e7b7dc27f91deacad38e78976d1f2b499d76a294", 0.2),
+        "vae": FLUX2_VAE,
     },
     "z-image-turbo": {
-        # WHY: distilled model, the model card asks for 8 evaluations and the upstream example uses 8 steps
-        #      in both settings
-        "backend": "sdcpp", "steps": 8,
+        # WHY: distilled to run without guidance, the model card asks for 8 evaluations and the upstream example
+        #      uses 8 steps and cfg 1.0 in both settings
+        "backend": "sdcpp",
+        "settings": {OPTIMIZED: {"steps": 8, "guidance": 1.0}, MODEL_DEFAULT: {"steps": 8, "guidance": 1.0}},
+        "llm": TEXT_ENCODERS,
         "diffusion": {
             "q4": model_file("leejet/Z-Image-Turbo-GGUF", "z_image_turbo-Q4_0.gguf", Z_IMAGE_REVISION, 3.7),
             "q8": model_file("leejet/Z-Image-Turbo-GGUF", "z_image_turbo-Q8_0.gguf", Z_IMAGE_REVISION, 6.6),
@@ -239,28 +264,55 @@ PRESETS = {
         "vae": model_file("Tongyi-MAI/Z-Image-Turbo", "vae/diffusion_pytorch_model.safetensors",
                           "f332072aa78be7aecdf3ee76d5c247082da564a6", 0.2),
     },
+    "moss-image": {
+        # WHY: the default setting holds the model card values, the optimized one adds a distillation LoRA (step_lora)
+        #      that needs four steps and no guidance. The 8-bit files were never run, so both settings load 4-bit files.
+        "backend": "sdcpp",
+        "settings": {OPTIMIZED: {"steps": 4, "guidance": 1.0, "step_lora": "on"},
+                     MODEL_DEFAULT: {"steps": 50, "guidance": 3.0, "step_lora": "off"}},
+        # WHY: the user guide of the model supports output from 512x512 on, so the optimized resolution and the
+        #      smallest custom size start there
+        "optimized_pixels": 512 * 512,
+        "llm": {"q4": model_file("unsloth/Qwen3.5-9B-GGUF", "Qwen3.5-9B-Q4_K_M.gguf", QWEN35_REVISION, 5.7)},
+        "diffusion": {"q4": model_file("leejet/MOSS-Image-SFT-GGUF", "MOSS-Image-SFT-Q4_0.gguf", MOSS_REVISION, 3.4)},
+        "ram_gb": {},
+        # WHY: not run without memory mapping, the sum of the generation files stands for the peak
+        "ram_gb_no_mmap": {"q4": 11.0},
+        "ram_gb_per_megapixel": 1.03,
+        # WHY: timed up to 1024x1024. The larger sizes follow the curve of Precise and the steps the step LoRA needs there.
+        "time_scale": ((512 * 512, 1.0), (1024 * 1024, 4.55), (1536 * 1024, 11.0), (2048 * 2048, 49.9)),
+        "vae": FLUX2_VAE,
+        # WHY: the engine has the vocabulary of Qwen3 built in, Qwen3.5 uses another one
+        "tokenizer": model_file("OpenMOSS-Team/MOSS-Image-SFT", "tokenizer/tokenizer.json",
+                                "f972bd4b4b9e3852133cc5da954d87bc32cd8fb9", 0.1),
+        "step_lora": model_file("akhaliq/MOSS-Image-SFT-4-steps", "lora.safetensors",
+                                "2ded95c37a029360245926fe72e475e30039bbfb", 1.2),
+        "vision": model_file("unsloth/Qwen3.5-9B-GGUF", "mmproj-BF16.gguf", QWEN35_REVISION, 1.0),
+        "edit_lora": model_file("akhaliq/MOSS-Image-Edit-HQ", "armV5-moss-edit-lora.safetensors",
+                                "ee1493ba577437e70b88bc4499b85cc7aa4594ca", 0.5),
+    },
 }
 
 # Pinned stable-diffusion.cpp release for the engine presets, one prebuilt archive per
 # platform, each checked by SHA-256 before use. Keys are (platform.system(), platform.machine()).
 # WHY: every archive runs on the CPU. The Linux and Windows archives add one Vulkan module that speeds up NVIDIA,
 #      AMD, and Intel GPUs, the macOS archive has Metal built in, so one archive per platform is enough.
-ENGINE_TAG = "master-881-17860c0"
+ENGINE_TAG = "master-1352-400a530"
 ENGINE_RELEASE_URL = "https://github.com/leejet/stable-diffusion.cpp/releases/download/" + ENGINE_TAG + "/"
 ENGINE_ASSETS = {
     ("Linux", "x86_64"): {
-        "asset": "sd-master-17860c0-bin-Linux-Ubuntu-24.04-x86_64-vulkan.zip",
-        "sha256": "9e83b2cf8c32fdd8ed6b5b0186b997dab82b681c1dc41bd0e0f13edb33ecde5c",
+        "asset": "sd-master-400a530-bin-Linux-Ubuntu-24.04-x86_64-vulkan.zip",
+        "sha256": "62a5d3f3913ec80cda499c2d2bd52e6d2e49eff6aa021dfbb2a5aa2bb8193d61",
         "binary": "sd-cli", "library_path_variable": "LD_LIBRARY_PATH",
     },
     ("Darwin", "arm64"): {
-        "asset": "sd-master-17860c0-bin-Darwin-macOS-26.6.2-arm64.zip",
-        "sha256": "90472eb78c553974d568c0e9a2aa33566e6e0eb0fc495a963e9838afc6a07aae",
+        "asset": "sd-master-400a530-bin-Darwin-macOS-26.7.3-arm64.zip",
+        "sha256": "102e391f5a3cebfba1c31aa78d00bf3f26a6f5fcb013e5100797234af396a904",
         "binary": "sd-cli", "library_path_variable": "DYLD_LIBRARY_PATH",
     },
     ("Windows", "AMD64"): {
-        "asset": "sd-master-17860c0-bin-win-vulkan-x64.zip",
-        "sha256": "babfa60a85e6de62aced6fa0a3ad426e47c60d86ead87817ece9f3c1fe29039a",
+        "asset": "sd-master-400a530-bin-win-vulkan-x64.zip",
+        "sha256": "8deed846e8ca3d3aff009f64bbde37b23719b9484e8fd091382640bfecce694a",
         # WHY: Windows resolves the DLLs next to the executable through PATH
         "binary": "sd-cli.exe", "library_path_variable": "PATH",
     },
@@ -405,7 +457,18 @@ def higher_quant(*levels):
 def optimized_pixels(preset):
     if preset["backend"] == "diffusers":
         return preset["edges"][OPTIMIZED] ** 2
-    return ENGINE_PIXELS[OPTIMIZED]
+    return preset.get("optimized_pixels", ENGINE_PIXELS[OPTIMIZED])
+
+
+def setting_quant(preset, gen_setting):
+    """Quantization level a generation setting loads on this engine preset."""
+    only = list(preset["diffusion"])
+    return only[0] if len(only) == 1 else SETTING_QUANT[gen_setting]
+
+
+def step_lora_steps(pixels):
+    """Steps the step LoRA needs at this pixel count."""
+    return next((steps for limit, steps in STEP_LORA_LADDER if pixels <= limit), STEP_LORA_LADDER[-1][1])
 
 
 def memory_need_gb(preset, weights, pixels, mmap="on", text_encoder=None):
@@ -465,6 +528,9 @@ WORK_GFLOP_PER_IMAGE = {
                 MODEL_DEFAULT: {"fp32": 14500, "bf16": 8760, "bf16_native": 21400}},
     "flux2-klein-4b": {OPTIMIZED: {"fp32": 152500}, MODEL_DEFAULT: {"fp32": 145600}},
     "z-image-turbo": {OPTIMIZED: {"fp32": 340000}, MODEL_DEFAULT: {"fp32": 316600}},
+    # WHY: the default setting of MOSS-Image was not timed, its value counts 50 steps run twice each from the step time
+    #      of the optimized setting
+    "moss-image": {OPTIMIZED: {"fp32": 205400}, MODEL_DEFAULT: {"fp32": 4600000}},
 }
 # WHY: the default setting is recommended when it fits memory and keeps the wait short: at most this many
 #      seconds per image, so a request with extra candidates and regenerations still ends within minutes,
@@ -475,11 +541,13 @@ RECOMMEND_MAX_TIME_RATIO = 1.5
 #      timings the engine logs for the default setting of Precise, is applied to both engine presets because
 #      they share the text encoder and decode the same image size
 ENGINE_FIXED_GFLOP = 25600
-# WHY: a reference image adds its own tokens to every step, so a step takes this many times as long as a text step
-REFERENCE_STEP_RATIO = 1.7
+# WHY: a reference image adds its own tokens to every step, so a step takes this many times as long as a text step.
+#      MOSS-Image reads a smaller reference than Precise.
+REFERENCE_STEP_RATIO = {"flux2-klein-4b": 1.7, "moss-image": 1.5}
 # WHY: the reference image is read at the size of the result, so a larger size costs more than the curve of a text
 #      request says. The share grows by this much per megapixel above the optimized size, timed at 1024x1024.
-REFERENCE_GROWTH_PER_MEGAPIXEL = 0.24
+#      MOSS-Image reads its reference at one fixed size, so its share stays.
+REFERENCE_GROWTH_PER_MEGAPIXEL = {"flux2-klein-4b": 0.24, "moss-image": 0.0}
 
 
 def matmul_gflops(dtype_name, device=CPU):
@@ -534,8 +602,7 @@ def rounded_seconds(seconds):
 
 
 def setting_steps(name, gen_setting):
-    preset = PRESETS[name]
-    return preset["settings"][gen_setting]["steps"] if preset["backend"] == "diffusers" else preset["steps"]
+    return PRESETS[name]["settings"][gen_setting]["steps"]
 
 
 def work_basis(weights, machine):
@@ -563,7 +630,7 @@ def timed_steps(name, steps, image_request):
     if image_request is None:
         return steps
     if IMAGE_INPUT_MODES[name] == REFERENCE:
-        return steps * REFERENCE_STEP_RATIO
+        return steps * REFERENCE_STEP_RATIO[name]
     share = int(steps * IMAGE_STRENGTHS[name][image_request[1]])
     return max(1, share if PRESETS[name]["backend"] == "diffusers" else min(share + 1, steps))
 
@@ -572,11 +639,13 @@ def setting_estimate(name, gen_setting, machine, image_request=None):
     """Seconds per image and the weights this script would load for one preset and setting."""
     preset = PRESETS[name]
     weights = (pick_dtype(preset, "auto", device=machine["device"]) if preset["backend"] == "diffusers"
-               else SETTING_QUANT[gen_setting])
+               else setting_quant(preset, gen_setting))
     basis, speed = work_basis(weights, machine)
     seconds = WORK_GFLOP_PER_IMAGE[name][gen_setting][basis] / machine["gflops"][speed]
     if image_request:
-        named = {"dtype" if preset["backend"] == "diffusers" else "quant": weights, "steps": setting_steps(name, gen_setting)}
+        # WHY: the setting values tell the estimate whether the step LoRA is on
+        named = ({"dtype": weights, "steps": setting_steps(name, gen_setting)} if preset["backend"] == "diffusers"
+                 else dict(preset["settings"][gen_setting], quant=weights))
         seconds = custom_estimate(name, named, machine, image_request)["seconds"]
     result = {"seconds": rounded_seconds(seconds), "weights": weights,
               "fits_memory": fits_memory(name, weights)}
@@ -604,9 +673,13 @@ def custom_estimate(name, custom, machine, image_request=None):
         default_guidance = preset["settings"][MODEL_DEFAULT]["guidance"]
         pass_ratio = guidance_passes(custom.get("guidance", default_guidance)) / guidance_passes(default_guidance)
     else:
-        weights = custom.get("quant", SETTING_QUANT[MODEL_DEFAULT])
-        settings = (QUANT_SETTING[weights],)
-        pass_ratio = 1
+        # WHY: the step LoRA changes the base of a custom setting, the quantization level changes the timed column
+        base = OPTIMIZED if custom.get("step_lora") == "on" else MODEL_DEFAULT
+        weights = custom.get("quant", setting_quant(preset, base))
+        settings = (base if len(preset["diffusion"]) == 1 else QUANT_SETTING[weights],)
+        # WHY: the work of a setting was timed with its own guidance, the named values count from there
+        guidance = custom.get("guidance", preset["settings"][base]["guidance"])
+        pass_ratio = guidance_passes(guidance) / guidance_passes(preset["settings"][settings[0]]["guidance"])
     basis, speed = work_basis(weights, machine)
     (low_steps, low_work), (high_steps, high_work) = [
         (setting_steps(name, setting), WORK_GFLOP_PER_IMAGE[name][setting][basis]) for setting in (settings[0], settings[-1])]
@@ -636,8 +709,10 @@ def custom_suggestion(name, settings, machine, image_request=None):
     WHY: a machine too slow for the default steps may still afford more steps than the optimized setting
     """
     low, high = setting_steps(name, OPTIMIZED), setting_steps(name, MODEL_DEFAULT)
+    # WHY: the two settings of a preset with a step LoRA differ by that LoRA, and without it the model card asks for
+    #      the default steps, so no step count between them is suggested
     if (settings["recommended"] != OPTIMIZED or high - low < 2 or not settings[MODEL_DEFAULT]["fits_memory"]
-            or settings[OPTIMIZED]["seconds"] > RECOMMEND_MAX_SECONDS):
+            or settings[OPTIMIZED]["seconds"] > RECOMMEND_MAX_SECONDS or "step_lora" in PRESETS[name]):
         return None
     for steps in range(high - 1, low, -1):
         estimate = custom_estimate(name, {"steps": steps}, machine, image_request)
@@ -721,22 +796,34 @@ def input_image_size(pixels, source_size, step, max_pixels):
 
 def image_generation_size(name, resolution, custom_size, source_size):
     """Width and height a resolution choice generates for an input image, at the ratio of that image."""
-    # WHY: a text size gives the pixel count after its range checks, the shape comes from the input image
-    width, height = generation_size(name, resolution, custom_size, ENGINE_DEFAULT_RATIO)
     if PRESETS[name]["backend"] == "diffusers":
+        # WHY: a text size gives the pixel count after its range checks, the shape comes from the input image
+        width, height = generation_size(name, resolution, custom_size, ENGINE_DEFAULT_RATIO)
         return input_image_size(width * height, source_size, DIFFUSERS_INPUT_MULTIPLE, width * height)
-    return input_image_size(width * height, source_size, ENGINE_SIDE_MULTIPLE, ENGINE_MAX_PIXELS[name])
+    return input_image_size(engine_pixels(name, resolution, custom_size), source_size, ENGINE_SIDE_MULTIPLE,
+                            ENGINE_MAX_PIXELS[name])
+
+
+def engine_pixels(name, resolution, custom_size):
+    """Pixel count of an engine preset: the pixel count of the resolution choice, or of the custom size."""
+    preset = PRESETS[name]
+    if resolution != CUSTOM:
+        return optimized_pixels(preset) if resolution == OPTIMIZED else ENGINE_PIXELS[resolution]
+    pixels = custom_size[0] * custom_size[1]
+    if pixels > ENGINE_MAX_PIXELS[name]:
+        fail(EXIT_ARGUMENT, "%s takes up to %d pixels in total, %dx%d has %d"
+             % (name, ENGINE_MAX_PIXELS[name], custom_size[0], custom_size[1], pixels))
+    if pixels < preset.get("optimized_pixels", 0):
+        fail(EXIT_ARGUMENT, "%s takes %d pixels in total or more, %dx%d has %d"
+             % (name, preset["optimized_pixels"], custom_size[0], custom_size[1], pixels))
+    return pixels
 
 
 def generation_size(name, resolution, custom_size, ratio):
     """Width and height a resolution choice generates. ratio applies to the engine presets only."""
     if PRESETS[name]["backend"] == "diffusers":
         return diffusers_size(name, resolution, custom_size)
-    pixels = custom_size[0] * custom_size[1] if resolution == CUSTOM else ENGINE_PIXELS[resolution]
-    if pixels > ENGINE_MAX_PIXELS[name]:
-        fail(EXIT_ARGUMENT, "%s takes up to %d pixels in total, %dx%d has %d"
-             % (name, ENGINE_MAX_PIXELS[name], custom_size[0], custom_size[1], pixels))
-    return engine_size(pixels, ratio, ENGINE_MAX_PIXELS[name])
+    return engine_size(engine_pixels(name, resolution, custom_size), ratio, ENGINE_MAX_PIXELS[name])
 
 
 def time_scale(name, pixels, with_image=False):
@@ -748,7 +835,7 @@ def time_scale(name, pixels, with_image=False):
     (low_pixels, low_scale), (high_pixels, high_scale) = points[index - 1], points[index]
     scale = low_scale + (high_scale - low_scale) * (pixels - low_pixels) / (high_pixels - low_pixels)
     if with_image and IMAGE_INPUT_MODES[name] == REFERENCE:
-        scale *= 1 + REFERENCE_GROWTH_PER_MEGAPIXEL * max(pixels - points[0][0], 0) / 1e6
+        scale *= 1 + REFERENCE_GROWTH_PER_MEGAPIXEL[name] * max(pixels - points[0][0], 0) / 1e6
     return max(scale, 0.0)
 
 
@@ -856,29 +943,39 @@ def check_machine(custom_request=None, resolution_request=None, ratio=ENGINE_DEF
 def custom_values(preset, args):
     """Values named on the command line for --gen-setting custom; stops when a value does not fit the preset."""
     named = {"steps": args.steps, "guidance": args.guidance, "quant": args.quant, "mmap": args.mmap,
-             "text_encoder": args.text_encoder, "dtype": None if args.dtype == "auto" else args.dtype}
+             "text_encoder": args.text_encoder, "step_lora": args.step_lora,
+             "dtype": None if args.dtype == "auto" else args.dtype}
     named = {key: value for key, value in named.items() if value is not None}
-    allowed = (("steps", "guidance", "dtype") if preset["backend"] == "diffusers"
-               else ("steps", "quant", "mmap", "text_encoder"))
+    # WHY: the other engine presets are distilled for fixed steps without guidance. A preset with a step LoRA takes
+    #      both values itself, --step-lora on starts from its optimized setting, off from the model card values
+    if preset["backend"] == "diffusers":
+        allowed = ("steps", "guidance", "dtype")
+    elif "step_lora" in preset:
+        allowed = ("steps", "guidance", "step_lora", "mmap")
+    else:
+        allowed = ("steps", "quant", "mmap", "text_encoder")
     unused = sorted(key for key in named if key not in allowed)
     if unused:
         fail(EXIT_ARGUMENT, "%s does not take %s in a custom setting, it takes %s"
              % (args.preset, ", ".join(unused), ", ".join(allowed)))
     if args.gen_setting == CUSTOM and not named:
         fail(EXIT_ARGUMENT, "--gen-setting custom needs at least one of --steps, --guidance, --dtype, --quant, "
-             "--mmap, --text-encoder")
+             "--mmap, --text-encoder, --step-lora")
     return named
 
 
 def resolve_values(preset, args):
     """Steps, guidance or quantization, and requested dtype of the chosen generation setting."""
     custom = custom_values(preset, args) if args.gen_setting == CUSTOM else {}
-    # WHY: a custom setting changes only the values the user named, the rest follow the default setting
+    # WHY: a custom setting changes only the values the user named, the rest follow the default setting, or the
+    #      optimized setting when the user turns the step LoRA on
     base = MODEL_DEFAULT if args.gen_setting == CUSTOM else args.gen_setting
+    if custom.get("step_lora") == "on":
+        base = OPTIMIZED
     if preset["backend"] == "diffusers":
         values = dict(preset["settings"][base], dtype=args.dtype)
     else:
-        values = {"steps": preset["steps"], "quant": SETTING_QUANT[base], "mmap": "on"}
+        values = dict(preset["settings"][base], quant=setting_quant(preset, base), mmap="on")
     values.update(custom)
     if preset["backend"] == "sdcpp":
         # WHY: the text encoder follows the quantization level unless the user names it
@@ -1110,13 +1207,16 @@ def ensure_engine(engine):
     return binary
 
 
-def ensure_engine_models(preset, quant, text_encoder):
-    """Paths of the three model files by engine role, downloaded when missing."""
+def ensure_engine_models(preset, values, with_image):
+    """Paths of the model files by engine role, downloaded when missing."""
     try:
         from huggingface_hub import hf_hub_download, try_to_load_from_cache
     except ImportError:
         fail(EXIT_DEPENDENCY, "huggingface_hub missing in the skill environment")
-    files = {"diffusion": preset["diffusion"][quant], "llm": TEXT_ENCODERS[text_encoder], "vae": preset["vae"]}
+    files = {"diffusion": preset["diffusion"][values["quant"]], "llm": preset["llm"][values["text_encoder"]],
+             "vae": preset["vae"]}
+    roles = ["tokenizer"] + ["step_lora"] * (values.get("step_lora") == "on") + list(IMAGE_INPUT_ROLES) * with_image
+    files.update({role: preset[role] for role in roles if role in preset})
     # WHY: a file shared with another preset may be cached already, only missing files need disk space
     missing_gb = sum(item["size_gb"] for item in files.values()
                      if not isinstance(try_to_load_from_cache(item["repository"], item["name"],
@@ -1148,6 +1248,52 @@ def image_input_arguments(name, image_input, copy_name):
     return ["-i", copy_name, "--strength", str(image_input["strength"])]
 
 
+def reference_size(name, size):
+    """The size the input image is read at: the generation size, or the limit of the preset at the same ratio."""
+    edge = REFERENCE_MAX_EDGE.get(name)
+    if edge is None or max(size) <= edge:
+        return size
+    return tuple(max(ENGINE_SIDE_MULTIPLE, round(side * edge / max(size) / ENGINE_SIDE_MULTIPLE) * ENGINE_SIDE_MULTIPLE)
+                 for side in size)
+
+
+def moss_sigmas(steps):
+    """Noise levels of a MOSS-Image run, the closing 0 included.
+
+    WHY: the step LoRA was trained at the levels this schedule gives for four steps, and the engine's own schedule ends at
+         another level, so the levels are handed over for every step count.
+    """
+    last = MOSS_SHIFT / (MOSS_LEVELS + MOSS_SHIFT - 1)
+    times = [1 - (1 - last) * index / max(steps - 1, 1) for index in range(steps)]
+    return [round(MOSS_SHIFT * time / (1 + (MOSS_SHIFT - 1) * time), 3) for time in times] + [0.0]
+
+
+def lora_tag(path):
+    """A LoRA at full strength. The engine reads LoRA files from tags inside the prompt, as paths below MODEL_CACHE."""
+    return "<lora:%s:1.0>" % Path(path).relative_to(MODEL_CACHE).as_posix()
+
+
+def model_arguments(models, steps):
+    """Engine arguments of the files only some presets have."""
+    arguments = []
+    for role, option in (("tokenizer", "--tokenizer"), ("vision", "--llm_vision")):
+        if role in models:
+            arguments += [option, engine_path(models[role])]
+    if "step_lora" in models or "edit_lora" in models:
+        arguments += ["--lora-model-dir", engine_path(MODEL_CACHE)]
+    if "tokenizer" in models:
+        arguments += ["--sampling-method", "euler", "--sigmas", ",".join("%g" % level for level in moss_sigmas(steps))]
+    return arguments
+
+
+def engine_prompt(name, prompt, models):
+    """The prompt as the engine reads it: literal brackets for MOSS-Image, then the tags of its LoRA files."""
+    if name != "moss-image":
+        return prompt
+    tags = "".join(lora_tag(models[role]) for role in ("edit_lora", "step_lora") if role in models)
+    return PROMPT_WEIGHT_MARKS.sub(r"\\\1", prompt) + tags
+
+
 def render_with_sdcpp(preset, args, values, size, image_input):
     """Yield (seed, image, seconds, device); the engine renders one image per process."""
     from PIL import Image
@@ -1164,7 +1310,7 @@ def render_with_sdcpp(preset, args, values, size, image_input):
     device = engine_device(engine, args.device)
     # WHY: a size larger than the GPU memory holds ends without an image there, the CPU completes the same request
     advice = ", rerun with --device cpu" if device == GPU else ""
-    models = ensure_engine_models(preset, values["quant"], values["text_encoder"])
+    models = ensure_engine_models(preset, values, image_input is not None)
     # WHY: the engine writes into its working folder, a full path may hold a folder name it cannot read
     scratch = CACHE_ROOT / ("engine-%d.png" % os.getpid())
     input_copy = CACHE_ROOT / ("engine-input-%d.png" % os.getpid())
@@ -1172,10 +1318,12 @@ def render_with_sdcpp(preset, args, values, size, image_input):
         seed = args.seed + index
         command = [str(binary), "--diffusion-model", engine_path(models["diffusion"]),
                    "--llm", engine_path(models["llm"]), "--vae", engine_path(models["vae"]),
-                   "-p", args.prompt, "--cfg-scale", str(ENGINE_CFG_SCALE), "--steps", str(values["steps"]),
+                   "-p", engine_prompt(args.preset, args.prompt, models), "--cfg-scale", str(values["guidance"]),
+                   "--steps", str(values["steps"]),
                    "-W", str(size[0]), "-H", str(size[1]), "--seed", str(seed),
                    "--diffusion-fa", "--vae-tiling",
                    "-t", str(args.threads or os.cpu_count() or 1), "-o", scratch.name]
+        command += model_arguments(models, values["steps"])
         if values["mmap"] == "on":
             # WHY: without --mmap the weights are copied into RAM and small machines run out of memory
             command.append("--mmap")
@@ -1185,7 +1333,7 @@ def render_with_sdcpp(preset, args, values, size, image_input):
         started = time.time()
         try:
             if image_input:
-                fit_input_image(image_input["image"], size).save(input_copy)
+                fit_input_image(image_input["image"], reference_size(args.preset, size)).save(input_copy)
             finished = subprocess.call(command, env=engine_environment(engine), cwd=CACHE_ROOT) == 0
         finally:
             input_copy.unlink(missing_ok=True)
@@ -1282,7 +1430,11 @@ def parse_arguments(argv):
     parser = argparse.ArgumentParser(description="local text-to-image, raw model output")
     parser.add_argument("--check", action="store_true",
                         help="measure this machine and print the recommended generation setting, no image")
-    parser.add_argument("--prompt", help="English prompt, required unless --check")
+    parser.add_argument("--prompt", help="English prompt, required unless --check or --layout")
+    parser.add_argument("--layout", help="layout draft JSON of moss-image, takes the place of --prompt and sets the ratio")
+    parser.add_argument("--text-render", dest="text_render", choices=("off", "on"),
+                        help="the answer on text in the image: off = the model leaves the places empty and "
+                             "text_overlay.py draws every text afterwards, on = the model draws the letters")
     parser.add_argument("--out", help="output directory or file path, required unless --check")
     parser.add_argument("--name", help="base file name (default: first words of the prompt)")
     parser.add_argument("--format", default="png", choices=["png", "jpg"])
@@ -1296,9 +1448,13 @@ def parse_arguments(argv):
     parser.add_argument("--gen-setting", dest="gen_setting", default=OPTIMIZED, choices=GEN_SETTINGS,
                         help="optimized (used when omitted): tuned steps and 4-bit files, default: the model "
                              "publisher's default steps and 8-bit files, custom: the default setting changed by "
-                             "--steps, --guidance, --dtype, --quant, --mmap, --text-encoder")
+                             "--steps, --guidance, --dtype, --quant, --mmap, --text-encoder, --step-lora")
     parser.add_argument("--steps", type=custom_steps, help="custom setting: step count")
-    parser.add_argument("--guidance", type=custom_guidance, help="custom setting: guidance, SD 1.5 family presets")
+    parser.add_argument("--guidance", type=custom_guidance,
+                        help="custom setting: guidance, SD 1.5 family presets and moss-image")
+    parser.add_argument("--step-lora", dest="step_lora", choices=ON_OFF,
+                        help="custom setting of moss-image: on starts from its optimized setting, off from the model "
+                             "card values (off when omitted)")
     parser.add_argument("--quant", choices=QUANT_LEVELS, help="custom setting: quantization level, engine presets")
     parser.add_argument("--mmap", choices=("on", "off"), help="custom setting: memory mapping, engine presets (on when omitted)")
     parser.add_argument("--text-encoder", dest="text_encoder", choices=QUANT_LEVELS,
@@ -1326,8 +1482,15 @@ def parse_arguments(argv):
 
 
 def validate(args):
-    if not (args.prompt and args.out):
-        fail(EXIT_ARGUMENT, "--prompt and --out are required unless --check")
+    if args.layout:
+        if args.preset not in LAYOUT_PRESETS or args.prompt or args.image:
+            fail(EXIT_ARGUMENT, "--layout goes only with %s, without --prompt and --image" % ", ".join(LAYOUT_PRESETS))
+    elif not args.prompt:
+        fail(EXIT_ARGUMENT, "--prompt is required unless --check or --layout")
+    if not args.out:
+        fail(EXIT_ARGUMENT, "--out is required unless --check")
+    if args.text_render and args.preset not in TEXT_PRESETS:
+        fail(EXIT_ARGUMENT, "--text-render goes only with %s" % ", ".join(TEXT_PRESETS))
     if bool(args.width) != bool(args.height):
         fail(EXIT_ARGUMENT, "--width and --height go together")
     if args.width and (args.width <= 0 or args.height <= 0):
@@ -1335,8 +1498,9 @@ def validate(args):
     if args.count < 1:
         fail(EXIT_ARGUMENT, "--count must be 1 or more")
     if args.gen_setting != CUSTOM and (args.steps or args.guidance is not None or args.quant or args.mmap
-                                       or args.text_encoder):
-        fail(EXIT_ARGUMENT, "--steps, --guidance, --quant, --mmap, and --text-encoder go with --gen-setting custom")
+                                       or args.text_encoder or args.step_lora):
+        fail(EXIT_ARGUMENT, "--steps, --guidance, --quant, --mmap, --text-encoder, and --step-lora go with "
+             "--gen-setting custom")
     if not (0.0 <= args.anchor_x <= 1.0 and 0.0 <= args.anchor_y <= 1.0):
         fail(EXIT_ARGUMENT, "--anchor-x and --anchor-y must be within 0.0-1.0")
     validate_resolution(args)
@@ -1349,8 +1513,11 @@ def validate_resolution(args):
         fail(EXIT_ARGUMENT, "--resolution-size goes with --resolution custom")
 
 
-def target_ratio(args):
-    """Ratio of the engine presets: the target size, the custom size the user named, then the default ratio."""
+def target_ratio(args, draft=None):
+    """Ratio of the engine presets: the layout draft, the target size, the custom size the user named, then the
+    default ratio."""
+    if draft:
+        return draft["width"], draft["height"]
     if args.width:
         return args.width, args.height
     return args.resolution_size or ENGINE_DEFAULT_RATIO
@@ -1375,14 +1542,26 @@ def main(argv=None):
     validate(args)
     values = resolve_values(preset, args)
     image_input = load_image_input(args)
+    draft = None
+    if args.layout:
+        # WHY: only a layout run needs the converter, so a text request never loads it
+        from layout_prompt import prompt_at, read_draft
+
+        draft = read_draft(args.layout)
     if image_input:
         size = image_generation_size(args.preset, args.resolution, args.resolution_size, image_input["image"].size)
         if image_input["strength"] and preset["backend"] == "diffusers":
             check_steps(values["steps"], image_input["strength"])
     else:
-        size = generation_size(args.preset, args.resolution, args.resolution_size, target_ratio(args))
+        size = generation_size(args.preset, args.resolution, args.resolution_size, target_ratio(args, draft))
+    if draft:
+        args.prompt = prompt_at(draft, size)
+    if values.get("step_lora") == "on" and args.steps is None:
+        values["steps"] = step_lora_steps(size[0] * size[1])
     render = render_with_sdcpp if preset["backend"] == "sdcpp" else render_with_diffusers
-    basename = args.name or SAFE_NAME_PATTERN.sub("_", " ".join(args.prompt.split()[:6]).lower()).strip("_")[:60] or "image"
+    # WHY: the prompt of a layout is one line of JSON, the file name of the draft tells more
+    words = Path(args.layout).stem if draft else " ".join(args.prompt.split()[:6])
+    basename = args.name or SAFE_NAME_PATTERN.sub("_", words.lower()).strip("_")[:60] or "image"
     for index, (seed, image, seconds, device) in enumerate(render(preset, args, values, size, image_input)):
         if args.width:
             image = fit_to_size(image, args.width, args.height, args.anchor_x, args.anchor_y)
@@ -1390,9 +1569,11 @@ def main(argv=None):
         save(image, destination, args.format)
         verify_image(destination, args.format, image.size)
         print(json.dumps({"path": str(destination), "prompt": args.prompt, "seed": seed, "preset": args.preset,
-                          "gen_setting": args.gen_setting, "steps": values["steps"], "device": device,
+                          "gen_setting": args.gen_setting, "steps": values["steps"], "guidance": values["guidance"],
+                          "step_lora": values.get("step_lora"), "device": device,
                           "resolution": args.resolution,
                           "generation_size": "%dx%d" % size, "size": "%dx%d" % image.size,
+                          "text_render": args.text_render,
                           "seconds": round(seconds, 1), **image_input_report(image_input)}, ensure_ascii=False), flush=True)
     return 0
 

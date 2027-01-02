@@ -19,13 +19,14 @@ import sys
 import time
 import urllib.request
 
-from common import (AUTO, CACHE_ROOT, CPU, CUSTOM, DIFFUSERS_CUSTOM_KEYS, DIFFUSERS_EDGE_MULTIPLE, DIFFUSERS_EDGES,
-                    DIFFUSERS_INPUT_MULTIPLE, DIFFUSERS_SETTING_VALUES, ENGINE_CUSTOM_KEYS, ENGINE_DEFAULT_RATIO,
-                    ENGINE_MAX_PIXELS, ENGINE_PIXELS, ENGINE_SIDE_MULTIPLE, ENGINE_STEPS, EXIT_MISSING_DEPENDENCY,
-                    IMAGE_INPUT_MODES, IMAGE_STRENGTHS, IMAGE_TASK_PRESETS, IMAGE_TASKS,
-                    MEMORY_REQUIREMENTS_GB, MODEL_CACHE, MODEL_DEFAULT, OPTIMIZED, REFERENCE, SETTING_QUANT, diffusers_memory_gb,
-                    diffusers_size, engine_directory, engine_gpus, engine_memory_gb, engine_pixels, engine_size, fail,
-                    free_disk_gb, input_image_size, log, parse_gen_custom, parse_ratio, parse_resolution_custom, platform_engine)
+from common import (AUTO, CACHE_ROOT, CPU, CUSTOM, DIFFUSERS_CUSTOM_KEYS, DIFFUSERS_EDGES, DIFFUSERS_EDGE_MULTIPLE,
+                    DIFFUSERS_INPUT_MULTIPLE, DIFFUSERS_SETTING_VALUES, ENGINE_4BIT_ONLY, ENGINE_DEFAULT_RATIO,
+                    ENGINE_MAX_PIXELS, ENGINE_SETTING_VALUES, ENGINE_SIDE_MULTIPLE, EXIT_MISSING_DEPENDENCY,
+                    IMAGE_INPUT_MODES, IMAGE_STRENGTHS, IMAGE_TASKS, IMAGE_TASK_PRESETS, MEMORY_REQUIREMENTS_GB,
+                    MODEL_CACHE, MODEL_DEFAULT, OPTIMIZED, REFERENCE, SETTING_QUANT, diffusers_memory_gb,
+                    diffusers_size, engine_custom_keys, engine_directory, engine_gpus, engine_memory_gb, engine_pixels,
+                    engine_size, fail, free_disk_gb, input_image_size, log, optimized_engine_pixels, parse_gen_custom,
+                    parse_ratio, parse_resolution_custom, platform_engine, setting_quant)
 
 HUB_URL = "https://huggingface.co"
 HUB_TIMEOUT_SECONDS = 10
@@ -50,17 +51,22 @@ WORK_GFLOP_PER_IMAGE = {
     # WHY: the engine presets run quantized in their own engine, the float32 benchmark is the closest proxy
     "flux2-klein-4b": {OPTIMIZED: {"fp32": 152500}, MODEL_DEFAULT: {"fp32": 145600}},
     "z-image-turbo": {OPTIMIZED: {"fp32": 340000}, MODEL_DEFAULT: {"fp32": 316600}},
+    # WHY: the default setting of MOSS-Image was not timed, its value counts 50 steps run twice each from the step time
+    #      of the optimized setting
+    "moss-image": {OPTIMIZED: {"fp32": 205400}, MODEL_DEFAULT: {"fp32": 4600000}},
 }
 QUANT_SETTING = {quant: setting for setting, quant in SETTING_QUANT.items()}
 # WHY: text encoding and VAE decoding do not repeat per step. Their share of one image, taken from the stage
 #      timings the engine logs for the default setting of Precise, is applied to both engine presets because
 #      they share the text encoder and decode the same image size
 ENGINE_FIXED_GFLOP = 25600
-# WHY: a reference image adds its own tokens to every step, so a step takes this many times as long as a text step
-REFERENCE_STEP_RATIO = 1.7
+# WHY: a reference image adds its own tokens to every step, so a step takes this many times as long as a text step.
+#      MOSS-Image reads a smaller reference than Precise.
+REFERENCE_STEP_RATIO = {"flux2-klein-4b": 1.7, "moss-image": 1.5}
 # WHY: the reference image is read at the size of the result, so a larger size costs more than the curve of a text
 #      request says. The share grows by this much per megapixel above the optimized size, timed at 1024x1024.
-REFERENCE_GROWTH_PER_MEGAPIXEL = 0.24
+#      MOSS-Image reads its reference at one fixed size, so its share stays.
+REFERENCE_GROWTH_PER_MEGAPIXEL = {"flux2-klein-4b": 0.24, "moss-image": 0.0}
 # WHY: the answer on how much of the original to keep comes after the estimate, the middle answer stands for it
 ESTIMATE_SOURCE_KEEP = "balanced"
 # WHY: the default setting is recommended when it fits memory and keeps the wait short: at most this many
@@ -85,6 +91,8 @@ RESOLUTION_TIME_SCALE = {
                        (2048 * 2048, 25.5)),
     "z-image-turbo": ((384 * 512, 1.0), (720 * 720, 2.67), (1024 * 1024, 6.65), (1280 * 1280, 11.01),
                       (1536 * 1536, 19.75)),
+    # WHY: timed up to 1024x1024. The larger sizes follow the curve of Precise and the steps the step LoRA needs there.
+    "moss-image": ((512 * 512, 1.0), (1024 * 1024, 4.55), (1536 * 1024, 11.0), (2048 * 2048, 49.9)),
 }
 # WHY: a custom suggestion walks from the default size toward the optimized size in these steps of edge length
 SUGGESTION_EDGE_STEP = 64
@@ -290,7 +298,7 @@ def rounded_seconds(seconds):
 def setting_steps(preset, gen_setting):
     if preset in DIFFUSERS_SETTING_VALUES:
         return DIFFUSERS_SETTING_VALUES[preset][gen_setting]["steps"]
-    return ENGINE_STEPS[preset]
+    return ENGINE_SETTING_VALUES[preset][gen_setting]["steps"]
 
 
 def work_basis(weights, machine):
@@ -305,7 +313,7 @@ def work_basis(weights, machine):
 def optimized_pixels(preset):
     if preset in DIFFUSERS_EDGES:
         return DIFFUSERS_EDGES[preset][OPTIMIZED] ** 2
-    return ENGINE_PIXELS[OPTIMIZED]
+    return optimized_engine_pixels(preset)
 
 
 def memory_need_gb(preset, weights, mmap="on", text_encoder=None, pixels=None):
@@ -330,7 +338,7 @@ def timed_steps(preset, steps, task):
     if task is None:
         return steps
     if IMAGE_INPUT_MODES[preset] == REFERENCE:
-        return steps * REFERENCE_STEP_RATIO
+        return steps * REFERENCE_STEP_RATIO[preset]
     share = int(steps * IMAGE_STRENGTHS[preset][ESTIMATE_SOURCE_KEEP])
     return max(1, share if preset in DIFFUSERS_SETTING_VALUES else min(share + 1, steps))
 
@@ -340,12 +348,14 @@ def setting_estimate(preset, gen_setting, machine, task=None):
     if preset in MEMORY_REQUIREMENTS_GB:
         weights = pick_dtype(MEMORY_REQUIREMENTS_GB[preset]["fp32"], device=machine["device"])
     else:
-        weights = SETTING_QUANT[gen_setting]
+        weights = setting_quant(preset, gen_setting)
     basis, speed = work_basis(weights, machine)
     seconds = WORK_GFLOP_PER_IMAGE[preset][gen_setting][basis] / machine["gflops"][speed]
     if task:
-        named = {"dtype" if preset in DIFFUSERS_SETTING_VALUES else "quant": weights}
-        seconds = custom_estimate(preset, dict(named, steps=setting_steps(preset, gen_setting)), machine, task)["seconds"]
+        # WHY: the setting values tell the estimate whether the step LoRA is on
+        named = ({"dtype": weights, "steps": setting_steps(preset, gen_setting)} if preset in DIFFUSERS_SETTING_VALUES
+                 else dict(ENGINE_SETTING_VALUES[preset][gen_setting], quant=weights))
+        seconds = custom_estimate(preset, named, machine, task)["seconds"]
     result = {"seconds": rounded_seconds(seconds), "weights": weights,
               "fits_memory": fits_memory(preset, weights)}
     if preset not in MEMORY_REQUIREMENTS_GB:
@@ -372,9 +382,13 @@ def custom_estimate(preset, custom, machine, task=None):
         default_guidance = DIFFUSERS_SETTING_VALUES[preset][MODEL_DEFAULT]["guidance"]
         pass_ratio = guidance_passes(custom.get("guidance", default_guidance)) / guidance_passes(default_guidance)
     else:
-        weights = custom.get("quant", SETTING_QUANT[MODEL_DEFAULT])
-        settings = (QUANT_SETTING[weights],)
-        pass_ratio = 1
+        # WHY: the step LoRA changes the base of a custom setting, the quantization level changes the timed column
+        base = OPTIMIZED if custom.get("step_lora") == "on" else MODEL_DEFAULT
+        weights = custom.get("quant", setting_quant(preset, base))
+        settings = (base if preset in ENGINE_4BIT_ONLY else QUANT_SETTING[weights],)
+        # WHY: the work of a setting was timed with its own guidance, the named values count from there
+        guidance = custom.get("guidance", ENGINE_SETTING_VALUES[preset][base]["guidance"])
+        pass_ratio = guidance_passes(guidance) / guidance_passes(ENGINE_SETTING_VALUES[preset][settings[0]]["guidance"])
     basis, speed = work_basis(weights, machine)
     (low_steps, low_work), (high_steps, high_work) = [
         (setting_steps(preset, name), WORK_GFLOP_PER_IMAGE[preset][name][basis]) for name in (settings[0], settings[-1])]
@@ -423,7 +437,7 @@ def time_scale(preset, pixels, task=None):
     (low_pixels, low_scale), (high_pixels, high_scale) = points[index - 1], points[index]
     scale = low_scale + (high_scale - low_scale) * (pixels - low_pixels) / (high_pixels - low_pixels)
     if task and IMAGE_INPUT_MODES[preset] == REFERENCE:
-        scale *= 1 + REFERENCE_GROWTH_PER_MEGAPIXEL * max(pixels - points[0][0], 0) / 1e6
+        scale *= 1 + REFERENCE_GROWTH_PER_MEGAPIXEL[preset] * max(pixels - points[0][0], 0) / 1e6
     return max(scale, 0.0)
 
 
@@ -496,7 +510,7 @@ def resolution_block(preset, settings, ratio, task=None):
 
 
 def check_custom_request(preset, custom):
-    allowed = DIFFUSERS_CUSTOM_KEYS if preset in DIFFUSERS_SETTING_VALUES else ENGINE_CUSTOM_KEYS
+    allowed = DIFFUSERS_CUSTOM_KEYS if preset in DIFFUSERS_SETTING_VALUES else engine_custom_keys(preset)
     unused = sorted(set(custom) - set(allowed))
     if unused:
         sys.stderr.write("%s does not take %s in a custom setting, it takes %s\n" % (preset, ", ".join(unused), ", ".join(allowed)))

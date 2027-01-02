@@ -12,7 +12,7 @@ When the candidate generation answer is automatic, decide the multiplier after t
 
 1x is recommended in the cases below.
 
-- The precise or high-quality preset is in use. Both take long per image, so one more candidate costs much time.
+- The precise, high-quality, or graphic preset is in use. All three take long per image, so one more candidate costs much time.
 - An object icon or a landscape scene with no subject prone to shape defects.
 
 Decide the multiplier by the recommended criteria below.
@@ -30,7 +30,7 @@ Choose b) all candidates only in the cases below.
 - Candidate selection is user selection and face restoration scope is always. Faces differ significantly before and after restoration, so the contact sheet must show restored images for the user to select by the final look.
 - The request shows an intent to receive every alternative.
 
-- When the answer on the face restoration tool holds Precise, choose b only for a request for every alternative. Precise takes from several minutes to tens of minutes per face, so the wait grows with the number of candidates.
+- When the answer on the face restoration tool holds Precise or Graphic, choose b only for a request for every alternative. Both take from several minutes to tens of minutes per face, so the wait grows with the number of candidates.
 - When only final upscaling applies and the request shows no intent to receive every alternative, keep a. Final upscaling mostly changes sharpness and size, so it has little effect on comparing framing and expression.
 - Before generation starts, report the choice and a one-line reason. Then proceed without waiting for confirmation.
 
@@ -48,14 +48,14 @@ PY scripts/generate_sdcpp.py "an elderly man reading a newspaper on a park bench
 ```
 
 - For target images that share a prompt, run once with `--count` set to target count times multiplier. When each target image has its own prompt, set `--count` for each prompt to the multiplier.
-- The precise and high-quality presets generate one image per run. Run each candidate separately with the seed increased by 1 and a new file name. Start the next run after the previous one finishes.
+- The precise, high-quality, and graphic presets generate one image per run. Run each candidate separately with the seed increased by 1 and a new file name. Start the next run after the previous one finishes.
 - Generate candidates in the output folder. The generation scripts and finalize.py read preflight.json from the output folder, so saving into a subfolder stops them with exit code 2. Spares are moved to the `candidates` folder after adoption (the candidate adoption section below).
 
 ## Candidate adoption
 
 When the multiplier in force is 2 or more, check the whole candidate pool, then adopt the target count.
 
-1. Check every candidate on its original file with the items of the visual check section in SKILL.md. When face restoration scope is always, follow the spare candidate finishing value in force. With all candidates, restore every candidate once and check the restored images. With adopted only, check the originals, then restore only the adopted images and judge them on the restored versions. Compare three-quarter view and profile faces, and faces restored with SD 1.5 inpainting or Precise, with the original at each restoration, following the non-frontal face rule in postprocess.md. For a candidate whose original was adopted, use the original in place of the restored image in later steps.
+1. Check every candidate on its original file with the items of the visual check section in SKILL.md. When face restoration scope is always, follow the spare candidate finishing value in force. With all candidates, restore every candidate once and check the restored images. With adopted only, check the originals, then restore only the adopted images and judge them on the restored versions. Compare three-quarter view and profile faces, and faces restored with SD 1.5 inpainting, Precise, or Graphic, with the original at each restoration, following the non-frontal face rule in postprocess.md. For a candidate whose original was adopted, use the original in place of the restored image in later steps.
 2. Build the contact sheet from all candidates. If every candidate received face restoration, use the restored images. Otherwise use the generated originals. Final upscaling comes after adoption, so the sheet does not reflect it.
 3. Adopt according to the candidate selection answer.
 4. If spare candidate finishing is all candidates and final upscaling was selected, apply final upscaling once to each spare. The input is the restored image if there is one, the generated original otherwise. finalize.py reads preflight.json from the output folder, so apply it in the output folder before moving. Skip it if the user asked to delete the spares.

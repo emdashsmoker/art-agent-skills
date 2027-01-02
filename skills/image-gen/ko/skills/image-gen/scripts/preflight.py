@@ -14,7 +14,7 @@ import re
 import sys
 
 from common import (CUSTOM, EXIT_OK, EXIT_QUERY_OR_ARGUMENT, GEN_SETTINGS, IMAGE_INPUT_MODES, IMAGE_TASK_PRESETS,
-                    IMAGE_TASKS, INITIAL, PREFLIGHT_FILENAME, REGION, RESOLUTIONS, SOURCE_KEEPS, STYLE,
+                    IMAGE_TASKS, INITIAL, PREFLIGHT_FILENAME, PRESET_METHODS, REGION, RESOLUTIONS, SOURCE_KEEPS, STYLE,
                     parse_gen_custom, parse_resolution_custom)
 
 AUTO = "auto"
@@ -23,8 +23,9 @@ WHOLE_NUMBER_HINT = "use a whole number of 1 or more"
 AUTO_OR_WHOLE_NUMBER_HINT = "use auto or a whole number of 1 or more"
 REGEN_SCALE_HINT = "use auto, unlimited, or a whole number of 1 or more"
 SPARE_FINISH_DECISIONS = ["adopted", "all"]
-PRECISE_METHOD = "precise"
-FACE_TOOLS = ("gfpgan", "sd15", PRECISE_METHOD)
+FACE_TOOLS = ("gfpgan", "sd15", *PRESET_METHODS)
+# Presets that place letters in an image, the text question goes only with them
+TEXT_PRESETS = ("moss-image", "z-image-turbo", "flux2-klein-4b")
 # A combination of face tools: a comma starts a tool to try when a defect remains, a plus applies a tool to the result before it
 FACE_TOOL_JOINTS = "[,+]"
 RESOLUTION_ITEMS = ("resolution", "face_resolution", "region_resolution")
@@ -49,13 +50,14 @@ CHOICES = {
     "face_resolution": list(RESOLUTIONS),
     "finger_inpaint": ["off", "on"],
     "toe_inpaint": ["off", "on"],
-    "region_method": ["basic", PRECISE_METHOD],
+    "region_method": ["basic", *PRESET_METHODS],
     "region_resolution": list(RESOLUTIONS),
     "candidate_pick": ["auto", "user"],
     "spare_finish": SPARE_FINISH_DECISIONS + [AUTO],
     "upfront_workaround": ["off", "optimize", "max"],
     "gen_setting": list(GEN_SETTINGS),
     "resolution": list(RESOLUTIONS),
+    "text_render": ["off", "on"],
 }
 
 QUERY_LABELS = {
@@ -63,16 +65,18 @@ QUERY_LABELS = {
     "trim": "edge trim (off, same = same ratio only, free = free ratio with preview, free-auto = free ratio chosen automatically)",
     "postfix": "defect post-processing (auto, bypass = seed and prompt changes only, ask = ask each time)",
     "face_scope": "face restoration scope (defect = only on face defects, always, off)",
-    "face_tool": "face restoration tool (gfpgan = GFPGAN, sd15 = SD 1.5 inpainting, precise = the Precise preset, or a "
+    "face_tool": "face restoration tool (gfpgan = GFPGAN, sd15 = SD 1.5 inpainting, precise = the Precise preset, "
+                 "graphic = the Graphic preset, or a "
                  "combination in the order the user gives: gfpgan,sd15 tries sd15 when a defect remains after gfpgan, "
                  "sd15+gfpgan applies gfpgan to the result of sd15)",
-    "face_resolution": "resolution of face restoration with Precise (optimized = tuned size, default = the training "
+    "face_resolution": "resolution of face restoration with Precise or Graphic (optimized = tuned size, default = the training "
                        "resolution of the model, custom = the size the user names, given with "
                        "--face-resolution-custom)",
     "finger_inpaint": "finger and limb redrawing (off, on)",
     "toe_inpaint": "toe redrawing, the second letter of the same item (off, on, off when the user gives one letter)",
-    "region_method": "region redrawing method for defects (basic = SD 1.5 inpainting, precise = the Precise preset)",
-    "region_resolution": "resolution of region redrawing with Precise (optimized = tuned size, default = the training "
+    "region_method": "region redrawing method for defects (basic = SD 1.5 inpainting, precise = the Precise preset, "
+                     "graphic = the Graphic preset)",
+    "region_resolution": "resolution of region redrawing with Precise or Graphic (optimized = tuned size, default = the training "
                          "resolution of the model, custom = the size the user names, given with "
                          "--region-resolution-custom)",
     "candidates": "candidate multiplier (a whole number of 1 or more, or auto)",
@@ -89,6 +93,8 @@ QUERY_LABELS = {
                   "custom = the size the user names, given with --resolution-custom)",
     "source_keep": "how much of the original to keep in a style change (source = the original first, balanced, "
                    "style = the new style first)",
+    "text_render": "letters inside the image (off = the model leaves the places empty and code draws every text, on = the "
+                   "model draws the letters, checked against the request)",
 }
 
 # WHY: these answers show images to the user and wait for a choice, which needs a way to display images
@@ -196,7 +202,7 @@ def required_items(args, multiplier):
         # WHY: Precise redraws a distorted part better and takes minutes and gigabytes more, so the user weighs it
         if args.postfix != "bypass" and args.task != REGION:
             items.append("region_method")
-            if args.region_method == PRECISE_METHOD:
+            if args.region_method in PRESET_METHODS:
                 items.append("region_resolution")
     if args.subject == Subject.PERSON.value:
         items.append("face_scope")
@@ -205,7 +211,7 @@ def required_items(args, multiplier):
         #      minutes, so the user weighs the look against the time
         if face_restoration_runs(args):
             items.append("face_tool")
-            if PRECISE_METHOD in face_tools(args.face_tool):
+            if set(PRESET_METHODS) & set(face_tools(args.face_tool)):
                 items.append("face_resolution")
         if args.postfix != "bypass":
             items += ["finger_inpaint", "toe_inpaint"]
@@ -213,6 +219,9 @@ def required_items(args, multiplier):
     #      initial image, a reference image has none, so the answer is asked only where it changes the result
     if args.task == STYLE and IMAGE_INPUT_MODES.get(args.preset) == INITIAL:
         items.append("source_keep")
+    # WHY: letters drawn by a model stay unreliable and fixing them takes time, so the user decides who draws them
+    if args.visible_text:
+        items.append("text_render")
     # WHY: with one image per target there is nothing to pick from and no spare to finish
     if multiplier is not None and multiplier >= 2:
         if args.display == Display.AVAILABLE.value:
@@ -258,6 +267,13 @@ def task_problems(args):
     return []
 
 
+def text_problems(args):
+    """Letters in the image need a preset that can place them."""
+    if args.visible_text and args.preset not in TEXT_PRESETS:
+        return ["--visible-text needs --preset, one of %s" % ", ".join(TEXT_PRESETS)]
+    return []
+
+
 def resolution_custom_answer(text):
     """The custom generation resolution, checked here so a typo never reaches a long run."""
     try:
@@ -285,6 +301,8 @@ def parse_arguments(argv):
     parser.add_argument("--task", choices=IMAGE_TASKS, help="what to do with the input image, omit for a text request")
     parser.add_argument("--source-keep", dest="source_keep", choices=SOURCE_KEEPS,
                         help="with --task %s on Standard and High quality: how much of the original to keep" % STYLE)
+    parser.add_argument("--visible-text", dest="visible_text", action="store_true",
+                        help="the request needs letters inside the image, asks the text question")
     for name, values in CHOICES.items():
         parser.add_argument(flag(name), dest=name, choices=values)
     parser.add_argument("--face-tool", dest="face_tool", type=face_tool_answer,
@@ -303,7 +321,8 @@ def parse_arguments(argv):
     parser.add_argument("--regen-scale-reason", dest="regen_scale_reason",
                         help="with --regen-scale auto: one-line reason for the decided multiplier")
     parser.add_argument("--gen-custom", dest="gen_custom", type=custom_answer,
-                        help="with --gen-setting custom: key=value pairs of steps, guidance, dtype, quant")
+                        help="with --gen-setting custom: key=value pairs of steps, guidance, dtype, quant, mmap, "
+                             "text_encoder, step_lora")
     parser.add_argument("--resolution-custom", dest="resolution_custom", type=resolution_custom_answer,
                         help="with --resolution custom: the size the user named, one number or WxH")
     parser.add_argument("--face-resolution-custom", dest="face_resolution_custom", type=resolution_custom_answer,
@@ -332,6 +351,9 @@ def main(argv=None):
     problems = task_problems(args)
     if problems:
         return refuse("The task of the input image does not fit, ask again and rerun:", problems)
+    problems = text_problems(args)
+    if problems:
+        return refuse("The preset does not fit the letters in the image, ask again and rerun:", problems)
     problems = auto_problems(args, "candidates")
     if problems:
         return refuse("Incomplete candidate multiplier record:", problems)

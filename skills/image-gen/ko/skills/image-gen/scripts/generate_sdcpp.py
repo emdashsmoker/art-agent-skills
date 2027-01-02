@@ -22,21 +22,26 @@ import hashlib
 import json
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
 import time
 import urllib.request
 import zipfile
+from pathlib import Path
 
-from common import (AUTO, CACHE_ROOT, CPU, CUSTOM, DEVICE_CHOICES, ENGINE_ASSETS, ENGINE_CUSTOM_KEYS,
-                    ENGINE_DEFAULT_RATIO, ENGINE_MAX_PIXELS, ENGINE_MAX_RATIO, ENGINE_RELEASE_URL, ENGINE_SIDE_MULTIPLE,
-                    ENGINE_STEPS, EXIT_INTEGRITY_FAILURE, EXIT_INVALID_OUTPUT, EXIT_MISSING_DEPENDENCY, EXIT_NETWORK_FAILURE,
-                    EXIT_QUERY_OR_ARGUMENT, EXIT_RESOURCE_SHORTAGE, EXIT_UNSUPPORTED_PLATFORM, GPU, IMAGE_INPUT_MODES,
-                    MODEL_CACHE, MODEL_DEFAULT, REFERENCE, SETTING_QUANT, check_custom_keys, clamp_ratio, engine_directory,
-                    engine_environment, engine_gpus, engine_memory_gb, engine_path, engine_pixels, engine_size, fail,
-                    fit_input_image, free_disk_gb, image_input_report, input_image_size, load_image_input, load_preflight, log,
-                    parse_ratio, platform_engine, recorded_gen_setting, recorded_resolution, strength_argument)
+from common import (AUTO, CACHE_ROOT, CPU, CUSTOM, DEVICE_CHOICES, ENGINE_ASSETS, ENGINE_DEFAULT_RATIO,
+                    ENGINE_MAX_PIXELS, ENGINE_MAX_RATIO, ENGINE_RELEASE_URL, ENGINE_SETTING_VALUES,
+                    ENGINE_SIDE_MULTIPLE, EXIT_INTEGRITY_FAILURE, EXIT_INVALID_OUTPUT, EXIT_MISSING_DEPENDENCY,
+                    EXIT_NETWORK_FAILURE, EXIT_QUERY_OR_ARGUMENT, EXIT_RESOURCE_SHORTAGE, EXIT_UNSUPPORTED_PLATFORM,
+                    GPU, IMAGE_INPUT_MODES, MODEL_CACHE, MODEL_DEFAULT, OPTIMIZED, REFERENCE, check_custom_keys,
+                    clamp_ratio, engine_custom_keys, engine_directory, engine_environment, engine_gpus,
+                    engine_memory_gb, engine_path, engine_pixels, engine_size, fail, fit_input_image, free_disk_gb,
+                    image_input_report, input_image_size, load_image_input, load_preflight, log, parse_ratio,
+                    platform_engine, recorded_gen_setting, recorded_resolution, setting_quant, step_lora_steps,
+                    strength_argument)
+from layout_prompt import prompt_at, read_draft
 from probe import total_ram_gb
 
 
@@ -45,25 +50,31 @@ def model_file(repository, name, revision, size_gb):
     return {"repository": repository, "name": name, "revision": revision, "size_gb": size_gb}
 
 
-# WHY: both presets were trained on the text features of Qwen3-4B, so one file per quantization level serves
-#      both. 4-bit files fit small memory, 8-bit files stay closer to the published weights.
+# WHY: Precise and High quality were trained on the text features of Qwen3-4B, so one file per quantization level
+#      serves both. 4-bit files fit small memory, 8-bit files stay closer to the published weights.
 TEXT_ENCODER_REVISION = "22c9fc8a8c7700b76a1789366280a6a5a1ad1120"
 TEXT_ENCODERS = {
     "q4": model_file("unsloth/Qwen3-4B-GGUF", "Qwen3-4B-Q4_K_M.gguf", TEXT_ENCODER_REVISION, 2.5),
     "q8": model_file("unsloth/Qwen3-4B-GGUF", "Qwen3-4B-Q8_0.gguf", TEXT_ENCODER_REVISION, 4.3),
 }
+QWEN35_REVISION = "3885219b6810b007914f3a7950a8d1b469d598a5"
 FLUX2_REVISION = "0084d1df98e2e2137fe776d55170bc4792ec1d66"
 Z_IMAGE_REVISION = "c61c0e422dc8b541b7548cf33a4ef8302b0f8085"
+MOSS_REVISION = "2df0cb525ccf55467c6f8a9ee52fa8310db23b34"
+# WHY: FLUX.2 klein and MOSS-Image decode with the same autoencoder, so one file serves both
+FLUX2_VAE = model_file("black-forest-labs/FLUX.2-klein-4B", "vae/diffusion_pytorch_model.safetensors",
+                       "e7b7dc27f91deacad38e78976d1f2b499d76a294", 0.2)
 PRESETS = {
     "flux2-klein-4b": {
+        "llm": TEXT_ENCODERS,
         "diffusion": {
             "q4": model_file("unsloth/FLUX.2-klein-4B-GGUF", "flux-2-klein-4b-Q4_0.gguf", FLUX2_REVISION, 2.5),
             "q8": model_file("unsloth/FLUX.2-klein-4B-GGUF", "flux-2-klein-4b-Q8_0.gguf", FLUX2_REVISION, 4.3),
         },
-        "vae": model_file("black-forest-labs/FLUX.2-klein-4B", "vae/diffusion_pytorch_model.safetensors",
-                          "e7b7dc27f91deacad38e78976d1f2b499d76a294", 0.2),
+        "vae": FLUX2_VAE,
     },
     "z-image-turbo": {
+        "llm": TEXT_ENCODERS,
         "diffusion": {
             "q4": model_file("leejet/Z-Image-Turbo-GGUF", "z_image_turbo-Q4_0.gguf", Z_IMAGE_REVISION, 3.7),
             "q8": model_file("leejet/Z-Image-Turbo-GGUF", "z_image_turbo-Q8_0.gguf", Z_IMAGE_REVISION, 6.6),
@@ -71,9 +82,34 @@ PRESETS = {
         "vae": model_file("Tongyi-MAI/Z-Image-Turbo", "vae/diffusion_pytorch_model.safetensors",
                           "f332072aa78be7aecdf3ee76d5c247082da564a6", 0.2),
     },
+    "moss-image": {
+        "llm": {
+            "q4": model_file("unsloth/Qwen3.5-9B-GGUF", "Qwen3.5-9B-Q4_K_M.gguf", QWEN35_REVISION, 5.7),
+        },
+        "diffusion": {
+            "q4": model_file("leejet/MOSS-Image-SFT-GGUF", "MOSS-Image-SFT-Q4_0.gguf", MOSS_REVISION, 3.4),
+        },
+        "vae": FLUX2_VAE,
+        # WHY: the engine has the vocabulary of Qwen3 built in, Qwen3.5 uses another one
+        "tokenizer": model_file("OpenMOSS-Team/MOSS-Image-SFT", "tokenizer/tokenizer.json",
+                                "f972bd4b4b9e3852133cc5da954d87bc32cd8fb9", 0.1),
+        "step_lora": model_file("akhaliq/MOSS-Image-SFT-4-steps", "lora.safetensors",
+                                "2ded95c37a029360245926fe72e475e30039bbfb", 1.2),
+        # Files of an input image only: the vision part of the text encoder and the LoRA that teaches editing
+        "vision": model_file("unsloth/Qwen3.5-9B-GGUF", "mmproj-BF16.gguf", QWEN35_REVISION, 1.0),
+        "edit_lora": model_file("akhaliq/MOSS-Image-Edit-HQ", "armV5-moss-edit-lora.safetensors",
+                                "ee1493ba577437e70b88bc4499b85cc7aa4594ca", 0.5),
+    },
 }
-# WHY: both presets are distilled to run without guidance, their upstream examples use cfg 1.0
-CFG_SCALE = 1.0
+# WHY: only MOSS-Image was trained on prompts that place each text and object in a box
+LAYOUT_PRESETS = ("moss-image",)
+IMAGE_INPUT_ROLES = ("vision", "edit_lora")
+# The noise schedule of the published MOSS-Image pipeline: evenly spaced times, shifted, and snapped to its 1000 levels
+MOSS_SHIFT, MOSS_LEVELS = 5.0, 1000
+# WHY: the card of the edit LoRA trains on references up to this edge, larger ones only add time
+REFERENCE_MAX_EDGE = {"moss-image": 384}
+# WHY: the engine reads these as prompt weights and drops them, a layout written as JSON needs them as they are
+PROMPT_WEIGHT_MARKS = re.compile(r"([\\()\[\]])")
 DISK_MARGIN_GB = 0.3
 DEFAULT_SEED = 42
 # WHY: mismatched quantized files can silently return a flat single-colour image
@@ -125,6 +161,52 @@ def image_input_arguments(preset_name, image_input, copy_name):
     return ["-i", copy_name, "--strength", str(image_input["strength"])]
 
 
+def reference_size(preset_name, size):
+    """The size the input image is read at: the generation size, or the limit of the preset at the same ratio."""
+    edge = REFERENCE_MAX_EDGE.get(preset_name)
+    if edge is None or max(size) <= edge:
+        return size
+    return tuple(max(ENGINE_SIDE_MULTIPLE, round(side * edge / max(size) / ENGINE_SIDE_MULTIPLE) * ENGINE_SIDE_MULTIPLE)
+                 for side in size)
+
+
+def moss_sigmas(steps):
+    """Noise levels of a MOSS-Image run, the closing 0 included.
+
+    WHY: the step LoRA was trained at the levels this schedule gives for four steps, and the engine's own schedule ends at
+         another level, so the levels are handed over for every step count.
+    """
+    last = MOSS_SHIFT / (MOSS_LEVELS + MOSS_SHIFT - 1)
+    times = [1 - (1 - last) * index / max(steps - 1, 1) for index in range(steps)]
+    return [round(MOSS_SHIFT * time / (1 + (MOSS_SHIFT - 1) * time), 3) for time in times] + [0.0]
+
+
+def lora_tag(path):
+    """A LoRA at full strength. The engine reads LoRA files from tags inside the prompt, as paths below MODEL_CACHE."""
+    return "<lora:%s:1.0>" % Path(path).relative_to(MODEL_CACHE).as_posix()
+
+
+def model_arguments(models, steps):
+    """Engine arguments of the files only some presets have."""
+    arguments = []
+    for role, option in (("tokenizer", "--tokenizer"), ("vision", "--llm_vision")):
+        if role in models:
+            arguments += [option, engine_path(models[role])]
+    if "step_lora" in models or "edit_lora" in models:
+        arguments += ["--lora-model-dir", engine_path(MODEL_CACHE)]
+    if "tokenizer" in models:
+        arguments += ["--sampling-method", "euler", "--sigmas", ",".join("%g" % level for level in moss_sigmas(steps))]
+    return arguments
+
+
+def engine_prompt(preset_name, prompt, models):
+    """The prompt as the engine reads it: literal brackets for MOSS-Image, then the tags of its LoRA files."""
+    if preset_name != "moss-image":
+        return prompt
+    tags = "".join(lora_tag(models[role]) for role in ("edit_lora", "step_lora") if role in models)
+    return PROMPT_WEIGHT_MARKS.sub(r"\\\1", prompt) + tags
+
+
 def sha256_of(path):
     digest = hashlib.sha256()
     with open(path, "rb") as handle:
@@ -174,12 +256,13 @@ def choose_device(engine, requested):
 def resolve_values(preset_name, gen_setting, custom):
     """Step count and quantization level of the chosen generation setting."""
     if gen_setting != CUSTOM:
-        quant = SETTING_QUANT[gen_setting]
-        return {"steps": ENGINE_STEPS[preset_name], "quant": quant, "mmap": "on", "text_encoder": quant}
-    check_custom_keys(custom, ENGINE_CUSTOM_KEYS, preset_name)
+        quant = setting_quant(preset_name, gen_setting)
+        return {**ENGINE_SETTING_VALUES[preset_name][gen_setting], "quant": quant, "mmap": "on", "text_encoder": quant}
+    check_custom_keys(custom, engine_custom_keys(preset_name), preset_name)
     # WHY: a custom setting changes only the values the user named, the rest follow the default setting,
     #      and the text encoder follows quant unless the user names it
-    values = {"steps": ENGINE_STEPS[preset_name], "quant": SETTING_QUANT[MODEL_DEFAULT], "mmap": "on"}
+    base = OPTIMIZED if custom.get("step_lora") == "on" else MODEL_DEFAULT
+    values = {**ENGINE_SETTING_VALUES[preset_name][base], "quant": setting_quant(preset_name, base), "mmap": "on"}
     values.update(custom)
     values.setdefault("text_encoder", values["quant"])
     return values
@@ -206,14 +289,17 @@ def check_memory(preset_name, values, size):
              % (ram, need, preset_name, size[0], size[1], values["quant"], values["mmap"], advice))
 
 
-def ensure_models(preset_name, quant, text_encoder):
-    """Paths of the three model files by engine role, downloaded when missing."""
+def ensure_models(preset_name, values, with_image):
+    """Paths of the model files by engine role, downloaded when missing."""
     try:
         from huggingface_hub import hf_hub_download, try_to_load_from_cache
     except ImportError:
         fail(EXIT_MISSING_DEPENDENCY, "huggingface_hub missing in the skill environment")
     preset = PRESETS[preset_name]
-    files = {"diffusion": preset["diffusion"][quant], "llm": TEXT_ENCODERS[text_encoder], "vae": preset["vae"]}
+    files = {"diffusion": preset["diffusion"][values["quant"]], "llm": preset["llm"][values["text_encoder"]],
+             "vae": preset["vae"]}
+    roles = ["tokenizer"] + ["step_lora"] * (values.get("step_lora") == "on") + list(IMAGE_INPUT_ROLES) * with_image
+    files.update({role: preset[role] for role in roles if role in preset})
     # WHY: a file shared with another preset may be cached already, only missing files need disk space
     missing_gb = sum(item["size_gb"] for item in files.values()
                      if not isinstance(try_to_load_from_cache(item["repository"], item["name"],
@@ -237,12 +323,13 @@ def check_not_blank(path, advice):
 def main(argv=None, record=None):
     """One image. record holds the answers to run with, default: the preflight.json next to the output."""
     parser = argparse.ArgumentParser(description="engine preset generation, one image per run")
-    parser.add_argument("prompt", help="natural-language English prompt")
+    parser.add_argument("prompt", help="natural-language English prompt, empty with --layout")
     parser.add_argument("out_path", help="PNG file path")
     parser.add_argument("--preset", required=True, choices=sorted(PRESETS))
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
     parser.add_argument("--ratio", type=ratio_argument,
                         help="W:H of the target, default: the custom size the user named, then 3:4")
+    parser.add_argument("--layout", help="layout draft JSON of moss-image, takes the place of the prompt and --ratio")
     parser.add_argument("--image", help="input image, needs the task recorded with preflight.py --task")
     parser.add_argument("--strength", type=strength_argument,
                         help="with --image on High quality: 0-1, default: the recorded --source-keep answer")
@@ -252,6 +339,13 @@ def main(argv=None, record=None):
     args = parser.parse_args(argv)
     if not args.out_path.lower().endswith(".png"):
         fail(EXIT_QUERY_OR_ARGUMENT, "out_path must end with .png")
+    draft = None
+    if args.layout:
+        if args.preset not in LAYOUT_PRESETS or args.prompt or args.ratio or args.image:
+            fail(EXIT_QUERY_OR_ARGUMENT, "--layout goes only with %s, an empty prompt, and no --ratio or --image"
+                 % ", ".join(LAYOUT_PRESETS))
+        draft = read_draft(args.layout)
+        args.ratio = (draft["width"], draft["height"])
     record = record or load_preflight(args.out_path)
     gen_setting, custom = recorded_gen_setting(record)
     values = resolve_values(args.preset, gen_setting, custom)
@@ -262,6 +356,10 @@ def main(argv=None, record=None):
         fail(EXIT_QUERY_OR_ARGUMENT, "--ratio goes only without --image, the result keeps the ratio of the input image")
     else:
         resolution, size = image_generation_size(args.preset, record, image_input["image"].size)
+    if draft:
+        args.prompt = prompt_at(draft, size)
+    if values.get("step_lora") == "on" and "steps" not in custom:
+        values["steps"] = step_lora_steps(size[0] * size[1])
     check_memory(args.preset, values, size)
     engine = platform_engine()
     if engine is None:
@@ -269,15 +367,17 @@ def main(argv=None, record=None):
              % (platform.system(), platform.machine(), ", ".join("%s %s" % key for key in ENGINE_ASSETS)))
     binary = ensure_engine(engine)
     device = choose_device(engine, args.device)
-    models = ensure_models(args.preset, values["quant"], values["text_encoder"])
+    models = ensure_models(args.preset, values, image_input is not None)
     # WHY: the engine writes into its working folder, a full path may hold a folder name it cannot read
     rendered = CACHE_ROOT / ("engine-%d.png" % os.getpid())
     command = [str(binary), "--diffusion-model", engine_path(models["diffusion"]), "--llm", engine_path(models["llm"]),
                "--vae", engine_path(models["vae"]),
-               "-p", args.prompt, "--cfg-scale", str(CFG_SCALE), "--steps", str(values["steps"]),
+               "-p", engine_prompt(args.preset, args.prompt, models), "--cfg-scale", str(values["guidance"]),
+               "--steps", str(values["steps"]),
                "-W", str(size[0]), "-H", str(size[1]), "--seed", str(args.seed),
                "--diffusion-fa", "--vae-tiling",
                "-t", str(args.threads or os.cpu_count() or 1), "-o", rendered.name]
+    command += model_arguments(models, values["steps"])
     if values["mmap"] == "on":
         # WHY: without --mmap the weights are copied into RAM and small machines run out of memory
         command.append("--mmap")
@@ -291,7 +391,7 @@ def main(argv=None, record=None):
     started = time.time()
     try:
         if image_input:
-            fit_input_image(image_input["image"], size).save(input_copy)
+            fit_input_image(image_input["image"], reference_size(args.preset, size)).save(input_copy)
         finished = subprocess.call(command, env=engine_environment(engine), cwd=CACHE_ROOT) == 0
     finally:
         input_copy.unlink(missing_ok=True)
@@ -300,7 +400,8 @@ def main(argv=None, record=None):
     shutil.move(rendered, args.out_path)
     check_not_blank(args.out_path, advice)
     print(json.dumps({"path": args.out_path, "prompt": args.prompt, "seed": args.seed, "preset": args.preset,
-                      "gen_setting": gen_setting, "steps": values["steps"], "quant": values["quant"], "mmap": values["mmap"],
+                      "gen_setting": gen_setting, "steps": values["steps"], "guidance": values["guidance"],
+                      "step_lora": values.get("step_lora"), "quant": values["quant"], "mmap": values["mmap"],
                       "text_encoder": values["text_encoder"], "device": device, "resolution": resolution,
                       "size": "%dx%d" % size,
                       "seconds": round(time.time() - started, 1), **image_input_report(image_input)}, ensure_ascii=False))

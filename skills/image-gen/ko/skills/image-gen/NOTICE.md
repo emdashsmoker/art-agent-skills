@@ -28,3 +28,7 @@ The models that this program downloads at run time are listed with their license
 ## Third-party software
 
 Packages, programs, fonts and models that this program installs or downloads at run time are not part of this program. They keep their own licenses.
+
+## Bundled third-party code
+
+`scripts/compile_prompt.py` is the layout prompt converter of MOSS-Image, copied without changes from https://github.com/OpenMOSS/MOSS-Image at commit a8b4ca1e2b4b6e863fb9ba054addf084fa5a4484. Its copyright belongs to the MOSS-Image authors (OpenMOSS). It is licensed under the Apache License, Version 2.0, and the full license text is in `scripts/LICENSE-compile_prompt-Apache-2.0.txt`. `scripts/layout_prompt.py` calls it to turn a layout draft into the prompt of the graphic preset.

@@ -67,22 +67,22 @@ GPU = "gpu"
 # SHA-256 before use. Keys are (platform.system(), platform.machine()).
 # WHY: every archive runs on the CPU. The Linux and Windows archives add one Vulkan module that speeds up NVIDIA,
 #      AMD, and Intel GPUs, the macOS archive has Metal built in, so one archive per platform is enough.
-ENGINE_TAG = "master-881-17860c0"
+ENGINE_TAG = "master-1352-400a530"
 ENGINE_RELEASE_URL = "https://github.com/leejet/stable-diffusion.cpp/releases/download/" + ENGINE_TAG + "/"
 ENGINE_ASSETS = {
     ("Linux", "x86_64"): {
-        "asset": "sd-master-17860c0-bin-Linux-Ubuntu-24.04-x86_64-vulkan.zip",
-        "sha256": "9e83b2cf8c32fdd8ed6b5b0186b997dab82b681c1dc41bd0e0f13edb33ecde5c",
+        "asset": "sd-master-400a530-bin-Linux-Ubuntu-24.04-x86_64-vulkan.zip",
+        "sha256": "62a5d3f3913ec80cda499c2d2bd52e6d2e49eff6aa021dfbb2a5aa2bb8193d61",
         "binary": "sd-cli", "library_path_variable": "LD_LIBRARY_PATH",
     },
     ("Darwin", "arm64"): {
-        "asset": "sd-master-17860c0-bin-Darwin-macOS-26.6.2-arm64.zip",
-        "sha256": "90472eb78c553974d568c0e9a2aa33566e6e0eb0fc495a963e9838afc6a07aae",
+        "asset": "sd-master-400a530-bin-Darwin-macOS-26.7.3-arm64.zip",
+        "sha256": "102e391f5a3cebfba1c31aa78d00bf3f26a6f5fcb013e5100797234af396a904",
         "binary": "sd-cli", "library_path_variable": "DYLD_LIBRARY_PATH",
     },
     ("Windows", "AMD64"): {
-        "asset": "sd-master-17860c0-bin-win-vulkan-x64.zip",
-        "sha256": "babfa60a85e6de62aced6fa0a3ad426e47c60d86ead87817ece9f3c1fe29039a",
+        "asset": "sd-master-400a530-bin-win-vulkan-x64.zip",
+        "sha256": "8deed846e8ca3d3aff009f64bbde37b23719b9484e8fd091382640bfecce694a",
         # WHY: Windows resolves the DLLs next to the executable through PATH
         "binary": "sd-cli.exe", "library_path_variable": "PATH",
     },
@@ -116,9 +116,19 @@ DIFFUSERS_SETTING_VALUES = {
     # WHY: the model card gives no inference values, both settings keep the values tuned for stable shapes
     "tiny-sd": {OPTIMIZED: {"steps": 16, "guidance": 7.5}, MODEL_DEFAULT: {"steps": 16, "guidance": 7.5}},
 }
-# WHY: both engine models are distilled for these step counts (FLUX.2 klein: upstream example,
-#      Z-Image Turbo: the evaluation count in the model card), so both settings keep them
-ENGINE_STEPS = {"flux2-klein-4b": 4, "z-image-turbo": 8}
+# Steps and guidance of the engine presets in the optimized and default settings, shared like the values above.
+ENGINE_SETTING_VALUES = {
+    # WHY: FLUX.2 klein (upstream example) and Z-Image Turbo (the evaluation count in the model card) are distilled
+    #      for these step counts without guidance, so both settings keep them
+    "flux2-klein-4b": {OPTIMIZED: {"steps": 4, "guidance": 1.0}, MODEL_DEFAULT: {"steps": 4, "guidance": 1.0}},
+    "z-image-turbo": {OPTIMIZED: {"steps": 8, "guidance": 1.0}, MODEL_DEFAULT: {"steps": 8, "guidance": 1.0}},
+    # WHY: the default setting holds the model card values, the optimized one adds a distillation LoRA (step_lora) that
+    #      needs four steps and no guidance
+    "moss-image": {OPTIMIZED: {"steps": 4, "guidance": 1.0, "step_lora": "on"},
+                   MODEL_DEFAULT: {"steps": 50, "guidance": 3.0, "step_lora": "off"}},
+}
+# WHY: the card of the step LoRA asks for more steps above the 1024x1024 it was trained at, here (pixel count, steps)
+STEP_LORA_LADDER = ((1024 * 1024, 4), (1536 * 1024, 6), (2048 * 2048, 8))
 # WHY: the engine presets pin 4-bit and 8-bit files, the optimized setting loads 4-bit and the default setting 8-bit
 QUANT_LEVELS = ("q4", "q8")
 SETTING_QUANT = {OPTIMIZED: "q4", MODEL_DEFAULT: "q8"}
@@ -128,10 +138,16 @@ ENGINE_8BIT_MEMORY_GB = {
     "flux2-klein-4b": 7.0,
     "z-image-turbo": 8.0,
 }
+# WHY: the 8-bit files of MOSS-Image were never run, so both settings load its 4-bit files
+ENGINE_4BIT_ONLY = ("moss-image",)
 
 # Values the custom setting may change. Memory mapping (engine presets) stays on unless the user turns it off.
 DIFFUSERS_CUSTOM_KEYS = ("steps", "guidance", "dtype")
 ENGINE_CUSTOM_KEYS = ("steps", "quant", "mmap", "text_encoder")
+# WHY: the other engine presets are distilled for fixed steps without guidance. MOSS-Image takes both values itself,
+#      step_lora=on starts from its optimized setting, off from the model card values
+MOSS_CUSTOM_KEYS = ("steps", "guidance", "step_lora", "mmap")
+ON_OFF = ("on", "off")
 DTYPES = ("fp32", "bf16")
 MMAP_CHOICES = ("on", "off")
 # Total RAM (GB) the engine presets need with memory mapping turned off, by quantization level: the peak memory
@@ -140,6 +156,8 @@ MMAP_CHOICES = ("on", "off")
 ENGINE_NO_MMAP_MEMORY_GB = {
     "flux2-klein-4b": {"q4": 7.0, "q8": 10.0},
     "z-image-turbo": {"q4": 7.0, "q8": 12.0},
+    # WHY: MOSS-Image was not run without memory mapping, the sum of its generation files stands for the peak
+    "moss-image": {"q4": 11.0},
 }
 # WHY: bounds that stop a typo such as an extra zero from starting a run of hours
 MAX_CUSTOM_STEPS = 50
@@ -170,12 +188,15 @@ PORTRAIT_MAX_HEIGHT = 1024
 # ratio of the target and the resolution sets only the pixel count. Optimized keeps the pixel count of 384x512,
 # default is the 1024x1024 of the model card examples.
 ENGINE_PIXELS = {OPTIMIZED: 384 * 512, MODEL_DEFAULT: 1024 * 1024}
+# WHY: the MOSS-Image user guide supports output from 512x512 on, so its optimized resolution and its smallest custom size
+#      start there
+ENGINE_OPTIMIZED_PIXELS = {"moss-image": 512 * 512}
 ENGINE_SIDE_MULTIPLE = 16
 ENGINE_MIN_SIDE = 256
 # WHY: the largest pixel count each model document states, independent of the machine: the FLUX.2 documents state
 #      output up to 4MP, the Z-Image technical report states generation up to the 1k-1.5k range. Time and memory
 #      on a given machine are judged by the estimates and the memory check, not by this bound.
-ENGINE_MAX_PIXELS = {"flux2-klein-4b": 2048 * 2048, "z-image-turbo": 1536 * 1536}
+ENGINE_MAX_PIXELS = {"flux2-klein-4b": 2048 * 2048, "z-image-turbo": 1536 * 1536, "moss-image": 2048 * 2048}
 # WHY: the model documents give no ratio range, so generation stays within 1:2-2:1 and wider targets are cut
 ENGINE_MAX_RATIO = 2.0
 # WHY: the ratio used before the resolution answer existed, kept when the request has no target ratio
@@ -192,7 +213,7 @@ DIFFUSERS_MEMORY_GB_PER_MEGAPIXEL = {
 # WHY: the engine keeps working memory small with flash attention and tiled VAE decoding, the measured growth
 #      applies to every quantization level and memory mapping choice. The largest growth measured up to the
 #      document limit of each model is used, growth is uneven between sizes
-ENGINE_MEMORY_GB_PER_MEGAPIXEL = {"flux2-klein-4b": 0.64, "z-image-turbo": 0.46}
+ENGINE_MEMORY_GB_PER_MEGAPIXEL = {"flux2-klein-4b": 0.64, "z-image-turbo": 0.46, "moss-image": 1.03}
 MEMORY_STEP_GB = 0.5
 
 # What the user wants done with an input image: a line drawing turned into a picture, an edit told in words,
@@ -203,16 +224,19 @@ SKETCH, EDIT, STYLE, REGION = IMAGE_TASKS
 # WHY: a reference image is read next to the prompt, so the model redraws from it as the words ask. An initial image
 #      is noised and denoised again, so the strength decides how much of it remains. Each model takes one of the two.
 REFERENCE, INITIAL = "reference", "initial"
-IMAGE_INPUT_MODES = {"flux2-klein-4b": REFERENCE, "dreamshaper-8-lcm": INITIAL, "z-image-turbo": INITIAL}
+IMAGE_INPUT_MODES = {"flux2-klein-4b": REFERENCE, "moss-image": REFERENCE, "dreamshaper-8-lcm": INITIAL,
+                     "z-image-turbo": INITIAL}
 # Presets that carry out each task, the recommended one first. region_fix.py carries out a region task without a preset.
 # WHY: an initial image keeps its colours and shapes together, a strength high enough to paint over blank paper or to
 #      follow an edit also loses the composition. Light runs a single step, which leaves nothing for a strength to share.
 IMAGE_TASK_PRESETS = {
-    SKETCH: ("flux2-klein-4b",),
-    EDIT: ("flux2-klein-4b",),
-    STYLE: ("flux2-klein-4b", "z-image-turbo", "dreamshaper-8-lcm"),
-    REGION: ("flux2-klein-4b",),
+    SKETCH: ("moss-image", "flux2-klein-4b"),
+    EDIT: ("flux2-klein-4b", "moss-image"),
+    STYLE: ("flux2-klein-4b", "moss-image", "z-image-turbo", "dreamshaper-8-lcm"),
+    REGION: ("flux2-klein-4b", "moss-image"),
 }
+# Answers on face restoration and region redrawing that hand the area to an engine preset, by the preset that runs
+PRESET_METHODS = {"precise": "flux2-klein-4b", "graphic": "moss-image"}
 # Strength of the initial image per answer on how much of the original to keep.
 # WHY: compared on the same input image, the lowest value keeps small objects in place, the highest one is the most that
 #      still keeps the overall composition.
@@ -321,9 +345,9 @@ def parse_gen_custom(text):
     values = {}
     for item in filter(None, (part.strip() for part in text.split(","))):
         key, separator, raw = (piece.strip() for piece in item.partition("="))
-        if not separator or key not in DIFFUSERS_CUSTOM_KEYS + ENGINE_CUSTOM_KEYS:
-            raise ValueError("unknown item %r, use key=value with steps, guidance, dtype, quant, mmap, or text_encoder"
-                             % item)
+        if not separator or key not in DIFFUSERS_CUSTOM_KEYS + ENGINE_CUSTOM_KEYS + MOSS_CUSTOM_KEYS:
+            raise ValueError("unknown item %r, use key=value with steps, guidance, dtype, quant, mmap, text_encoder, "
+                             "or step_lora" % item)
         if key in values:
             raise ValueError("%s is given twice" % key)
         values[key] = parse_custom_value(key, raw)
@@ -342,15 +366,35 @@ def parse_custom_value(key, raw):
             value = float(raw)
             if 0.0 <= value <= MAX_CUSTOM_GUIDANCE:
                 return value
-        elif raw in {"dtype": DTYPES, "quant": QUANT_LEVELS, "mmap": MMAP_CHOICES, "text_encoder": QUANT_LEVELS}[key]:
+        elif raw in {"dtype": DTYPES, "quant": QUANT_LEVELS, "mmap": MMAP_CHOICES, "text_encoder": QUANT_LEVELS,
+                      "step_lora": ON_OFF}[key]:
             return raw
     except ValueError:
         pass
     limits = {"steps": "a whole number within 1-%d" % MAX_CUSTOM_STEPS,
               "guidance": "a number within 0-%g" % MAX_CUSTOM_GUIDANCE,
               "dtype": " or ".join(DTYPES), "quant": " or ".join(QUANT_LEVELS), "mmap": " or ".join(MMAP_CHOICES),
-              "text_encoder": " or ".join(QUANT_LEVELS)}
+              "text_encoder": " or ".join(QUANT_LEVELS), "step_lora": " or ".join(ON_OFF)}
     raise ValueError("%s=%s is invalid, use %s" % (key, raw, limits[key]))
+
+
+def engine_custom_keys(preset_name):
+    """The values the custom setting may change on this engine preset."""
+    return MOSS_CUSTOM_KEYS if preset_name in ENGINE_4BIT_ONLY else ENGINE_CUSTOM_KEYS
+
+
+def setting_quant(preset_name, gen_setting):
+    """Quantization level a generation setting loads on this engine preset."""
+    return QUANT_LEVELS[0] if preset_name in ENGINE_4BIT_ONLY else SETTING_QUANT[gen_setting]
+
+
+def optimized_engine_pixels(preset_name):
+    return ENGINE_OPTIMIZED_PIXELS.get(preset_name, ENGINE_PIXELS[OPTIMIZED])
+
+
+def step_lora_steps(pixels):
+    """Steps the step LoRA needs at this pixel count."""
+    return next((steps for limit, steps in STEP_LORA_LADDER if pixels <= limit), STEP_LORA_LADDER[-1][1])
 
 
 def higher_quant(*levels):
@@ -448,14 +492,17 @@ def engine_size(pixels, ratio, max_pixels):
 def engine_pixels(preset_name, resolution, custom_size):
     """Pixel count of an engine preset: the pixel count of the setting, or of the custom size.
 
-    Raises ValueError when a custom size is above the largest pixel count the model document states.
+    Raises ValueError when a custom size is outside the pixel counts the model document states.
     """
     if resolution != CUSTOM:
-        return ENGINE_PIXELS[resolution]
+        return optimized_engine_pixels(preset_name) if resolution == OPTIMIZED else ENGINE_PIXELS[resolution]
     pixels, limit = custom_size[0] * custom_size[1], ENGINE_MAX_PIXELS[preset_name]
     if pixels > limit:
         raise ValueError("%s takes up to %d pixels in total, %dx%d has %d" % (preset_name, limit, custom_size[0],
                                                                             custom_size[1], pixels))
+    if pixels < ENGINE_OPTIMIZED_PIXELS.get(preset_name, 0):
+        raise ValueError("%s takes %d pixels in total or more, %dx%d has %d"
+                         % (preset_name, ENGINE_OPTIMIZED_PIXELS[preset_name], custom_size[0], custom_size[1], pixels))
     return pixels
 
 
@@ -488,7 +535,7 @@ def engine_memory_gb(preset_name, quant, mmap, text_encoder, pixels):
         base = ENGINE_8BIT_MEMORY_GB[preset_name]
     else:
         base = 0.0
-    extra = extra_megapixels(pixels, ENGINE_PIXELS[OPTIMIZED]) * ENGINE_MEMORY_GB_PER_MEGAPIXEL[preset_name]
+    extra = extra_megapixels(pixels, optimized_engine_pixels(preset_name)) * ENGINE_MEMORY_GB_PER_MEGAPIXEL[preset_name]
     return round_up_memory(base + extra) if base + extra else 0.0
 
 

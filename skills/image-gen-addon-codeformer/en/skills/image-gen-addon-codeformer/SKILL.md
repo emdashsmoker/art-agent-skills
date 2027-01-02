@@ -33,16 +33,16 @@ Add two CodeFormer choices to the end of image-gen's face restoration tool item.
 
 Example (add to item 5 of image-gen's example, and continue the choice letters after the last choice of image-gen):
 
-> 5. [Face restoration tool] (after image-gen's item description) CodeFormer is distributed under a license that allows non-commercial use only (S-Lab License 1.0). Selecting g or h, or naming CodeFormer in a combination in f, indicates that you agree to this condition. For a commercial purpose, or if you do not agree, select a choice without CodeFormer. For a person whose face is turned at an angle or to the side, CodeFormer uses w=0.5.
->    f) Combination: (after image-gen's examples) 5-f GFPGAN, then CodeFormer if it fails; 5-f CodeFormer, then SD 1.5 or Precise if it fails; 5-f SD 1.5, then CodeFormer on its result
->    g) CodeFormer, stepwise: corrects blur, asymmetry, and misplaced features with CodeFormer only. Starts at w=0.5 and lowers to 0.25, then 0.0, while a defect remains. Downloads about 0.8GB on the first run
->    h) CodeFormer, aggressive: corrects in one pass with w=0.0 from the start. The look of the face may change from the original. The download size is the same as for g
+> 5. [Face restoration tool] (after image-gen's item description) CodeFormer is distributed under a license that allows non-commercial use only (S-Lab License 1.0). Selecting j or k, or naming CodeFormer in a combination in i, indicates that you agree to this condition. For a commercial purpose, or if you do not agree, select a choice without CodeFormer. For a person whose face is turned at an angle or to the side, CodeFormer uses w=0.5.
+>    i) Combination: (after image-gen's examples) 5-i GFPGAN, then CodeFormer if it fails; 5-i CodeFormer, then SD 1.5 or Precise if it fails; 5-i SD 1.5, then CodeFormer on its result
+>    j) CodeFormer, stepwise: corrects blur, asymmetry, and misplaced features with CodeFormer only. Starts at w=0.5 and lowers to 0.25, then 0.0, while a defect remains. Downloads about 0.8GB on the first run
+>    k) CodeFormer, aggressive: corrects in one pass with w=0.0 from the start. The look of the face may change from the original. The download size is the same as for j
 
 If the answer holds CodeFormer, run image-gen's preflight.py, then run this add-on's record script right after it. In image-gen's `--face-tool`, give the tools without CodeFormer in the same order, or `gfpgan` if none is left. The record script changes `face_tool` in the same record to the whole answer with CodeFormer and adds the strength. Run it again whenever image-gen's record is rewritten.
 
 ```
-PY scripts/preflight_codeformer.py --out ./outputs --face-strength stepwise --user-reply "1-b, 2-c, 3-a, 4-b, 5-g, 6-a-a, 7-d, 8-b, 9-c, 10-a, 11-a, 12-b, 13-a"
-PY scripts/preflight_codeformer.py --out ./outputs --face-tool gfpgan,codeformer --face-strength stepwise --user-reply "1-b, 2-c, 3-a, 4-b, 5-f GFPGAN, then CodeFormer if it fails, 6-a-a, 7-d, 8-b, 9-c, 10-a, 11-a, 12-b, 13-a"
+PY scripts/preflight_codeformer.py --out ./outputs --face-strength stepwise --user-reply "1-b, 2-c, 3-a, 4-b, 5-j, 6-a-a, 7-d, 8-b, 9-c, 10-a, 11-a, 12-b, 13-a"
+PY scripts/preflight_codeformer.py --out ./outputs --face-tool gfpgan,codeformer --face-strength stepwise --user-reply "1-b, 2-c, 3-a, 4-b, 5-i GFPGAN, then CodeFormer if it fails, 6-a-a, 7-d, 8-b, 9-c, 10-a, 11-a, 12-b, 13-a"
 ```
 
 - `scripts/` is the scripts folder inside this add-on's folder. `PY` is the Python of image-gen's virtual environment.
@@ -54,7 +54,7 @@ PY scripts/preflight_codeformer.py --out ./outputs --face-tool gfpgan,codeformer
 
 The restoration procedure of CodeFormer is the same as the GFPGAN procedure of image-gen. Every step and condition that the image-gen documents state for GFPGAN also applies to a face restored with CodeFormer, because those documents name only the tools that image-gen provides.
 
-- 4x result restoration: when final upscaling was chosen, run image-gen's 4x result restoration on every adopted image restored with CodeFormer. Apply CodeFormer to the 4x super-resolution result of final upscaling, compare it with the working-size restoration path, and adopt the result with fewer defects. A combination that joins Precise and CodeFormer with a plus is restored at the working size only, in either order, as in image-gen. The rule to run it even when no face defect shows, the images to compare, the adoption criteria, and the order of the steps are the same as in image-gen.
+- 4x result restoration: when final upscaling was chosen, run image-gen's 4x result restoration on every adopted image restored with CodeFormer. Apply CodeFormer to the 4x super-resolution result of final upscaling, compare it with the working-size restoration path, and adopt the result with fewer defects. A combination that joins Precise or Graphic and CodeFormer with a plus is restored at the working size only, in either order, as in image-gen. The rule to run it even when no face defect shows, the images to compare, the adoption criteria, and the order of the steps are the same as in image-gen.
 - Checking the restored image: check for false face detections, compare a non-frontal face with the original, and compare before and after in non-photographic styles by the same criteria.
 - Scope: the order of always-on restoration, the scope in candidate mode, and the order of a combination are also the same. In a combination, use the tool after CodeFormer when a defect remains after every w that the rules below allow.
 - Rules specific to CodeFormer: the choice of the tool and w, the script, and the installation follow the sections below. Replace face_fix.py in image-gen's commands with face_fix_codeformer.py of this add-on and give w.

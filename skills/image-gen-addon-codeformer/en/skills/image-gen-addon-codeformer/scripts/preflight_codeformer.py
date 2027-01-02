@@ -13,8 +13,10 @@ import sys
 from pathlib import Path
 
 PREFLIGHT_FILENAME = "preflight.json"
-CODEFORMER, PRECISE = "codeformer", "precise"
-FACE_TOOLS = ("gfpgan", "sd15", PRECISE, CODEFORMER)
+CODEFORMER = "codeformer"
+# WHY: these tools of image-gen redraw a face at a resolution the user chose, so their answer needs that record
+RESOLUTION_TOOLS = ("precise", "graphic")
+FACE_TOOLS = ("gfpgan", "sd15") + RESOLUTION_TOOLS + (CODEFORMER,)
 # WHY: same notation as image-gen, a comma starts a tool to try when a defect remains, a plus applies a tool to the result before it
 FACE_TOOL_JOINTS = "[,+]"
 STRENGTHS = ["aggressive", "stepwise"]
@@ -60,9 +62,10 @@ def main(argv=None):
     if needed and not (args.user_reply or "").strip():
         sys.stderr.write("--user-reply is required, record the user's reply verbatim\n")
         return EXIT_QUERY_REQUIRED
-    if needed and PRECISE in re.split(FACE_TOOL_JOINTS, args.face_tool) and not record.get("face_resolution"):
-        sys.stderr.write("the combination uses precise, run image-gen preflight.py first with precise in --face-tool "
-                         "and its --face-resolution\n")
+    redrawing = [tool for tool in re.split(FACE_TOOL_JOINTS, args.face_tool) if tool in RESOLUTION_TOOLS]
+    if needed and redrawing and not record.get("face_resolution"):
+        sys.stderr.write("the combination uses %s, run image-gen preflight.py first with it in --face-tool "
+                         "and its --face-resolution\n" % " and ".join(redrawing))
         return EXIT_QUERY_REQUIRED
     if needed:
         record["face_tool"] = args.face_tool

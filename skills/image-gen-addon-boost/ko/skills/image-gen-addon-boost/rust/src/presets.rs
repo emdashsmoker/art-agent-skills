@@ -25,6 +25,9 @@ pub enum Preset {
     /// 고품질: 질감과 세부 묘사가 가장 사실적
     #[value(name = "z-image-turbo", alias = "quality")]
     ZImage,
+    /// 그래픽: 도해와 포스터의 글자 배치, 사진과 그림 생성
+    #[value(name = "moss-image", alias = "graphic")]
+    Moss,
 }
 
 /// 명령행에서 쓰는 선택지 이름
@@ -91,7 +94,20 @@ pub enum ModelFiles {
         diffusion: Asset,
         text_encoder: Asset,
         vae: Asset,
+        /// 확산모델에 더하는 LoRA
+        adapter: Option<Asset>,
+        /// 입력 이미지가 있을 때만 쓰는 파일
+        editor: Option<Editor>,
     },
+}
+
+/// 편집에 추가로 필요한 모델 파일
+#[derive(Clone, Copy)]
+pub struct Editor {
+    /// 입력 이미지를 참조로 읽게 하는 LoRA
+    pub adapter: Asset,
+    /// 텍스트 인코더가 이미지를 읽는 신경망
+    pub vision: Asset,
 }
 
 impl ModelFiles {
@@ -102,7 +118,17 @@ impl ModelFiles {
                 diffusion,
                 text_encoder,
                 vae,
-            } => vec![*diffusion, *text_encoder, *vae],
+                adapter,
+                editor,
+            } => [*diffusion, *text_encoder, *vae]
+                .into_iter()
+                .chain(*adapter)
+                .chain(
+                    editor
+                        .iter()
+                        .flat_map(|editor| [editor.adapter, editor.vision]),
+                )
+                .collect(),
         }
     }
 }
@@ -127,7 +153,7 @@ const WIDE_DEFAULT_RATIO: f64 = 3.0 / 4.0;
 impl Preset {
     /// 여러 화면 비율로 학습되어 목표 비율로 바로 생성하는 모델인지 여부
     pub fn is_wide(self) -> bool {
-        matches!(self, Preset::Flux2 | Preset::ZImage)
+        matches!(self, Preset::Flux2 | Preset::ZImage | Preset::Moss)
     }
 
     pub fn steps(self, setting: Setting) -> u32 {
@@ -136,8 +162,26 @@ impl Preset {
             (Preset::Standard, Setting::Default) => 15,
             (Preset::Sdxs, _) => 1,
             (Preset::TinySd, _) => 16,
-            (Preset::Flux2, _) => 4,
+            (Preset::Flux2 | Preset::Moss, _) => 4,
             (Preset::ZImage, _) => 8,
+        }
+    }
+
+    /// 생성 크기까지 반영한 기본 스텝 수. 그래픽 모델의 스텝 LoRA는 1024x1024보다 큰 그림에 스텝을 더 쓴다
+    pub fn steps_at(self, setting: Setting, pixels: u64) -> u32 {
+        match (self, pixels) {
+            (Preset::Moss, 0..=1_048_576) => 4,
+            (Preset::Moss, 1_048_577..=1_572_864) => 6,
+            (Preset::Moss, _) => 8,
+            _ => self.steps(setting),
+        }
+    }
+
+    /// 설정에 맞는 양자화 수준. 그래픽 모델은 4비트 파일만 쓴다
+    pub fn quant(self, setting: Setting) -> Quant {
+        match self {
+            Preset::Moss => Quant::Q4,
+            _ => setting.quant(),
         }
     }
 
@@ -147,7 +191,7 @@ impl Preset {
             (Preset::Standard, Setting::Optimized) => 1.5,
             (Preset::Standard, Setting::Default) => 2.0,
             (Preset::TinySd, _) => 7.5,
-            (Preset::Sdxs | Preset::Flux2 | Preset::ZImage, _) => 1.0,
+            (Preset::Sdxs | Preset::Flux2 | Preset::ZImage | Preset::Moss, _) => 1.0,
         }
     }
 
@@ -157,7 +201,7 @@ impl Preset {
             Preset::Standard => Some(("lcm", "lcm")),
             // LCM 샘플러에서는 형태가 무너져 DPM-Solver++를 사용함
             Preset::TinySd => Some(("dpm++2m", "discrete")),
-            Preset::Sdxs | Preset::Flux2 | Preset::ZImage => None,
+            Preset::Sdxs | Preset::Flux2 | Preset::ZImage | Preset::Moss => None,
         }
     }
 
@@ -169,6 +213,7 @@ impl Preset {
             Preset::TinySd => CpuModel::StableDiffusion(sd15::Sampler::DpmPlusPlus),
             Preset::Flux2 => CpuModel::Flow(flow::Family::Flux2),
             Preset::ZImage => CpuModel::Flow(flow::Family::ZImage),
+            Preset::Moss => CpuModel::Flow(flow::Family::Moss),
         }
     }
 
@@ -199,6 +244,8 @@ impl Preset {
                 },
                 text_encoder,
                 vae: store::FLUX2_VAE,
+                adapter: None,
+                editor: None,
             },
             Preset::ZImage => ModelFiles::Split {
                 diffusion: if quant == Quant::Q4 {
@@ -208,6 +255,19 @@ impl Preset {
                 },
                 text_encoder,
                 vae: store::ZIMAGE_VAE,
+                adapter: None,
+                editor: None,
+            },
+            // VAE는 FLUX.2와 값이 같은 파일이라 함께 쓴다
+            Preset::Moss => ModelFiles::Split {
+                diffusion: store::MOSS_Q4,
+                text_encoder: store::QWEN35_Q4,
+                vae: store::FLUX2_VAE,
+                adapter: Some(store::MOSS_STEPS_LORA),
+                editor: Some(Editor {
+                    adapter: store::MOSS_EDIT_LORA,
+                    vision: store::QWEN35_VISION,
+                }),
             },
         }
     }
@@ -219,6 +279,7 @@ impl Preset {
             (Preset::Flux2, Quant::Q8) => Some(9.0),
             (Preset::ZImage, Quant::Q4) => Some(7.5),
             (Preset::ZImage, Quant::Q8) => Some(12.0),
+            (Preset::Moss, _) => Some(7.5),
             (Preset::Standard | Preset::Sdxs | Preset::TinySd, _) => None,
         }
     }
@@ -226,7 +287,7 @@ impl Preset {
     /// 입력 이미지를 읽는 방식. 받지 않는 모델은 None
     pub fn image_input(self) -> Option<ImageInput> {
         match self {
-            Preset::Flux2 => Some(ImageInput::Reference),
+            Preset::Flux2 | Preset::Moss => Some(ImageInput::Reference),
             Preset::Standard => Some(ImageInput::Initial {
                 strengths: [0.4, 0.55, 0.8],
             }),
@@ -234,6 +295,22 @@ impl Preset {
                 strengths: [0.4, 0.6, 0.7],
             }),
             Preset::Sdxs | Preset::TinySd => None,
+        }
+    }
+
+    /// 생성 크기가 `generation`일 때 모델에 넘길 입력 이미지의 크기.
+    /// 그래픽 모델의 편집 LoRA는 긴 변이 384화소인 참조로 학습되어 더 큰 참조는 시간만 늘린다
+    pub fn reference_size(self, generation: Size) -> Size {
+        const LONGEST: f64 = 384.0;
+        if self != Preset::Moss {
+            return generation;
+        }
+        let longer = generation.width.max(generation.height) as f64;
+        let scale = (LONGEST / longer).min(1.0);
+        let side = |length: u32| snap(length as f64 * scale, WIDE_STEP).max(WIDE_STEP);
+        Size {
+            width: side(generation.width),
+            height: side(generation.height),
         }
     }
 
@@ -257,6 +334,7 @@ impl Preset {
         match self {
             Preset::Flux2 => 2048 * 2048,
             Preset::ZImage => 1536 * 1536,
+            Preset::Moss => 2048 * 2048,
             Preset::Standard | Preset::Sdxs | Preset::TinySd => (SQUARE_EDGE_RANGE.1 as u64).pow(2),
         }
     }
@@ -318,6 +396,8 @@ impl Preset {
     fn wide_pixels(self, resolution: Setting, custom: Option<Size>) -> Result<u64> {
         let pixels = match (custom, resolution) {
             (Some(size), _) => size.pixels(),
+            // 그래픽 모델의 안내서가 지원하는 가장 작은 크기
+            (None, Setting::Optimized) if self == Preset::Moss => 512 * 512,
             (None, Setting::Optimized) => 384 * 512,
             (None, Setting::Default) => 1024 * 1024,
         };

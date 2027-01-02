@@ -24,7 +24,7 @@ pub struct Source {
     pub keep: Keep,
 }
 
-/// 생성 크기에 맞춘 입력 이미지
+/// 모델이 읽는 크기에 맞춘 입력 이미지
 struct Input {
     image: RgbImage,
     /// 입력 이미지를 참조로 읽는 모델은 None
@@ -97,31 +97,45 @@ struct Resolved {
 
 impl Request {
     fn resolve(&self) -> Result<Resolved> {
-        let quant = self.quant.unwrap_or(self.setting.quant());
-        let steps = self.steps.unwrap_or(self.preset.steps(self.setting));
-        let (size, strength) = match &self.image {
-            None => (
-                self.preset.generation_size(
-                    self.resolution,
-                    self.gen_size,
-                    self.size.or(self.ratio),
-                )?,
-                None,
-            ),
-            Some(source) => (
-                self.preset.image_input_size(
-                    self.resolution,
-                    self.gen_size,
-                    imaging::size_of(&source.image),
-                )?,
-                self.input_strength(source, steps)?,
-            ),
+        let quant = self.quant.unwrap_or(self.preset.quant(self.setting));
+        let text_encoder = self.text_encoder.unwrap_or(quant);
+        if self.preset == Preset::Moss && (quant, text_encoder) != (Quant::Q4, Quant::Q4) {
+            bail!(
+                "moss-image는 4비트 모델 파일만 지원함. --quant와 --text-encoder는 q4로 지정 필요"
+            );
+        }
+        let size = match &self.image {
+            None => self.preset.generation_size(
+                self.resolution,
+                self.gen_size,
+                self.size.or(self.ratio),
+            )?,
+            Some(source) => self.preset.image_input_size(
+                self.resolution,
+                self.gen_size,
+                imaging::size_of(&source.image),
+            )?,
+        };
+        let steps = self
+            .steps
+            .unwrap_or(self.preset.steps_at(self.setting, size.pixels()));
+        let guidance = self.guidance.unwrap_or(self.preset.guidance(self.setting));
+        if self.preset == Preset::Moss
+            && (self.setting == Setting::Default || guidance != 1.0 || !(1..=8).contains(&steps))
+        {
+            bail!(
+                "moss-image는 스텝 LoRA로만 생성함(1에서 8스텝, guidance 1). 모델 배포처의 기본값 설정은 원본 스크립트로 실행 필요"
+            );
+        }
+        let strength = match &self.image {
+            None => None,
+            Some(source) => self.input_strength(source, steps)?,
         };
         Ok(Resolved {
             steps,
-            guidance: self.guidance.unwrap_or(self.preset.guidance(self.setting)),
+            guidance,
             quant,
-            text_encoder: self.text_encoder.unwrap_or(quant),
+            text_encoder,
             size,
             strength,
         })
@@ -130,7 +144,7 @@ impl Request {
     /// 입력 이미지를 생성 크기에 맞춘다. 넘치는 부분은 양쪽에서 같은 만큼 잘라낸다
     fn input(&self, values: &Resolved) -> Option<Input> {
         self.image.as_ref().map(|source| Input {
-            image: pillow::fit(&source.image, values.size),
+            image: pillow::fit(&source.image, self.preset.reference_size(values.size)),
             strength: values.strength,
         })
     }
@@ -140,7 +154,7 @@ impl Request {
         let preset = option_name(&self.preset);
         let strengths = match (self.preset.image_input(), source.strength) {
             (None, _) => bail!(
-                "{preset} 모델은 입력 이미지를 받지 않음. dreamshaper-8-lcm, flux2-klein-4b, z-image-turbo 가운데 선택 필요"
+                "{preset} 모델은 입력 이미지를 받지 않음. dreamshaper-8-lcm, flux2-klein-4b, z-image-turbo, moss-image 가운데 선택 필요"
             ),
             (Some(ImageInput::Reference), Some(_)) => {
                 bail!("{preset} 모델은 입력 이미지를 참조로 읽어 --strength를 받지 않음")

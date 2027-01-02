@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use anyhow::{Context, Result};
 
 use crate::gguf::Gguf;
-use crate::prompt::{CONTRACTIONS, byte_symbols, merge_tokens, parse_emphasis};
+use crate::prompt::{CONTRACTIONS, byte_symbols, merge_tokens};
 
 /// A token added at the end to pad the length
 const PADDING: &str = "<|endoftext|>";
@@ -55,13 +55,21 @@ impl Tokenizer {
         })
     }
 
-    /// Wraps the user prompt in the chat format. `reply` is the start of the reply, and `length` is the minimum length
-    pub fn chat(&self, prompt: &str, reply: &str, length: usize) -> Result<Tokens> {
+    /// Wraps the user prompt in the chat format. `prompt` is the prompt split into pieces of equal emphasis weight,
+    /// `opening` is the text placed before the prompt, `reply` is the start of the reply, and `length` is the minimum length
+    pub fn chat(
+        &self,
+        opening: &str,
+        prompt: &[(String, f32)],
+        reply: &str,
+        length: usize,
+    ) -> Result<Tokens> {
         let mut ids = self.template("<|im_start|>user\n")?;
+        ids.extend(self.template(opening)?);
         let mut weights = vec![1.0; ids.len()];
-        for (text, weight) in parse_emphasis(prompt) {
-            ids.extend(self.encode(&text));
-            weights.resize(ids.len(), weight);
+        for (text, weight) in prompt {
+            ids.extend(self.encode(text));
+            weights.resize(ids.len(), *weight);
         }
         ids.extend(self.template(&format!("<|im_end|>\n<|im_start|>assistant\n{reply}"))?);
         let written = ids.len();
@@ -74,7 +82,7 @@ impl Tokenizer {
         })
     }
 
-    fn special(&self, name: &str) -> Result<u32> {
+    pub fn special(&self, name: &str) -> Result<u32> {
         self.special
             .get(name)
             .copied()

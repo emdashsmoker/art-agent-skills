@@ -25,6 +25,9 @@ pub enum Preset {
     /// High quality: the most realistic texture and fine detail
     #[value(name = "z-image-turbo", alias = "quality")]
     ZImage,
+    /// Graphic: text placement in diagrams and posters, photos and pictures
+    #[value(name = "moss-image", alias = "graphic")]
+    Moss,
 }
 
 /// Choice name used on the command line
@@ -91,7 +94,20 @@ pub enum ModelFiles {
         diffusion: Asset,
         text_encoder: Asset,
         vae: Asset,
+        /// A LoRA added to the diffusion model
+        adapter: Option<Asset>,
+        /// Files used only with an input image
+        editor: Option<Editor>,
     },
+}
+
+/// Model files that editing needs in addition
+#[derive(Clone, Copy)]
+pub struct Editor {
+    /// The LoRA that makes the model read the input image as a reference
+    pub adapter: Asset,
+    /// The network with which the text encoder reads the image
+    pub vision: Asset,
 }
 
 impl ModelFiles {
@@ -102,7 +118,17 @@ impl ModelFiles {
                 diffusion,
                 text_encoder,
                 vae,
-            } => vec![*diffusion, *text_encoder, *vae],
+                adapter,
+                editor,
+            } => [*diffusion, *text_encoder, *vae]
+                .into_iter()
+                .chain(*adapter)
+                .chain(
+                    editor
+                        .iter()
+                        .flat_map(|editor| [editor.adapter, editor.vision]),
+                )
+                .collect(),
         }
     }
 }
@@ -127,7 +153,7 @@ const WIDE_DEFAULT_RATIO: f64 = 3.0 / 4.0;
 impl Preset {
     /// Whether the model was trained on several aspect ratios and generates directly at the target ratio
     pub fn is_wide(self) -> bool {
-        matches!(self, Preset::Flux2 | Preset::ZImage)
+        matches!(self, Preset::Flux2 | Preset::ZImage | Preset::Moss)
     }
 
     pub fn steps(self, setting: Setting) -> u32 {
@@ -136,8 +162,26 @@ impl Preset {
             (Preset::Standard, Setting::Default) => 15,
             (Preset::Sdxs, _) => 1,
             (Preset::TinySd, _) => 16,
-            (Preset::Flux2, _) => 4,
+            (Preset::Flux2 | Preset::Moss, _) => 4,
             (Preset::ZImage, _) => 8,
+        }
+    }
+
+    /// Default step count, which also depends on the generation size. The step LoRA of the graphic model uses more steps for pictures larger than 1024x1024
+    pub fn steps_at(self, setting: Setting, pixels: u64) -> u32 {
+        match (self, pixels) {
+            (Preset::Moss, 0..=1_048_576) => 4,
+            (Preset::Moss, 1_048_577..=1_572_864) => 6,
+            (Preset::Moss, _) => 8,
+            _ => self.steps(setting),
+        }
+    }
+
+    /// Quantization level of the setting. The graphic model uses only 4-bit files
+    pub fn quant(self, setting: Setting) -> Quant {
+        match self {
+            Preset::Moss => Quant::Q4,
+            _ => setting.quant(),
         }
     }
 
@@ -147,7 +191,7 @@ impl Preset {
             (Preset::Standard, Setting::Optimized) => 1.5,
             (Preset::Standard, Setting::Default) => 2.0,
             (Preset::TinySd, _) => 7.5,
-            (Preset::Sdxs | Preset::Flux2 | Preset::ZImage, _) => 1.0,
+            (Preset::Sdxs | Preset::Flux2 | Preset::ZImage | Preset::Moss, _) => 1.0,
         }
     }
 
@@ -157,7 +201,7 @@ impl Preset {
             Preset::Standard => Some(("lcm", "lcm")),
             // Shapes break down with the LCM sampler, so DPM-Solver++ is used
             Preset::TinySd => Some(("dpm++2m", "discrete")),
-            Preset::Sdxs | Preset::Flux2 | Preset::ZImage => None,
+            Preset::Sdxs | Preset::Flux2 | Preset::ZImage | Preset::Moss => None,
         }
     }
 
@@ -169,6 +213,7 @@ impl Preset {
             Preset::TinySd => CpuModel::StableDiffusion(sd15::Sampler::DpmPlusPlus),
             Preset::Flux2 => CpuModel::Flow(flow::Family::Flux2),
             Preset::ZImage => CpuModel::Flow(flow::Family::ZImage),
+            Preset::Moss => CpuModel::Flow(flow::Family::Moss),
         }
     }
 
@@ -199,6 +244,8 @@ impl Preset {
                 },
                 text_encoder,
                 vae: store::FLUX2_VAE,
+                adapter: None,
+                editor: None,
             },
             Preset::ZImage => ModelFiles::Split {
                 diffusion: if quant == Quant::Q4 {
@@ -208,6 +255,19 @@ impl Preset {
                 },
                 text_encoder,
                 vae: store::ZIMAGE_VAE,
+                adapter: None,
+                editor: None,
+            },
+            // The VAE holds the same values as that of FLUX.2, so the file is shared
+            Preset::Moss => ModelFiles::Split {
+                diffusion: store::MOSS_Q4,
+                text_encoder: store::QWEN35_Q4,
+                vae: store::FLUX2_VAE,
+                adapter: Some(store::MOSS_STEPS_LORA),
+                editor: Some(Editor {
+                    adapter: store::MOSS_EDIT_LORA,
+                    vision: store::QWEN35_VISION,
+                }),
             },
         }
     }
@@ -219,6 +279,7 @@ impl Preset {
             (Preset::Flux2, Quant::Q8) => Some(9.0),
             (Preset::ZImage, Quant::Q4) => Some(7.5),
             (Preset::ZImage, Quant::Q8) => Some(12.0),
+            (Preset::Moss, _) => Some(7.5),
             (Preset::Standard | Preset::Sdxs | Preset::TinySd, _) => None,
         }
     }
@@ -226,7 +287,7 @@ impl Preset {
     /// How an input image is read. None for models that take none
     pub fn image_input(self) -> Option<ImageInput> {
         match self {
-            Preset::Flux2 => Some(ImageInput::Reference),
+            Preset::Flux2 | Preset::Moss => Some(ImageInput::Reference),
             Preset::Standard => Some(ImageInput::Initial {
                 strengths: [0.4, 0.55, 0.8],
             }),
@@ -234,6 +295,22 @@ impl Preset {
                 strengths: [0.4, 0.6, 0.7],
             }),
             Preset::Sdxs | Preset::TinySd => None,
+        }
+    }
+
+    /// Size of the input image passed to the model when the generation size is `generation`.
+    /// The editing LoRA of the graphic model was trained on references with a long side of 384 pixels, so a larger reference only adds time
+    pub fn reference_size(self, generation: Size) -> Size {
+        const LONGEST: f64 = 384.0;
+        if self != Preset::Moss {
+            return generation;
+        }
+        let longer = generation.width.max(generation.height) as f64;
+        let scale = (LONGEST / longer).min(1.0);
+        let side = |length: u32| snap(length as f64 * scale, WIDE_STEP).max(WIDE_STEP);
+        Size {
+            width: side(generation.width),
+            height: side(generation.height),
         }
     }
 
@@ -257,6 +334,7 @@ impl Preset {
         match self {
             Preset::Flux2 => 2048 * 2048,
             Preset::ZImage => 1536 * 1536,
+            Preset::Moss => 2048 * 2048,
             Preset::Standard | Preset::Sdxs | Preset::TinySd => (SQUARE_EDGE_RANGE.1 as u64).pow(2),
         }
     }
@@ -318,6 +396,8 @@ impl Preset {
     fn wide_pixels(self, resolution: Setting, custom: Option<Size>) -> Result<u64> {
         let pixels = match (custom, resolution) {
             (Some(size), _) => size.pixels(),
+            // The smallest size the guide of the graphic model supports
+            (None, Setting::Optimized) if self == Preset::Moss => 512 * 512,
             (None, Setting::Optimized) => 384 * 512,
             (None, Setting::Default) => 1024 * 1024,
         };

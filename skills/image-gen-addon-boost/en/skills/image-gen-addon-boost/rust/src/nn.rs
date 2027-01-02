@@ -503,6 +503,18 @@ pub fn matmul(
     out
 }
 
+/// Fits each row to mean 0 and variance 1, then multiplies by `weight` and adds `bias`
+pub fn layer_norm(rows: &mut [f32], weight: &[f32], bias: &[f32], eps: f64) {
+    rows.par_chunks_mut(weight.len()).for_each(|row| {
+        let (mean, variance) = simd::mean_variance(row);
+        let inverse = 1.0 / (variance + eps).sqrt();
+        simd::scale_shift(row, inverse as f32, (-mean * inverse) as f32);
+        row.iter_mut()
+            .zip(weight.iter().zip(bias))
+            .for_each(|(v, (w, b))| *v = *v * w + b);
+    });
+}
+
 pub fn transpose(data: &[f32], rows: usize, columns: usize) -> Vec<f32> {
     let mut out = vec![0.0; data.len()];
     out.par_chunks_mut(rows)

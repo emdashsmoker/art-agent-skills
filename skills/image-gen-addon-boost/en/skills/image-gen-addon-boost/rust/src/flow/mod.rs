@@ -1,12 +1,17 @@
-//! CPU-only implementation of FLUX.2 klein and Z-Image, for use without a graphics card.
+//! CPU-only implementation of FLUX.2 klein, Z-Image and MOSS-Image, used when there is no graphics card.
 //!
 //! The order of random numbers and of computation is matched so that the same seed gives the same picture as the generation engine.
 
 mod flux2;
 mod layers;
+mod moss;
 mod qwen3;
+mod qwen35;
 mod tokenizer;
+mod vision;
 mod zimage;
+
+use std::path::Path;
 
 use anyhow::{Context, Result, bail};
 use image::RgbImage;
@@ -36,9 +41,10 @@ trait Transformer {
 pub enum Family {
     Flux2,
     ZImage,
+    Moss,
 }
 
-/// An input image fitted to the generation size
+/// The input image fitted to the size the model reads
 pub struct Input<'a> {
     pub image: &'a RgbImage,
     /// How much noise is mixed in. Models that read the input image as a reference do not use it
@@ -59,8 +65,14 @@ const ZIMAGE_SHIFT: f32 = 0.1159;
 const FLUX2_PATCH: usize = 2;
 
 impl Family {
-    fn reading(self) -> Reading {
-        match self {
+    /// Turns the meaning of the prompts into numbers. `picture` is the reference image the text encoder reads together with the prompt
+    fn read(
+        self,
+        path: &Path,
+        prompts: &[&str],
+        picture: Option<&vision::Seen>,
+    ) -> Result<Vec<Vec<f32>>> {
+        let reading = match self {
             Family::Flux2 => Reading {
                 reply: "<think>\n\n</think>\n\n",
                 length: 512,
@@ -71,13 +83,15 @@ impl Family {
                 length: 0,
                 layers: &[35],
             },
-        }
+            Family::Moss => return qwen35::encode(path, prompts, picture),
+        };
+        qwen3::encode(path, prompts, &reading)
     }
 
     /// (number of latent channels, ratio of pixel size to latent size)
     fn latent_shape(self) -> (usize, u32) {
         match self {
-            Family::Flux2 => (128, 16),
+            Family::Flux2 | Family::Moss => (128, 16),
             Family::ZImage => (16, 8),
         }
     }
@@ -86,7 +100,7 @@ impl Family {
     fn encode(self, vae: &Vae, input: &Input, seed: i64) -> Result<Start> {
         let (mean, log_variance) = vae.encode_distribution(&to_signed_map(input.image))?;
         Ok(match self {
-            Family::Flux2 => {
+            Family::Flux2 | Family::Moss => {
                 let mut x = mean.pixel_unshuffle(FLUX2_PATCH);
                 let (mean, deviation) = flux2_statistics(vae)?;
                 x.for_each_channel(|channel, plane| {
@@ -108,7 +122,7 @@ impl Family {
     /// Converts the latents of the diffusion model to the range and layout the VAE decoder takes
     fn to_vae_range(self, vae: &Vae, mut x: Map) -> Result<Map> {
         match self {
-            Family::Flux2 => {
+            Family::Flux2 | Family::Moss => {
                 let (mean, deviation) = flux2_statistics(vae)?;
                 x.for_each_channel(|channel, plane| {
                     let (mean, deviation) = (mean[channel], deviation[channel]);
@@ -122,6 +136,9 @@ impl Family {
 
     /// Share of noise to leave at each step. The last value is 0
     fn sigmas(self, steps: usize, tokens: usize) -> Vec<f32> {
+        if self == Family::Moss {
+            return moss::sigmas(steps);
+        }
         let sigma = |step: usize| match self {
             Family::Flux2 => {
                 let time = 1.0 - step as f64 / steps as f64;
@@ -134,6 +151,7 @@ impl Family {
                 let time = (LAST - LAST * step as f64 / (steps - 1).max(1) as f64 + 1.0) / 1000.0;
                 SHIFT * time / (1.0 + (SHIFT - 1.0) * time)
             }
+            Family::Moss => unreachable!("uses a schedule of its own"),
         };
         (0..steps)
             .map(|step| sigma(step) as f32)
@@ -208,6 +226,8 @@ impl Pipeline {
             diffusion,
             text_encoder,
             vae,
+            adapter,
+            editor,
         } = files
         else {
             bail!("separate model files are required");
@@ -216,6 +236,16 @@ impl Pipeline {
         let vae_path = store::fetch_converted(vae)?;
         let text_path = store::fetch_converted(text_encoder)?;
         let path = store::fetch_converted(diffusion)?;
+        let mut adapters: Vec<_> = adapter.iter().collect();
+        let mut vision_path = None;
+        if let (Some(editor), Some(_)) = (editor, input) {
+            adapters.push(&editor.adapter);
+            vision_path = Some(store::fetch_converted(&editor.vision)?);
+        }
+        let adapters = adapters
+            .into_iter()
+            .map(store::fetch_converted)
+            .collect::<Result<Vec<_>>>()?;
         let vae = Vae(Weights::map_safetensors(&vae_path, |name| {
             Some(name.to_string())
         })?);
@@ -227,10 +257,21 @@ impl Pipeline {
         if settings.guidance > 1.0 {
             prompts.push(settings.negative);
         }
-        let features = qwen3::encode(&text_path, &prompts, &family.reading())?;
+        let picture = vision_path
+            .zip(input)
+            .map(|(path, input)| vision::encode(&path, input.image))
+            .transpose()?;
+        let features = family.read(&text_path, &prompts, picture.as_ref())?;
         let transformer: Box<dyn Transformer> = match family {
             Family::Flux2 => Box::new(flux2::Flux2::load(&path)?),
             Family::ZImage => Box::new(zimage::ZImage::load(&path)?),
+            Family::Moss => {
+                let reference = match &start {
+                    Some(Start::Reference(latents)) => Some(latents),
+                    _ => None,
+                };
+                Box::new(moss::Moss::load(&path, &adapters, reference)?)
+            }
         };
         let mut texts = features
             .iter()
@@ -314,7 +355,9 @@ mod tests {
     /// Reference values computed in double precision with the formula of the generation engine
     #[test]
     fn schedules_match_reference() {
-        let cases: [(Family, usize, usize, &[f32]); 2] = [
+        let cases: [(Family, usize, usize, &[f32]); 4] = [
+            (Family::Moss, 4, 1024, &[1.0, 0.910, 0.717, 0.024, 0.0]),
+            (Family::Moss, 1, 1024, &[1.0, 0.0]),
             (Family::Flux2, 2, 624, &[1.0, 0.881_99, 0.0]),
             (Family::ZImage, 2, 2496, &[1.0, 0.002_994, 0.0]),
         ];

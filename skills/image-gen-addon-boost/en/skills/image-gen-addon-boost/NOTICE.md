@@ -51,6 +51,8 @@ The Rust source reimplements algorithms of the projects below so that its result
 | `gguf.rs`, `quant.rs` | ggml (https://github.com/ggml-org/ggml), quantization formats of GGUF files | Copyright (c) 2023-2026 The ggml authors | MIT |
 | `flow/` | stable-diffusion.cpp (https://github.com/leejet/stable-diffusion.cpp), order of computation of the generation engine | Copyright (c) 2023 leejet | MIT |
 | `flow/mod.rs`, `flow/flux2.rs` | FLUX.2 (https://github.com/black-forest-labs/flux2), noise schedule and model structure | Black Forest Labs | Apache-2.0 |
+| `flow/moss.rs` | MOSS-Image (https://github.com/OpenMOSS/MOSS-Image), noise schedule and model structure of its inference code | The MOSS-Image authors | Apache-2.0 |
+| `flow/qwen35.rs`, `flow/vision.rs` | transformers (https://github.com/huggingface/transformers), model structure of Qwen3.5 | The Qwen team, The HuggingFace Team and the authors named in its files | Apache-2.0 |
 | `sd15/`, `flow/zimage.rs` | diffusers (https://github.com/huggingface/diffusers), samplers and model structures | The HuggingFace Team and the authors named in its files | Apache-2.0 |
 | `sd15/random.rs` | PyTorch (https://github.com/pytorch/pytorch), order of random numbers | The copyright holders named in its LICENSE | BSD-3-Clause |
 | `face/gfpgan.rs` | GFPGAN (https://github.com/TencentARC/GFPGAN), clean architecture | Copyright (C) 2021 THL A29 Limited, a Tencent company | Apache-2.0 |

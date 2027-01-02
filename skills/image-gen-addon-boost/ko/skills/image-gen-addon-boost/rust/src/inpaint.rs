@@ -1,7 +1,8 @@
 //! 지정한 사각형 부위만 다시 그린다. 나머지 영역은 원본을 유지한다.
 //!
 //! 기본 방식은 Stable Diffusion 1.5 인페인팅이 상자 안을 채운다.
-//! 정밀 방식은 FLUX.2 klein이 상자 주변 영역 전체를 지시대로 새로 그리고 상자 부분만 원본에 가져온다.
+//! 정밀 방식은 FLUX.2 klein이, 그래픽 방식은 MOSS-Image가 상자 주변 영역 전체를 지시대로 새로 그리고
+//! 상자 부분만 원본에 가져온다.
 //! 합성 순서와 반올림은 원본 스킬(Pillow)과 같다.
 
 use anyhow::{Result, bail};
@@ -44,6 +45,19 @@ pub enum Method {
     Basic,
     /// flux2-klein-4b가 프롬프트의 지시대로 새로 그림. 몇 분이 걸림
     Precise,
+    /// moss-image가 프롬프트의 지시대로 새로 그림. 글자 수정에도 사용하며 몇 분이 걸림
+    Graphic,
+}
+
+impl Method {
+    /// 영역을 지시대로 새로 그리는 모델. 기본 방식은 상자 안만 채우므로 None
+    fn redrawing_preset(self) -> Option<Preset> {
+        match self {
+            Method::Basic => None,
+            Method::Precise => Some(Preset::Flux2),
+            Method::Graphic => Some(Preset::Moss),
+        }
+    }
 }
 
 pub struct Options {
@@ -59,9 +73,9 @@ pub struct Options {
     pub guidance: Option<f32>,
     /// 영역이 다시 그린 그림보다 크면 화질 보정으로 확대한다
     pub sharpen: bool,
-    /// 정밀 방식의 양자화 수준
+    /// 정밀과 그래픽 방식의 양자화 수준
     pub quant: Option<Quant>,
-    /// 정밀 방식이 그리는 화소 크기
+    /// 정밀과 그래픽 방식이 그리는 화소 크기
     pub resolution: Setting,
     pub gen_size: Option<Size>,
 }
@@ -88,7 +102,7 @@ struct Site {
     mask: GrayImage,
     /// 영역 크기로 옮긴 마스크
     spread: GrayImage,
-    /// 정밀 방식의 붙여 넣기 마스크
+    /// 정밀과 그래픽 방식의 붙여 넣기 마스크
     fade: GrayImage,
 }
 
@@ -117,7 +131,7 @@ impl Site {
         Ok(pillow::paste(image, &patch, self.window, &self.spread))
     }
 
-    /// 정밀 방식이 새로 그린 영역에서 색 변화를 빼고 상자와 그 둘레만 원본에 덮는다
+    /// 정밀과 그래픽 방식이 새로 그린 영역에서 색 변화를 빼고 상자와 그 둘레만 원본에 덮는다
     fn place_drawn(&self, image: &RgbImage, drawn: RgbImage, sharpen: bool) -> Result<RgbImage> {
         let patch = enlarge(drawn, self.window.width() as u32, sharpen)?;
         let outside: Vec<bool> = self.spread.pixels().map(|pixel| pixel.0[0] == 0).collect();
@@ -132,19 +146,20 @@ pub fn repaint(
     options: &Options,
     mut each: impl FnMut(u32, RgbImage) -> Result<()>,
 ) -> Result<()> {
-    if options.method == Method::Precise && options.strength.is_some() {
-        bail!("정밀 방식은 영역을 참조로 읽어 --strength를 받지 않음");
+    let preset = options.method.redrawing_preset();
+    if preset.is_some() && options.strength.is_some() {
+        bail!("정밀과 그래픽 방식은 영역을 참조로 읽어 --strength를 받지 않음");
     }
     let site = Site::new(image, options.area)?;
-    match options.method {
-        Method::Basic => {
+    match preset {
+        None => {
             let input = pillow::resize(&site.source, square(EDGE), Filter::Lanczos);
             paint(&input, &site.mask, options, |index, painted| {
                 each(index, site.place_painted(image, painted, options.sharpen)?)
             })
         }
-        Method::Precise => {
-            let request = redraw_request(&site.source, options);
+        Some(preset) => {
+            let request = redraw_request(preset, &site.source, options);
             generate::draw(&request, |index, drawn| {
                 each(index, site.place_drawn(image, drawn, options.sharpen)?)
             })
@@ -153,11 +168,11 @@ pub fn repaint(
 }
 
 /// 영역만 따로 넘기므로 큰 사진에서도 상자가 생성 크기의 화소를 모두 받는다
-fn redraw_request(source: &RgbImage, options: &Options) -> Request {
+fn redraw_request(preset: Preset, source: &RgbImage, options: &Options) -> Request {
     Request {
         prompt: options.prompt.clone(),
         negative: options.negative.clone(),
-        preset: Preset::Flux2,
+        preset,
         setting: Setting::Optimized,
         steps: options.steps,
         guidance: options.guidance,
@@ -263,7 +278,7 @@ fn enlarge(painted: RgbImage, side: u32, sharpen: bool) -> Result<RgbImage> {
     Ok(pillow::resize(&painted, square(side), Filter::Lanczos))
 }
 
-/// 정밀 방식의 붙여 넣기 마스크. 상자 안은 불투명하고 상자의 긴 변에 비례한 폭에 걸쳐 흐려진다.
+/// 정밀과 그래픽 방식의 붙여 넣기 마스크. 상자 안은 불투명하고 상자의 긴 변에 비례한 폭에 걸쳐 흐려진다.
 /// 새로 그린 팔이나 머리카락은 원본과 몇 화소 어긋나므로 넓은 폭에서 서로 이어지게 한다
 fn fade(area: PixelBox, window: PixelBox) -> GrayImage {
     let side = window.width();
@@ -315,7 +330,7 @@ fn chosen(values: &[f64], known: &[bool]) -> Vec<f64> {
         .collect()
 }
 
-/// 정밀 방식이 영역 전체에 더한 색 변화를 뺀다.
+/// 정밀과 그래픽 방식이 영역 전체에 더한 색 변화를 뺀다.
 /// 마스크 밖의 화소는 그대로였어야 하므로 상자 옆에서 색 변화를 읽어 상자 안까지 이어 간다.
 /// 색 변화는 파란 하늘과 피부에서 서로 달라 영역 전체에 값 하나를 쓰면 매끈한 배경에 사각형이 남는다
 fn match_colors(patch: RgbImage, source: &RgbImage, outside: &[bool]) -> RgbImage {

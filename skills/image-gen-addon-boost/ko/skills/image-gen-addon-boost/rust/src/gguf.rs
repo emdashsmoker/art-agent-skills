@@ -9,11 +9,12 @@ use candle_core::quantized::GgmlDType;
 use candle_core::quantized::gguf_file::{Content, TensorInfo};
 use half::{bf16, f16};
 use memmap2::Mmap;
+use rayon::prelude::*;
 
-use crate::nn::matmul;
+use crate::nn::{Param, matmul};
 use crate::quant::{BLOCK, Bits, Block, PackedMatrix};
 
-/// Q4_K와 Q6_K 형식이 배율을 묶는 값의 수
+/// Q4_K, Q5_K, Q6_K 형식이 배율을 묶는 값의 수
 const SUPER_BLOCK: usize = 256;
 
 pub struct Gguf {
@@ -25,6 +26,99 @@ pub struct Gguf {
 pub struct Linear {
     weight: Weight,
     bias: Option<Vec<f32>>,
+    adapter: Option<Adapter>,
+}
+
+/// 원래 층에 더하는 값이 작아 8비트로 바꿨을 때와 결과의 오차가 거의 같고 계산은 두 배 빠르다
+const ADAPTER_BITS: Bits = Bits::Four;
+
+/// 좁히는 행렬, 넓히는 행렬, 배율
+pub type Pair<'a> = (Param<'a>, Param<'a>, f32);
+
+/// 원래 층의 결과에 더하는 작은 행렬 쌍(LoRA). 쌍이 여럿이면 좁히는 행렬을 하나로 이어 한 번에 계산한다
+pub struct Adapter {
+    down: PackedMatrix,
+    ups: Vec<PackedMatrix>,
+}
+
+impl Adapter {
+    /// `parts`는 출력 열 순서대로 나눈 몫. 한 몫 안의 쌍들은 같은 열에 함께 더한다.
+    /// 값을 양자화해 메모리를 줄이고 원래 층과 같은 정수 명령으로 계산한다
+    pub fn new(parts: &[Vec<Pair>]) -> Result<Self> {
+        let mut joined = Vec::new();
+        let (mut rows, mut columns, mut ups) = (0, 0, Vec::new());
+        for pairs in parts {
+            let (mut ranks, mut outputs, mut scaled) = (0, 0, Vec::new());
+            for (down, up, scale) in pairs {
+                let ([rank, width], [out, inner]) = (matrix_shape(down)?, matrix_shape(up)?);
+                if rank != inner || rank % BLOCK != 0 || width % BLOCK != 0 {
+                    bail!("지원하지 않는 LoRA 크기: {rank}x{width}, {out}x{inner}");
+                }
+                scaled.push((rank, up.data.iter().map(|v| v * scale).collect::<Vec<_>>()));
+                joined.extend_from_slice(&down.data);
+                (ranks, outputs, columns) = (ranks + rank, out, width);
+            }
+            let values: Vec<f32> = (0..outputs)
+                .flat_map(|row| {
+                    let lines = scaled.iter();
+                    lines.flat_map(move |(rank, values)| &values[row * rank..][..*rank])
+                })
+                .copied()
+                .collect();
+            ups.push(quantized(outputs, ranks, &values));
+            rows += ranks;
+        }
+        Ok(Self {
+            down: quantized(rows, columns, &joined),
+            ups,
+        })
+    }
+
+    fn add_to(&self, x: &[f32], out: &mut [f32]) {
+        let narrow = self.down.multiply(x);
+        let count = x.len() / self.down.columns();
+        let (total, width) = (narrow.len() / count, out.len() / count);
+        let (mut start, mut first) = (0, 0);
+        for up in &self.ups {
+            let rank = up.columns();
+            // 쌍이 하나면 그대로 쓰고 여럿이면 자기 몫의 열만 모은다
+            let change = if rank == total {
+                up.multiply(&narrow)
+            } else {
+                let part: Vec<f32> = narrow
+                    .chunks(total)
+                    .flat_map(|row| &row[start..start + rank])
+                    .copied()
+                    .collect();
+                up.multiply(&part)
+            };
+            let columns = change.len() / count;
+            out.par_chunks_mut(width)
+                .zip(change.par_chunks(columns))
+                .for_each(|(row, change)| {
+                    row[first..first + columns]
+                        .iter_mut()
+                        .zip(change)
+                        .for_each(|(v, change)| *v += change);
+                });
+            (start, first) = (start + rank, first + columns);
+        }
+    }
+}
+
+fn matrix_shape(param: &Param) -> Result<[usize; 2]> {
+    param.shape[..]
+        .try_into()
+        .map_err(|_| anyhow!("행렬이 아닌 LoRA 항목: {:?}", param.shape))
+}
+
+fn quantized(rows: usize, columns: usize, values: &[f32]) -> PackedMatrix {
+    let block = |row: usize, index: usize| {
+        let start = row * columns + index * BLOCK;
+        let values = values[start..].first_chunk();
+        Block::from_values(values.expect("열 수는 묶음 크기의 배수"), ADAPTER_BITS)
+    };
+    PackedMatrix::new(rows, columns, ADAPTER_BITS, block)
 }
 
 enum Weight {
@@ -71,6 +165,10 @@ impl Gguf {
                     .contains_key(&format!("{name}.{index}.{part}"))
             })
             .count()
+    }
+
+    pub fn has(&self, name: &str) -> bool {
+        self.content.tensor_infos.contains_key(name)
     }
 
     fn tensor(&self, name: &str) -> Result<(&TensorInfo, &[u8])> {
@@ -154,11 +252,29 @@ impl Gguf {
         } else {
             None
         };
-        Ok(Linear { weight, bias })
+        Ok(Linear {
+            weight,
+            bias,
+            adapter: None,
+        })
     }
 }
 
 impl Linear {
+    /// 층의 결과에 LoRA를 더한다
+    pub fn with_adapter(mut self, adapter: Option<Adapter>) -> Self {
+        self.adapter = adapter;
+        self
+    }
+
+    /// 결과 한 행의 값 수
+    pub fn outputs(&self) -> usize {
+        match &self.weight {
+            Weight::Packed(matrix) => matrix.rows(),
+            Weight::Dense { rows, .. } => *rows,
+        }
+    }
+
     pub fn apply(&self, x: &[f32]) -> Vec<f32> {
         let mut out = match &self.weight {
             Weight::Packed(matrix) => matrix.multiply(x),
@@ -175,6 +291,9 @@ impl Linear {
                 true,
             ),
         };
+        if let Some(adapter) = &self.adapter {
+            adapter.add_to(x, &mut out);
+        }
         if let Some(bias) = &self.bias {
             out.chunks_mut(bias.len())
                 .for_each(|row| row.iter_mut().zip(bias).for_each(|(v, bias)| *v += bias));
@@ -191,6 +310,7 @@ enum Format {
     Q8Simple,
     /// 값 256개마다 6비트로 적은 배율 묶음 하나
     Q4Grouped,
+    Q5Grouped,
     Q6Grouped,
 }
 
@@ -200,6 +320,7 @@ impl Format {
             GgmlDType::Q4_0 => Some(Format::Q4Simple),
             GgmlDType::Q8_0 => Some(Format::Q8Simple),
             GgmlDType::Q4K => Some(Format::Q4Grouped),
+            GgmlDType::Q5K => Some(Format::Q5Grouped),
             GgmlDType::Q6K => Some(Format::Q6Grouped),
             _ => None,
         }
@@ -208,7 +329,7 @@ impl Format {
     fn bits(self) -> Bits {
         match self {
             Format::Q4Simple | Format::Q4Grouped => Bits::Four,
-            Format::Q8Simple | Format::Q6Grouped => Bits::Eight,
+            Format::Q8Simple | Format::Q5Grouped | Format::Q6Grouped => Bits::Eight,
         }
     }
 
@@ -218,6 +339,7 @@ impl Format {
             Format::Q4Simple => (BLOCK, 18),
             Format::Q8Simple => (BLOCK, 34),
             Format::Q4Grouped => (SUPER_BLOCK, 144),
+            Format::Q5Grouped => (SUPER_BLOCK, 176),
             Format::Q6Grouped => (SUPER_BLOCK, 210),
         }
     }
@@ -266,7 +388,21 @@ impl Format {
                     offset: -half_at(unit, 2) * minimum as f32,
                 }
             }
-            Format::Q6Grouped => Block::from_values(&six_bit_values(unit, inner)),
+            Format::Q5Grouped => {
+                // 배율은 Q4_K와 같고 위 1비트 32바이트, 아래 4비트 128바이트가 이어진다
+                const HIGH_START: usize = 16;
+                const LOW_START: usize = HIGH_START + SUPER_BLOCK / 8;
+                let (scale, minimum) = six_bit_scales(&unit[4..16], inner);
+                let low = &unit[LOW_START + inner / 2 * BLOCK..][..BLOCK];
+                Block {
+                    levels: std::array::from_fn(|i| {
+                        nibble(low[i], inner % 2) | (unit[HIGH_START + i] >> inner & 1) << 4
+                    }),
+                    scale: half_at(unit, 0) * scale as f32,
+                    offset: -half_at(unit, 2) * minimum as f32,
+                }
+            }
+            Format::Q6Grouped => Block::from_values(&six_bit_values(unit, inner), Bits::Eight),
         }
     }
 
@@ -290,7 +426,7 @@ fn nibble(byte: u8, position: usize) -> u8 {
     byte >> (position * 4) & 15
 }
 
-/// Q4_K가 12바이트에 나눠 적은 (배율, 최솟값) 8쌍 가운데 하나
+/// Q4_K와 Q5_K가 12바이트에 나눠 적은 (배율, 최솟값) 8쌍 가운데 하나
 fn six_bit_scales(bytes: &[u8], index: usize) -> (u8, u8) {
     if index < 4 {
         (bytes[index] & 63, bytes[index + 4] & 63)
@@ -317,4 +453,72 @@ fn six_bit_values(unit: &[u8], index: usize) -> [f32; BLOCK] {
         let scale = unit[SCALES_START + (index * BLOCK + i) / 16] as i8;
         total * scale as f32 * ((low | high << 4) as f32 - 32.0)
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// 형식 정의에 따라 값을 하나씩 푼 결과와 비교한다
+    #[test]
+    fn five_bit_blocks_follow_the_format() {
+        let mut unit = [0u8; 176];
+        unit[..2].copy_from_slice(&f16::from_f32(0.5).to_le_bytes());
+        unit[2..4].copy_from_slice(&f16::from_f32(0.25).to_le_bytes());
+        for (i, byte) in unit[4..].iter_mut().enumerate() {
+            *byte = (i * 73 + 41) as u8;
+        }
+        for index in 0..8 {
+            let (scale, minimum) = six_bit_scales(&unit[4..16], index);
+            let block = Format::Q5Grouped.block(&unit, index).values();
+            for (i, value) in block.into_iter().enumerate() {
+                let low = unit[48 + index / 2 * 32 + i] >> (index % 2 * 4) & 15;
+                let high = unit[16 + i] >> index & 1;
+                let level = (low + 16 * high) as f32;
+                let expected = 0.5 * scale as f32 * level - 0.25 * minimum as f32;
+                assert!((value - expected).abs() < 1e-4, "{index} {i}");
+            }
+        }
+    }
+
+    /// 출력 열을 나눠 맡은 두 쌍의 결과를 32비트 행렬 곱과 비교한다
+    #[test]
+    fn adapter_adds_low_rank_product() {
+        const WIDTH: usize = 64;
+        const RANK: usize = 32;
+        let noise = |count: usize, seed: usize| -> Vec<f32> {
+            (0..count)
+                .map(|i| ((i * 7919 + seed * 104_729) % 2003) as f32 / 2003.0 - 0.5)
+                .collect()
+        };
+        let param = |rows: usize, columns: usize, seed: usize| Param {
+            shape: vec![rows, columns],
+            data: noise(rows * columns, seed).into(),
+        };
+        let outs = [48, 16];
+        let parts = outs.iter().enumerate().map(|(i, &out)| {
+            // 같은 쌍을 절반씩 두 번 더하면 한 번 더한 결과와 같아야 한다
+            let pair = || (param(RANK, WIDTH, i + 1), param(out, RANK, i + 5), 0.25);
+            vec![pair(), pair()]
+        });
+        let adapter = Adapter::new(&parts.collect::<Vec<_>>()).unwrap();
+        let x = noise(3 * WIDTH, 9);
+        let mut out = vec![1.0; 3 * 64];
+        adapter.add_to(&x, &mut out);
+        for (row, out) in out.chunks(64).enumerate() {
+            let x = &x[row * WIDTH..][..WIDTH];
+            let mut first = 0;
+            for (i, &count) in outs.iter().enumerate() {
+                let (down, up) = (param(RANK, WIDTH, i + 1), param(count, RANK, i + 5));
+                let sum = |a: &[f32], b: &[f32]| a.iter().zip(b).map(|(a, b)| a * b).sum::<f32>();
+                let narrow: Vec<f32> = down.data.chunks(WIDTH).map(|line| sum(line, x)).collect();
+                for (column, line) in up.data.chunks(RANK).enumerate() {
+                    let expected = 1.0 + 0.5 * sum(line, &narrow);
+                    let error = (out[first + column] - expected).abs();
+                    assert!(error < 0.25, "{expected} {error}");
+                }
+                first += count;
+            }
+        }
+    }
 }

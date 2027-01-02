@@ -10,7 +10,7 @@ use super::layers::{
 use super::tokenizer::{Tokenizer, Tokens};
 use crate::gguf::{Gguf, Linear};
 use crate::nn::Attention;
-use crate::prompt::emphasize;
+use crate::prompt::{emphasize, parse_emphasis};
 
 const NORM_EPS: f32 = 1e-6;
 const ROTARY_BASE: f64 = 1_000_000.0;
@@ -44,7 +44,7 @@ pub fn encode(path: &Path, prompts: &[&str], reading: &Reading) -> Result<Vec<Ve
     let tokenizer = Tokenizer::load(&file)?;
     let tokens = prompts
         .iter()
-        .map(|prompt| tokenizer.chat(prompt, reading.reply, reading.length));
+        .map(|prompt| tokenizer.chat("", &parse_emphasis(prompt), reading.reply, reading.length));
     let tokens = tokens.collect::<Result<Vec<Tokens>>>()?;
     let mut states = tokens
         .iter()

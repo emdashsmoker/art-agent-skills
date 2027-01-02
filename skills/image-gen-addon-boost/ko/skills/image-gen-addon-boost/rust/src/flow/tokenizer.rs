@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use anyhow::{Context, Result};
 
 use crate::gguf::Gguf;
-use crate::prompt::{CONTRACTIONS, byte_symbols, merge_tokens, parse_emphasis};
+use crate::prompt::{CONTRACTIONS, byte_symbols, merge_tokens};
 
 /// 길이를 맞추려고 뒤에 채우는 토큰
 const PADDING: &str = "<|endoftext|>";
@@ -55,13 +55,21 @@ impl Tokenizer {
         })
     }
 
-    /// 사용자 프롬프트를 대화 형식으로 감싼다. `reply`는 답변 시작 부분, `length`는 최소 길이
-    pub fn chat(&self, prompt: &str, reply: &str, length: usize) -> Result<Tokens> {
+    /// 사용자 프롬프트를 대화 형식으로 감싼다. `prompt`는 강조 가중치가 같은 조각으로 나눈 프롬프트,
+    /// `opening`은 프롬프트 앞에 둘 문구, `reply`는 답변 시작 부분, `length`는 최소 길이
+    pub fn chat(
+        &self,
+        opening: &str,
+        prompt: &[(String, f32)],
+        reply: &str,
+        length: usize,
+    ) -> Result<Tokens> {
         let mut ids = self.template("<|im_start|>user\n")?;
+        ids.extend(self.template(opening)?);
         let mut weights = vec![1.0; ids.len()];
-        for (text, weight) in parse_emphasis(prompt) {
-            ids.extend(self.encode(&text));
-            weights.resize(ids.len(), weight);
+        for (text, weight) in prompt {
+            ids.extend(self.encode(text));
+            weights.resize(ids.len(), *weight);
         }
         ids.extend(self.template(&format!("<|im_end|>\n<|im_start|>assistant\n{reply}"))?);
         let written = ids.len();
@@ -74,7 +82,7 @@ impl Tokenizer {
         })
     }
 
-    fn special(&self, name: &str) -> Result<u32> {
+    pub fn special(&self, name: &str) -> Result<u32> {
         self.special
             .get(name)
             .copied()

@@ -28,6 +28,14 @@ pub fn is_supported() -> bool {
     *SUPPORTED.get_or_init(|| cpu_has_amx() && request_permission())
 }
 
+/// Whether the integer instructions used for 4-bit matrix products are allowed as well
+pub fn has_integer_tiles() -> bool {
+    const AMX_INT8: u32 = 1 << 25;
+    #[allow(unused_unsafe)]
+    let features = unsafe { __cpuid_count(7, 0) };
+    is_supported() && features.edx & AMX_INT8 != 0
+}
+
 // The functions that read CPU information are marked unsafe or not depending on the Rust version
 #[allow(unused_unsafe)]
 fn cpu_has_amx() -> bool {

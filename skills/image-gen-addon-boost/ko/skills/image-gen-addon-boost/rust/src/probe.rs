@@ -103,10 +103,19 @@ const Z_IMAGE: Work = Work {
     fixed: 4010.0,
     per_step: 11500.0,
 };
+const MOSS: Work = Work {
+    fixed: 25900.0,
+    per_step: 14800.0,
+};
 /// 정밀 방식의 부위 다시 그리기. 영역을 참조 이미지로 함께 읽어 스텝마다 작업량이 더 크다
 const INPAINT_PRECISE: Work = Work {
     fixed: 7350.0,
     per_step: 20200.0,
+};
+/// 그래픽 방식의 부위 다시 그리기. 고정 부분에 이미지 인코더와 편집 LoRA를 읽는 시간이 들어 있다
+const INPAINT_GRAPHIC: Work = Work {
+    fixed: 42000.0,
+    per_step: 20500.0,
 };
 /// 얼굴 복원. 고정 부분은 얼굴 탐지, 반복 부분은 얼굴 하나의 복원. 32비트 합성곱 속도 기준
 const FACE: Work = Work {
@@ -243,7 +252,7 @@ impl Speeds {
             json!({"seconds": rounded(work.seconds(steps, speed)), "steps": steps, "weights": weights})
         };
         let flow = |work: Work| {
-            let quant = setting.quant();
+            let quant = preset.quant(setting);
             let fits = preset
                 .cpu_memory_gb(quant)
                 .is_none_or(|need| memory >= need);
@@ -260,6 +269,7 @@ impl Speeds {
             Preset::TinySd => sd15(TINY_SD),
             Preset::Flux2 => flow(FLUX2),
             Preset::ZImage => flow(Z_IMAGE),
+            Preset::Moss => flow(MOSS),
         }
     }
 
@@ -270,11 +280,16 @@ impl Speeds {
             Preset::TinySd,
             Preset::Flux2,
             Preset::ZImage,
+            Preset::Moss,
         ];
         let mut all = Fields::new();
         for preset in presets {
             let mut settings = Fields::new();
             for setting in [Setting::Optimized, Setting::Default] {
+                // 그래픽 모델의 기본값 설정은 원본 스크립트가 실행한다
+                if (preset, setting) == (Preset::Moss, Setting::Default) {
+                    continue;
+                }
                 settings.insert(
                     option_name(&setting),
                     self.image(preset, setting, None, memory),
@@ -289,7 +304,13 @@ impl Speeds {
         let megapixels = (UPSCALE_EDGE * UPSCALE_EDGE) as f64 / 1e6;
         let upscale = |per_megapixel: f64| rounded(per_megapixel * megapixels / self.conv_f32);
         let (basic, basic_speed, basic_weights) = self.sd15_basis(INPAINT_BASIC);
-        let precise = Preset::Flux2.steps(Setting::Optimized);
+        let flow = |work: Work, preset: Preset| {
+            json!({
+                "seconds": rounded(work.seconds(preset.steps(Setting::Optimized), self.quant_q4)),
+                "unit": "region at the optimized resolution",
+                "weights": "q4",
+            })
+        };
         json!({
             "face": {
                 "seconds": rounded(FACE.seconds(1, self.conv_f32)),
@@ -300,11 +321,8 @@ impl Speeds {
                 "unit": "region",
                 "weights": basic_weights,
             },
-            "inpaint_precise": {
-                "seconds": rounded(INPAINT_PRECISE.seconds(precise, self.quant_q4)),
-                "unit": "region at the optimized resolution",
-                "weights": "q4",
-            },
+            "inpaint_precise": flow(INPAINT_PRECISE, Preset::Flux2),
+            "inpaint_graphic": flow(INPAINT_GRAPHIC, Preset::Moss),
             "upscale": {
                 "general": upscale(UPSCALE_GENERAL_PER_MEGAPIXEL),
                 "flat": upscale(UPSCALE_FLAT_PER_MEGAPIXEL),

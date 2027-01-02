@@ -6,8 +6,8 @@ use anyhow::Result;
 
 use super::Transformer;
 use super::layers::{
-    HeadNorm, Rotary, TimeEmbedding, add_scaled, attend, gated_silu, join_columns, modulated_norm,
-    silu_linear, split_columns,
+    HeadNorm, Pairing, Rotary, TimeEmbedding, add_scaled, attend, gated_silu, join_columns,
+    modulated_norm, silu_linear, split_columns,
 };
 use crate::gguf::{Gguf, Linear};
 use crate::nn::{Map, transpose};
@@ -95,7 +95,7 @@ impl JointBlock {
         query.extend(image_query);
         key.extend(image_key);
         value.extend(image_value);
-        let mixed = attend(query, key, &value, WIDTH, rotary);
+        let mixed = attend(query, key, &value, WIDTH, rotary, Pairing::Adjacent);
         let (text_mixed, image_mixed) = mixed.split_at(text.len());
         self.image.finish(image, image_mixed, modulations[0]);
         self.text.finish(text, text_mixed, modulations[1]);
@@ -124,7 +124,7 @@ impl MergedBlock {
         let [mut query, mut key, value, hidden] =
             split_columns(&projected, [WIDTH, WIDTH, WIDTH, FEED_WIDTH]);
         self.head_norm.apply(&mut query, &mut key);
-        let mixed = attend(query, key, &value, WIDTH, rotary);
+        let mixed = attend(query, key, &value, WIDTH, rotary, Pairing::Adjacent);
         let hidden = gated_silu(&hidden, FEED_WIDTH);
         let joined = join_columns(&[&mixed, &hidden], rows.len() / WIDTH);
         add_scaled(rows, &self.output.apply(&joined), modulation.gate);

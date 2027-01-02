@@ -6,9 +6,9 @@ This covers stage 3 of the fragile-subject procedure and always-on face restorat
 
 | Defect | Tool | Script | Extra download |
 |---|---|---|---|
-| Blurry face (pupils, lashes, teeth) | The answer on the face restoration tool (GFPGAN v1.3, SD 1.5 inpainting, Precise, or a combination) | face_fix.py for GFPGAN, region_fix.py for the others | about 0.6GB of packages and about 0.6GB of weights for GFPGAN, about 2.3GB for SD 1.5 inpainting, about 5.2GB for Precise |
+| Blurry face (pupils, lashes, teeth) | The answer on the face restoration tool (GFPGAN v1.3, SD 1.5 inpainting, Precise, Graphic, or a combination) | face_fix.py for GFPGAN, region_fix.py for the others | about 0.6GB of packages and about 0.6GB of weights for GFPGAN, about 2.3GB for SD 1.5 inpainting, about 5.2GB for Precise, about 11.8GB for Graphic |
 | Distorted face (asymmetry, misplaced features) | As above | As above | As above |
-| Small defects in clothing and accessories, precise objects | Region redrawing (basic method or Precise) | region_fix.py | about 2.3GB for the basic method, about 5.2GB for Precise |
+| Small defects in clothing and accessories, precise objects | Region redrawing (basic method, Precise, or Graphic) | region_fix.py | about 2.3GB for the basic method, about 5.2GB for Precise, about 11.8GB for Graphic |
 | Number and shape of hands, toes, and limbs (when selected) | Region redrawing (the method for each defect is in the finger and limb redrawing section) | region_fix.py | Same as region redrawing |
 
 These defects are excluded from post-processing by default.
@@ -36,9 +36,9 @@ For requests with a person, the same questions offer three choices: only on defe
 
 For non-photographic styles (flat vector, line art, cel shading and so on), mark off as recommended in the questions. GFPGAN was trained on real photographs of faces, so only the restored area becomes photographic and does not match painted hair. If the user nevertheless selected restoration in such a style, present before and after side by side and ask whether to adopt, even in automatic mode and in always-on scope. In candidate mode, compare adopted images only. Without a display path, select the version that suits the style yourself and give a one-line reason on delivery (display path judgment in the delivery section of SKILL.md).
 
-When face restoration is applied to a face whose angle the visual check judged as a three-quarter view or profile (a non-frontal face), compare the original and the restored image by the same visual check criteria and adopt the one with fewer defects. GFPGAN was trained mostly on frontal face photographs and aligns faces to a frontal reference before restoring them, so a non-frontal face can come out with unnatural features or texture errors. If both show the same defects, adopt the restored image, whose pupils and teeth are sharper. If the original is adopted, use it in place of the restored image in all later steps. Under every answer, including automatic mode and always-on scope, make this comparison yourself without asking the user. Three-quarter views are a common face angle, so asking at each comparison would often interrupt automatic progress. In non-photographic styles, the before-and-after question above takes the place of this comparison. For a face restored with SD 1.5 inpainting or Precise, make the same comparison at every face angle, because both draw the whole face anew and its look and expression can change. Record the comparison result and the reason for the choice in one line in the adoption record.
+When face restoration is applied to a face whose angle the visual check judged as a three-quarter view or profile (a non-frontal face), compare the original and the restored image by the same visual check criteria and adopt the one with fewer defects. GFPGAN was trained mostly on frontal face photographs and aligns faces to a frontal reference before restoring them, so a non-frontal face can come out with unnatural features or texture errors. If both show the same defects, adopt the restored image, whose pupils and teeth are sharper. If the original is adopted, use it in place of the restored image in all later steps. Under every answer, including automatic mode and always-on scope, make this comparison yourself without asking the user. Three-quarter views are a common face angle, so asking at each comparison would often interrupt automatic progress. In non-photographic styles, the before-and-after question above takes the place of this comparison. For a face restored with SD 1.5 inpainting, Precise, or Graphic, make the same comparison at every face angle, because all three draw the whole face anew and its look and expression can change. Record the comparison result and the reason for the choice in one line in the adoption record.
 
-Outputs where no face is detected (back views, distant figures) are saved with the same pixels as the input. Use them as normal outputs. Run SD 1.5 inpainting and Precise only on outputs with a face to set a box on.
+Outputs where no face is detected (back views, distant figures) are saved with the same pixels as the input. Use them as normal outputs. Run SD 1.5 inpainting, Precise, and Graphic only on outputs with a face to set a box on.
 
 ## Face restoration tool
 
@@ -49,11 +49,12 @@ Face restoration uses the tool answered in the pre-generation questions (`face_t
 | GFPGAN (`gfpgan`) | Blur | Detects faces automatically and restores them within a minute. It keeps the position of the features and the original look, so part of a distortion remains |
 | SD 1.5 inpainting (`sd15`) | Blur and distortion | Draws the given face box anew within a minute. It corrects the left-right placement, but the look, the skin color, and the lip color can change, and the result is less sharp than with GFPGAN |
 | Precise (`precise`) | Blur and distortion | Draws the given face box anew. It takes from several minutes to tens of minutes per face, and the look and the expression can change |
+| Graphic (`graphic`) | Blur and distortion | Draws the face box anew in the same way as Precise. Redrawn skin sometimes turns redder than its surroundings |
 
 - Run GFPGAN as described in the using face restoration section below.
 - Run SD 1.5 inpainting as described in the basic method section under region redrawing. Both items use the same model.
-- Run Precise as described in the Precise section under region redrawing and add `--face`. `--face` applies the resolution in the answer on the face restoration tool (`face_resolution`).
-- Measure a box for SD 1.5 inpainting and Precise with grid_measure.py for each face in the image to restore. With several faces, run them one at a time and use each result as the input of the next run.
+- Run Precise as described in the Precise section and Graphic as described in the Graphic section under region redrawing, and add `--face`. `--face` applies the resolution in the answer on the face restoration tool (`face_resolution`).
+- Measure a box for SD 1.5 inpainting, Precise, and Graphic with grid_measure.py for each face in the image to restore. With several faces, run them one at a time and use each result as the input of the next run.
 - Install and use only the tools in the answer. If a face defect remains after the selected tool and, where 4x result restoration applies, after that comparison, proceed to the next response stage, because stage 3 applies each tool once.
 
 ### Combination
@@ -102,7 +103,7 @@ PY scripts/face_fix.py in.png out_face.png --keep 212,40,286,130
 GFPGAN and SD 1.5 inpainting redraw a face at a fixed size and paste it back at the original size. When a face is small at the working size, the restored face is also shrunk small and then goes through final upscaling. Depending on the model, the restoration effect then does not survive or new defects such as blotches around the eyes appear. On the 4x result of final upscaling the same face is four times larger, so the restoration result is shrunk less. Some models get clearer facial features from working-size restoration. Therefore apply face restoration at the working size first. Try 4x result restoration under the conditions below and compare it with the working-size restoration path.
 
 - Apply 4x result restoration only to requests where final upscaling was chosen. If final upscaling is none, use working-size restoration only.
-- The target is every adopted image that received working-size restoration with GFPGAN or SD 1.5 inpainting. A restoration that uses Precise, including the tools joined to it with a plus, runs at the working size only, because it takes long. Try it after the post-upscaling recheck even when no face defect shows. Which restoration path gives the better result depends on the pixel size of the face and on the image. At the optimized resolution, the precise and high-quality presets generate at a small size, so their results vary widely from image to image. With high quality they vary especially widely.
+- The target is every adopted image that received working-size restoration with GFPGAN or SD 1.5 inpainting. A restoration that uses Precise or Graphic, including the tools joined to it with a plus, runs at the working size only, because it takes long. Try it after the post-upscaling recheck even when no face defect shows. Which restoration path gives the better result depends on the pixel size of the face and on the image. At the optimized resolution, the precise, high-quality, and graphic presets generate at a small size, so their results vary widely from image to image. With high quality they vary especially widely.
 - Face anomalies that final upscaling creates (such as blotches around the eyes) are also filtered out by this comparison, because 4x result restoration runs regardless of the defect judgment of the post-upscaling recheck.
 - The same conditions apply to always-on restoration and to response stage 3. It redraws only the face of the existing image, so try it before regeneration and before region redrawing.
 - Spares in candidate mode do not go through the post-upscaling recheck, so they use the working-size restoration path only.
@@ -133,6 +134,10 @@ The model follows the region redrawing method (`region_method`) of the pre-gener
 |---|---|---|
 | Basic method (`basic`) | SD 1.5 inpainting | Fast. Takes a prompt that describes the result and a strength |
 | Precise (`precise`) | FLUX.2 klein 4B | Takes minutes per image. Takes a sentence that tells what to change and no strength. Draws fingers and complex shapes more accurately |
+| Graphic (`graphic`) | MOSS-Image | Takes minutes per image. Takes an instruction and no strength, as Precise does. Can write text again where it was erased |
+
+- For a part of an image generated or edited with Graphic, Precise is recommended. For other images, the basic method is recommended.
+- For writing text again after wrong letters were erased, use Graphic whatever the answer on the region redrawing method is (the text on object surfaces section of text.md). If Graphic has not been downloaded, state the size in one line before running it.
 
 ### Basic method
 
@@ -166,6 +171,14 @@ PY scripts/region_fix.py in.png out_region.png 176,48,372,322 "Repair the face. 
 - The resolution follows the value in the answer on the region redrawing method (`region_resolution`). When Precise restores a face, give `--face` for the face box to apply the resolution in the answer on the face restoration tool (`face_resolution`). A partial change of an input image follows the answer on the generation resolution. If the area of the box and its margin is larger than the redrawn size, the result is enlarged and becomes blurry, and a higher resolution reduces this blur. If the area is smaller, the result is reduced, so the resolution has little effect.
 - The generation setting follows the recorded value if the image was generated with Precise, and the optimized setting if another model generated it, because the user's answer is a value of the model that generated the image.
 
+### Graphic
+
+Apply the rules of the Precise section on background execution, boxes, prompts, checking the result, the resolution, and the generation setting as they are, and give `moss-image` to `--preset`. The points below apply to Graphic only.
+
+- The optimized resolution is 512x512.
+- Compare the color of redrawn skin with its surroundings at the original size. If a difference shows, change the seed and run once more.
+- Before writing text again, erase the wrong letters first (the text on object surfaces section of text.md).
+
 ## Finger and limb redrawing
 
 For requests with a person where the defect policy is automatic or ask each time, the same questions ask whether to use it, once for fingers and limbs (`finger_inpaint`) and once for toes (`toe_inpaint`). The recommendation is off for both, and before listing the choices the question states that the shape and the pose can change and that the results vary.
@@ -178,17 +191,17 @@ For requests with a person where the defect policy is automatic or ask each time
 | Defect | Method | Reason |
 |---|---|---|
 | A hand that overlaps nothing | The answer on the region redrawing method | Precise draws the fingers more clearly. With the basic method, fingers sometimes merge or the size of the hand changes |
-| A hand that holds an object | Precise only, excluded if the answer is the basic method | The basic method erases or changes the object inside the box |
+| A hand that holds an object | Precise or Graphic, excluded if the answer is the basic method | The basic method erases or changes the object inside the box |
 | Toes | The answer on the region redrawing method | A choice for users who would like to try it. In the tests of this skill, the success rate of correcting toe defects was extremely low |
 | An extra limb, a missing or transparent limb | The basic method, whatever the answer is | The basic method fills only the box. Precise decides the position of the limb itself, so it often draws outside the box or leaves a part |
 
 Exclude two overlapping hands even when the user selected this tool.
 
 - For a hand with the basic method, the strength is 0.85. At 0.65 the wrong finger count stays, and at 1.0 the whole hand changes into another pose and no longer connects to the arm. Set the box from the fingertips to just before the wrist and describe the desired result in the prompt.
-- For a hand with Precise, include the whole hand and the wrist in the box, and the object if the hand holds one. State the number of fingers and the thumb, the direction of the palm, the connection to the wrist, the skin tone of the arm, and what to keep. Leave out the names of light colors, because they are sometimes applied to the skin too strongly.
-- For toes, apply the rules for hands to the foot. Set the box from the toe tips to just before the ankle for the basic method, and around the whole foot and the ankle for Precise. In the prompt, state five toes, the position of the big toe, the direction of the foot, and the skin tone of the leg.
+- For a hand with Precise or Graphic, include the whole hand and the wrist in the box, and the object if the hand holds one. State the number of fingers and the thumb, the direction of the palm, the connection to the wrist, the skin tone of the arm, and what to keep. Leave out the names of light colors, because they are sometimes applied to the skin too strongly.
+- For toes, apply the rules for hands to the foot. Set the box from the toe tips to just before the ankle for the basic method, and around the whole foot and the ankle for Precise and Graphic. In the prompt, state five toes, the position of the big toe, the direction of the foot, and the skin tone of the leg.
 - For a limb, the strength is 1.0. A missing limb often lacks its hand or foot as well, so redraw the limb together with the hand or foot. Set the box from where the limb starts or breaks off to the fingertips or the toe tips. To erase it, describe the background that should be visible there. To draw it, describe the limb with its hand or foot and the background. A foot drawn this way belongs to the limb repair, so draw it whatever the answer on toes is.
-- If the answer is Precise, the model of the basic method is downloaded on the first run. State the size in one line.
+- If the answer is Precise or Graphic, the model of the basic method is downloaded on the first run. State the size in one line.
 
 ```
 PY scripts/region_fix.py in.png out_region.png 450,150,503,243 "Repair the raised hand. Draw one natural human hand with four fingers and one thumb, five digits in total, all clearly separated, palm facing the camera, correct joints, connected to the wrist. Match the skin tone of the arm. Keep the arm, the background, the light, the focus of the photo and everything else unchanged." 42 --preset flux2-klein-4b   # hand, Precise
@@ -212,7 +225,7 @@ PY scripts/patch_basicsr.py                                                     
 PY scripts/patch_torch_load.py                                                                   # once, right after installing
 ```
 
-- SD 1.5 inpainting and Precise use the same packages as generation (diffusers, transformers, accelerate, peft, huggingface_hub), so no extra installation is needed. Only the model is downloaded on first use.
+- SD 1.5 inpainting, Precise, and Graphic use the same packages as generation (diffusers, transformers, accelerate, peft, huggingface_hub), so no extra installation is needed. Only the model is downloaded on first use.
 - Pass the CPU index with `--extra-index-url` when installing the GFPGAN packages. basicsr builds from source during installation and downloads torch again into a separate build environment. Without the index it downloads a CUDA build of torch and related packages totaling several GB, which can exhaust the disk. The torch and torchvision installed in the setup section meet the requirements of gfpgan, so they stay as they are.
 - patch_basicsr.py replaces a module path that torchvision removed, only inside the basicsr package. It modifies no other package.
 - patch_torch_load.py passes `weights_only=False` to the `torch.load` calls inside the gfpgan and facexlib packages so that they still read legacy-format weights, which recent PyTorch refuses by default. It modifies no other package.

@@ -8,22 +8,23 @@ Determine one task by the result the user wants from the input image.
 
 | Task | Criterion | Recommended tool | Other presets to choose | `--task` |
 |---|---|---|---|---|
-| Partial change | One part changes and the rest stays | region_fix.py | Precise | `region` |
-| Sketch to picture | A sketch of lines or flat colors is finished into a picture | Precise | None | `sketch` |
-| Content edit | The edit is told in words, such as changing the season or adding an object | Precise | None | `edit` |
-| Style change | The composition stays and only the art style changes | Precise | High quality, Standard | `style` |
+| Partial change | One part changes and the rest stays | region_fix.py | Precise, Graphic | `region` |
+| Sketch to picture | A sketch of lines or flat colors is finished into a picture | Graphic | Precise | `sketch` |
+| Content edit | The edit is told in words, such as changing the season or adding an object | Precise | Graphic | `edit` |
+| Style change | The composition stays and only the art style changes | Precise | Graphic, High quality, Standard | `style` |
 
 - If it is unclear whether the user wants the input image changed or a new picture inspired by it (for example, "in the feel of this photo"), ask in one line. For inspiration, describe the style and colors of the input image in the prompt and follow the procedure for a text request.
 - Adding or replacing an object with a demand to leave the rest as it is counts as a partial change. Without such a demand, it is a content edit.
 - Finishing a sketch in a specific art style is a sketch-to-picture task. State the style in the prompt.
 - Changing both the content and the style is a content edit. State both instructions in one prompt.
 - Follow the preset the user specified. If it is in neither preset column of the task, present the presets that support the task and let the user choose.
-- A partial change uses either the basic method (SD 1.5 inpainting) or Precise. With both, region_fix.py pastes only the box and a margin around it, and the other pixels stay as they are in the original.
+- A partial change uses the basic method (SD 1.5 inpainting), Precise, or Graphic. With every method, region_fix.py pastes only the box and a margin around it, and the other pixels stay as they are in the original.
 - For content, apply the protection of minors section of SKILL.md to the input image and the result as it is.
 
 ### How each preset works
 
 - Precise reads the input image as a reference and redraws it as the prompt instructs. It does not use a strength value. In a style change, it also tends to keep a person's face and figure and the detailed shapes of objects and props while changing only the style.
+- Graphic also reads the input image as a reference and redraws it as the prompt instructs. It does not use a strength value. It finishes a sketch into a colored picture with the layout kept, and it can change the wording of text in the image. When it replaces a background the colors may turn stronger, and an instruction to remove an object is sometimes not applied.
 - Standard and High quality mix noise into the input image and draw it again. The higher the strength, the less of the original remains and the more strongly the style appears.
 - High quality keeps the overall composition, but a person's face and figure, and the kind or color of props, sometimes change.
 - Standard is the fastest, but with a photo as the input it tends to keep the photographic texture even at a high strength. The tendency is clear in photos where a person appears large, and the style takes better on pictures and landscapes.
@@ -40,7 +41,7 @@ The generation scripts, region_fix.py, grid_measure.py, edge_trim.py, and finali
 - The result is generated at the ratio of the input image. Standard does not crop it to a square either. The pixel count follows the generation resolution answer.
 - In the tasks that use a generation script, the result may be smaller than the original. State the original size and the generation size in one line after the first line of the pre-generation questions. The generation size is the `size` under `resolution` in the probe.py output.
 - Use final upscaling to enlarge the result to the original size. Give the original size to `--size` of finalize.py. If the original is more than 4 times the generation size, give a size within 4 times at the same ratio as the original.
-- region_fix.py keeps the original size. It redraws a square area around the box, at 512x512 with the basic method and at the size of the generation resolution answer with Precise. When that area is larger than the redrawn size, the redrawn part may look softer than its surroundings. The enlargement sharpness item makes up for this difference.
+- region_fix.py keeps the original size. It redraws a square area around the box, at 512x512 with the basic method and at the size of the generation resolution answer with Precise and Graphic. When that area is larger than the redrawn size, the redrawn part may look softer than its surroundings. The enlargement sharpness item makes up for this difference.
 
 ## Pre-generation questions
 
@@ -49,17 +50,17 @@ Requests with an input image follow the items and the format of the pre-generati
 | Item | With an input image |
 |---|---|
 | Upfront workaround | Record `off` without asking. Workaround staging changes the subject and the composition of the original |
-| Model choice | Ask. Mark the recommended preset of the task table "(recommended)". For a style change, use Precise if the user stated that quality comes first and Standard if the user stated that speed comes first, and mark Standard as recommended if Precise cannot run. Only Precise supports a sketch-to-picture task and a content edit, so follow the rule on alternatives below the table if it cannot run. For a partial change, offer the basic method and Precise, and mark the basic method as recommended |
+| Model choice | Ask. Mark the recommended preset of the task table "(recommended)". For a style change, use Precise if the user stated that quality comes first and Standard if the user stated that speed comes first, and mark Standard as recommended if Precise cannot run. Only Graphic and Precise support a sketch-to-picture task and a content edit. If the recommended preset cannot run, mark the other one as recommended, and if neither can run, follow the rule on alternatives below the table. For a partial change, offer the basic method, Precise, and Graphic, and mark the basic method as recommended |
 | Generation setting, generation resolution | They do not apply to a partial change with the basic method, so state this condition with the actual item number in the first sentence. Do not ask when the user specified the basic method. Record `optimized` for the basic method |
 | Region redrawing method | Do not ask for a partial change. If a defect other than a face defect appears in the result, use the answer on the partial change method, and cite the item number of the partial change method in the finger and limb redrawing item. For the other tasks, ask under the condition in SKILL.md |
 | Enlargement sharpness | Ask for a partial change when the longer side of the box is larger than 320px, as the last number |
-| How much of the original to keep | Ask only for a style change, as the last number. It applies only to High quality and Standard, so state this condition with the actual item number in the first sentence. Do not ask when only Precise will be used |
+| How much of the original to keep | Ask only for a style change, as the last number. It applies only to High quality and Standard, so state this condition with the actual item number in the first sentence. Do not ask when only Precise and Graphic will be used |
 
-- When Precise cannot run and the requested task cannot be carried out as it is, offer alternatives based on what the input image shows and on the purpose of the request, and proceed as the user chooses. Examples are describing the subject, layout, and colors of the input image in a prompt to generate a new picture with another model (the procedure for a text request), or a partial change with the basic method when only one part changes. For each alternative, also state what may differ from the original.
+- When neither Precise nor Graphic can run and the requested task cannot be carried out as it is, offer alternatives based on what the input image shows and on the purpose of the request, and proceed as the user chooses. Examples are describing the subject, layout, and colors of the input image in a prompt to generate a new picture with another model (the procedure for a text request), or a partial change with the basic method when only one part changes. For each alternative, also state what may differ from the original.
 - Keep the question, choices, recommended value, and order of edge trim as they are.
 - State the estimated time per image and the first download size in every model choice. Calculate the time with the task and the ratio of the input image.
 - When Standard is a choice for a style change, recommend the default setting for Standard. Standard runs only the step count multiplied by the strength, so the optimized setting leaves almost no steps. If probe.py suggests a custom input, recommend that suggestion. For a change to flat vector, recommend the default setting by the flat vector rule in the generation setting question section of models.md.
-- Calculate the estimated time of a partial change with Precise with `--task region --ratio 1:1`. The basic method runs a model of the same family as Standard in 6 steps or fewer, so it is much faster than Precise.
+- Calculate the estimated time of a partial change with Precise and Graphic with `--task region --ratio 1:1`. The basic method runs a model of the same family as Standard in 6 steps or fewer, so it is much faster than the two presets.
 - The defect post-processing answer applies only to defects that appear in the result. Even if the answer is workarounds only, carry out the requested partial change with region_fix.py. The answer on the enlargement sharpness also applies only to the requested partial change.
 - A partial change has areas to preserve, so add a one-line warning to the final upscaling item. Example: "Upscaling also changes the texture of the areas that were not edited."
 - Leave the descriptions of prompt workarounds and composition workarounds out of the choices of defect post-processing and finger and limb redrawing. Requests with an input image do not use these two stages (defect handling section).
@@ -78,7 +79,7 @@ PY scripts/probe.py --estimate --task style --ratio 4000:3000    # the width and
 
 - Mark balanced as recommended.
 - The answer applies as the strength of High quality and Standard. The strength of each preset is in `IMAGE_STRENGTHS` of common.py.
-- Precise has no strength value and tends to reflect little of the differences in the wording that asks it to keep shapes, so it does not use this answer. If the user needs a result further from the original, present High quality with the new style first as a choice.
+- Precise and Graphic have no strength value, so they do not use this answer. Precise also tends to reflect little of the differences in the wording that asks it to keep shapes. If the user needs a result further from the original, present High quality with the new style first as a choice.
 
 ### Partial change method
 
@@ -86,9 +87,10 @@ PY scripts/probe.py --estimate --task style --ratio 4000:3000    # the width and
 |---|---|---|
 | Basic method | Replacing a simple object or material in bright, even light, erasing an extra limb or drawing a missing one, a quick check | Complex shapes and connections of thin lines often need several seeds. In a dark scene or colored light, the new object sometimes differs in brightness from its surroundings |
 | Precise | Connecting thin rims or straps, complex objects, dark scenes or colored light, small smeared faces, removing objects, replacements told in a sentence | Takes long per image. In a small part with few pixels, the instruction is sometimes applied only in part. A faint color difference may remain at the edge in a smooth background, such as a sky or a wall |
+| Graphic | Writing text again where it was erased, editing a surface that holds text, replacements told in a sentence | Takes long per image and needs a large download. Redrawn skin sometimes turns redder than its surroundings |
 
-- With both methods, include in the box the whole range the new object will take. An object larger than the box is cut at the edge.
-- Write the prompt for Precise as a sentence that instructs what to change and what to keep.
+- With every method, include in the box the whole range the new object will take. An object larger than the box is cut at the edge.
+- Write the prompt for Precise and Graphic as a sentence that instructs what to change and what to keep.
 
 ### Enlargement sharpness
 
@@ -104,18 +106,20 @@ This is an example for a request to turn a photo of objects into a watercolor. I
 
 > 7. [Model choice] These models keep the composition of the photo and change its style. Times are estimates for this environment.
 >    a) Precise (FLUX.2 klein 4B) (recommended): about 9 minutes per image. Keeps the shapes of the original the most. Downloads about 5.2GB on the first run
->    b) High quality (Z-Image Turbo): about 8 minutes per image. Detailed shapes and props may change. Downloads about 6.4GB on the first run
->    c) Standard (DreamShaper 8 LCM): about 30 seconds per image. Photographic texture tends to remain. Downloads about 4.3GB on the first run
-> 10. [How much of the original to keep] Only if item 7 is not a. Decides whether the shapes of the original or the new style comes first.
+>    b) Graphic (MOSS-Image): about 11 minutes per image. Keeps the composition and shows the texture of the material clearly. Downloads about 11.8GB on the first run
+>    c) High quality (Z-Image Turbo): about 8 minutes per image. Detailed shapes and props may change. Downloads about 6.4GB on the first run
+>    d) Standard (DreamShaper 8 LCM): about 30 seconds per image. Photographic texture tends to remain. Downloads about 4.3GB on the first run
+> 10. [How much of the original to keep] Only if item 7 is c or d. Decides whether the shapes of the original or the new style comes first.
 >    a) Original first: keeps the shapes and the layout the most. The style appears lightly
 >    b) Balanced (recommended): keeps the overall composition and applies the style clearly
 >    c) New style first: applies the style the most strongly. Detailed shapes and props differ from the original
 
-This is an example for a request to replace a part of a photo. The items before it are the same as in the example above. Items 8 and 9 are the generation setting and the generation resolution, written as in the examples of models.md, and their descriptions begin with "Only if item 7 is b."
+This is an example for a request to replace a part of a photo. The items before it are the same as in the example above. Items 8 and 9 are the generation setting and the generation resolution, written as in the examples of models.md, and their descriptions begin with "Only if item 7 is b or c."
 
 > 7. [Partial change method] Redraws only the part you specified and keeps the rest as in the original. Times are estimates for this environment.
 >    a) Basic method (recommended): within 1 minute per image. Complex shapes may need several attempts. Downloads about 2.3GB on the first run
 >    b) Precise (FLUX.2 klein 4B): about 9 minutes per image. Draws thin lines and complex shapes more accurately. Downloads about 5.2GB on the first run
+>    c) Graphic (MOSS-Image): about 11 minutes per image. Suited to editing a surface that holds text. Downloads about 11.8GB on the first run
 > 10. [Enlargement sharpness] The part to replace is large, so the redrawn result is enlarged before it is pasted.
 >    a) Off (recommended): keeps a texture close to the original. The redrawn part may be slightly soft
 >    b) On: sharpens the outlines. In a photo with grain, only the redrawn part may look smooth
@@ -130,7 +134,7 @@ Record the task with `--task` of preflight.py, and for a style change with High 
 # Style change with High quality, balanced
 PY scripts/preflight.py --out ./outputs --subject other --display available --enhance none --trim same --candidates 1 --upfront-workaround off --regen-scale 1 --preset z-image-turbo --gen-setting default --resolution optimized --task style --source-keep balanced --user-reply "{user reply}"
 
-# Partial change with the basic method, no preset given. For Precise, add --preset flux2-klein-4b and record the answers on the generation setting and the generation resolution
+# Partial change with the basic method, no preset given. For Precise, add --preset flux2-klein-4b, for Graphic --preset moss-image, and record the answers on the generation setting and the generation resolution
 PY scripts/preflight.py --out ./outputs --subject other --display available --enhance none --trim same --candidates 1 --upfront-workaround off --regen-scale 1 --gen-setting optimized --resolution optimized --task region --user-reply "{user reply}"
 ```
 
@@ -145,20 +149,20 @@ Follow the prompt section of SKILL.md and write the prompt for each task as belo
 |---|---|---|
 | Sketch to picture | Describe the style of the finished picture and the look of the elements in the sketch, and instruct the model to keep the layout | `Turn this line drawing into a digital painting of a cottage with a red roof and a round leafy tree under a blue sky. Keep the layout of the drawing.` |
 | Content edit | State the change first and then the elements to keep | `Change the season to snowy winter. Keep the house, the lake, and the composition.` |
-| Style change, Precise | State the instruction to change the style and the elements to keep | `Repaint this picture as a loose watercolor painting. Keep the composition and the objects.` |
+| Style change, Precise and Graphic | State the instruction to change the style and the elements to keep | `Repaint this picture as a loose watercolor painting. Keep the composition and the objects.` |
 | Style change, Standard and High quality | Put the technique and materials of the style first and briefly describe the subject visible in the input image. Write it as a description of the finished picture | `watercolor painting, loose brush strokes, wet washes, white paper, a cottage by a lake` |
 | Partial change, basic method | State only the finished state inside the box (region redrawing section of postprocess.md) | `a round red paper lantern hanging from a wooden beam, photorealistic` |
-| Partial change, Precise | Instruct what to replace and then state the elements to keep | `Replace the lamp with a round red paper lantern hanging from the beam. Keep everything else unchanged.` |
+| Partial change, Precise and Graphic | Instruct what to replace and then state the elements to keep | `Replace the lamp with a round red paper lantern hanging from the beam. Keep everything else unchanged.` |
 
 - For a sketch filled with colors, add an instruction to keep the colors as well as the layout. Example: `Keep the layout and the colors of the drawing.`
-- For cel shading with Standard, put `digital painting, 2d illustration` first. The result is close to a semi-realistic digital painting. If clear line art and flat colors are needed, use Precise.
+- For cel shading with Standard, put `digital painting, 2d illustration` first. The result is close to a semi-realistic digital painting. If clear line art and flat colors are needed, use Precise or Graphic.
 - Standard and High quality do not understand instructions and follow a description of the finished picture. If a subject in the input image is left out, it may turn into another object.
 
 ## Generation
 
 ```
-# Sketch to picture, content edit, style change: Precise
-PY scripts/generate_sdcpp.py "{English prompt}" ./outputs/cottage.png --preset flux2-klein-4b --image sketch.png --seed 42
+# Sketch to picture, content edit, style change: Graphic. For Precise, give --preset flux2-klein-4b
+PY scripts/generate_sdcpp.py "{English prompt}" ./outputs/cottage.png --preset moss-image --image sketch.png --seed 42
 
 # Style change: High quality
 PY scripts/generate_sdcpp.py "{English prompt}" ./outputs/street_watercolor.png --preset z-image-turbo --image street.jpg --seed 42
@@ -170,17 +174,17 @@ PY scripts/generate.py --prompt "{English prompt}" --out ./outputs --name street
 PY scripts/grid_measure.py street.jpg ./outputs/street_grid.png
 PY scripts/region_fix.py street.jpg ./outputs/street_region.png 387,173,460,267 "{English prompt}" 42 1.0 --count 2
 
-# Partial change, Precise: no strength given
+# Partial change, Precise: no strength given. For Graphic, give --preset moss-image
 PY scripts/region_fix.py street.jpg ./outputs/street_region.png 387,173,460,267 "{English prompt}" 42 --preset flux2-klein-4b
 ```
 
-- The recorded answer on how much of the original to keep determines the strength. If the result differs from the direction of the answer, get the user's confirmation and generate again with a value above 0 and up to 1 in `--strength`. Precise does not take `--strength`.
+- The recorded answer on how much of the original to keep determines the strength. If the result differs from the direction of the answer, get the user's confirmation and generate again with a value above 0 and up to 1 in `--strength`. Precise and Graphic do not take `--strength`.
 - Two strengths give the same result when the step count multiplied by the strength, rounded down, is the same. Change the strength so that this value changes. Example: with 8 steps, 0.5 and 0.6 both give 4, and 0.7 gives 5.
 - With `--image`, do not give `--ratio` to generate_sdcpp.py. The ratio comes from the input image.
-- The output JSON adds the task (`task`), the input image path (`input_image`), and the strength (`strength`). The strength of Precise is null.
+- The output JSON adds the task (`task`), the input image path (`input_image`), and the strength (`strength`). The strength of Precise and Graphic is null.
 - The strength of a partial change with the basic method follows the region redrawing section of postprocess.md: 0.65 to continue an existing shape, 1.0 to replace it with another material or object.
 - When the candidate multiplier in force is 2 or more, give the multiplier to `--count` of region_fix.py. The results are saved with numbers, such as `street_region-01.png`.
-- A partial change with Precise reads the generation setting and the generation resolution from preflight.json in the output folder. Save the result in the folder that holds the record.
+- A partial change with Precise or Graphic reads the generation setting and the generation resolution from preflight.json in the output folder. Save the result in the folder that holds the record.
 
 ## Defect handling
 

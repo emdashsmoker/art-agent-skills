@@ -25,6 +25,10 @@ If you modify this program, you may extend this permission to your version, but 
 
 The models that this program downloads at run time are listed with their licenses in `references/components.md`. Some of them, such as the models under CreativeML OpenRAIL-M or OpenRAIL++-M, restrict how the model and its output may be used. The output exception above does not lift those restrictions.
 
+## Bundled third-party code
+
+`scripts/compile_prompt.py` converts a layout draft into a MOSS-Image prompt. It is an unmodified copy of `skills/moss-image-prompt-enhancer/scripts/compile_prompt.py` from OpenMOSS MOSS-Image (https://github.com/OpenMOSS/MOSS-Image, commit a8b4ca1e2b4b6e863fb9ba054addf084fa5a4484), by the MOSS-Image authors, licensed under the Apache License 2.0. The file carries no copyright line of its own. The license text is in `scripts/LICENSE-compile_prompt-Apache-2.0.txt`. `scripts/layout_prompt.py` of this program calls it.
+
 ## Third-party software
 
 Packages, programs, fonts and models that this program installs or downloads at run time are not part of this program. They keep their own licenses.

@@ -13,13 +13,13 @@ A noun in the request that has a physical form and a recognizable outline is a n
 
 ## What a prompt can control
 
-Diffusion models reflect the subject noun, style, color, background, and time of day. Counts, relations between elements, states and actions, directions, and text are rarely reflected. Substitution therefore does not attempt to reproduce them. Its goal is to convey the mood and meaning of a topic with one object or one scene.
+Diffusion models reflect the subject noun, style, color, background, and time of day. Counts, relations between elements, states and actions, and directions are rarely reflected. Text appears only with Graphic, High quality, and Precise and follows the procedure of text.md. Substitution therefore does not attempt to reproduce them. Its goal is to convey the mood and meaning of a topic with one object or one scene.
 
 When a person's face must be in frame, include in the prompt one phrase that describes the face, such as the hairstyle or the expression. Diffusion models keep the most described parts in frame. A prompt that describes only clothing or props at length can push the face out of frame.
 
 ## Substitution rules
 
-Use substitution for message requests and diagram requests. With the upfront workaround at maximum, the same rules apply when replacing a named subject.
+Use substitution for message requests and for diagram requests drawn as a substitute. With the upfront workaround at maximum, the same rules apply when replacing a named subject.
 
 - Start from the message of the original request and substitute once. Do not chain substitutions by replacing a chosen stand-in with another. To change the stand-in, go back to the original message and select another candidate.
 - If the stand-in is more abstract than the noun in the original request, cancel the substitution and use the original noun. Substitution turns what cannot be drawn into something that can. Moving toward abstraction makes the picture harder to recognize.
@@ -72,19 +72,23 @@ A scene draws one metaphor as a whole scene. Element counts are hard to control,
 
 ## Consent for diagram requests
 
-Present the limitations, the substitute, the output, and a request for confirmation in one message. Generate after the user agrees.
+A diagram request is drawn either as a diagram with text or as a substitute picture. Present the limitations and the result of both in one message and proceed with the one the user chooses. If the user already named one, follow it without asking. In an environment where none of Graphic, High quality, and Precise can run, present only the substitute and generate after the user agrees.
 
-- Limitations: if drawn as requested, the diagram's text and connectors would carry no meaning. Numbers and ratios can be conveyed only as increase and decrease, more and less.
+- Diagram with text: a diagram with boxes, arrows, and wording at set positions, whose text is completed by the procedure of text.md. Suited to architecture diagrams, step diagrams, concept maps, infographics, and the like. Connectors can come out different from the request, so check their directions and number after generation. Charts that show numbers as exact lengths or areas are outside this method.
+- Limitations of the substitute: the picture holds no text or connectors. Numbers and ratios can be conveyed only as increase and decrease, more and less.
 - Substitute: summarize the core message of the original request in one sentence and propose one stand-in that fits it. Example: the core message of a three-stage growth roadmap is "we climb step by step".
-- Output: the result is an icon or a scene of the stand-in.
+- Composition of the substitute: the result is an icon or a scene of the stand-in.
 - Text: if text and numbers are needed, use the image as a background and add text on top in an editing tool.
 
 Example:
 
-> Diffusion models cannot render text or precise line structures. I can create your [original request] as a picture of [stand-in] that conveys [core message]. You can add the text on top of the finished picture in an editing tool. Shall I proceed?
+> Your [original request] can be made in two ways. Please choose one.
+>    a) Diagram with text: generates a diagram with boxes, arrows, and wording in place. The text is checked against your wording and completed, and the diagram is generated again if its connectors differ from the request. Downloads about 10.4GB on the first run
+>    b) Substitute picture: generates a picture of [stand-in] that conveys [core message]. You can add text on top of the finished picture in an editing tool
 
-- If the user agrees, generate with the substitute prompt. The rest of the process is the same as for a normal request.
-- If the user declines, select another stand-in from the original message and propose it.
+- If the user chooses the diagram with text, read text.md and continue with the pre-generation questions. State the download size of the models that can run.
+- If the user chooses the substitute, generate with the substitute prompt. The rest of the process is the same as for a normal request.
+- If the stand-in does not fit what the user means, select another stand-in from the original message and propose it.
 
 ## Scene building
 

@@ -5,8 +5,8 @@ WHY: one small flaw (a broken glasses rim, a missing strap, a gap in clothing th
 HOW: a square area around the box goes through inpainting with LCM-LoRA (6 steps), the
      result is pasted back through a feathered mask. Box coordinates come from grid_measure.py.
      --count redraws the same box with several seeds from one model load.
-     Two options change the redraw, both are off unless given. --preset flux2-klein-4b hands the square area to
-     Precise, which follows an instruction and takes minutes. --sharpen enlarges the redrawn area with
+     Two options change the redraw, both are off unless given. --preset hands the square area to Precise
+     (flux2-klein-4b) or Graphic (moss-image), which follow an instruction and take minutes. --sharpen enlarges the redrawn area with
      super-resolution when the area is larger than the redrawn image.
      Runs on the CPU, faster with a GPU that torch supports. --device cpu keeps it on the CPU.
 """

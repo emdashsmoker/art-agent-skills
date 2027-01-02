@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::time::Instant;
 
-use anyhow::{Result, bail};
+use anyhow::{Context, Result, bail};
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use serde_json::{Value, json};
 
@@ -76,6 +76,9 @@ struct GenArgs {
     /// 프롬프트를 옵션으로 전달하는 형식
     #[arg(long = "prompt", conflicts_with = "prompt")]
     prompt_option: Option<String>,
+    /// 프롬프트를 담은 UTF-8 텍스트 파일. 레이아웃 JSON처럼 따옴표가 많은 프롬프트에 사용
+    #[arg(long, value_name = "FILE", conflicts_with_all = ["prompt", "prompt_option"])]
+    prompt_file: Option<PathBuf>,
     /// 부정 프롬프트. guidance가 1보다 클 때만 반영됨
     #[arg(short, long)]
     negative: Option<String>,
@@ -104,7 +107,7 @@ struct GenArgs {
     /// 프롬프트 반영 강도(CFG)
     #[arg(long, help_heading = "모델")]
     guidance: Option<f32>,
-    /// 양자화 수준. flux2-klein-4b와 z-image-turbo 전용
+    /// 양자화 수준. flux2-klein-4b, z-image-turbo, moss-image 전용
     #[arg(long, value_enum, help_heading = "모델")]
     quant: Option<Quant>,
     /// 텍스트 인코더의 양자화 수준 [기본값: quant와 같음]
@@ -132,7 +135,7 @@ struct GenArgs {
     /// 결과 높이. --width와 함께 지정
     #[arg(long, requires = "width", help_heading = "크기")]
     height: Option<u32>,
-    /// 결과 크기 없이 생성 비율만 지정. flux2-klein-4b와 z-image-turbo 전용. 예: 16:9
+    /// 결과 크기 없이 생성 비율만 지정. flux2-klein-4b, z-image-turbo, moss-image 전용. 예: 16:9
     #[arg(long, value_name = "W:H", value_parser = ratio, conflicts_with_all = ["size", "width"], help_heading = "크기")]
     ratio: Option<Size>,
     /// 결과를 확대하지 않고 목표 비율만 맞춘 작업 크기로 저장. 화질 보정을 마지막에 한 번 적용하는 절차에 사용
@@ -157,7 +160,7 @@ struct GenArgs {
     #[arg(short, long, default_value_t = 1, value_parser = clap::value_parser!(u32).range(1..), help_heading = "시드")]
     count: u32,
 
-    /// 입력 이미지. flux2-klein-4b는 프롬프트의 지시대로 새로 그리고(낙서 완성, 내용 변경, 화풍 변경),
+    /// 입력 이미지. flux2-klein-4b와 moss-image는 프롬프트의 지시대로 새로 그리고(낙서 완성, 내용 변경, 화풍 변경),
     /// dreamshaper-8-lcm과 z-image-turbo는 잡음을 섞은 입력 이미지에서 출발함(화풍 변경). 결과는 입력 이미지의 비율을 따름
     #[arg(short, long, value_name = "FILE", help_heading = "이미지 입력")]
     image: Option<PathBuf>,
@@ -193,9 +196,14 @@ struct GenArgs {
 }
 
 impl GenArgs {
-    fn prompt(&self) -> &str {
+    fn prompt(&self) -> Result<String> {
+        if let Some(path) = &self.prompt_file {
+            let text = std::fs::read_to_string(path)
+                .with_context(|| format!("프롬프트 파일을 읽을 수 없음: {}", path.display()))?;
+            return Ok(text.trim_end().to_owned());
+        }
         let given = self.prompt.as_ref().or(self.prompt_option.as_ref());
-        given.map_or("", String::as_str)
+        Ok(given.cloned().unwrap_or_default())
     }
 
     fn target(&self) -> Option<Size> {
@@ -310,7 +318,7 @@ struct UpscaleArgs {
 struct InpaintArgs {
     input: PathBuf,
     output: PathBuf,
-    /// 그 부위에 그릴 내용(영문). 정밀 방식은 바꿀 내용을 지시문으로 작성
+    /// 그 부위에 그릴 내용(영문). 정밀과 그래픽 방식은 바꿀 내용을 지시문으로 작성
     prompt: String,
     /// 다시 그릴 영역
     #[arg(short = 'b', long = "box", value_name = "X0,Y0,X1,Y1")]
@@ -336,25 +344,25 @@ struct InpaintArgs {
     /// 다시 그린 뒤 영역 안의 얼굴에 얼굴 복원을 이어서 적용. 얼굴을 다시 그린 결과를 선명하게 다듬을 때 사용
     #[arg(long, value_enum, value_name = "MODEL")]
     face: Option<face::Model>,
-    /// 스텝 수 [기본값: 기본 방식 6, 정밀 방식 4]
+    /// 스텝 수 [기본값: 기본 방식 6, 정밀과 그래픽 방식 4]
     #[arg(long, value_parser = clap::value_parser!(u32).range(1..=150))]
     steps: Option<u32>,
-    /// 프롬프트 반영 강도(CFG) [기본값: 기본 방식 1.5, 정밀 방식 1]
+    /// 프롬프트 반영 강도(CFG) [기본값: 기본 방식 1.5, 정밀과 그래픽 방식 1]
     #[arg(long)]
     guidance: Option<f32>,
-    /// 정밀 방식의 양자화 수준 [기본값: q4]
-    #[arg(long, value_enum, help_heading = "정밀 방식")]
+    /// 정밀과 그래픽 방식의 양자화 수준 [기본값: q4]. 그래픽 방식은 q4만 지원
+    #[arg(long, value_enum, help_heading = "정밀과 그래픽 방식")]
     quant: Option<Quant>,
-    /// 정밀 방식이 영역을 그리는 화소 크기의 기본값 묶음
+    /// 정밀과 그래픽 방식이 영역을 그리는 화소 크기의 기본값 묶음
     #[arg(
         long,
         value_enum,
         default_value = "optimized",
-        help_heading = "정밀 방식"
+        help_heading = "정밀과 그래픽 방식"
     )]
     resolution: Setting,
-    /// 정밀 방식이 영역을 그리는 화소 크기를 직접 지정. 예: 768 또는 768x768
-    #[arg(long, value_name = "WxH", value_parser = generation_size, help_heading = "정밀 방식")]
+    /// 정밀과 그래픽 방식이 영역을 그리는 화소 크기를 직접 지정. 예: 768 또는 768x768
+    #[arg(long, value_name = "WxH", value_parser = generation_size, help_heading = "정밀과 그래픽 방식")]
     gen_size: Option<Size>,
     #[command(flatten)]
     runtime: RuntimeArgs,
@@ -439,7 +447,9 @@ fn report(mut record: Value) {
 fn run_gen(args: GenArgs) -> Result<()> {
     args.runtime.apply();
     if args.ratio.is_some() && !args.preset.is_wide() {
-        bail!("--ratio는 flux2-klein-4b와 z-image-turbo 전용. 다른 모델은 --size로 결과 크기 지정");
+        bail!(
+            "--ratio는 flux2-klein-4b, z-image-turbo, moss-image 전용. 다른 모델은 --size로 결과 크기 지정"
+        );
     }
     let image = args.image.as_ref().map(|path| {
         let name = path.file_name().unwrap_or(path.as_os_str());
@@ -451,7 +461,7 @@ fn run_gen(args: GenArgs) -> Result<()> {
         })
     });
     let request = Request {
-        prompt: args.prompt().to_string(),
+        prompt: args.prompt()?,
         negative: args.negative.clone(),
         preset: args.preset,
         setting: args.setting,
@@ -609,7 +619,7 @@ fn run_inpaint(args: InpaintArgs) -> Result<()> {
     };
     let change = match options.method {
         inpaint::Method::Basic => format!("strength {}", options.strength()),
-        inpaint::Method::Precise => "method precise".to_string(),
+        method => format!("method {}", option_name(&method)),
     };
     let sharpen = if options.sharpen { " sharpen" } else { "" };
     // 중심이 다시 그린 영역 안에 있는 얼굴만 복원해 나머지 얼굴은 그대로 둠

@@ -6,8 +6,8 @@ use anyhow::Result;
 
 use super::Transformer;
 use super::layers::{
-    HeadNorm, Rotary, TimeEmbedding, add, add_scaled, attend, gate_rows, modulated_norm, rms_norm,
-    silu_linear, split_columns,
+    HeadNorm, Pairing, Rotary, TimeEmbedding, add, add_scaled, attend, gate_rows, modulated_norm,
+    rms_norm, silu_linear, split_columns,
 };
 use crate::gguf::{Gguf, Linear};
 use crate::nn::Map;
@@ -115,8 +115,14 @@ impl Block {
     fn attend(&self, rows: &[f32], rotary: &Rotary) -> Vec<f32> {
         let [mut query, mut key, value] = split_columns(&self.attention_in.apply(rows), [WIDTH; 3]);
         self.head_norm.apply(&mut query, &mut key);
-        self.attention_out
-            .apply(&attend(query, key, &value, WIDTH, rotary))
+        self.attention_out.apply(&attend(
+            query,
+            key,
+            &value,
+            WIDTH,
+            rotary,
+            Pairing::Adjacent,
+        ))
     }
 
     fn feed(&self, rows: &[f32]) -> Vec<f32> {

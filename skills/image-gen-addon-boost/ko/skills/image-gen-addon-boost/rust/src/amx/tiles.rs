@@ -28,6 +28,14 @@ pub fn is_supported() -> bool {
     *SUPPORTED.get_or_init(|| cpu_has_amx() && request_permission())
 }
 
+/// 4비트 행렬 곱에 쓰는 정수 명령까지 허용하는지 여부
+pub fn has_integer_tiles() -> bool {
+    const AMX_INT8: u32 = 1 << 25;
+    #[allow(unused_unsafe)]
+    let features = unsafe { __cpuid_count(7, 0) };
+    is_supported() && features.edx & AMX_INT8 != 0
+}
+
 // CPU 정보를 읽는 함수는 Rust 버전에 따라 unsafe 표시가 다르다
 #[allow(unused_unsafe)]
 fn cpu_has_amx() -> bool {

@@ -15,7 +15,7 @@ use rayon::prelude::*;
 use safetensors::{Dtype, SafeTensors};
 
 use crate::amx::{self, Columns, Kernel, Rows};
-use crate::nn::{Map, Matrix, Padding, Param, conv2d, matmul};
+use crate::nn::{Map, Matrix, Padding, Param, conv2d, layer_norm, matmul};
 use crate::{pth, simd};
 
 /// Unit in which 16-bit values are converted at once
@@ -296,14 +296,7 @@ impl Weights {
         let weight = self.get(&format!("{name}.weight"))?.data;
         let bias = self.get(&format!("{name}.bias"))?.data;
         let mut out = rows.to_vec();
-        out.par_chunks_mut(weight.len()).for_each(|row| {
-            let (mean, var) = simd::mean_variance(row);
-            let inverse = 1.0 / (var + EPS).sqrt();
-            simd::scale_shift(row, inverse as f32, (-mean * inverse) as f32);
-            row.iter_mut()
-                .zip(weight.iter().zip(&*bias))
-                .for_each(|(v, (w, b))| *v = *v * w + b);
-        });
+        layer_norm(&mut out, &weight, &bias, EPS);
         Ok(out)
     }
 }

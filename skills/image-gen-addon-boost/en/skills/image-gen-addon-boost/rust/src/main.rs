@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::time::Instant;
 
-use anyhow::{Result, bail};
+use anyhow::{Context, Result, bail};
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use serde_json::{Value, json};
 
@@ -76,6 +76,9 @@ struct GenArgs {
     /// Passes the prompt as an option
     #[arg(long = "prompt", conflicts_with = "prompt")]
     prompt_option: Option<String>,
+    /// UTF-8 text file that holds the prompt. For prompts with many quotation marks, such as a layout JSON
+    #[arg(long, value_name = "FILE", conflicts_with_all = ["prompt", "prompt_option"])]
+    prompt_file: Option<PathBuf>,
     /// Negative prompt. Reflected only when guidance is above 1
     #[arg(short, long)]
     negative: Option<String>,
@@ -104,7 +107,7 @@ struct GenArgs {
     /// How strongly the prompt is reflected (CFG)
     #[arg(long, help_heading = "Model")]
     guidance: Option<f32>,
-    /// Quantization level. For flux2-klein-4b and z-image-turbo only
+    /// Quantization level. For flux2-klein-4b, z-image-turbo and moss-image only
     #[arg(long, value_enum, help_heading = "Model")]
     quant: Option<Quant>,
     /// Quantization level of the text encoder [default: same as quant]
@@ -132,7 +135,7 @@ struct GenArgs {
     /// Result height. Goes with --width
     #[arg(long, requires = "width", help_heading = "Size")]
     height: Option<u32>,
-    /// Generation ratio only, without a result size. For flux2-klein-4b and z-image-turbo only. Example: 16:9
+    /// Generation ratio only, without a result size. For flux2-klein-4b, z-image-turbo and moss-image only. Example: 16:9
     #[arg(long, value_name = "W:H", value_parser = ratio, conflicts_with_all = ["size", "width"], help_heading = "Size")]
     ratio: Option<Size>,
     /// Save at a working size with only the target ratio, without enlargement. For procedures that apply final upscaling once at the end
@@ -157,7 +160,7 @@ struct GenArgs {
     #[arg(short, long, default_value_t = 1, value_parser = clap::value_parser!(u32).range(1..), help_heading = "Seed")]
     count: u32,
 
-    /// Input image. flux2-klein-4b redraws it as the prompt instructs (finishing a sketch, changing the content or the style),
+    /// Input image. flux2-klein-4b and moss-image redraw it as the prompt instructs (finishing a sketch, changing the content or the style),
     /// and dreamshaper-8-lcm and z-image-turbo start from the input image mixed with noise (changing the style). The result keeps the ratio of the input image
     #[arg(short, long, value_name = "FILE", help_heading = "Image input")]
     image: Option<PathBuf>,
@@ -193,9 +196,14 @@ struct GenArgs {
 }
 
 impl GenArgs {
-    fn prompt(&self) -> &str {
+    fn prompt(&self) -> Result<String> {
+        if let Some(path) = &self.prompt_file {
+            let text = std::fs::read_to_string(path)
+                .with_context(|| format!("cannot read the prompt file: {}", path.display()))?;
+            return Ok(text.trim_end().to_owned());
+        }
         let given = self.prompt.as_ref().or(self.prompt_option.as_ref());
-        given.map_or("", String::as_str)
+        Ok(given.cloned().unwrap_or_default())
     }
 
     fn target(&self) -> Option<Size> {
@@ -310,7 +318,7 @@ struct UpscaleArgs {
 struct InpaintArgs {
     input: PathBuf,
     output: PathBuf,
-    /// What to draw in that part (English). For the precise method, write the change as an instruction
+    /// What to draw in that part (English). For the precise and graphic methods, write the change as an instruction
     prompt: String,
     /// Area to redraw
     #[arg(short = 'b', long = "box", value_name = "X0,Y0,X1,Y1")]
@@ -336,25 +344,25 @@ struct InpaintArgs {
     /// Restore the faces inside the area after redrawing. Sharpens the result of redrawing a face
     #[arg(long, value_enum, value_name = "MODEL")]
     face: Option<face::Model>,
-    /// Step count [default: 6 for the basic method, 4 for the precise method]
+    /// Step count [default: 6 for the basic method, 4 for the precise and graphic methods]
     #[arg(long, value_parser = clap::value_parser!(u32).range(1..=150))]
     steps: Option<u32>,
-    /// How strongly the prompt is reflected (CFG) [default: 1.5 for the basic method, 1 for the precise method]
+    /// How strongly the prompt is reflected (CFG) [default: 1.5 for the basic method, 1 for the precise and graphic methods]
     #[arg(long)]
     guidance: Option<f32>,
-    /// Quantization level of the precise method [default: q4]
-    #[arg(long, value_enum, help_heading = "Precise method")]
+    /// Quantization level of the precise and graphic methods [default: q4]. The graphic method supports q4 only
+    #[arg(long, value_enum, help_heading = "Precise and graphic methods")]
     quant: Option<Quant>,
-    /// Set of defaults for the pixel size at which the precise method draws the area
+    /// Set of defaults for the pixel size at which the precise and graphic methods draw the area
     #[arg(
         long,
         value_enum,
         default_value = "optimized",
-        help_heading = "Precise method"
+        help_heading = "Precise and graphic methods"
     )]
     resolution: Setting,
-    /// Pixel size at which the precise method draws the area, for example 768 or 768x768
-    #[arg(long, value_name = "WxH", value_parser = generation_size, help_heading = "Precise method")]
+    /// Pixel size at which the precise and graphic methods draw the area, for example 768 or 768x768
+    #[arg(long, value_name = "WxH", value_parser = generation_size, help_heading = "Precise and graphic methods")]
     gen_size: Option<Size>,
     #[command(flatten)]
     runtime: RuntimeArgs,
@@ -440,7 +448,7 @@ fn run_gen(args: GenArgs) -> Result<()> {
     args.runtime.apply();
     if args.ratio.is_some() && !args.preset.is_wide() {
         bail!(
-            "--ratio is for flux2-klein-4b and z-image-turbo only. For other models, set the result size with --size"
+            "--ratio is for flux2-klein-4b, z-image-turbo and moss-image only. For other models, set the result size with --size"
         );
     }
     let image = args.image.as_ref().map(|path| {
@@ -453,7 +461,7 @@ fn run_gen(args: GenArgs) -> Result<()> {
         })
     });
     let request = Request {
-        prompt: args.prompt().to_string(),
+        prompt: args.prompt()?,
         negative: args.negative.clone(),
         preset: args.preset,
         setting: args.setting,
@@ -611,7 +619,7 @@ fn run_inpaint(args: InpaintArgs) -> Result<()> {
     };
     let change = match options.method {
         inpaint::Method::Basic => format!("strength {}", options.strength()),
-        inpaint::Method::Precise => "method precise".to_string(),
+        method => format!("method {}", option_name(&method)),
     };
     let sharpen = if options.sharpen { " sharpen" } else { "" };
     // Restores only faces whose center lies inside the redrawn area, and leaves the other faces as they are

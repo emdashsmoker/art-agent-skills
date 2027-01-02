@@ -55,9 +55,11 @@ impl Tokenizer {
         })
     }
 
-    /// Wraps the user prompt in the chat format. `reply` is the start of the reply, and `length` is the minimum length
-    pub fn chat(&self, prompt: &str, reply: &str, length: usize) -> Result<Tokens> {
+    /// Wraps the user prompt in the chat format.
+    /// `opening` is the text placed before the prompt, `reply` is the start of the reply, and `length` is the minimum length
+    pub fn chat(&self, opening: &str, prompt: &str, reply: &str, length: usize) -> Result<Tokens> {
         let mut ids = self.template("<|im_start|>user\n")?;
+        ids.extend(self.template(opening)?);
         let mut weights = vec![1.0; ids.len()];
         for (text, weight) in parse_emphasis(prompt) {
             ids.extend(self.encode(&text));
@@ -74,7 +76,7 @@ impl Tokenizer {
         })
     }
 
-    fn special(&self, name: &str) -> Result<u32> {
+    pub fn special(&self, name: &str) -> Result<u32> {
         self.special
             .get(name)
             .copied()

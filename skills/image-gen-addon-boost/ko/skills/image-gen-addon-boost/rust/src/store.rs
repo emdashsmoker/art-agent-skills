@@ -115,6 +115,22 @@ assets! {
         "https://huggingface.co/Tongyi-MAI/Z-Image-Turbo/resolve/f332072aa78be7aecdf3ee76d5c247082da564a6/vae/diffusion_pytorch_model.safetensors",
         "f5b59a26851551b67ae1fe58d32e76486e1e812def4696a4bea97f16604d40a3";
 
+    MOSS_Q4 = 3_327_400_800, "models/moss-image/q4.gguf",
+        "https://huggingface.co/leejet/MOSS-Image-SFT-GGUF/resolve/2df0cb525ccf55467c6f8a9ee52fa8310db23b34/MOSS-Image-SFT-Q4_0.gguf",
+        "b59d2461fa431d670471f74ab54fd90a0bfb36799fd3ffbec1cf103568a883b8";
+    MOSS_STEPS_LORA = 1_189_176_752, "models/moss-image/four-steps.safetensors",
+        "https://huggingface.co/akhaliq/MOSS-Image-SFT-4-steps/resolve/2ded95c37a029360245926fe72e475e30039bbfb/lora.safetensors",
+        "154c7f1455c3bf9925945c2f1ea2e4f09d0d0c67256081384a094b2b585f913f";
+    MOSS_EDIT_LORA = 495_529_280, "models/moss-image/edit.safetensors",
+        "https://huggingface.co/akhaliq/MOSS-Image-Edit-HQ/resolve/ee1493ba577437e70b88bc4499b85cc7aa4594ca/armV5-moss-edit-lora.safetensors",
+        "5f17fd0a8e7ef3080601e5cd161b70288a635659a5f9afb6b27aaf3d1b895273";
+    QWEN35_VISION = 921_705_024, "models/qwen3.5-9b/vision.gguf",
+        "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5/mmproj-BF16.gguf",
+        "853698ce7aa6c7ba732478bad280240969ddf7b0fcbf93900046f63903a83383";
+    QWEN35_Q4 = 5_680_522_464, "models/qwen3.5-9b/q4.gguf",
+        "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q4_K_M.gguf",
+        "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8";
+
     INPAINT_UNET = 1_719_154_104, "models/inpaint/unet/diffusion_pytorch_model.safetensors",
         "https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-inpainting/resolve/8a4288a76071f7280aedbdb3253bdb9e9d5d84bb/unet/diffusion_pytorch_model.fp16.safetensors",
         "24b788b4a777748377cc20364eea4ae113c8c42f4468c16bc8c02fdae5492af9";

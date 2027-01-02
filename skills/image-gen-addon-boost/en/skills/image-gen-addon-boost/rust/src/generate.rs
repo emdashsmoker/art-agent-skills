@@ -24,7 +24,7 @@ pub struct Source {
     pub keep: Keep,
 }
 
-/// An input image fitted to the generation size
+/// An input image fitted to the size the model reads
 struct Input {
     image: RgbImage,
     /// None for models that read the input image as a reference
@@ -97,31 +97,45 @@ struct Resolved {
 
 impl Request {
     fn resolve(&self) -> Result<Resolved> {
-        let quant = self.quant.unwrap_or(self.setting.quant());
-        let steps = self.steps.unwrap_or(self.preset.steps(self.setting));
-        let (size, strength) = match &self.image {
-            None => (
-                self.preset.generation_size(
-                    self.resolution,
-                    self.gen_size,
-                    self.size.or(self.ratio),
-                )?,
-                None,
-            ),
-            Some(source) => (
-                self.preset.image_input_size(
-                    self.resolution,
-                    self.gen_size,
-                    imaging::size_of(&source.image),
-                )?,
-                self.input_strength(source, steps)?,
-            ),
+        let quant = self.quant.unwrap_or(self.preset.quant(self.setting));
+        let text_encoder = self.text_encoder.unwrap_or(quant);
+        if self.preset == Preset::Moss && (quant, text_encoder) != (Quant::Q4, Quant::Q4) {
+            bail!(
+                "moss-image supports the 4-bit model files only. Set --quant and --text-encoder to q4"
+            );
+        }
+        let size = match &self.image {
+            None => self.preset.generation_size(
+                self.resolution,
+                self.gen_size,
+                self.size.or(self.ratio),
+            )?,
+            Some(source) => self.preset.image_input_size(
+                self.resolution,
+                self.gen_size,
+                imaging::size_of(&source.image),
+            )?,
+        };
+        let steps = self
+            .steps
+            .unwrap_or(self.preset.steps_at(self.setting, size.pixels()));
+        let guidance = self.guidance.unwrap_or(self.preset.guidance(self.setting));
+        if self.preset == Preset::Moss
+            && (self.setting == Setting::Default || guidance != 1.0 || !(1..=8).contains(&steps))
+        {
+            bail!(
+                "moss-image generates with the step LoRA only (1 to 8 steps, guidance 1). Run the default setting of the model distributor with the original script"
+            );
+        }
+        let strength = match &self.image {
+            None => None,
+            Some(source) => self.input_strength(source, steps)?,
         };
         Ok(Resolved {
             steps,
-            guidance: self.guidance.unwrap_or(self.preset.guidance(self.setting)),
+            guidance,
             quant,
-            text_encoder: self.text_encoder.unwrap_or(quant),
+            text_encoder,
             size,
             strength,
         })
@@ -130,7 +144,7 @@ impl Request {
     /// Fits the input image to the generation size. The excess is cut equally from both sides
     fn input(&self, values: &Resolved) -> Option<Input> {
         self.image.as_ref().map(|source| Input {
-            image: pillow::fit(&source.image, values.size),
+            image: pillow::fit(&source.image, self.preset.reference_size(values.size)),
             strength: values.strength,
         })
     }
@@ -140,7 +154,7 @@ impl Request {
         let preset = option_name(&self.preset);
         let strengths = match (self.preset.image_input(), source.strength) {
             (None, _) => bail!(
-                "{preset} takes no input image. Choose dreamshaper-8-lcm, flux2-klein-4b or z-image-turbo"
+                "{preset} takes no input image. Choose dreamshaper-8-lcm, flux2-klein-4b, z-image-turbo or moss-image"
             ),
             (Some(ImageInput::Reference), Some(_)) => {
                 bail!("{preset} reads the input image as a reference and takes no --strength")

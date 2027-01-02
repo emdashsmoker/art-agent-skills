@@ -108,6 +108,17 @@ vectorized! {
 }
 
 vectorized! {
+    /// GELU approximation computed with the hyperbolic tangent
+    pub fn gelu_tanh(values: &mut [f32]) {
+        const CUBE: f32 = 0.044_715;
+        const SCALE: f32 = std::f32::consts::FRAC_2_SQRT_PI * std::f32::consts::FRAC_1_SQRT_2;
+        for v in values {
+            *v *= 0.5 * (1.0 + tanh(SCALE * (*v + CUBE * *v * *v * *v)));
+        }
+    }
+}
+
+vectorized! {
     /// GELU approximation used by the CLIP text encoder
     pub fn quick_gelu(values: &mut [f32]) {
         for v in values {
@@ -189,6 +200,74 @@ vectorized! {
     }
 }
 
+/// Hyperbolic tangent written with the exponential function
+#[inline(always)]
+fn tanh(x: f32) -> f32 {
+    1.0 - 2.0 / (1.0 + exp(2.0 * x))
+}
+
+vectorized! {
+    /// `out = 4 tanh(gate / 4) sigmoid(gate) * 25 tanh(value / 25)`. An activation function that keeps large values under a bound
+    pub fn gated_situ(out: &mut [f32], gate: &[f32], value: &[f32]) {
+        const GATE_LIMIT: f32 = 4.0;
+        const VALUE_LIMIT: f32 = 25.0;
+        for ((out, gate), value) in out.iter_mut().zip(gate).zip(value) {
+            let opening = GATE_LIMIT * tanh(gate / GATE_LIMIT) / (1.0 + exp(-*gate));
+            *out = opening * VALUE_LIMIT * tanh(value / VALUE_LIMIT);
+        }
+    }
+}
+
+vectorized! {
+    /// `values = sigmoid(gate) * values`
+    pub fn sigmoid_gate(values: &mut [f32], gate: &[f32]) {
+        for (value, gate) in values.iter_mut().zip(gate) {
+            *value /= 1.0 + exp(-*gate);
+        }
+    }
+}
+
+#[inline(always)]
+fn dot(a: &[f32], b: &[f32]) -> f32 {
+    let mut lanes = [0.0f32; LANES];
+    let (a, b) = (a.as_chunks::<LANES>().0, b.as_chunks::<LANES>().0);
+    for (a, b) in a.iter().zip(b) {
+        for ((lane, a), b) in lanes.iter_mut().zip(a).zip(b) {
+            *lane += a * b;
+        }
+    }
+    lanes.into_iter().sum()
+}
+
+vectorized! {
+    /// Updates the memory matrix of linear attention by one token and writes the answer to the query to `out`.
+    /// Shrinks the memory by `decay`, then applies the difference between the value the key pointed to and the new value by `rate`.
+    /// The width is a multiple of 16
+    pub fn update_memory(memory: &mut [f32], query: &[f32], key: &[f32], value: &[f32], decay: f32, rate: f32, out: &mut [f32]) {
+        for ((row, value), out) in memory.chunks_exact_mut(key.len()).zip(value).zip(out) {
+            for v in row.iter_mut() {
+                *v *= decay;
+            }
+            let change = (value - dot(row, key)) * rate;
+            for (v, key) in row.iter_mut().zip(key) {
+                *v += change * key;
+            }
+            *out = dot(row, query);
+        }
+    }
+}
+
+vectorized! {
+    /// Normalizes the mean square to 1, multiplies by `weight`, then multiplies by `(1 + scale)` and adds `shift`
+    pub fn modulated_rms_norm(row: &mut [f32], weight: &[f32], scale: &[f32], shift: &[f32], eps: f32) {
+        let mean = fold(row, 0.0, |sum, v| sum + v * v, |a, b| a + b) / row.len() as f32;
+        let size = 1.0 / (mean + eps).sqrt();
+        for (((v, weight), scale), shift) in row.iter_mut().zip(weight).zip(scale).zip(shift) {
+            *v = *v * size * weight * (1.0 + scale) + shift;
+        }
+    }
+}
+
 vectorized! {
     /// Takes two values as a pair and rotates each pair by its own angle
     pub fn rotate(left: &mut [f32], right: &mut [f32], cos: &[f32], sin: &[f32]) {
@@ -236,6 +315,54 @@ mod tests {
             );
             let exact = x * 0.5 * (1.0 + libm::erf(x / std::f64::consts::SQRT_2));
             assert!((g as f64 - exact).abs() < 3e-6, "gelu({x}) = {g}");
+        }
+    }
+
+    #[test]
+    fn bounded_activation_matches_reference() {
+        let gates: Vec<f32> = (-300..=300).map(|i| i as f32 / 10.0).collect();
+        let values: Vec<f32> = gates.iter().rev().map(|v| v * 3.0).collect();
+        let mut out = vec![0.0; gates.len()];
+        gated_situ(&mut out, &gates, &values);
+        for ((gate, value), out) in gates.iter().zip(&values).zip(out) {
+            let (gate, value) = (*gate as f64, *value as f64);
+            let exact =
+                4.0 * (gate / 4.0).tanh() / (1.0 + (-gate).exp()) * 25.0 * (value / 25.0).tanh();
+            let allowed = 1e-5 + 1e-6 * exact.abs();
+            assert!(
+                (out as f64 - exact).abs() < allowed,
+                "{gate} {value} {out} {exact}"
+            );
+        }
+    }
+
+    /// The reference is a double-precision computation that follows the definition as it is
+    #[test]
+    fn memory_update_matches_definition() {
+        const WIDTH: usize = 32;
+        let noise = |seed: usize| -> Vec<f32> {
+            (0..WIDTH)
+                .map(|i| ((i * 37 + seed * 91) % 101) as f32 / 101.0 - 0.5)
+                .collect()
+        };
+        let mut memory = vec![0.0f32; WIDTH * WIDTH];
+        let mut exact = vec![0.0f64; WIDTH * WIDTH];
+        for token in 0..5 {
+            let (query, key, value) = (noise(token), noise(token + 7), noise(token + 13));
+            let (decay, rate) = (0.9, 0.6);
+            let mut out = vec![0.0; WIDTH];
+            update_memory(&mut memory, &query, &key, &value, decay, rate, &mut out);
+            for (row, line) in exact.chunks_mut(WIDTH).enumerate() {
+                line.iter_mut().for_each(|v| *v *= decay as f64);
+                let product = |line: &[f64], other: &[f32]| -> f64 {
+                    line.iter().zip(other).map(|(a, b)| a * *b as f64).sum()
+                };
+                let change = (value[row] as f64 - product(line, &key)) * rate as f64;
+                line.iter_mut()
+                    .zip(&key)
+                    .for_each(|(v, key)| *v += change * *key as f64);
+                assert!((product(line, &query) - out[row] as f64).abs() < 1e-5);
+            }
         }
     }
 

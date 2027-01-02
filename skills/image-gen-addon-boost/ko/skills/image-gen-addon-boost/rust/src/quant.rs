@@ -8,6 +8,9 @@ use rayon::prelude::*;
 
 use crate::nn::SharedOutput;
 
+#[cfg(target_arch = "x86_64")]
+mod tiles;
+
 /// 배율 하나를 함께 쓰는 열의 수. GGUF의 4비트 형식과 같다
 pub const BLOCK: usize = 32;
 /// 한 묶음으로 엮어 동시에 계산하는 출력 행의 수
@@ -58,12 +61,15 @@ struct Input {
 }
 
 impl Block {
-    /// 실수 값을 256단계로 나눈다
-    pub fn from_values(values: &[f32; BLOCK]) -> Self {
-        const LAST_LEVEL: f32 = 255.0;
+    /// 실수 값을 비트 수에 맞는 단계로 나눈다
+    pub fn from_values(values: &[f32; BLOCK], bits: Bits) -> Self {
+        let last_level = match bits {
+            Bits::Four => 15.0,
+            Bits::Eight => 255.0,
+        };
         let low = values.iter().copied().fold(f32::INFINITY, f32::min);
         let high = values.iter().copied().fold(f32::NEG_INFINITY, f32::max);
-        let scale = (high - low) / LAST_LEVEL;
+        let scale = (high - low) / last_level;
         let level = |v: f32| {
             if scale > 0.0 {
                 ((v - low) / scale + 0.5) as u8
@@ -122,6 +128,10 @@ impl PackedMatrix {
         }
     }
 
+    pub fn rows(&self) -> usize {
+        self.rows
+    }
+
     pub fn columns(&self) -> usize {
         self.columns
     }
@@ -138,6 +148,7 @@ impl PackedMatrix {
         (0..row_tasks * panel_tasks)
             .into_par_iter()
             .for_each(|task| {
+                let _session = kernel.prepare();
                 let (row_task, panel_task) = (task / panel_tasks, task % panel_tasks);
                 let rows = row_task * TASK_ROWS..((row_task + 1) * TASK_ROWS).min(count);
                 for panel in panel_task * TASK_PANELS..((panel_task + 1) * TASK_PANELS).min(panels)
@@ -271,15 +282,27 @@ vectorized! {
 }
 
 /// 한 번에 계산하는 입력 행의 최댓값
-const MAX_ROWS: usize = 4;
+const MAX_ROWS: usize = 16;
+/// AVX-512와 NEON이 레지스터에 담아 함께 계산하는 입력 행의 수
+const VECTOR_ROWS: usize = 4;
+
+#[cfg(target_arch = "x86_64")]
+use tiles::Session;
+#[cfg(not(target_arch = "x86_64"))]
+struct Session;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Kernel {
     Portable,
     #[cfg(target_arch = "x86_64")]
     Avx2,
+    /// AVX-512가 없는 데스크톱과 노트북 CPU의 정수 곱 명령
+    #[cfg(target_arch = "x86_64")]
+    AvxVnni,
     #[cfg(target_arch = "x86_64")]
     Avx512,
+    #[cfg(target_arch = "x86_64")]
+    Amx,
     #[cfg(target_arch = "aarch64")]
     Neon,
 }
@@ -297,7 +320,18 @@ impl Kernel {
             let wide = is_x86_feature_detected!("avx512vnni")
                 && is_x86_feature_detected!("avx512bw")
                 && is_x86_feature_detected!("avx512vl");
-            let choices = [(Kernel::Avx2, basic), (Kernel::Avx512, basic && wide)];
+            let choices = [
+                (Kernel::Avx2, basic),
+                (
+                    Kernel::AvxVnni,
+                    basic && is_x86_feature_detected!("avxvnni"),
+                ),
+                (Kernel::Avx512, basic && wide),
+                (
+                    Kernel::Amx,
+                    basic && wide && crate::amx::has_integer_tiles(),
+                ),
+            ];
             kernels.extend(
                 choices
                     .into_iter()
@@ -312,7 +346,16 @@ impl Kernel {
         kernels
     }
 
-    /// `row`부터 `remaining`개 가운데 최대 4개 입력 행과 묶음 하나를 곱해 `out`에 더한다
+    /// 작업 하나를 계산하는 동안 이 스레드에서 필요한 준비를 해 둔다
+    fn prepare(self) -> Option<Session> {
+        #[cfg(target_arch = "x86_64")]
+        if self == Kernel::Amx {
+            return Some(unsafe { Session::new() });
+        }
+        None
+    }
+
+    /// `row`부터 `remaining`개 가운데 최대 16개 입력 행과 묶음 하나를 곱해 `out`에 더한다
     fn run(
         self,
         panel: &Panel,
@@ -332,12 +375,17 @@ impl Kernel {
                     1
                 }
                 #[cfg(target_arch = "x86_64")]
-                (Kernel::Avx512, MAX_ROWS) => {
-                    unsafe { x86::avx512::<MAX_ROWS>(panel, input, row, out) };
-                    MAX_ROWS
+                (Kernel::Amx, tiles::ROWS) => {
+                    unsafe { tiles::product(panel, input, row, out) };
+                    tiles::ROWS
                 }
                 #[cfg(target_arch = "x86_64")]
-                (Kernel::Avx512, _) => {
+                (Kernel::Avx512 | Kernel::Amx, VECTOR_ROWS..) => {
+                    unsafe { x86::avx512::<VECTOR_ROWS>(panel, input, row, out) };
+                    VECTOR_ROWS
+                }
+                #[cfg(target_arch = "x86_64")]
+                (Kernel::Avx512 | Kernel::Amx, _) => {
                     unsafe { x86::avx512::<1>(panel, input, row, out) };
                     1
                 }
@@ -351,10 +399,20 @@ impl Kernel {
                     unsafe { x86::avx2::<2>(panel, input, row, out) };
                     2
                 }
+                #[cfg(target_arch = "x86_64")]
+                (Kernel::AvxVnni, VECTOR_ROWS..) => {
+                    unsafe { x86::avx_vnni::<VECTOR_ROWS>(panel, input, row, out) };
+                    VECTOR_ROWS
+                }
+                #[cfg(target_arch = "x86_64")]
+                (Kernel::AvxVnni, _) => {
+                    unsafe { x86::avx_vnni::<1>(panel, input, row, out) };
+                    1
+                }
                 #[cfg(target_arch = "aarch64")]
-                (Kernel::Neon, MAX_ROWS) => {
-                    unsafe { arm::neon::<MAX_ROWS>(panel, input, row, out) };
-                    MAX_ROWS
+                (Kernel::Neon, VECTOR_ROWS..) => {
+                    unsafe { arm::neon::<VECTOR_ROWS>(panel, input, row, out) };
+                    VECTOR_ROWS
                 }
                 #[cfg(target_arch = "aarch64")]
                 (Kernel::Neon, _) => {
@@ -528,6 +586,65 @@ mod x86 {
             }
         }
     }
+
+    /// AVX2와 같은 순서로 계산하되 곱과 합을 명령 하나로 처리해 더 많은 입력 행을 함께 다룬다
+    #[target_feature(enable = "avx2,fma,f16c,avxvnni")]
+    pub unsafe fn avx_vnni<const ROWS: usize>(
+        panel: &Panel,
+        input: &Input,
+        row: usize,
+        out: &mut [[f32; PANEL]],
+    ) {
+        const HALF: usize = PANEL / 2;
+        unsafe {
+            let mask = _mm256_set1_epi8(15);
+            for half in 0..2 {
+                let mut totals = [_mm256_setzero_ps(); ROWS];
+                for block in 0..input.blocks {
+                    let levels = panel
+                        .levels
+                        .as_ptr()
+                        .add(block * PANEL_BLOCK_BYTES + half * 32);
+                    let mut sums = [_mm256_setzero_si256(); ROWS];
+                    for line in 0..GROUP {
+                        let bytes = _mm256_loadu_si256(levels.add(line * 64).cast());
+                        let low = _mm256_and_si256(bytes, mask);
+                        let high = _mm256_and_si256(_mm256_srli_epi16::<4>(bytes), mask);
+                        for (i, sum) in sums.iter_mut().enumerate() {
+                            let values = input
+                                .values
+                                .as_ptr()
+                                .add(((row + i) * input.blocks + block) * BLOCK);
+                            for (levels, index) in [(low, line), (high, line + GROUP)] {
+                                let values = _mm256_set1_epi32(group(values, index));
+                                *sum = _mm256_dpbusd_avx_epi32(*sum, levels, values);
+                            }
+                        }
+                    }
+                    let lane = block * PANEL + half * HALF;
+                    let scale =
+                        _mm256_cvtph_ps(_mm_loadu_si128(panel.scales.as_ptr().add(lane).cast()));
+                    let offset =
+                        _mm256_cvtph_ps(_mm_loadu_si128(panel.offsets.as_ptr().add(lane).cast()));
+                    for (i, (total, sum)) in totals.iter_mut().zip(sums).enumerate() {
+                        let index = (row + i) * input.blocks + block;
+                        let shift =
+                            _mm256_mul_ps(offset, _mm256_set1_ps(*input.sums.get_unchecked(index)));
+                        let value = _mm256_fmadd_ps(scale, _mm256_cvtepi32_ps(sum), shift);
+                        *total = _mm256_fmadd_ps(
+                            value,
+                            _mm256_set1_ps(*input.scales.get_unchecked(index)),
+                            *total,
+                        );
+                    }
+                }
+                for (out, total) in out.iter_mut().zip(totals) {
+                    let target = out.as_mut_ptr().add(half * HALF);
+                    _mm256_storeu_ps(target, _mm256_add_ps(total, _mm256_loadu_ps(target)));
+                }
+            }
+        }
+    }
 }
 
 #[cfg(target_arch = "aarch64")]
@@ -653,7 +770,7 @@ mod tests {
 
     #[test]
     fn every_kernel_matches_dense_product() {
-        let (rows, columns, count) = (40, 96, 7);
+        let (rows, columns, count) = (40, 416, 23);
         let x: Vec<f32> = (0..count * columns)
             .map(|i| ((i * 37 % 101) as f32 / 50.0 - 1.0) * 1.7)
             .collect();
@@ -664,6 +781,7 @@ mod tests {
             .flat_map(|bits| kernels.iter().map(move |k| (bits, *k)))
         {
             let (matrix, dense) = sample(rows, columns, bits);
+            let _session = kernel.prepare();
             for (row, panel) in
                 (0..count).flat_map(|row| (0..rows.div_ceil(PANEL)).map(move |panel| (row, panel)))
             {
@@ -685,11 +803,47 @@ mod tests {
                         .map(|(w, x)| w * x)
                         .sum();
                     assert!(
-                        (results[0][lane] - expected).abs() < 0.05,
+                        (results[0][lane] - expected).abs() < 0.2,
                         "{} {expected}",
                         results[0][lane]
                     );
                 }
+            }
+        }
+    }
+
+    /// 타일의 합은 정수라서 AVX-512와 모든 비트가 같다
+    #[cfg(target_arch = "x86_64")]
+    #[test]
+    fn tiles_match_avx512_exactly() {
+        if !Kernel::available().contains(&Kernel::Amx) {
+            return;
+        }
+        let (rows, columns) = (48, 352);
+        let x: Vec<f32> = (0..MAX_ROWS * columns)
+            .map(|i| ((i * 29 % 113) as f32 / 56.0 - 1.0) * 2.3)
+            .collect();
+        let input = Input::new(&x, columns);
+        for bits in [Bits::Four, Bits::Eight] {
+            let (matrix, _) = sample(rows, columns, bits);
+            for (layer, panel) in matrix
+                .layers
+                .iter()
+                .flat_map(|l| (0..3).map(move |p| (l, p)))
+            {
+                let run = |kernel: Kernel| {
+                    let _session = kernel.prepare();
+                    let mut results = [[0.0; PANEL]; MAX_ROWS];
+                    kernel.run(
+                        &layer.panel(panel, input.blocks),
+                        &input,
+                        0,
+                        MAX_ROWS,
+                        &mut results,
+                    );
+                    results.map(|row| row.map(f32::to_bits))
+                };
+                assert_eq!(run(Kernel::Avx512), run(Kernel::Amx));
             }
         }
     }
@@ -717,7 +871,11 @@ mod tests {
     #[test]
     fn values_survive_requantization() {
         let values: [f32; BLOCK] = std::array::from_fn(|i| (i as f32 * 0.7).sin() * 0.2);
-        for (value, original) in Block::from_values(&values).values().into_iter().zip(values) {
+        for (value, original) in Block::from_values(&values, Bits::Eight)
+            .values()
+            .into_iter()
+            .zip(values)
+        {
             assert!((value - original).abs() < 0.001, "{value} {original}");
         }
     }

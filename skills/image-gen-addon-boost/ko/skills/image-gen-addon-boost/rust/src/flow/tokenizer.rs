@@ -55,9 +55,11 @@ impl Tokenizer {
         })
     }
 
-    /// 사용자 프롬프트를 대화 형식으로 감싼다. `reply`는 답변 시작 부분, `length`는 최소 길이
-    pub fn chat(&self, prompt: &str, reply: &str, length: usize) -> Result<Tokens> {
+    /// 사용자 프롬프트를 대화 형식으로 감싼다.
+    /// `opening`은 프롬프트 앞에 둘 문구, `reply`는 답변 시작 부분, `length`는 최소 길이
+    pub fn chat(&self, opening: &str, prompt: &str, reply: &str, length: usize) -> Result<Tokens> {
         let mut ids = self.template("<|im_start|>user\n")?;
+        ids.extend(self.template(opening)?);
         let mut weights = vec![1.0; ids.len()];
         for (text, weight) in parse_emphasis(prompt) {
             ids.extend(self.encode(&text));
@@ -74,7 +76,7 @@ impl Tokenizer {
         })
     }
 
-    fn special(&self, name: &str) -> Result<u32> {
+    pub fn special(&self, name: &str) -> Result<u32> {
         self.special
             .get(name)
             .copied()

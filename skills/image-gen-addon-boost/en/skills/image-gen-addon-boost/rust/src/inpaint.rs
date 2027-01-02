@@ -1,7 +1,8 @@
 //! Redraws only the given rectangle. The rest keeps the original.
 //!
 //! In the basic method, Stable Diffusion 1.5 inpainting fills the box.
-//! In the precise method, FLUX.2 klein redraws the whole area around the box as instructed, and only the box is brought back to the original.
+//! In the precise method FLUX.2 klein, and in the graphic method MOSS-Image, redraws the whole area around the box as instructed,
+//! and only the box is brought back to the original.
 //! The order of compositing and the rounding match the original skill (Pillow).
 
 use anyhow::{Result, bail};
@@ -44,6 +45,19 @@ pub enum Method {
     Basic,
     /// flux2-klein-4b redraws it as the prompt instructs. Takes several minutes
     Precise,
+    /// moss-image redraws it as the prompt instructs. Also used to fix lettering. Takes several minutes
+    Graphic,
+}
+
+impl Method {
+    /// The model that redraws the area as instructed. None for the basic method, which only fills the box
+    fn redrawing_preset(self) -> Option<Preset> {
+        match self {
+            Method::Basic => None,
+            Method::Precise => Some(Preset::Flux2),
+            Method::Graphic => Some(Preset::Moss),
+        }
+    }
 }
 
 pub struct Options {
@@ -59,9 +73,9 @@ pub struct Options {
     pub guidance: Option<f32>,
     /// When the area is larger than the redrawn picture, enlarges it with upscaling
     pub sharpen: bool,
-    /// Quantization level of the precise method
+    /// Quantization level of the precise and graphic methods
     pub quant: Option<Quant>,
-    /// Pixel size the precise method draws
+    /// Pixel size the precise and graphic methods draw
     pub resolution: Setting,
     pub gen_size: Option<Size>,
 }
@@ -88,7 +102,7 @@ struct Site {
     mask: GrayImage,
     /// The mask moved to the size of the area
     spread: GrayImage,
-    /// Paste mask of the precise method
+    /// Paste mask of the precise and graphic methods
     fade: GrayImage,
 }
 
@@ -117,7 +131,7 @@ impl Site {
         Ok(pillow::paste(image, &patch, self.window, &self.spread))
     }
 
-    /// Removes the color shift from the area the precise method redrew, and lays only the box and its surroundings over the original
+    /// Removes the color shift from the area the precise and graphic methods redrew, and lays only the box and its surroundings over the original
     fn place_drawn(&self, image: &RgbImage, drawn: RgbImage, sharpen: bool) -> Result<RgbImage> {
         let patch = enlarge(drawn, self.window.width() as u32, sharpen)?;
         let outside: Vec<bool> = self.spread.pixels().map(|pixel| pixel.0[0] == 0).collect();
@@ -132,19 +146,22 @@ pub fn repaint(
     options: &Options,
     mut each: impl FnMut(u32, RgbImage) -> Result<()>,
 ) -> Result<()> {
-    if options.method == Method::Precise && options.strength.is_some() {
-        bail!("the precise method reads the area as a reference and takes no --strength");
+    let preset = options.method.redrawing_preset();
+    if preset.is_some() && options.strength.is_some() {
+        bail!(
+            "the precise and graphic methods read the area as a reference and take no --strength"
+        );
     }
     let site = Site::new(image, options.area)?;
-    match options.method {
-        Method::Basic => {
+    match preset {
+        None => {
             let input = pillow::resize(&site.source, square(EDGE), Filter::Lanczos);
             paint(&input, &site.mask, options, |index, painted| {
                 each(index, site.place_painted(image, painted, options.sharpen)?)
             })
         }
-        Method::Precise => {
-            let request = redraw_request(&site.source, options);
+        Some(preset) => {
+            let request = redraw_request(preset, &site.source, options);
             generate::draw(&request, |index, drawn| {
                 each(index, site.place_drawn(image, drawn, options.sharpen)?)
             })
@@ -153,11 +170,11 @@ pub fn repaint(
 }
 
 /// Only the area is passed, so the box receives all pixels of the generation size even in a large photo
-fn redraw_request(source: &RgbImage, options: &Options) -> Request {
+fn redraw_request(preset: Preset, source: &RgbImage, options: &Options) -> Request {
     Request {
         prompt: options.prompt.clone(),
         negative: options.negative.clone(),
-        preset: Preset::Flux2,
+        preset,
         setting: Setting::Optimized,
         steps: options.steps,
         guidance: options.guidance,
@@ -263,7 +280,7 @@ fn enlarge(painted: RgbImage, side: u32, sharpen: bool) -> Result<RgbImage> {
     Ok(pillow::resize(&painted, square(side), Filter::Lanczos))
 }
 
-/// Paste mask of the precise method. Opaque inside the box, fading over a width proportional to the long side of the box.
+/// Paste mask of the precise and graphic methods. Opaque inside the box, fading over a width proportional to the long side of the box.
 /// A redrawn arm or hair is off from the original by a few pixels, so a wide band blends the two
 fn fade(area: PixelBox, window: PixelBox) -> GrayImage {
     let side = window.width();
@@ -315,7 +332,7 @@ fn chosen(values: &[f64], known: &[bool]) -> Vec<f64> {
         .collect()
 }
 
-/// Removes the color shift the precise method added to the whole area.
+/// Removes the color shift the precise and graphic methods added to the whole area.
 /// Pixels outside the mask should have stayed the same, so the shift is read beside the box and carried on into it.
 /// The shift differs between a blue sky and skin, so one value for the whole area would leave a rectangle on a smooth background
 fn match_colors(patch: RgbImage, source: &RgbImage, outside: &[bool]) -> RgbImage {

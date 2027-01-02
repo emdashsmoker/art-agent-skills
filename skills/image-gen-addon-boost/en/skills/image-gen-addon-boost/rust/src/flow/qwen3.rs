@@ -44,7 +44,7 @@ pub fn encode(path: &Path, prompts: &[&str], reading: &Reading) -> Result<Vec<Ve
     let tokenizer = Tokenizer::load(&file)?;
     let tokens = prompts
         .iter()
-        .map(|prompt| tokenizer.chat(prompt, reading.reply, reading.length));
+        .map(|prompt| tokenizer.chat("", prompt, reading.reply, reading.length));
     let tokens = tokens.collect::<Result<Vec<Tokens>>>()?;
     let mut states = tokens
         .iter()

@@ -24,6 +24,15 @@ pub fn modulated_norm(rows: &[f32], scale: &[f32], shift: &[f32]) -> Vec<f32> {
     rows
 }
 
+/// Normalizes the mean square, multiplies by `weight`, then applies the scale and shift of the timestep
+pub fn modulated_rms_norm(rows: &[f32], weight: &[f32], scale: &[f32], shift: &[f32]) -> Vec<f32> {
+    const EPS: f32 = 1e-6;
+    let mut rows = rows.to_vec();
+    rows.par_chunks_mut(weight.len())
+        .for_each(|row| simd::modulated_rms_norm(row, weight, scale, shift, EPS));
+    rows
+}
+
 pub fn add_scaled(rows: &mut [f32], change: &[f32], scale: &[f32]) {
     let width = scale.len();
     rows.par_chunks_mut(width)
@@ -56,6 +65,16 @@ pub fn gated_silu(rows: &[f32], width: usize) -> Vec<f32> {
             let (gate, value) = row.split_at(width / 2);
             simd::gated_silu(out, gate, value);
         });
+    out
+}
+
+/// Multiplies `gate` and `value` after each passes a bounded activation function
+pub fn situ_rows(gate: &[f32], value: &[f32]) -> Vec<f32> {
+    const CHUNK: usize = 4096;
+    let mut out = vec![0.0; gate.len()];
+    out.par_chunks_mut(CHUNK)
+        .zip(gate.par_chunks(CHUNK).zip(value.par_chunks(CHUNK)))
+        .for_each(|(out, (gate, value))| simd::gated_situ(out, gate, value));
     out
 }
 
@@ -142,7 +161,7 @@ impl Rotary {
         }
     }
 
-    fn apply(&self, rows: &mut [f32], width: usize, pairing: Pairing) {
+    pub fn apply(&self, rows: &mut [f32], width: usize, pairing: Pairing) {
         rows.par_chunks_mut(width)
             .zip(self.cos.par_chunks(PAIRS).zip(self.sin.par_chunks(PAIRS)))
             .for_each(|(row, (cos, sin))| {
@@ -202,9 +221,10 @@ pub fn attend(
     value: &[f32],
     width: usize,
     rotary: &Rotary,
+    pairing: Pairing,
 ) -> Vec<f32> {
-    rotary.apply(&mut query, width, Pairing::Adjacent);
-    rotary.apply(&mut key, width, Pairing::Adjacent);
+    rotary.apply(&mut query, width, pairing);
+    rotary.apply(&mut key, width, pairing);
     let heads = width / HEAD_WIDTH;
     Attention {
         query: &query,

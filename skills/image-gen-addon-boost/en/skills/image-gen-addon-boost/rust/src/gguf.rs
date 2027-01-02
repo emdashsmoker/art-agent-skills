@@ -9,11 +9,12 @@ use candle_core::quantized::GgmlDType;
 use candle_core::quantized::gguf_file::{Content, TensorInfo};
 use half::{bf16, f16};
 use memmap2::Mmap;
+use rayon::prelude::*;
 
-use crate::nn::matmul;
+use crate::nn::{Param, matmul};
 use crate::quant::{BLOCK, Bits, Block, PackedMatrix};
 
-/// Number of values over which the Q4_K and Q6_K formats group their scales
+/// Number of values over which the Q4_K, Q5_K and Q6_K formats group their scales
 const SUPER_BLOCK: usize = 256;
 
 pub struct Gguf {
@@ -25,6 +26,102 @@ pub struct Gguf {
 pub struct Linear {
     weight: Weight,
     bias: Option<Vec<f32>>,
+    adapter: Option<Adapter>,
+}
+
+/// The values added to the original layer are small, so the error is about the same as with 8 bits and the computation is twice as fast
+const ADAPTER_BITS: Bits = Bits::Four;
+
+/// Down matrix, up matrix and scale
+pub type Pair<'a> = (Param<'a>, Param<'a>, f32);
+
+/// A pair of small matrices added to the result of the original layer (LoRA). Several pairs join their down matrices into one and are computed at once
+pub struct Adapter {
+    down: PackedMatrix,
+    ups: Vec<PackedMatrix>,
+}
+
+impl Adapter {
+    /// `parts` are the shares in output column order. The pairs in one share are added to the same columns.
+    /// Quantizes the values to save memory and computes with the same integer instructions as the original layer
+    pub fn new(parts: &[Vec<Pair>]) -> Result<Self> {
+        let mut joined = Vec::new();
+        let (mut rows, mut columns, mut ups) = (0, 0, Vec::new());
+        for pairs in parts {
+            let (mut ranks, mut outputs, mut scaled) = (0, 0, Vec::new());
+            for (down, up, scale) in pairs {
+                let ([rank, width], [out, inner]) = (matrix_shape(down)?, matrix_shape(up)?);
+                if rank != inner || rank % BLOCK != 0 || width % BLOCK != 0 {
+                    bail!("unsupported LoRA size: {rank}x{width}, {out}x{inner}");
+                }
+                scaled.push((rank, up.data.iter().map(|v| v * scale).collect::<Vec<_>>()));
+                joined.extend_from_slice(&down.data);
+                (ranks, outputs, columns) = (ranks + rank, out, width);
+            }
+            let values: Vec<f32> = (0..outputs)
+                .flat_map(|row| {
+                    let lines = scaled.iter();
+                    lines.flat_map(move |(rank, values)| &values[row * rank..][..*rank])
+                })
+                .copied()
+                .collect();
+            ups.push(quantized(outputs, ranks, &values));
+            rows += ranks;
+        }
+        Ok(Self {
+            down: quantized(rows, columns, &joined),
+            ups,
+        })
+    }
+
+    fn add_to(&self, x: &[f32], out: &mut [f32]) {
+        let narrow = self.down.multiply(x);
+        let count = x.len() / self.down.columns();
+        let (total, width) = (narrow.len() / count, out.len() / count);
+        let (mut start, mut first) = (0, 0);
+        for up in &self.ups {
+            let rank = up.columns();
+            // A single pair is used as it is, and several pairs each gather only the columns of their share
+            let change = if rank == total {
+                up.multiply(&narrow)
+            } else {
+                let part: Vec<f32> = narrow
+                    .chunks(total)
+                    .flat_map(|row| &row[start..start + rank])
+                    .copied()
+                    .collect();
+                up.multiply(&part)
+            };
+            let columns = change.len() / count;
+            out.par_chunks_mut(width)
+                .zip(change.par_chunks(columns))
+                .for_each(|(row, change)| {
+                    row[first..first + columns]
+                        .iter_mut()
+                        .zip(change)
+                        .for_each(|(v, change)| *v += change);
+                });
+            (start, first) = (start + rank, first + columns);
+        }
+    }
+}
+
+fn matrix_shape(param: &Param) -> Result<[usize; 2]> {
+    param.shape[..]
+        .try_into()
+        .map_err(|_| anyhow!("LoRA entry that is not a matrix: {:?}", param.shape))
+}
+
+fn quantized(rows: usize, columns: usize, values: &[f32]) -> PackedMatrix {
+    let block = |row: usize, index: usize| {
+        let start = row * columns + index * BLOCK;
+        let values = values[start..].first_chunk();
+        Block::from_values(
+            values.expect("the column count is a multiple of the block size"),
+            ADAPTER_BITS,
+        )
+    };
+    PackedMatrix::new(rows, columns, ADAPTER_BITS, block)
 }
 
 enum Weight {
@@ -71,6 +168,10 @@ impl Gguf {
                     .contains_key(&format!("{name}.{index}.{part}"))
             })
             .count()
+    }
+
+    pub fn has(&self, name: &str) -> bool {
+        self.content.tensor_infos.contains_key(name)
     }
 
     fn tensor(&self, name: &str) -> Result<(&TensorInfo, &[u8])> {
@@ -154,11 +255,29 @@ impl Gguf {
         } else {
             None
         };
-        Ok(Linear { weight, bias })
+        Ok(Linear {
+            weight,
+            bias,
+            adapter: None,
+        })
     }
 }
 
 impl Linear {
+    /// Adds a LoRA to the result of the layer
+    pub fn with_adapter(mut self, adapter: Option<Adapter>) -> Self {
+        self.adapter = adapter;
+        self
+    }
+
+    /// Number of values in one result row
+    pub fn outputs(&self) -> usize {
+        match &self.weight {
+            Weight::Packed(matrix) => matrix.rows(),
+            Weight::Dense { rows, .. } => *rows,
+        }
+    }
+
     pub fn apply(&self, x: &[f32]) -> Vec<f32> {
         let mut out = match &self.weight {
             Weight::Packed(matrix) => matrix.multiply(x),
@@ -175,6 +294,9 @@ impl Linear {
                 true,
             ),
         };
+        if let Some(adapter) = &self.adapter {
+            adapter.add_to(x, &mut out);
+        }
         if let Some(bias) = &self.bias {
             out.chunks_mut(bias.len())
                 .for_each(|row| row.iter_mut().zip(bias).for_each(|(v, bias)| *v += bias));
@@ -191,6 +313,7 @@ enum Format {
     Q8Simple,
     /// One group of 6-bit scales for every 256 values
     Q4Grouped,
+    Q5Grouped,
     Q6Grouped,
 }
 
@@ -200,6 +323,7 @@ impl Format {
             GgmlDType::Q4_0 => Some(Format::Q4Simple),
             GgmlDType::Q8_0 => Some(Format::Q8Simple),
             GgmlDType::Q4K => Some(Format::Q4Grouped),
+            GgmlDType::Q5K => Some(Format::Q5Grouped),
             GgmlDType::Q6K => Some(Format::Q6Grouped),
             _ => None,
         }
@@ -208,7 +332,7 @@ impl Format {
     fn bits(self) -> Bits {
         match self {
             Format::Q4Simple | Format::Q4Grouped => Bits::Four,
-            Format::Q8Simple | Format::Q6Grouped => Bits::Eight,
+            Format::Q8Simple | Format::Q5Grouped | Format::Q6Grouped => Bits::Eight,
         }
     }
 
@@ -218,6 +342,7 @@ impl Format {
             Format::Q4Simple => (BLOCK, 18),
             Format::Q8Simple => (BLOCK, 34),
             Format::Q4Grouped => (SUPER_BLOCK, 144),
+            Format::Q5Grouped => (SUPER_BLOCK, 176),
             Format::Q6Grouped => (SUPER_BLOCK, 210),
         }
     }
@@ -266,7 +391,21 @@ impl Format {
                     offset: -half_at(unit, 2) * minimum as f32,
                 }
             }
-            Format::Q6Grouped => Block::from_values(&six_bit_values(unit, inner)),
+            Format::Q5Grouped => {
+                // The scales match Q4_K, followed by 32 bytes of the high bit and 128 bytes of the low 4 bits
+                const HIGH_START: usize = 16;
+                const LOW_START: usize = HIGH_START + SUPER_BLOCK / 8;
+                let (scale, minimum) = six_bit_scales(&unit[4..16], inner);
+                let low = &unit[LOW_START + inner / 2 * BLOCK..][..BLOCK];
+                Block {
+                    levels: std::array::from_fn(|i| {
+                        nibble(low[i], inner % 2) | (unit[HIGH_START + i] >> inner & 1) << 4
+                    }),
+                    scale: half_at(unit, 0) * scale as f32,
+                    offset: -half_at(unit, 2) * minimum as f32,
+                }
+            }
+            Format::Q6Grouped => Block::from_values(&six_bit_values(unit, inner), Bits::Eight),
         }
     }
 
@@ -290,7 +429,7 @@ fn nibble(byte: u8, position: usize) -> u8 {
     byte >> (position * 4) & 15
 }
 
-/// One of the 8 (scale, minimum) pairs that Q4_K spreads over 12 bytes
+/// One of the 8 (scale, minimum) pairs that Q4_K and Q5_K spread over 12 bytes
 fn six_bit_scales(bytes: &[u8], index: usize) -> (u8, u8) {
     if index < 4 {
         (bytes[index] & 63, bytes[index + 4] & 63)
@@ -317,4 +456,72 @@ fn six_bit_values(unit: &[u8], index: usize) -> [f32; BLOCK] {
         let scale = unit[SCALES_START + (index * BLOCK + i) / 16] as i8;
         total * scale as f32 * ((low | high << 4) as f32 - 32.0)
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Compares with the values unpacked one by one as the format defines
+    #[test]
+    fn five_bit_blocks_follow_the_format() {
+        let mut unit = [0u8; 176];
+        unit[..2].copy_from_slice(&f16::from_f32(0.5).to_le_bytes());
+        unit[2..4].copy_from_slice(&f16::from_f32(0.25).to_le_bytes());
+        for (i, byte) in unit[4..].iter_mut().enumerate() {
+            *byte = (i * 73 + 41) as u8;
+        }
+        for index in 0..8 {
+            let (scale, minimum) = six_bit_scales(&unit[4..16], index);
+            let block = Format::Q5Grouped.block(&unit, index).values();
+            for (i, value) in block.into_iter().enumerate() {
+                let low = unit[48 + index / 2 * 32 + i] >> (index % 2 * 4) & 15;
+                let high = unit[16 + i] >> index & 1;
+                let level = (low + 16 * high) as f32;
+                let expected = 0.5 * scale as f32 * level - 0.25 * minimum as f32;
+                assert!((value - expected).abs() < 1e-4, "{index} {i}");
+            }
+        }
+    }
+
+    /// Compares the result of two pairs that split the output columns with the 32-bit matrix product
+    #[test]
+    fn adapter_adds_low_rank_product() {
+        const WIDTH: usize = 64;
+        const RANK: usize = 32;
+        let noise = |count: usize, seed: usize| -> Vec<f32> {
+            (0..count)
+                .map(|i| ((i * 7919 + seed * 104_729) % 2003) as f32 / 2003.0 - 0.5)
+                .collect()
+        };
+        let param = |rows: usize, columns: usize, seed: usize| Param {
+            shape: vec![rows, columns],
+            data: noise(rows * columns, seed).into(),
+        };
+        let outs = [48, 16];
+        let parts = outs.iter().enumerate().map(|(i, &out)| {
+            // Adding the same pair twice at half strength must equal adding it once
+            let pair = || (param(RANK, WIDTH, i + 1), param(out, RANK, i + 5), 0.25);
+            vec![pair(), pair()]
+        });
+        let adapter = Adapter::new(&parts.collect::<Vec<_>>()).unwrap();
+        let x = noise(3 * WIDTH, 9);
+        let mut out = vec![1.0; 3 * 64];
+        adapter.add_to(&x, &mut out);
+        for (row, out) in out.chunks(64).enumerate() {
+            let x = &x[row * WIDTH..][..WIDTH];
+            let mut first = 0;
+            for (i, &count) in outs.iter().enumerate() {
+                let (down, up) = (param(RANK, WIDTH, i + 1), param(count, RANK, i + 5));
+                let sum = |a: &[f32], b: &[f32]| a.iter().zip(b).map(|(a, b)| a * b).sum::<f32>();
+                let narrow: Vec<f32> = down.data.chunks(WIDTH).map(|line| sum(line, x)).collect();
+                for (column, line) in up.data.chunks(RANK).enumerate() {
+                    let expected = 1.0 + 0.5 * sum(line, &narrow);
+                    let error = (out[first + column] - expected).abs();
+                    assert!(error < 0.25, "{expected} {error}");
+                }
+                first += count;
+            }
+        }
+    }
 }

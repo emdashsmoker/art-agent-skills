@@ -33,11 +33,11 @@ Follow the procedures, questions, check criteria, and defect handling of the ori
 |---|---|---|
 | Image generation (with an input image as well) | generate.py, generate_sdcpp.py | `gen` |
 | Face restoration with GFPGAN | face_fix.py | `face` |
-| Region redrawing (basic method, Precise) | region_fix.py | `inpaint` |
+| Region redrawing (basic method, Precise, Graphic) | region_fix.py | `inpaint` |
 | Final upscaling | finalize.py | `upscale` |
 
 - With image-gen-lite, image generation is the feature to accelerate.
-- Run the steps that are not in the table (setup, recording answers, measuring coordinates, edge trimming, contact sheets, and the like) with the original scripts.
+- Run the steps that are not in the table (setup, recording answers, measuring coordinates, edge trimming, contact sheets, converting a layout draft, the text overlay, and the like) with the original scripts.
 - Run face restoration that uses region_fix.py with the same Rust command as region redrawing (`inpaint`).
 - Run face restoration tools that are not in the table with the procedures and scripts of the skill that provides them.
 - GPU acceleration belongs to the original scripts. The original skill calculates the estimated time of each preset for the device the estimate assumes (`device`), so the comparison reflects it. In an environment where the original script runs on the GPU a preset whose `device` is the CPU, decide that preset by the same rule as a feature without an original estimate.
@@ -99,18 +99,19 @@ RS probe
 | Value | Meaning |
 |---|---|
 | `estimate.seconds_per_image` | Estimated seconds per image by preset and generation setting (at the optimized resolution) |
-| `estimate.seconds_per_task` | Estimated seconds of face restoration (`face`), region redrawing with the basic method (`inpaint_basic`) and with Precise (`inpaint_precise`), and final upscaling (`upscale`) |
-| `fits_memory` | Whether the precise and high-quality presets fit memory |
+| `estimate.seconds_per_task` | Estimated seconds of face restoration (`face`), region redrawing with the basic method (`inpaint_basic`), with Precise (`inpaint_precise`), and with Graphic (`inpaint_graphic`), and final upscaling (`upscale`) |
+| `fits_memory` | Whether the precise, high-quality, and graphic presets fit memory |
 | `native_bf16` | Whether the standard, light, and flat presets and the basic method of region redrawing are computed in bfloat16. This applies on Linux with a CPU that supports Intel AMX |
 | `arch` | Architecture of the Rust executable |
 
 - Run generation with the original script for a preset and generation setting whose `fits_memory` is false.
+- The Rust estimate of the graphic preset exists for the optimized setting only, because the Rust executable generates with the graphic preset only in the setting with the step LoRA. Run the default setting of the graphic preset with the original script.
 - For each feature, the comparison consists of the original estimate, the Rust estimate, and the runner with the shorter estimate. The original estimate is the value in `seconds_per_image` of the original skill's environment check whose preset and generation setting match those of the Rust estimate.
-- The two estimates cover the same range. For Standard, Light, and Flat it is the time per image without model loading, and for Precise and High quality it is the time per image with model loading and reading the prompt.
+- The two estimates cover the same range. For Standard, Light, and Flat it is the time per image without model loading, and for Precise, High quality, and Graphic it is the time per image with model loading and reading the prompt.
 - The two estimates are approximations calculated from different measurements, so compare again after a run by the actual time rule in the section on choosing the runner.
 - The original skill gives no estimate for face restoration, region redrawing with the basic method, or final upscaling. In the comparison of these features, state the Rust estimate together with the device that runs the original script (`torch_device`).
 - face_fix.py is accelerated on NVIDIA and AMD GPUs. If `torch_device` is `mps` (Apple GPU) or `xpu` (Intel GPU), state the CPU as the device of face restoration with GFPGAN.
-- The original estimate of region redrawing with Precise is the one the original skill calculates for the region redrawing method item.
+- The original estimate of region redrawing with Precise or Graphic is the one the original skill calculates for the region redrawing method item.
 - Use the comparison at the optimized resolution for other generation resolutions as well, and compare again with the actual times after a run. To report a Rust estimate at another resolution, calculate in code the approximation that multiplies the Rust estimate by `time_scale` from the original skill's environment check.
 - For generation with a custom step count, run for example `RS probe --preset dreamshaper-8-lcm --steps 8` and read the Rust estimate from `estimate.custom_estimate`.
 - Report estimates as the original skill reports time estimates. After a run, replace the estimate with the actual time obtained as the result record section of references/commands.md describes.
@@ -130,6 +131,7 @@ Question example (when the original items run up to 13):
 > 14. [Acceleration method] Decides which features the Rust executable runs. The Rust executable computes on the CPU. The times below are estimates calculated from a measurement of this runtime environment's computing speed over a few seconds.
 >    Standard (DreamShaper 8 LCM), default setting: original script about 35 seconds, Rust executable about 20 seconds
 >    Precise (FLUX.2 klein 4B), optimized setting: original script about 5 minutes 40 seconds, Rust executable about 3 minutes
+>    Graphic (MOSS-Image), optimized setting: original script about 8 minutes, Rust executable about 1 minute 20 seconds
 >    Final upscaling: no estimate for the original script (runs on the CPU), Rust executable about 15 seconds
 >    a) Delegated optimization (recommended): for each feature, I choose the runner with the shorter estimate and tell you before generating. After a run, I compare again with the actual times
 >    b) Full replacement: every feature the Rust executable supports runs on the Rust executable
